@@ -121,6 +121,10 @@ jobs:
           mkdir -p /var/lib/dbus
           [ -s /etc/machine-id ] || tr -d - < /proc/sys/kernel/random/uuid > /etc/machine-id
           ln -sf /etc/machine-id /var/lib/dbus/machine-id
+      - name: Start a session bus (the nested flatpak install in flatpak-builder needs one)
+        run: |
+          addr=$(dbus-daemon --session --fork --print-address)
+          echo "DBUS_SESSION_BUS_ADDRESS=$addr" >> "$GITHUB_ENV"
       - name: Prepare ${{ matrix.app.id }}
         run: |
           scripts/prepare-app.sh "${{ matrix.app.id }}" "${{ matrix.app.repo }}" "${{ matrix.app.manifest }}" "${{ matrix.app.sha }}" "$PWD/src"
