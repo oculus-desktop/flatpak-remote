@@ -20,5 +20,5 @@ apps:
   - {id: io.elementary.tasks,      repo: elementary/tasks,      manifest: io.elementary.tasks.json,     ref: release, default: true}
   - {id: io.elementary.videos,     repo: elementary/videos,     manifest: io.elementary.videos.yml,     ref: release, default: true}
   # The browser: elementary's patched Epiphany. Needs the patches in that repo to apply cleanly.
-  - {id: org.gnome.Epiphany,       repo: elementary/browser,    manifest: org.gnome.epiphany.json,      ref: master,  default: true,
-     notes: "elementary's Epiphany with patches; branch stable"}
+  - {id: org.gnome.Epiphany,       repo: elementary/browser,    manifest: org.gnome.epiphany.json,      ref: main,    default: true,
+     notes: "elementary Epiphany with patches"}

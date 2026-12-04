@@ -53,7 +53,12 @@ def decide(apps, state, resolver, fingerprint, force=False):
     runtime_changed = force or state.get("runtime") != fingerprint
     todo = []
     for app in apps:
-        tag, sha = resolver(app)
+        try:
+            tag, sha = resolver(app)
+        except subprocess.CalledProcessError as e:
+            # One app's upstream being unreachable must not stop the others from building
+            print(f"warning: can't resolve {app['id']}: {e}", file=sys.stderr)
+            continue
         if runtime_changed or force or state.get("apps", {}).get(app["id"]) != sha:
             todo.append({**app, "tag": tag, "sha": sha})
     return {"runtime": runtime_changed, "fingerprint": fingerprint, "apps": todo}

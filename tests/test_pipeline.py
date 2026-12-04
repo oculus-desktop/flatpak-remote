@@ -77,6 +77,14 @@ class UpstreamTest(unittest.TestCase):
         self.assertEqual([a["id"] for a in todo["apps"]], ["a"])
         self.assertFalse(todo["runtime"])
 
+    def test_unresolvable_app_is_skipped_not_fatal(self):
+        def resolver(app):
+            if app["id"] == "a":
+                raise subprocess.CalledProcessError(1, "gh")
+            return "v1", "sha-b"
+        todo = check.decide(self.apps, {}, resolver, "fp")
+        self.assertEqual([a["id"] for a in todo["apps"]], ["b"])
+
     def test_runtime_change_rebuilds_everything(self):
         state = {"runtime": "old", "apps": {"a": "sha-a", "b": "sha-b"}}
         todo = check.decide(self.apps, state, self.resolver, "fp")
