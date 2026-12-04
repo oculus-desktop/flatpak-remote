@@ -292,6 +292,19 @@ modules:
         self.assertEqual([m["name"] for m in mods], ["inc", "own"])
         self.assertEqual(mods[0]["sources"][0]["path"], str((self.dir / "sub" / "a.txt").resolve()))
 
+    def test_replace_sources_swaps_matching_sources_whatever_the_version(self):
+        (self.dir / "x.y.yml").write_text("""
+modules:
+  lib:
+    replace-sources:
+      - match: "lxml-"
+        with: {type: file, url: new/lxml-6.tar.gz}
+""")
+        m = self.manifest()
+        m["modules"][0]["sources"] = [{"type": "file", "url": "a/lxml-4.7.1.tar.gz"}, {"type": "file", "url": "a/other.whl"}]
+        out, _ = self.rt.build(m, "27.0", "x.y", self.dir)
+        self.assertEqual([s["url"] for s in out["modules"][0]["sources"]], ["new/lxml-6.tar.gz", "a/other.whl"])
+
     def test_default_and_app_overlays_merge(self):
         (self.dir / "_default.yml").write_text("set: {build-options: {env: {A: '1'}}}\n")
         (self.dir / "x.y.yml").write_text("""

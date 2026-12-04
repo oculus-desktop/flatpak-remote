@@ -1,7 +1,8 @@
-# The bundled portmidi is old C: K&R-style declarations (`Pt_Time()` called with an argument) and missing prototypes,
-# errors under GCC 14+/C23. Only this module is built as gnu17 with the implicit-declaration error relaxed.
+# The bundled portmidi is old C: K&R-style declarations (`Pt_Time()` called with an argument), missing prototypes and
+# format-string misuse, errors under GCC 14+/C23 and Fedora's hardening. Only this module is built as gnu17 with those
+# errors relaxed.
 modules:
   portmidi:
     set:
       build-options:
-        cflags: "-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=incompatible-pointer-types"
+        cflags: "-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=incompatible-pointer-types -Wno-error=format-security"
