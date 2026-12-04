@@ -159,6 +159,11 @@ class LayeredImageTest(unittest.TestCase):
             self.assertEqual(labels["org.flatpak.ref"], "runtime/com.oculusdesktop.Platform/x86_64/27.0")
             self.assertNotIn("org.flatpak.commit", labels)
             self.assertIn("name=com.oculusdesktop.Platform", labels["org.flatpak.metadata"])
+            import base64
+            xa = base64.b64decode(labels["org.flatpak.commit-metadata.xa.metadata"])
+            self.assertEqual(xa, labels["org.flatpak.metadata"].encode() + b"\0\0s")
+            self.assertEqual(base64.b64decode(labels["org.flatpak.commit-metadata.ostree.ref-binding"]),
+                             b"runtime/com.oculusdesktop.Platform/x86_64/27.0\0" + bytes([47]) + b"\0as")
 
     def test_metadata_keeps_fedora_extensions_and_retargets_runtime_lines(self):
         text = build_layered.retarget_metadata(BASE_METADATA, "com.oculusdesktop.Sdk", "27.0")

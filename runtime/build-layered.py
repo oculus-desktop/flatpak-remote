@@ -28,6 +28,19 @@ MT_CONFIG = "application/vnd.oci.image.config.v1+json"
 MT_LAYER = "application/vnd.oci.image.layer.v1.tar+gzip"
 
 
+def commit_metadata_label(text):
+    """base64 of a serialized GVariant 'v' holding the string <text> (as Fedora's images store xa.metadata)."""
+    import base64
+    return base64.b64encode(text.encode() + b"\0\0s").decode()
+
+
+def ref_binding_label(ref):
+    """base64 of a serialized GVariant 'v' holding as [ref] (ostree.ref-binding)."""
+    import base64
+    data = ref.encode() + b"\0"
+    return base64.b64encode(data + bytes([len(data)]) + b"\0as").decode()
+
+
 def blob_path(root, digest):
     return pathlib.Path(root) / "blobs" / digest.replace(":", "/")
 
@@ -130,6 +143,9 @@ def build(base_dir, tree, name, version, out_dir, arch="x86_64"):
     # Sizes now include the added layer; the commit-specific labels of the base no longer describe this image
     for key in [k for k in labels if k.startswith("org.flatpak.commit")]:
         del labels[key]
+    # Flatpak builds the commit from these base64 GVariant labels and checks xa.metadata against the index
+    labels["org.flatpak.commit-metadata.xa.metadata"] = commit_metadata_label(metadata_text)
+    labels["org.flatpak.commit-metadata.ostree.ref-binding"] = ref_binding_label(ref)
     for key in ("io.github.containers.DeltaUrl",):
         labels.pop(key, None)
     config.setdefault("rootfs", {"type": "layers", "diff_ids": []})["diff_ids"].append(diff_id)
