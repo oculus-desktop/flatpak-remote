@@ -36,12 +36,12 @@ jobs:
       - name: Pantheon repo digest
         id: digest
         run: |
-          . ./config.env
+          set -a; . ./config.env; set +a
           echo "digest=$(skopeo inspect --format '{{.Digest}}' docker://$PANTHEON_REPO_IMAGE)" >> "$GITHUB_OUTPUT"
       - name: Fedora base image digests
         id: fedora
         run: |
-          . ./config.env
+          set -a; . ./config.env; set +a
           rt=$(skopeo inspect --format '{{.Digest}}' docker://registry.fedoraproject.org/f$FEDORA_RELEASE/flatpak-runtime:latest)
           sdk=$(skopeo inspect --format '{{.Digest}}' docker://registry.fedoraproject.org/f$FEDORA_RELEASE/flatpak-sdk:latest)
           echo "digests=$rt $sdk" >> "$GITHUB_OUTPUT"
@@ -72,7 +72,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build the ${{ matrix.kind }} runtime in a Fedora container
         run: |
-          . ./config.env
+          set -a; . ./config.env; set +a
           mkdir -p out repo
           podman create --name repo "$PANTHEON_REPO_IMAGE" /bin/true
           podman cp repo:/repo ./repo
@@ -116,10 +116,10 @@ jobs:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          . ./config.env
+          set -a; . ./config.env; set +a
           sudo apt-get update -qq && sudo apt-get install -y skopeo
           mkdir -p out
-          podman run --rm --privileged -v "$PWD:/work:Z" "registry.fedoraproject.org/fedora:${BUILDER_FEDORA:-44}" bash -c '
+          podman run --rm --privileged -e PAGES_URL -e BUILDER_FEDORA -v "$PWD:/work:Z" "registry.fedoraproject.org/fedora:${BUILDER_FEDORA:-44}" bash -c '
             dnf -y install flatpak flatpak-builder git python3-pyyaml &&
             flatpak remote-add --if-not-exists --system --no-gpg-verify oculus "oci+${PAGES_URL}" &&
             flatpak --version && (flatpak --system remote-ls oculus || flatpak -vv --system remote-ls oculus 2>&1 | tail -40) &&
