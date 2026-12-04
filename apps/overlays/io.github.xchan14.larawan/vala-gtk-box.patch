@@ -1,0 +1,13 @@
+diff --git a/src/views/SettingsView.vala b/src/views/SettingsView.vala
+index 15f44c2..710eeb3 100644
+--- a/src/views/SettingsView.vala
++++ b/src/views/SettingsView.vala
+@@ -7,7 +7,7 @@ using Granite;
+ using Larawan.Constants;
+ using Larawan.Widgets;
+ 
+-public class Larawan.Views.SettingsView : Box {
++public class Larawan.Views.SettingsView : Gtk.Box {
+ 
+     const double MAX_WINDOW_HEIGHT = 650;
+     const double MAX_WINDOW_WIDTH = 650;

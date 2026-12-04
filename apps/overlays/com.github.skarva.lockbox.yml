@@ -1,0 +1,5 @@
+# Newer Vala rejects a public ActionEntry[] constant that points at private methods ("less accessible than constant");
+# it is only used inside its own class, so it becomes private.
+modules:
+  lockbox:
+    patches: [vala-private-const.patch]

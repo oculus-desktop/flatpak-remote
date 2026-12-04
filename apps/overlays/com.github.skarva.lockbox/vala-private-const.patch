@@ -1,0 +1,13 @@
+diff --git a/src/MainWindow.vala b/src/MainWindow.vala
+index 306d8b6..62ba63f 100644
+--- a/src/MainWindow.vala
++++ b/src/MainWindow.vala
+@@ -45,7 +45,7 @@ namespace Lockbox {
+ 
+         public static Gee.MultiMap<string, string> action_accelerators = new Gee.HashMultiMap<string, string> ();
+ 
+-        public const ActionEntry[] action_entries = {
++        private const ActionEntry[] action_entries = {
+             { ACTION_ADD_LOGIN, action_add_login },
+             { ACTION_ADD_NOTE, action_add_note },
+             { ACTION_SEARCH, action_search },

@@ -1,0 +1,5 @@
+# Newer Vala rejects a public constant computed from a private one ("less accessible than constant"); the constant is
+# only used inside its class, so it becomes private.
+modules:
+  GoForIt:
+    patches: [vala-private-const.patch]

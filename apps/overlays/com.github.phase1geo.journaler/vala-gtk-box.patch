@@ -1,0 +1,58 @@
+diff --git a/src/Reviewer.vala b/src/Reviewer.vala
+index 21880a2..e945f7e 100644
+--- a/src/Reviewer.vala
++++ b/src/Reviewer.vala
+@@ -83,7 +83,7 @@ public class Reviewer : Grid {
+ 
+   private ListBox                     _match_lb;
+   private FlowBox                     _match_fbox;
+-  private Box                         _bulk_box;
++  private Gtk.Box                         _bulk_box;
+   private Gee.ArrayList<CheckButton>  _match_cb;
+   private ScrolledWindow              _lb_scroll;
+   private Label                       _lb_status;
+@@ -969,7 +969,7 @@ public class Reviewer : Grid {
+   }
+ 
+   /* Creates the sidebar where matched entries will be displayed */
+-  private Box create_reviewer_match_sidebar_entries() {
++  private Gtk.Box create_reviewer_match_sidebar_entries() {
+ 
+     _match_cb = new Gee.ArrayList<CheckButton>();
+ 
+@@ -1042,7 +1042,7 @@ public class Reviewer : Grid {
+   }
+ 
+   /* Creates the images sidebar */
+-  private Box create_reviewer_match_sidebar_images() {
++  private Gtk.Box create_reviewer_match_sidebar_images() {
+ 
+     _match_fbox = new FlowBox() {
+       homogeneous    = true,
+@@ -1079,7 +1079,7 @@ public class Reviewer : Grid {
+   }
+ 
+   /* Create the match sidebar */
+-  public Box create_reviewer_match_sidebar() {
++  public Gtk.Box create_reviewer_match_sidebar() {
+ 
+     var stack = new Stack();
+     stack.add_titled( create_reviewer_match_sidebar_entries(), "entries", _( "Entries" ) );
+@@ -1139,7 +1139,7 @@ public class Reviewer : Grid {
+   }
+ 
+   /* Add bulk edit UI to the sidebar */
+-  private Box add_bulk_edit_ui() {
++  private Gtk.Box add_bulk_edit_ui() {
+ 
+     _restore_btn = new Button.from_icon_name( "edit-undo-symbolic" ) {
+       tooltip_text = _( "Restore from trash" ),
+@@ -1183,7 +1183,7 @@ public class Reviewer : Grid {
+   }
+ 
+   /* Adds the sidebar status area which also includes the bulk edit button */
+-  private Box add_sidebar_status() {
++  private Gtk.Box add_sidebar_status() {
+ 
+     var status = new Label( Utils.make_title( _( "Shown Entries:" ) ) ) {
+       use_markup = true

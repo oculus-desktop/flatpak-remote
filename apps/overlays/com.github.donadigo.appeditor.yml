@@ -1,0 +1,7 @@
+# The wrapper module runs `install -m755 appeditor-wrapper /app/bin`, which only worked because the freedesktop SDK
+# already had /app/bin; without it that creates a *file* named /app/bin and the later meson install fails.
+modules:
+  wrapper:
+    replace:
+      build-commands:
+        - install -Dm755 appeditor-wrapper /app/bin/appeditor-wrapper

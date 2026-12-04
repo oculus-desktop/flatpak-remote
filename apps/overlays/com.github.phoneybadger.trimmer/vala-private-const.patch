@@ -1,0 +1,13 @@
+diff --git a/src/Widgets/Window.vala b/src/Widgets/Window.vala
+index 6422669..faf456d 100644
+--- a/src/Widgets/Window.vala
++++ b/src/Widgets/Window.vala
+@@ -21,7 +21,7 @@ namespace Trimmer {
+ 
+         public static Gee.MultiMap<string, string> action_accelerators = new Gee.HashMultiMap<string, string> ();
+ 
+-        public const ActionEntry[] ACTION_ENTRIES = {
++        private const ActionEntry[] ACTION_ENTRIES = {
+             {ACTION_OPEN, action_open},
+             {ACTION_QUIT, action_quit},
+             {ACTION_PLAY_PAUSE, action_play_pause, null, "false"}, //false if video is playing

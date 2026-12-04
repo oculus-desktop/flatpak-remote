@@ -4,3 +4,6 @@ modules:
     set:
       build-options:
         cflags: "-std=gnu17 -Wno-error=implicit-int -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types"
+# Granite 7 added Granite.Box, so a bare `Box` is ambiguous with Gtk.Box when both namespaces are imported.
+  journaler:
+    patches: [vala-gtk-box.patch]
