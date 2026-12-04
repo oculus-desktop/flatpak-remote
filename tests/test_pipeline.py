@@ -285,6 +285,13 @@ modules:
         self.assertEqual(lib["sources"], [{"type": "archive", "url": "new.tar.xz"}])
         self.assertEqual(lib["buildsystem"], "meson")
 
+    def test_included_module_files_are_inlined_so_overlays_can_edit_them(self):
+        (self.dir / "sub").mkdir()
+        (self.dir / "sub" / "inc.yml").write_text("name: inc\nsources:\n  - {type: file, path: a.txt}\n")
+        mods = self.rt.inline_includes(["sub/inc.yml", {"name": "own"}], self.dir)
+        self.assertEqual([m["name"] for m in mods], ["inc", "own"])
+        self.assertEqual(mods[0]["sources"][0]["path"], str((self.dir / "sub" / "a.txt").resolve()))
+
     def test_default_and_app_overlays_merge(self):
         (self.dir / "_default.yml").write_text("set: {build-options: {env: {A: '1'}}}\n")
         (self.dir / "x.y.yml").write_text("""

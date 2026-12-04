@@ -202,6 +202,48 @@ def build(manifest, version, app_id=None, overlays_dir=OVERLAYS, versions=None):
     return out, None
 
 
+def load_manifest_text(text):
+    try:
+        return json.loads(text)  # strict JSON first: YAML rejects the tabs some JSON manifests use
+    except ValueError:
+        return yaml.safe_load(text)
+
+
+PATH_SOURCES = {"file", "dir", "patch", "script", "archive", "shell"}
+
+
+def absolutize_sources(module, base):
+    """Make a module's relative source paths absolute, so the module can move out of its directory."""
+    for src in module.get("sources", []):
+        if isinstance(src, dict) and src.get("type", "") in PATH_SOURCES and src.get("path") \
+                and not os.path.isabs(src["path"]):
+            src["path"] = str((base / src["path"]).resolve())
+    for sub in module.get("modules", []):
+        if isinstance(sub, dict):
+            absolutize_sources(sub, base)
+
+
+def inline_includes(modules, base):
+    """Replace modules given as file names (`- tesseract.yml`) with their contents, so overlays can edit them."""
+    out = []
+    for m in modules:
+        if isinstance(m, str):
+            path = (base / m).resolve()
+            loaded = load_manifest_text(path.read_text())
+            for item in loaded if isinstance(loaded, list) else [loaded]:
+                if isinstance(item, dict):
+                    item = copy.deepcopy(item)
+                    if "modules" in item:
+                        item["modules"] = inline_includes(item["modules"], path.parent)
+                    absolutize_sources(item, path.parent)
+                out.append(item)
+        else:
+            if isinstance(m, dict) and "modules" in m:
+                m = {**m, "modules": inline_includes(m["modules"], base)}
+            out.append(m)
+    return out
+
+
 def main(argv):
     if len(argv) not in (4, 5):
         print(__doc__, file=sys.stderr)
@@ -210,10 +252,9 @@ def main(argv):
     app_id = argv[4] if len(argv) == 5 else None
     with open(src) as f:
         text = f.read()
-        try:
-            manifest = json.loads(text)  # strict JSON first: YAML rejects the tabs some JSON manifests use
-        except ValueError:
-            manifest = yaml.safe_load(text)
+        manifest = load_manifest_text(text)
+    if isinstance(manifest.get("modules"), list):
+        manifest["modules"] = inline_includes(manifest["modules"], pathlib.Path(src).resolve().parent)
     versions = read_versions(os.environ["SDK_VERSIONS"]) if os.environ.get("SDK_VERSIONS") else None
     out, reason = build(manifest, version, app_id, versions=versions)
     if reason:
