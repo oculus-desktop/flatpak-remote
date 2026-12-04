@@ -1,5 +1,6 @@
 # The manifest compiles cargo-c from source, but its old openssl-sys crate rejects Fedora's OpenSSL.
 # The SDK ships Fedora's cargo-c.
+# Retry: the last build failed on a network error (TLS EOF cloning gst-plugins-rs from gitlab.freedesktop.org).
 modules:
   cargo-c:
     remove: true
