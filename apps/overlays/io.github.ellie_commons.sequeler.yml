@@ -1,0 +1,7 @@
+# The bundled libgda uses `bool` as an identifier (browser-canvas-text.c), an error since GCC 15 made C23 the default,
+# so only this module compiles as C17.
+modules:
+  libgda:
+    set:
+      build-options:
+        cflags: "-std=gnu17 -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration"
