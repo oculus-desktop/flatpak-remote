@@ -9,3 +9,13 @@ modules:
         - type: archive
           url: https://dbus.freedesktop.org/releases/dbus-python/dbus-python-1.4.0.tar.xz
           sha256: c36b28f10ffcc8f1f798aca973bcc132f91f33eb9b6b8904381b4077766043d5
+  # Diagnostic: libnss-mdns' configure fails with "cannot run C compiled programs" and the log hides why, so configure is
+  # run by hand and config.log is printed when it fails.
+  libnss-mdns:
+    replace:
+      buildsystem: simple
+      build-commands:
+        - autoreconf -fi
+        - ./configure --prefix=$FLATPAK_DEST || { tail -60 config.log; exit 1; }
+        - make
+        - make install
