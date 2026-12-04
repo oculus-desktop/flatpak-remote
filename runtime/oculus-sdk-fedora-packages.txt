@@ -58,3 +58,5 @@ evolution-data-server
 evolution-data-server-devel
 libmarkdown
 libmarkdown-devel
+folks
+folks-devel

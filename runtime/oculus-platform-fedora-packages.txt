@@ -25,3 +25,4 @@ clutter-gtk
 libical-glib
 evolution-data-server
 libmarkdown
+folks
