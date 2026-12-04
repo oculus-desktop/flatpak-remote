@@ -1,10 +1,9 @@
 # libpwquality (built from git master) also builds its Python bindings with `python -m build`, which the SDK doesn't have.
 # The app uses the C library only, so the bindings are turned off.
-# The bundled perl's GDBM_File extension passes the wrong pointer type, an error since GCC 14; only that module is relaxed.
+# The bundled perl's GDBM_File extension passes the wrong pointer type, an error since GCC 14. Perl's Configure ignores
+# CFLAGS from the environment, so the relaxed flag goes through -Accflags, for this module only.
 modules:
   libpwquality:
     config-opts: ["--disable-python-bindings"]
   perl:
-    set:
-      build-options:
-        cflags: "-Wno-error=incompatible-pointer-types"
+    config-opts: ["-Accflags=-Wno-error=incompatible-pointer-types"]
