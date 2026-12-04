@@ -133,6 +133,7 @@ jobs:
   apps:
     needs: plan-apps
     if: needs.plan-apps.outputs.any == 'true'
+    runs-on: ubuntu-24.04
     # Prebuilt flatpak-builder environment (flatpak, flatpak-builder, dbus, xvfb); our runtime comes from the oculus remote
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-24.08
