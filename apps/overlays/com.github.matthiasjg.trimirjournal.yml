@@ -1,6 +1,11 @@
-# The bundled libgda assigns a GRecMutex* to a GMutex*, an error since GCC 14 (incompatible pointer types)
+# The bundled libgda assigns a GRecMutex* to a GMutex*, an error since GCC 14 (incompatible pointer types).
+# Its bundled lemon parser generator is K&R-style C, built with the build-host compiler without CFLAGS,
+# so the C standard is set on the compiler itself (CC / CC_FOR_BUILD) for this module only.
 modules:
   libgda:
     set:
       build-options:
         cflags: "-std=gnu17 -Wno-error=incompatible-pointer-types"
+        env:
+          CC: "gcc -std=gnu17"
+          CC_FOR_BUILD: "gcc -std=gnu17"
