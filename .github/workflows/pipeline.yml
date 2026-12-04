@@ -121,7 +121,7 @@ jobs:
           mkdir -p out
           podman run --rm --privileged -v "$PWD:/work:Z" "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c '
             dnf -y install flatpak flatpak-builder git python3-pyyaml &&
-            flatpak remote-add --if-not-exists --system oculus "oci+${PAGES_URL}" &&
+            flatpak remote-add --if-not-exists --system --no-gpg-verify oculus "oci+${PAGES_URL}" &&
             /work/scripts/build-app.sh "${{ matrix.app.id }}" "${{ matrix.app.repo }}" "${{ matrix.app.manifest }}" "${{ matrix.app.sha }}" /work/out/app.oci'
           scripts/publish-oci.sh out/app.oci "${{ matrix.app.id }}"
       - name: Record built version
