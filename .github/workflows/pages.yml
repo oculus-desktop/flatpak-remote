@@ -30,5 +30,7 @@ jobs:
       # A per-attempt artifact name: deploy-pages refuses a re-run when the first attempt's artifact still exists
       - uses: actions/upload-pages-artifact@v3
         with: {path: site, name: "github-pages-${{ inputs.name }}-${{ github.run_attempt }}"}
+      # deploy-pages looks the artifact up right away and sometimes doesn't see it yet ("Fetching artifact metadata failed")
+      - run: sleep 20
       - uses: actions/deploy-pages@v4
         with: {artifact_name: "github-pages-${{ inputs.name }}-${{ github.run_attempt }}"}
