@@ -37,6 +37,7 @@
   "com.github.eksanos.eksanos": "7e64e981ade67b8d0132b419cfa5d8892c9f1d61:74d8ec0f95a2",
   "com.github.elfenware.badger": "b5e90045c8e76d8116bf8fa7390e4e5b07a90f80:74d8ec0f95a2",
   "com.github.elfenware.obliviate": "cb91703c8211c9bcccd44c555bc568f49974c6df:74d8ec0f95a2",
+  "com.github.elliegames.sanctify-game": "859ae4bd7e25013ef83ba0a8c2a53b4757f735c5:aa2b5cd03059",
   "com.github.erkielbrecht.sticky": "1ff4b6294f85d79dadebb6e57ccb99257555e1e8:74d8ec0f95a2",
   "com.github.fleury08.prettifier": "58cd2b3606446c26d09a197a226edb8e1cfa7274:74d8ec0f95a2",
   "com.github.gabutakut.gabutdm": "b0d9850b379079a1900d6c2c3e217933ef5ca4d2:74d8ec0f95a2",
@@ -149,10 +150,6 @@
   "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2"
  },
  "failed": {
-  "com.github.elliegames.sanctify-game": {
-   "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "859ae4bd7e25013ef83ba0a8c2a53b4757f735c5:8aaf0f1c5739"
-  },
   "com.github.hezral.inspektor": {
    "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
    "key": "08eb92982b4477d05a48fe04763ebb2b9f246c32:cae57b401b45"
