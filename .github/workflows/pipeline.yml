@@ -65,7 +65,7 @@ jobs:
     if: needs.detect.outputs.runtime == 'true'
     runs-on: ubuntu-24.04
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         kind: [platform, sdk]
     steps:

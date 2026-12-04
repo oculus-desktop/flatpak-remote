@@ -13,5 +13,7 @@ while read -r name; do
     case "$name" in \#*) continue ;; esac
     src="docker://registry.fedoraproject.org/f$FEDORA_RELEASE/$name:latest"
     dst="docker://$REGISTRY_HOST/$REGISTRY_NS/fedora-f$FEDORA_RELEASE-$name:latest"
-    skopeo copy --all --dest-creds "${GHCR_USER:-oculus-desktop}:$GHCR_TOKEN" "$src" "$dst"
+    # Only the architecture we build for: copying every image of the manifest list uploads in parallel, and ghcr denied
+    # the later uploads while it was still creating the package
+    skopeo copy --retry-times 3 --override-arch amd64 --override-os linux --dest-creds "${GHCR_USER:-oculus-desktop}:$GHCR_TOKEN" "$src" "$dst"
 done < "$here/../runtime/mirrored-extensions.txt"
