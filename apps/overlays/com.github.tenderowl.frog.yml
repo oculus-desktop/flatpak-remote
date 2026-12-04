@@ -5,3 +5,6 @@ modules:
     set:
       build-options:
         cxxflags: "-include cstdint"
+# tesseract 4.1.1 needs leptonica's public `struct Box`, which the SDK's leptonica 1.87 no longer exposes, so the app
+# keeps its bundled leptonica 1.79 instead of the Fedora replacement.
+keep-bundled: [leptonica]

@@ -305,6 +305,19 @@ modules:
         out, _ = self.rt.build(m, "27.0", "x.y", self.dir)
         self.assertEqual([s["url"] for s in out["modules"][0]["sources"]], ["new/lxml-6.tar.gz", "a/other.whl"])
 
+    def test_keep_bundled_opts_a_module_out_of_the_fedora_replacement(self):
+        (self.dir / "x.y.yml").write_text("keep-bundled: [lib]\n")
+        m = self.manifest()
+        m["modules"][0]["sources"] = [{"type": "archive", "url": "a/lib-1.2.tar.gz"}]
+        versions = {"libfedora": (1, 4, 0)}
+        orig = self.rt.load_overlay
+        self.rt.load_overlay = lambda path: ({"lib": [{"packages": ["libfedora"]}]} if path.name == "fedora-modules.yml" else orig(path))
+        try:
+            out, _ = self.rt.build(m, "27.0", "x.y", self.dir, versions=versions)
+        finally:
+            self.rt.load_overlay = orig
+        self.assertIn("lib", [mod["name"] for mod in out["modules"]])
+
     def test_default_and_app_overlays_merge(self):
         (self.dir / "_default.yml").write_text("set: {build-options: {env: {A: '1'}}}\n")
         (self.dir / "x.y.yml").write_text("""

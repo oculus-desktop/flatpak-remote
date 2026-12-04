@@ -21,6 +21,8 @@ Overlays live in apps/overlays/: `_default.yml` applies to every app, `<app-id>.
       patches: [file, ...]       patch files from apps/overlays/<app-id>/, applied to the module's source
       config-opts: [..]          appended to the module's config-opts
       remove-config-opts: [..]   exact config-opts entries to drop from the module
+  keep-bundled: [module, ...]    modules to keep as bundled even though a Fedora package could replace them (e.g. the
+                                 app's other bundled code needs the old API)
   add-modules: [{...}, ...]      modules inserted before the app's own modules
 """
 import copy
@@ -199,6 +201,10 @@ def build(manifest, version, app_id=None, overlays_dir=OVERLAYS, versions=None):
     if versions is not None:
         mapping = load_overlay(ROOT / "apps" / "fedora-modules.yml")
         replaced = fedora_replacements(out.get("modules", []), mapping, versions, app_id)
+        # `keep-bundled: [module, ...]` in an app's overlay opts those modules out of the Fedora replacement
+        for name in app.get("keep-bundled", []):
+            if replaced.pop(name, None):
+                print(f"keeping the bundled module {name} (overlay keep-bundled)", file=sys.stderr)
         for name, note in replaced.items():
             print(f"using Fedora's {note} instead of bundled module {name}", file=sys.stderr)
         out["modules"] = drop_modules(out.get("modules", []), set(replaced))
