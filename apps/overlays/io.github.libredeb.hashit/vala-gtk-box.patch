@@ -1,0 +1,142 @@
+diff --git a/src/Application.vala b/src/Application.vala
+index 04b32f1..aaebc9c 100644
+--- a/src/Application.vala
++++ b/src/Application.vala
+@@ -60,74 +60,74 @@ namespace Hashit {
+             this.main_window.set_titlebar (this.headerbar);
+ 
+             //Boxes
+-            Box main_box = new Box (Orientation.HORIZONTAL, 0);
++            Gtk.Box main_box = new Box (Orientation.HORIZONTAL, 0);
+             main_box.set_margin_bottom (12);
+             main_box.set_margin_end (12);
+             main_box.set_margin_start (12);
+             main_box.set_margin_top (12);
+-            Box content_box = new Box (Orientation.VERTICAL, 0);
++            Gtk.Box content_box = new Box (Orientation.VERTICAL, 0);
+             content_box.set_vexpand (true);
+-            Box drag_box = new Box (Orientation.HORIZONTAL, 0);
+-            Box combobox_box = new Box (Orientation.HORIZONTAL, 0);
+-            Box headboard_box = new Box (Orientation.HORIZONTAL, 0);
+-            Box input_fieldset_box = new Box (Orientation.HORIZONTAL, 0);
+-            Box hashtype_fieldset_box = new Box (Orientation.HORIZONTAL, 0);
+-            Box lasthash_fieldset_box = new Box (Orientation.HORIZONTAL, 0);
+-            Box input_box = new Box (Orientation.VERTICAL, 0);
++            Gtk.Box drag_box = new Box (Orientation.HORIZONTAL, 0);
++            Gtk.Box combobox_box = new Box (Orientation.HORIZONTAL, 0);
++            Gtk.Box headboard_box = new Box (Orientation.HORIZONTAL, 0);
++            Gtk.Box input_fieldset_box = new Box (Orientation.HORIZONTAL, 0);
++            Gtk.Box hashtype_fieldset_box = new Box (Orientation.HORIZONTAL, 0);
++            Gtk.Box lasthash_fieldset_box = new Box (Orientation.HORIZONTAL, 0);
++            Gtk.Box input_box = new Box (Orientation.VERTICAL, 0);
+             input_box.set_vexpand (true);
+-            Box input_content_box = new Box (Orientation.HORIZONTAL, 0);
++            Gtk.Box input_content_box = new Box (Orientation.HORIZONTAL, 0);
+             input_content_box.set_hexpand (true);
+             input_content_box.set_margin_end (6);
+             input_content_box.set_margin_start (6);
+-            Box hashtype_box = new Box (Orientation.VERTICAL, 0);
++            Gtk.Box hashtype_box = new Box (Orientation.VERTICAL, 0);
+             hashtype_box.set_margin_top (6);
+             hashtype_box.set_margin_bottom (6);
+-            Box lasthash_box = new Box (Orientation.VERTICAL, 0);
++            Gtk.Box lasthash_box = new Box (Orientation.VERTICAL, 0);
+             lasthash_box.set_margin_top (4);
+             lasthash_box.set_margin_bottom (4);
+-            Box lasthash_content_box = new Box (Orientation.HORIZONTAL, 0);
++            Gtk.Box lasthash_content_box = new Box (Orientation.HORIZONTAL, 0);
+             lasthash_content_box.set_margin_top (6);
+             lasthash_content_box.set_margin_bottom (6);
+-            Box selection_container_box = new Box (Orientation.VERTICAL, 0);
++            Gtk.Box selection_container_box = new Box (Orientation.VERTICAL, 0);
+             selection_container_box.set_margin_top (12);
+             selection_container_box.set_margin_bottom (12);
+-            Box results_stack_box = new Box (Orientation.VERTICAL, 0);
+-            Box compare_stack_box = new Box (Orientation.VERTICAL, 0);
+-            Box stack_box = new Box (Orientation.VERTICAL, 0);
++            Gtk.Box results_stack_box = new Box (Orientation.VERTICAL, 0);
++            Gtk.Box compare_stack_box = new Box (Orientation.VERTICAL, 0);
++            Gtk.Box stack_box = new Box (Orientation.VERTICAL, 0);
+             stack_box.set_vexpand (true);
+-            Box stack_switcher_box = new Box (Orientation.HORIZONTAL, 0);
+-            Box results_buttons_box = new Box (Orientation.HORIZONTAL, 0);
+-            Box textview_content_box = new Box (Orientation.VERTICAL, 0);
++            Gtk.Box stack_switcher_box = new Box (Orientation.HORIZONTAL, 0);
++            Gtk.Box results_buttons_box = new Box (Orientation.HORIZONTAL, 0);
++            Gtk.Box textview_content_box = new Box (Orientation.VERTICAL, 0);
+             textview_content_box.set_hexpand (true);
+             textview_content_box.set_vexpand (true);
+-            Box textview_box = new Box (Orientation.HORIZONTAL, 0);
++            Gtk.Box textview_box = new Box (Orientation.HORIZONTAL, 0);
+             textview_box.set_hexpand (true);
+             textview_box.set_vexpand (true);
+             textview_box.set_margin_bottom (12);
+             textview_box.set_margin_end (12);
+             textview_box.set_margin_start (12);
+             textview_box.set_margin_top (12);
+-            Box compare_label_box = new Box (Orientation.HORIZONTAL, 0);
+-            Box compare_button_box = new Box (Orientation.HORIZONTAL, 0);
+-            Box compare_box = new Box (Orientation.VERTICAL, 0);
++            Gtk.Box compare_label_box = new Box (Orientation.HORIZONTAL, 0);
++            Gtk.Box compare_button_box = new Box (Orientation.HORIZONTAL, 0);
++            Gtk.Box compare_box = new Box (Orientation.VERTICAL, 0);
+             compare_box.set_hexpand (true);
+             compare_box.set_vexpand (true);
+             compare_box.set_margin_bottom (12);
+             compare_box.set_margin_end (12);
+             compare_box.set_margin_start (12);
+             compare_box.set_margin_top (12);
+-            Box compare_result_box = new Box (Orientation.HORIZONTAL, 0);
++            Gtk.Box compare_result_box = new Box (Orientation.HORIZONTAL, 0);
+             compare_result_box.set_margin_bottom (12);
+             compare_result_box.set_margin_start (12);
+             compare_result_box.set_margin_top (12);
+             this.result_img_box = new Box (Orientation.HORIZONTAL, 0);
+             this.result_img_box.set_margin_end (21);
+             this.result_img_box.set_margin_start (21);
+-            Box compare_state_box = new Box (Orientation.HORIZONTAL, 4);
+-            Box state_box = new Box (Orientation.VERTICAL, 0);
++            Gtk.Box compare_state_box = new Box (Orientation.HORIZONTAL, 4);
++            Gtk.Box state_box = new Box (Orientation.VERTICAL, 0);
+             state_box.set_vexpand (true);
+             state_box.set_hexpand (true);
+-            Box state_content_box = new Box (Orientation.HORIZONTAL, 0);
++            Gtk.Box state_content_box = new Box (Orientation.HORIZONTAL, 0);
+ 
+             //Labels
+             Label input_fieldset_label = new Label ("");
+diff --git a/src/Widgets/InputView.vala b/src/Widgets/InputView.vala
+index 58c9859..1919882 100644
+--- a/src/Widgets/InputView.vala
++++ b/src/Widgets/InputView.vala
+@@ -8,7 +8,7 @@ using Granite;
+ 
+ namespace Hashit.Widgets {
+ 
+-    public class DragAndDrop : Box {
++    public class DragAndDrop : Gtk.Box {
+         //Global variables   
+         private Label description_label;
+ 
+@@ -16,7 +16,7 @@ namespace Hashit.Widgets {
+             /*
+              * CONTAINER BOX
+              */
+-            Box widget_box = new Box (Orientation.HORIZONTAL, 0);
++            Gtk.Box widget_box = new Box (Orientation.HORIZONTAL, 0);
+ 
+             /*
+              * SEPARATORS
+diff --git a/src/Widgets/Selection.vala b/src/Widgets/Selection.vala
+index 35408cf..b862b92 100644
+--- a/src/Widgets/Selection.vala
++++ b/src/Widgets/Selection.vala
+@@ -8,7 +8,7 @@ using Granite;
+ 
+ namespace Hashit.Widgets {
+ 
+-    public class Selection : Box {
++    public class Selection : Gtk.Box {
+ 
+         private Gtk.DropDown dropdown;
+         private string[] options;
