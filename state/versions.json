@@ -117,6 +117,7 @@
   "io.elementary.photos": "82607e02d19b14dd7c4cbbd7696651ee4310d365:74d8ec0f95a2",
   "io.elementary.screenshot": "dd38d033988ad473c67b5a1840268017b666de20:74d8ec0f95a2",
   "io.elementary.tasks": "3c892ca846dba56d00d9febe07f4e78a2e66282f:c9197deff264",
+  "io.elementary.videos": "c1c19321c6a318e33649926e76f751b4544fc835:abde1dbc0e14",
   "io.github.alessandro_mattos.purrify": "2448839b3f6c3410b238f9105b336b9a6640a9f1:74d8ec0f95a2",
   "io.github.danirabbit.harvey": "3e5d285c6a25a6d720a0d9c1a8a52496980da9d4:74d8ec0f95a2",
   "io.github.danirabbit.nimbus": "5fc7c294daeeddfa57503f1b9c8794ad2699c8e5:74d8ec0f95a2",
@@ -149,11 +150,7 @@
  "failed": {
   "com.github.suzie97.communique": {
    "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "5c093b21c9f1a9aaec0dd62d912ac217df91c5cb:085c15def71b"
-  },
-  "io.elementary.videos": {
-   "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "c1c19321c6a318e33649926e76f751b4544fc835:904af2d172b8"
+   "key": "5c093b21c9f1a9aaec0dd62d912ac217df91c5cb:f219450e51f3"
   },
   "io.github.ellie_commons.sequeler": {
    "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
