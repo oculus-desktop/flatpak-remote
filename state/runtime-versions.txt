@@ -112,6 +112,8 @@ cairo-devel 1.18.6
 cairo-gobject 1.18.6
 cairo-gobject-devel 1.18.6
 cairo-tools 1.18.6
+cairomm1.16 1.18.1
+cairomm1.16-devel 1.18.1
 capstone 5.0.6
 cargo 1.100.0
 cargo-c 0.10.26
@@ -631,6 +633,8 @@ gtk3-immodules 3.24.52
 gtk4 4.24.1
 gtk4-devel 4.24.1
 gtk4-devel-tools 4.24.1
+gtkmm4.0 4.24.0
+gtkmm4.0-devel 4.24.0
 gtksourceview4 4.8.4
 gtksourceview4-devel 4.8.4
 gtksourceview5 5.22.0
@@ -888,6 +892,7 @@ icu 78.3
 ilbc 3.0.4
 imath 3.1.12
 info 7.3
+intltool 0.51.0
 iso-codes 4.20.1
 iso-codes-devel 4.20.1
 itstool 2.0.7
@@ -1518,6 +1523,8 @@ package-notes-srpm-macros 0.20
 pam-libs 1.7.2
 pango 1.58.2
 pango-devel 1.58.2
+pangomm2.48 2.56.2
+pangomm2.48-devel 2.56.2
 patch 2.8
 pcaudiolib 1.1
 pciutils 3.15.0

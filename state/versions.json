@@ -141,7 +141,7 @@
   "io.github.phase1geo.minder": "fa7c1a71d8ff7fce484265b90727c8f03290bb2a:74d8ec0f95a2",
   "io.github.phase1geo.outliner": "e15b30d94af310bc9f82228f6d0fd8533b44e573:74d8ec0f95a2",
   "io.github.phase1geo.textshine": "6e95545b14fb2a616bf32815920739f0ff733de4:2aecfbf89788",
-  "io.github.stsdc.gadget_clock": "90d4b3ecd2b8bba9eebb40777eaf2ba908d7b197:02cf35e963a0",
+  "io.github.stsdc.gadget_clock": "90d4b3ecd2b8bba9eebb40777eaf2ba908d7b197:9b3c89de922a",
   "io.github.teamcons.unboxing": "10fee35d2bd79f41705ba2f9a6293f1294bdd153:74d8ec0f95a2",
   "io.github.wpkelso.slate": "3ec9c75d1e47cf5e000cdb12475aa01cf2bdb71f:74d8ec0f95a2",
   "io.github.xchan14.larawan": "948d415b68fd6c05ca03884ed726804aa11b6350:f66e9a2b688f",
@@ -149,7 +149,16 @@
   "org.gnome.Epiphany": "48b419168ffa91aba321ba013ca9a8e66fd720c1:74d8ec0f95a2",
   "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2"
  },
- "failed": {},
- "runtime": "67007a0bf40fe7416db2ed8a84d0ea5c49bd95d0523ea1ea580321e9caad7bc7",
- "runtime_content": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322"
+ "failed": {
+  "com.github.hezral.inspektor": {
+   "fp": "0c7a0b6e29a8a5684f677d335415886924948742f4bde2fc55894c027e9008b7",
+   "key": "08eb92982b4477d05a48fe04763ebb2b9f246c32:cae57b401b45"
+  },
+  "hr.from.josipantolis.starfish": {
+   "fp": "0c7a0b6e29a8a5684f677d335415886924948742f4bde2fc55894c027e9008b7",
+   "key": "c67d3efd7867cd3889df337a015d8e49ab6b4b44:74d8ec0f95a2"
+  }
+ },
+ "runtime": "2f4b5203277328e49165a8f4bcdf3a24046d18b87fcf4e437139e210606eebb9",
+ "runtime_content": "0c7a0b6e29a8a5684f677d335415886924948742f4bde2fc55894c027e9008b7"
 }
