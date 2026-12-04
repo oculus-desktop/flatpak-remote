@@ -1,0 +1,1 @@
+skip: its json-glib source is a private GitLab fork (gitlab.gnome.org/jhaygood86/json-glib) that requires a login, so it cannot be cloned in CI. Skipped for now at the maintainer's request.
