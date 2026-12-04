@@ -149,20 +149,7 @@
   "org.gnome.Epiphany": "48b419168ffa91aba321ba013ca9a8e66fd720c1:74d8ec0f95a2",
   "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2"
  },
- "failed": {
-  "com.github.hezral.inspektor": {
-   "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "08eb92982b4477d05a48fe04763ebb2b9f246c32:cae57b401b45"
-  },
-  "com.github.subhadeepjasu.ensembles": {
-   "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "56517f1e3f0f50d37377ecbbb02084fa7b077cb9:a002f599289f"
-  },
-  "hr.from.josipantolis.starfish": {
-   "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "c67d3efd7867cd3889df337a015d8e49ab6b4b44:74d8ec0f95a2"
-  }
- },
+ "failed": {},
  "runtime": "67007a0bf40fe7416db2ed8a84d0ea5c49bd95d0523ea1ea580321e9caad7bc7",
  "runtime_content": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322"
 }
