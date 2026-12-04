@@ -1,0 +1,1 @@
+skip: needs webkit2gtk-4.0 (GTK3 WebKit on libsoup 2), which Fedora 45 does not ship (only webkit2gtk-4.1). Approved by the maintainer.
