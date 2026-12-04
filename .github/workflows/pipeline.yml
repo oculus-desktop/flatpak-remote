@@ -302,5 +302,8 @@ jobs:
 
   index:
     needs: finish
+    # Not the default success(): a failed app build upstream of `finish` would skip the index, which then never lists
+    # the apps that did build.
+    if: always() && needs.finish.result == 'success'
     uses: ./.github/workflows/pages.yml
     secrets: inherit
