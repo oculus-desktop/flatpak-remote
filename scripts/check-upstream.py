@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Work out which apps need rebuilding.
+
+Writes a JSON object to stdout:
+  {"runtime": bool, "apps": [{id, repo, manifest, tag, sha, default}, ...]}
+An app is rebuilt when its upstream tag/commit changed since state/versions.json, or when the runtime
+is rebuilt (apps are built against it). The runtime is rebuilt when its inputs change: config.env,
+runtime/*, or the Pantheon repo image digest passed in PANTHEON_DIGEST.
+"""
+import hashlib
+import json
+import os
+import pathlib
+import subprocess
+import sys
+
+import yaml
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def gh(path):
+    out = subprocess.run(["gh", "api", path], check=True, capture_output=True, text=True).stdout
+    return json.loads(out)
+
+
+def resolve(app):
+    """Return (tag, sha) of the upstream source to build."""
+    repo = app["repo"]
+    if app["ref"] == "release":
+        tag = gh(f"repos/{repo}/releases/latest")["tag_name"]
+        sha = gh(f"repos/{repo}/commits/{tag}")["sha"]
+        return tag, sha
+    sha = gh(f"repos/{repo}/commits/{app['ref']}")["sha"]
+    return app["ref"], sha
+
+
+def runtime_fingerprint():
+    h = hashlib.sha256()
+    h.update((ROOT / "config.env").read_bytes())
+    for p in sorted((ROOT / "runtime").glob("*")):
+        h.update(p.read_bytes())
+    h.update(os.environ.get("PANTHEON_DIGEST", "").encode())
+    return h.hexdigest()
+
+
+def decide(apps, state, resolver, fingerprint, force=False):
+    runtime_changed = force or state.get("runtime") != fingerprint
+    todo = []
+    for app in apps:
+        tag, sha = resolver(app)
+        if runtime_changed or force or state.get("apps", {}).get(app["id"]) != sha:
+            todo.append({**app, "tag": tag, "sha": sha})
+    return {"runtime": runtime_changed, "fingerprint": fingerprint, "apps": todo}
+
+
+def main():
+    apps = yaml.safe_load((ROOT / "apps" / "apps.yml").read_text())["apps"]
+    state_file = ROOT / "state" / "versions.json"
+    state = json.loads(state_file.read_text()) if state_file.exists() else {}
+    force = os.environ.get("FORCE_REBUILD") == "true"
+    json.dump(decide(apps, state, resolve, runtime_fingerprint(), force), sys.stdout)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

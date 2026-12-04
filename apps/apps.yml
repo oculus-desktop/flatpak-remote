@@ -1,0 +1,24 @@
+# Curated allowlist for the Oculus Flatpak remote. Nothing is built that isn't listed here.
+#
+#   id:        Flatpak app ID
+#   repo:      GitHub repo holding the manifest (owner/name); upstream releases are tracked from it
+#   manifest:  manifest path inside the repo
+#   ref:       "release" builds the latest GitHub release tag, or give a branch name to track it
+#   default:   true = preinstalled on a fresh Oculus image (os-image preinstall.list)
+#   notes:     why it is here / what is patched
+#
+# No paid or pay-what-you-want apps (Oculus has no way to pay for them). Apps that Oculus ships as
+# RPMs (Files, Terminal, ...) are not listed.
+apps:
+  - {id: io.elementary.calculator, repo: elementary/calculator, manifest: io.elementary.calculator.yml, ref: release, default: true}
+  - {id: io.elementary.calendar,   repo: elementary/calendar,   manifest: io.elementary.calendar.yml,   ref: release, default: true}
+  - {id: io.elementary.camera,     repo: elementary/camera,     manifest: io.elementary.camera.yml,     ref: release, default: true}
+  - {id: io.elementary.mail,       repo: elementary/mail,       manifest: io.elementary.mail.json,      ref: release, default: true}
+  - {id: io.elementary.music,      repo: elementary/music,      manifest: io.elementary.music.yml,      ref: release, default: true}
+  - {id: io.elementary.photos,     repo: elementary/photos,     manifest: io.elementary.photos.json,    ref: release, default: true}
+  - {id: io.elementary.screenshot, repo: elementary/screenshot, manifest: io.elementary.screenshot.yml, ref: release, default: true}
+  - {id: io.elementary.tasks,      repo: elementary/tasks,      manifest: io.elementary.tasks.json,     ref: release, default: true}
+  - {id: io.elementary.videos,     repo: elementary/videos,     manifest: io.elementary.videos.yml,     ref: release, default: true}
+  # The browser: elementary's patched Epiphany. Needs the patches in that repo to apply cleanly.
+  - {id: org.gnome.Epiphany,       repo: elementary/browser,    manifest: org.gnome.epiphany.json,      ref: master,  default: true,
+     notes: "elementary's Epiphany with patches; branch stable"}

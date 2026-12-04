@@ -1,0 +1,96 @@
+[Runtime]
+name=com.oculusdesktop.Platform
+runtime=com.oculusdesktop.Platform/x86_64/@VERSION@
+sdk=com.oculusdesktop.Sdk/x86_64/@VERSION@
+
+[Environment]
+LUA_PATH=/app/share/lua/5.4/?.lua;/app/share/lua/5.4/?/init.lua;/app/lib64/lua/5.4/?.lua;/app/lib64/lua/5.4/?/init.lua;;
+LIBVA_DRIVERS_PATH=/usr/lib64/codecs/lib/dri:/usr/lib64/dri-intel-vaapi:/usr/lib64/dri-nvidia-vaapi:/usr/lib64/GL/lib/dri
+PATH=/app/bin:/app/sbin:/usr/lib64/codecs/bin:/usr/bin
+ALSA_CONFIG_PATH=/usr/share/alsa/alsa.conf
+TCLLIBPATH=/app/lib64/tcl9.0
+GI_TYPELIB_PATH=/app/lib64/girepository-1.0
+PYTHONUSERBASE=/var/data/python
+ALSA_CONFIG_DIR=/usr/share/alsa
+GST_PRESET_PATH=/usr/lib64/codecs/share/gstreamer-1.0/presets
+LUA_CPATH=/app/lib64/lua/5.4/?.so;;
+LIBHEIF_PLUGIN_PATH=/usr/lib64/codecs/lib/libheif:/usr/lib64/libheif
+GST_PLUGIN_SYSTEM_PATH=/app/lib64/gstreamer-1.0:/usr/lib64/codecs/lib/gstreamer-1.0:/usr/lib64/gstreamer-1.0
+PINENTRY_BINARY=/usr/bin/pinentry-gnome3
+XDG_DATA_DIRS=/app/share:/usr/share:/usr/share/runtime/share:/run/host/user-share:/run/host/share
+
+[Extension org.fedoraproject.Platform.CL]
+directory=lib64/OpenCL
+add-ld-path=lib
+merge-dirs=lib/clc;vendors
+download-if=active-gl-driver
+subdirectories=true
+no-autodownload=true
+autodelete=false
+
+[Extension org.fedoraproject.Platform.GL]
+directory=lib64/GL
+versions=f45;1.4
+add-ld-path=lib
+merge-dirs=egl/egl_external_platform.d;glvnd/egl_vendor.d;lib/dri;lib/gbm;vdpau;vulkan/explicit_layer.d;vulkan/icd.d;vulkan/implicit_layer.d
+download-if=active-gl-driver
+autoprune-unless=active-gl-driver
+enable-if=active-gl-driver
+subdirectories=true
+no-autodownload=true
+autodelete=false
+
+[Extension org.freedesktop.Platform.GL]
+directory=lib64/GL
+version=1.4
+add-ld-path=lib
+merge-dirs=egl/egl_external_platform.d;glvnd/egl_vendor.d;lib/gbm;vulkan/icd.d;vulkan/implicit_layer.d
+enable-if=active-gl-driver
+subdirectories=true
+no-autodownload=true
+autodelete=false
+
+[Extension org.fedoraproject.Platform.VAAPI.Intel]
+directory=lib64/dri-intel-vaapi
+add-ld-path=lib
+download-if=have-intel-gpu
+autoprune-unless=have-intel-gpu
+no-autodownload=true
+autodelete=false
+
+[Extension org.fedoraproject.Platform.VAAPI.nvidia]
+directory=lib64/dri-nvidia-vaapi
+download-if=have-kernel-module-nvidia
+autoprune-unless=have-kernel-module-nvidia
+no-autodownload=true
+autodelete=false
+
+[Extension org.fedoraproject.Platform.VulkanLayer]
+directory=lib64/vulkan
+add-ld-path=lib
+merge-dirs=share/vulkan/implicit_layer.d;share/vulkan/explicit_layer.d;
+subdirectories=true
+no-autodownload=true
+
+[Extension org.fedoraproject.Platform.Locale]
+directory=share/runtime/locale
+autodelete=true
+
+[Extension org.fedoraproject.Platform.Codecs]
+directory=lib64/codecs
+add-ld-path=lib
+merge-dirs=bin;lib/dri;lib/gstreamer-1.0;lib/libheif;share/gstreamer-1.0/presets
+subdirectories=true
+no-autodownload=true
+
+[Extension org.fedoraproject.Platform.tessdata]
+directory=share/tesseract/tessdata
+no-autodownload=true
+
+[Extension org.fedoraproject.Gtk3theme]
+directory=share/runtime/share/themes
+version=3.22
+download-if=active-gtk-theme
+subdirectory-suffix=gtk-3.0
+subdirectories=true
+no-autodownload=true

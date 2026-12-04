@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Generate the Flatpak OCI remote index (index/static) from the images in the registry.
+
+usage: gen-index.py <out-dir>
+Reads every image name from apps/apps.yml, the runtime, and runtime/mirrored-extensions.txt, inspects
+each with skopeo, and writes <out-dir>/index/static in the format the Flatpak client expects
+(the same shape Fedora's registry serves). Also writes oculus.flatpakrepo.
+"""
+import json
+import pathlib
+import subprocess
+import sys
+
+import yaml
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def load_config():
+    cfg = {}
+    for line in (ROOT / "config.env").read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            cfg[key] = value
+    return cfg
+
+
+def skopeo_inspect(ref, raw=False):
+    cmd = ["skopeo", "inspect"] + (["--raw"] if raw else []) + [f"docker://{ref}"]
+    return json.loads(subprocess.run(cmd, check=True, capture_output=True, text=True).stdout)
+
+
+def image_names(cfg):
+    names = ["com.oculusdesktop.Platform", "com.oculusdesktop.Sdk"]
+    for app in yaml.safe_load((ROOT / "apps" / "apps.yml").read_text())["apps"]:
+        names.append(app["id"])
+    for line in (ROOT / "runtime" / "mirrored-extensions.txt").read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            names.append(f"fedora-f{cfg['FEDORA_RELEASE']}-{line}")
+    return [n.lower() for n in names]
+
+
+def build_index(cfg, names, inspect=skopeo_inspect):
+    registry = f"https://{cfg['REGISTRY_HOST']}/"
+    arch_map = {"x86_64": "amd64", "aarch64": "arm64"}
+    results = []
+    for name in names:
+        repo = f"{cfg['REGISTRY_NS']}/{name}"
+        ref = f"{cfg['REGISTRY_HOST']}/{repo}:latest"
+        try:
+            info = inspect(ref)
+            manifest = inspect(ref, raw=True)
+        except subprocess.CalledProcessError:
+            # Not published yet (for example the SDK): leave it out of the index
+            print(f"skipping {name}: not in the registry", file=sys.stderr)
+            continue
+        labels = info.get("Labels") or {}
+        if "org.flatpak.ref" not in labels:
+            print(f"skipping {name}: not a Flatpak image", file=sys.stderr)
+            continue
+        results.append({
+            "Name": repo,
+            "Images": [{
+                "Architecture": info.get("Architecture", arch_map.get(cfg["ARCH"], "amd64")),
+                "Digest": info["Digest"],
+                "Labels": labels,
+                "MediaType": manifest.get("mediaType", "application/vnd.oci.image.manifest.v1+json"),
+                "OS": info.get("Os", "linux"),
+                "Tags": ["latest"],
+            }],
+            "Lists": [],
+        })
+    return {"Registry": registry, "Results": results}
+
+
+REPO_FILE = """[Flatpak Repo]
+Title=Oculus Apps
+Url=oci+{pages}
+Homepage=https://github.com/oculus-desktop
+Comment=Apps curated for Oculus Desktop
+Description=Apps curated and built for Oculus Desktop
+"""
+
+
+def main(argv):
+    if len(argv) != 2:
+        print(__doc__, file=sys.stderr)
+        return 2
+    out = pathlib.Path(argv[1])
+    cfg = load_config()
+    index = build_index(cfg, image_names(cfg))
+    (out / "index").mkdir(parents=True, exist_ok=True)
+    (out / "index" / "static").write_text(json.dumps(index, indent=1))
+    (out / "oculus.flatpakrepo").write_text(REPO_FILE.format(pages=cfg["PAGES_URL"]))
+    print(f"indexed {len(index['Results'])} images")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

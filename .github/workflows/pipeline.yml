@@ -1,0 +1,149 @@
+name: Oculus Flatpak remote
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild the runtime and every app
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: [apps/**, runtime/**, scripts/**, config.env]
+
+permissions:
+  contents: write
+  packages: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: flatpak-remote
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    runs-on: ubuntu-24.04
+    outputs:
+      runtime: ${{ steps.plan.outputs.runtime }}
+      apps: ${{ steps.plan.outputs.apps }}
+      any: ${{ steps.plan.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyyaml
+      - name: Pantheon repo digest
+        id: digest
+        run: |
+          . ./config.env
+          echo "digest=$(skopeo inspect --format '{{.Digest}}' docker://$PANTHEON_REPO_IMAGE)" >> "$GITHUB_OUTPUT"
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PANTHEON_DIGEST: ${{ steps.digest.outputs.digest }}
+          FORCE_REBUILD: ${{ inputs.force }}
+        run: |
+          python3 scripts/check-upstream.py > plan.json
+          cat plan.json
+          echo "runtime=$(jq -c .runtime plan.json)" >> "$GITHUB_OUTPUT"
+          echo "apps=$(jq -c .apps plan.json)" >> "$GITHUB_OUTPUT"
+          echo "any=$(jq '.runtime or (.apps|length>0)' plan.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: {name: plan, path: plan.json}
+
+  runtime:
+    needs: detect
+    if: needs.detect.outputs.runtime == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the runtime in a Fedora container
+        run: |
+          . ./config.env
+          mkdir -p out repo
+          podman create --name repo "$PANTHEON_REPO_IMAGE" /bin/true
+          podman cp repo:/repo ./repo
+          podman run --rm --privileged -v "$PWD:/work:Z" -v "$PWD/repo/repo:/repo:ro,Z" \
+            -e OCULUS_BUILD=1 "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c \
+            'dnf -y install flatpak dnf-plugins-core && /work/runtime/build-runtime.sh /work/out/platform.oci'
+      - name: Publish runtime and mirrored Fedora extensions
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y skopeo
+          scripts/publish-oci.sh out/platform.oci com.oculusdesktop.Platform
+          scripts/mirror-fedora.sh
+
+  index-runtime:
+    needs: [detect, runtime]
+    if: needs.detect.outputs.runtime == 'true'
+    uses: ./.github/workflows/pages.yml
+    secrets: inherit
+
+  apps:
+    needs: [detect, index-runtime]
+    if: always() && needs.detect.outputs.any == 'true' && (needs.index-runtime.result == 'success' || needs.index-runtime.result == 'skipped')
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.detect.outputs.apps) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and publish ${{ matrix.app.id }}
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          . ./config.env
+          sudo apt-get update -qq && sudo apt-get install -y skopeo
+          mkdir -p out
+          podman run --rm --privileged -v "$PWD:/work:Z" "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c '
+            dnf -y install flatpak flatpak-builder git python3-pyyaml &&
+            flatpak remote-add --if-not-exists --system oculus "oci+${PAGES_URL}" &&
+            /work/scripts/build-app.sh "${{ matrix.app.id }}" "${{ matrix.app.repo }}" "${{ matrix.app.manifest }}" "${{ matrix.app.sha }}" /work/out/app.oci'
+          scripts/publish-oci.sh out/app.oci "${{ matrix.app.id }}"
+      - name: Record built version
+        run: |
+          echo '{"${{ matrix.app.id }}": "${{ matrix.app.sha }}"}' > "built-${{ matrix.app.id }}.json"
+      - uses: actions/upload-artifact@v4
+        with: {name: "built-${{ matrix.app.id }}", path: "built-*.json"}
+
+  finish:
+    needs: [detect, runtime, apps]
+    if: always() && needs.detect.outputs.any == 'true' && needs.apps.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: "built-*", merge-multiple: true, path: built}
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with: {name: plan, path: .}
+      - name: Update state
+        run: |
+          python3 - <<'PY'
+          import json, glob, pathlib
+          state_file = pathlib.Path("state/versions.json")
+          state = json.loads(state_file.read_text()) if state_file.exists() else {"apps": {}}
+          plan = json.load(open("plan.json"))
+          if "${{ needs.runtime.result }}" == "success":
+              state["runtime"] = plan["fingerprint"]
+          for f in glob.glob("built/built-*.json"):
+              state.setdefault("apps", {}).update(json.load(open(f)))
+          state_file.write_text(json.dumps(state, indent=1, sort_keys=True) + "\n")
+          PY
+          git config user.name "oculus-flatpak-bot"
+          git config user.email "noreply@oculus-desktop.invalid"
+          git add state/versions.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Record published Flatpak versions"
+            git push
+          fi
+
+  index:
+    needs: finish
+    uses: ./.github/workflows/pages.yml
+    secrets: inherit

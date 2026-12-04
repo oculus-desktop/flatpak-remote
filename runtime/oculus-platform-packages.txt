@@ -1,0 +1,5 @@
+# Packages added on top of Fedora's Platform runtime (base-platform-packages.txt).
+# They come from the Oculus Pantheon repo (ghcr.io/oculus-desktop/pantheon-repo).
+oculus-granite
+oculus-icons
+oculus-stylesheet

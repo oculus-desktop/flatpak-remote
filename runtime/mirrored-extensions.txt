@@ -1,0 +1,8 @@
+# Repositories under registry.fedoraproject.org/f<release>/ that the runtime's extensions need.
+mesa
+mesa-libopencl
+flatpak-runtime-locale
+openh264
+intel-media-driver-free
+libva-nvidia-driver
+tesseract-tessdata
