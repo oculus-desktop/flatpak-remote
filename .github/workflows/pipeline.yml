@@ -115,6 +115,11 @@ jobs:
         app: ${{ fromJSON(needs.detect.outputs.apps) }}
     steps:
       - uses: actions/checkout@v4
+      - name: Create a machine-id (dbus-daemon, started by the builder action, needs one)
+        run: |
+          mkdir -p /var/lib/dbus
+          [ -s /etc/machine-id ] || tr -d - < /proc/sys/kernel/random/uuid > /etc/machine-id
+          ln -sf /etc/machine-id /var/lib/dbus/machine-id
       - name: Prepare ${{ matrix.app.id }}
         run: |
           scripts/prepare-app.sh "${{ matrix.app.id }}" "${{ matrix.app.repo }}" "${{ matrix.app.manifest }}" "${{ matrix.app.sha }}" "$PWD/src"
