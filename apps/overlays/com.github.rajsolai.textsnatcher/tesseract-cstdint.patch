@@ -1,0 +1,10 @@
+--- a/src/ccutil/helpers.h
++++ b/src/ccutil/helpers.h
+@@ -22,6 +22,7 @@
+ #define TESSERACT_CCUTIL_HELPERS_H_
+ 
+ #include <cassert>
++#include <cstdint>
+ #include <cstdio>
+ #include <cstring>
+ #include <functional>

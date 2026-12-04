@@ -1,0 +1,6 @@
+# Same as textshine: discount's configure.sh probes with old C (implicit int, implicit declarations), which GCC 14+ treats as errors
+modules:
+  libmarkdown2:
+    set:
+      build-options:
+        cflags: "-std=gnu17 -Wno-error=implicit-int -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types"

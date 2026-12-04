@@ -50,3 +50,11 @@ gupnp
 gupnp-devel
 gssdp
 gssdp-devel
+clutter-gtk
+clutter-gtk-devel
+libical-glib
+libical-glib-devel
+evolution-data-server
+evolution-data-server-devel
+libmarkdown
+libmarkdown-devel

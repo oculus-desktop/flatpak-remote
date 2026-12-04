@@ -116,6 +116,15 @@ def runtime_plan(state, fingerprint, force=False):
     return {"runtime": force or state.get("runtime") != fingerprint, "fingerprint": fingerprint}
 
 
+def with_source_ref(app):
+    """An overlay's `source-ref: <branch>` builds the app from that branch's head instead of its pinned commit."""
+    path = ROOT / "apps" / "overlays" / f"{app['id']}.yml"
+    ref = (yaml.safe_load(path.read_text()) or {}).get("source-ref") if path.exists() else None
+    if not ref:
+        return app
+    return {k: v for k, v in app.items() if k != "pinned"} | {"ref": ref}
+
+
 def load_apps():
     apps = yaml.safe_load((ROOT / "apps" / "apps.yml").read_text())["apps"]
     cfg = yaml.safe_load((ROOT / "apps" / "excluded.yml").read_text())
@@ -126,7 +135,7 @@ def load_apps():
         apps += [a for a in reviewed_apps(excluded) if a["id"] not in have]
     if len(apps) > 250:  # GitHub's matrix limit is 256
         print(f"warning: {len(apps)} apps, building the first 250", file=sys.stderr)
-    return apps[:250]
+    return [with_source_ref(a) for a in apps[:250]]
 
 
 def main(argv):

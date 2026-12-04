@@ -239,6 +239,19 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class SourceRefTest(unittest.TestCase):
+    def test_overlay_source_ref_replaces_the_pinned_commit_with_a_branch(self):
+        import importlib.util, pathlib
+        spec = importlib.util.spec_from_file_location("cu", pathlib.Path(__file__).resolve().parent.parent / "scripts" / "check-upstream.py")
+        cu = importlib.util.module_from_spec(spec); spec.loader.exec_module(cu)
+        pinned = {"id": "com.github.gijsgoudzwaard.image-optimizer", "repo": "x/y", "manifest": "auto", "ref": "8212165", "pinned": "1.0"}
+        out = cu.with_source_ref(pinned)
+        self.assertEqual(out["ref"], "master")
+        self.assertNotIn("pinned", out)
+        other = {"id": "com.example.none", "repo": "x/y", "manifest": "auto", "ref": "abc", "pinned": "1.0"}
+        self.assertEqual(cu.with_source_ref(other), other)
+
+
 class OverlayTest(unittest.TestCase):
     def setUp(self):
         import importlib.util, tempfile
@@ -291,15 +304,35 @@ add-modules: [{name: extra}]
         m["modules"] = [{"name": "libical", "sources": [{"type": "git", "url": "https://x/libical", "tag": tag}]}] + m["modules"]
         return m
 
+    def test_any_version_option_replaces_an_unversioned_source(self):
+        mapping = {"a": [{"packages": ["foo"], "any-version": True}], "b": [{"packages": ["foo"]}]}
+        def mod(name):
+            return {"name": name, "sources": [{"type": "git", "url": "https://x/foo.git", "commit": "abc"}]}
+        found = self.rt.fedora_replacements([mod("a"), mod("b")], mapping, self.versions(foo="0.30"))
+        self.assertIn("a", found)
+        self.assertNotIn("b", found)
+
+    def test_same_minor_option_accepts_an_older_patch_level(self):
+        import tempfile, pathlib
+        mapping = {"eds": [{"packages": ["evolution-data-server"], "same-minor": True}],
+                   "strict": [{"packages": ["evolution-data-server"]}]}
+        def mod(name, tag):
+            return {"name": name, "sources": [{"type": "archive", "url": f"https://x/{name}-{tag}.tar.xz"}]}
+        v = self.versions(evolution_data_server="3.62.1")
+        found = self.rt.fedora_replacements([mod("eds", "3.62.2"), mod("strict", "3.62.2")], mapping, v)
+        self.assertIn("eds", found)
+        self.assertNotIn("strict", found)
+        self.assertNotIn("eds", self.rt.fedora_replacements([mod("eds", "3.64.0")], mapping, v))
+
     def test_bundled_library_replaced_by_same_or_newer_fedora_one(self):
-        v = self.versions(libical="3.0.20", libical_devel="3.0.20")
+        v = self.versions(libical="3.0.20", libical_devel="3.0.20", libical_glib="3.0.20", libical_glib_devel="3.0.20")
         out, _ = self.rt.build(self.lib_manifest("v3.0.16"), "27.0", overlays_dir=self.dir, versions=v)
         self.assertNotIn("libical", [m["name"] for m in out["modules"]])
         out, _ = self.rt.build(self.lib_manifest("v3.0.20"), "27.0", overlays_dir=self.dir, versions=v)  # same version
         self.assertNotIn("libical", [m["name"] for m in out["modules"]])
 
     def test_bundled_library_kept_when_fedora_is_older_other_major_or_absent(self):
-        v = self.versions(libical="3.0.20", libical_devel="3.0.20")
+        v = self.versions(libical="3.0.20", libical_devel="3.0.20", libical_glib="3.0.20", libical_glib_devel="3.0.20")
         for tag, ver in (("v3.1.0", v), ("v2.0.0", v), ("v4.0.0", v), ("v3.0.16", self.versions(libical="3.0.20"))):
             out, _ = self.rt.build(self.lib_manifest(tag), "27.0", overlays_dir=self.dir, versions=ver)
             self.assertIn("libical", [m["name"] for m in out["modules"]], tag)
@@ -307,7 +340,7 @@ add-modules: [{name: extra}]
     def test_unpinned_module_is_kept(self):
         m = self.lib_manifest("v3.0.16")
         m["modules"][0]["sources"] = [{"type": "git", "url": "https://x/libical", "branch": "master"}]
-        v = self.versions(libical="3.0.20", libical_devel="3.0.20")
+        v = self.versions(libical="3.0.20", libical_devel="3.0.20", libical_glib="3.0.20", libical_glib_devel="3.0.20")
         out, _ = self.rt.build(m, "27.0", overlays_dir=self.dir, versions=v)
         self.assertIn("libical", [mod["name"] for mod in out["modules"]])
 

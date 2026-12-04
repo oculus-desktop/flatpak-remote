@@ -1,0 +1,1 @@
+skip: the app ID is invalid for Flatpak (a hyphen in a non-last segment, "brain-child"), so the manifest cannot be built or installed. Approved by the maintainer.

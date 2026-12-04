@@ -1,6 +1,9 @@
-# missing <cstdint> includes with GCC 15+
+# Godot's bundled glslang lacks <cstdint> includes, an error since GCC 15. SCons ignores the environment's CXXFLAGS, so
+# the include goes on its command line (like the manifest's own CCFLAGS=-I/app/include). The joined "-includecstdint"
+# form is used because $SCONS_FLAGS_EXTRA is word-split without quote processing.
 modules:
   godot-tools:
     set:
       build-options:
-        cxxflags: "-include cstdint"
+        env:
+          SCONS_FLAGS_EXTRA: "CXXFLAGS=-includecstdint"

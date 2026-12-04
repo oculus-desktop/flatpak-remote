@@ -21,3 +21,7 @@ libinstpatch
 glibmm2.68
 gupnp
 gssdp
+clutter-gtk
+libical-glib
+evolution-data-server
+libmarkdown

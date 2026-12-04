@@ -73,16 +73,25 @@ def fedora_replacements(modules, mapping, versions, app_id=None):
     for m in walk_modules(modules):
         options = mapping.get(m.get("name"))
         pinned = pinned_version(m)
-        if not options or not pinned:
+        if not options:
             continue
         for option in options:
             pkgs = option["packages"]
             if not all(p in versions for p in pkgs):
                 continue
             have = versions[pkgs[0]]
+            # `any-version`: a source with no parseable version (a bare git commit) is replaced anyway, for libraries
+            # whose upstream is dead and whose last release is what Fedora ships
+            if not pinned:
+                if option.get("any-version") and have:
+                    found[m["name"]] = f"{pkgs[0]} {'.'.join(map(str, have))} (unversioned source, any-version)"
+                    break
+                continue
             # `major-bump-apps` lists apps allowed to take a newer major version (e.g. a CLI-only use)
             bump = app_id in option.get("major-bump-apps", [])
-            if have and (have[0] == pinned[0] or bump) and have >= pinned:
+            # `same-minor` accepts Fedora's package when major.minor match, even if its patch level is older
+            loose = bool(option.get("same-minor")) and have[:2] == pinned[:2]
+            if have and (((have[0] == pinned[0] or bump) and have >= pinned) or loose):
                 found[m["name"]] = f"{pkgs[0]} {'.'.join(map(str, have))} >= pinned {'.'.join(map(str, pinned))}"
                 break
     return found

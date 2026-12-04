@@ -1,6 +1,7 @@
-# old gtksourceview vs GCC 14 pointer-type errors
+# postgresql 13.3 defines its own `bool` typedef, which is a keyword in C23 (GCC 15's default); build it as gnu17.
+# gtksourceview built fine against the current toolchain, so it gets no overrides.
 modules:
-  gtksourceview:
+  postgresql-13.3:
     set:
       build-options:
-        cflags: "-std=gnu17 -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration -Wno-error=int-conversion"
+        cflags: "-std=gnu17"

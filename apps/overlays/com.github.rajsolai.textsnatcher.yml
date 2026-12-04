@@ -1,6 +1,5 @@
-# missing <cstdint> includes with GCC 15+
+# The bundled tesseract 4.1.1 uses uint64_t/INT32_MAX without including <cstdint>, an error since GCC 13+. The module's
+# cxxflags did not reach its compile line, so the include is added to the source (a one-line patch).
 modules:
   tesseract:
-    set:
-      build-options:
-        cxxflags: "-include cstdint"
+    patches: [tesseract-cstdint.patch]

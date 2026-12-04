@@ -1,0 +1,7 @@
+# The bundled transmission 3.00 calls OSSL_PROVIDER_* without including <openssl/provider.h>; GCC 15 rejects the
+# implicit declarations. Only this module gets the extra include.
+modules:
+  transmission:
+    set:
+      build-options:
+        cflags: "-include openssl/provider.h"
