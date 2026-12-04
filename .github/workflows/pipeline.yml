@@ -56,25 +56,36 @@ jobs:
     needs: detect
     if: needs.detect.outputs.runtime == 'true'
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: true
+      matrix:
+        kind: [platform, sdk]
     steps:
       - uses: actions/checkout@v4
-      - name: Build the runtime in a Fedora container
+      - name: Build the ${{ matrix.kind }} runtime in a Fedora container
         run: |
           . ./config.env
           mkdir -p out repo
           podman create --name repo "$PANTHEON_REPO_IMAGE" /bin/true
           podman cp repo:/repo ./repo
           podman run --rm --privileged -v "$PWD:/work:Z" -v "$PWD/repo/repo:/repo:ro,Z" \
-            -e OCULUS_BUILD=1 "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c \
-            'dnf -y install flatpak dnf-plugins-core && /work/runtime/build-runtime.sh /work/out/platform.oci'
-      - name: Publish runtime and mirrored Fedora extensions
+            "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c \
+            'dnf -y install flatpak dnf-plugins-core && /work/runtime/build-runtime.sh "${{ matrix.kind }}" /work/out/runtime.oci'
+      - name: Publish the ${{ matrix.kind }} runtime
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y skopeo
-          scripts/publish-oci.sh out/platform.oci com.oculusdesktop.Platform
-          scripts/mirror-fedora.sh
+          name=com.oculusdesktop.Platform
+          [ "${{ matrix.kind }}" = sdk ] && name=com.oculusdesktop.Sdk
+          scripts/publish-oci.sh out/runtime.oci "$name"
+      - name: Mirror Fedora runtime extensions
+        if: matrix.kind == 'platform'
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/mirror-fedora.sh
 
   index-runtime:
     needs: [detect, runtime]
