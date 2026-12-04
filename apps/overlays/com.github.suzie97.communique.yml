@@ -1,0 +1,3 @@
+# The bundled gnome-online-accounts 3.40.0 is fetched from download-fallback.gnome.org, a host that no longer resolves.
+# The SDK already has gnome-online-accounts 3.58 (same major version), so the Fedora package replaces the module
+# (apps/fedora-modules.yml). This file only records why; it changes this app's rebuild key so the failed build is retried.
