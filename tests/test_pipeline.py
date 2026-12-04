@@ -14,6 +14,17 @@ def load(name, filename):
     return module
 
 
+build_layered = None
+
+
+def load_runtime(name, filename):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "runtime" / filename)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+build_layered = load_runtime("build_layered", "build-layered.py")
 gen_index = load("gen_index", "gen-index.py")
 check = load("check_upstream", "check-upstream.py")
 retarget = load("retarget", "retarget-manifest.py")
@@ -74,9 +85,79 @@ class UpstreamTest(unittest.TestCase):
 
 
 class FingerprintTest(unittest.TestCase):
+    def test_fedora_base_digest_changes_fingerprint(self):
+        import os
+        os.environ["FEDORA_BASE_DIGESTS"] = "sha256:a sha256:b"
+        first = check.runtime_fingerprint()
+        os.environ["FEDORA_BASE_DIGESTS"] = "sha256:a sha256:c"
+        try:
+            self.assertNotEqual(first, check.runtime_fingerprint())
+        finally:
+            del os.environ["FEDORA_BASE_DIGESTS"]
+
     def test_fingerprint_covers_nested_runtime_files(self):
         # runtime/ contains directories (overlay/), which must not break hashing
         self.assertEqual(len(check.runtime_fingerprint()), 64)
+
+
+BASE_METADATA = """[Runtime]
+name=org.fedoraproject.Platform
+runtime=org.fedoraproject.Platform/x86_64/f45
+sdk=org.fedoraproject.Sdk/x86_64/f45
+
+[Extension org.fedoraproject.Platform.GL]
+versions=f45;1.4
+"""
+
+
+class LayeredImageTest(unittest.TestCase):
+    def make_base(self, root):
+        import gzip, hashlib, io, tarfile
+        root = pathlib.Path(root)
+        raw = io.BytesIO()
+        with tarfile.open(fileobj=raw, mode="w") as tar:
+            for name, data in (("metadata", BASE_METADATA.encode()), ("files/bin/bash", b"bash")):
+                info = tarfile.TarInfo(name)
+                info.size = len(data)
+                tar.addfile(info, io.BytesIO(data))
+        layer = gzip.compress(raw.getvalue())
+        diff_id = "sha256:" + hashlib.sha256(raw.getvalue()).hexdigest()
+        layer_digest, layer_size = build_layered.add_blob(root, layer)
+        config = {"config": {"Labels": {"org.flatpak.ref": "runtime/org.fedoraproject.Platform/x86_64/f45",
+                                        "org.flatpak.commit": "abc", "org.flatpak.installed-size": "1"}},
+                  "rootfs": {"type": "layers", "diff_ids": [diff_id]}}
+        cdigest, csize = build_layered.add_blob(root, json.dumps(config).encode())
+        manifest = {"schemaVersion": 2, "config": {"mediaType": build_layered.MT_CONFIG, "digest": cdigest, "size": csize},
+                    "layers": [{"mediaType": build_layered.MT_LAYER, "digest": layer_digest, "size": layer_size}]}
+        mdigest, msize = build_layered.add_blob(root, json.dumps(manifest).encode())
+        (root / "index.json").write_text(json.dumps({"manifests": [{"digest": mdigest, "size": msize}]}))
+        return layer_digest
+
+    def test_base_layer_is_kept_and_oculus_layer_added(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = pathlib.Path(tmp)
+            base_layer = self.make_base(tmp / "base")
+            (tmp / "delta" / "files" / "lib64").mkdir(parents=True)
+            (tmp / "delta" / "files" / "lib64" / "libgranite-7.so.7").write_bytes(b"granite")
+            digest = build_layered.build(tmp / "base", tmp / "delta", "com.oculusdesktop.Platform", "27.0", tmp / "out")
+
+            manifest = json.loads(build_layered.blob_path(tmp / "out", digest).read_text())
+            self.assertEqual(len(manifest["layers"]), 2)
+            self.assertEqual(manifest["layers"][0]["digest"], base_layer)  # Fedora's layer, untouched
+            config = json.loads(build_layered.blob_path(tmp / "out", manifest["config"]["digest"]).read_text())
+            self.assertEqual(len(config["rootfs"]["diff_ids"]), 2)
+            labels = config["config"]["Labels"]
+            self.assertEqual(labels["org.flatpak.ref"], "runtime/com.oculusdesktop.Platform/x86_64/27.0")
+            self.assertNotIn("org.flatpak.commit", labels)
+            self.assertIn("name=com.oculusdesktop.Platform", labels["org.flatpak.metadata"])
+
+    def test_metadata_keeps_fedora_extensions_and_retargets_runtime_lines(self):
+        text = build_layered.retarget_metadata(BASE_METADATA, "com.oculusdesktop.Sdk", "27.0")
+        self.assertIn("name=com.oculusdesktop.Sdk", text)
+        self.assertIn("runtime=com.oculusdesktop.Platform/x86_64/27.0", text)
+        self.assertIn("sdk=com.oculusdesktop.Sdk/x86_64/27.0", text)
+        self.assertIn("[Extension org.fedoraproject.Platform.GL]\nversions=f45;1.4", text)
 
 
 class RetargetTest(unittest.TestCase):

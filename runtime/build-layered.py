@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Assemble a layered Flatpak OCI image: Fedora's runtime layer(s) unchanged, plus one Oculus layer.
+
+usage: build-layered.py <base-oci-dir> <delta-tree> <name> <version> <out-oci-dir>
+
+  base-oci-dir  OCI layout of Fedora's runtime image (skopeo copy docker://... oci:<dir>)
+  delta-tree    directory holding only the files that are new or changed relative to the base, laid out
+                like the base layer (files/...). Whiteouts are not supported (runtime layers only add or replace).
+  name          runtime ID, com.oculusdesktop.Platform or com.oculusdesktop.Sdk
+  version       runtime branch (the OS version, 27.0)
+
+The runtime's `metadata` is the base's with only the [Runtime] name/runtime/sdk lines rewritten, so extension
+points and environment follow Fedora automatically.
+
+The base layers are referenced by digest and never rewritten, so the image shares them with Fedora's.
+"""
+import gzip
+import hashlib
+import io
+import json
+import pathlib
+import shutil
+import sys
+import tarfile
+
+MT_MANIFEST = "application/vnd.oci.image.manifest.v1+json"
+MT_CONFIG = "application/vnd.oci.image.config.v1+json"
+MT_LAYER = "application/vnd.oci.image.layer.v1.tar+gzip"
+
+
+def blob_path(root, digest):
+    return pathlib.Path(root) / "blobs" / digest.replace(":", "/")
+
+
+def add_blob(root, data):
+    digest = "sha256:" + hashlib.sha256(data).hexdigest()
+    path = blob_path(root, digest)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    return digest, len(data)
+
+
+def read_json(path):
+    with open(path) as f:
+        return json.load(f)
+
+
+def retarget_metadata(text, name, version, arch="x86_64"):
+    """Rewrite the [Runtime] section's name, runtime and sdk lines for the Oculus runtime."""
+    out = []
+    section = None
+    for line in text.splitlines():
+        if line.startswith("["):
+            section = line
+        elif section == "[Runtime]" and line.startswith("name="):
+            line = f"name={name}"
+        elif section == "[Runtime]" and line.startswith("runtime="):
+            line = f"runtime=com.oculusdesktop.Platform/{arch}/{version}"
+        elif section == "[Runtime]" and line.startswith("sdk="):
+            line = f"sdk=com.oculusdesktop.Sdk/{arch}/{version}"
+        out.append(line)
+    return "\n".join(out) + "\n"
+
+
+def base_metadata(base_dir, layers):
+    """Read the `metadata` file from the base image's (last) layer."""
+    path = blob_path(base_dir, layers[-1]["digest"])
+    with tarfile.open(path, "r:*") as tar:
+        return tar.extractfile("metadata").read().decode()
+
+
+def delta_layer(tree, metadata_text):
+    """Return (gzip bytes, diff_id) of a tar with the delta tree and the new metadata file."""
+    raw = io.BytesIO()
+    with tarfile.open(fileobj=raw, mode="w", format=tarfile.PAX_FORMAT) as tar:
+        info = tarfile.TarInfo("metadata")
+        data = metadata_text.encode()
+        info.size = len(data)
+        info.mode = 0o644
+        info.mtime = 0
+        tar.addfile(info, io.BytesIO(data))
+        for path in sorted(pathlib.Path(tree).rglob("*")):
+            arcname = path.relative_to(tree).as_posix()
+            ti = tar.gettarinfo(str(path), arcname)
+            ti.uid = ti.gid = 0
+            ti.uname = ti.gname = ""
+            ti.mtime = 0
+            if ti.isreg():
+                with open(path, "rb") as f:
+                    tar.addfile(ti, f)
+            else:
+                tar.addfile(ti)
+    tar_bytes = raw.getvalue()
+    diff_id = "sha256:" + hashlib.sha256(tar_bytes).hexdigest()
+    buf = io.BytesIO()
+    with gzip.GzipFile(fileobj=buf, mode="wb", mtime=0) as gz:
+        gz.write(tar_bytes)
+    return buf.getvalue(), diff_id
+
+
+def build(base_dir, tree, name, version, out_dir, arch="x86_64"):
+    ref = f"runtime/{name}/{arch}/{version}"
+    base_index = read_json(pathlib.Path(base_dir) / "index.json")
+    base_manifest = read_json(blob_path(base_dir, base_index["manifests"][0]["digest"]))
+    base_config = read_json(blob_path(base_dir, base_manifest["config"]["digest"]))
+
+    out = pathlib.Path(out_dir)
+    if out.exists():
+        shutil.rmtree(out)
+    (out / "blobs" / "sha256").mkdir(parents=True)
+    (out / "oci-layout").write_text(json.dumps({"imageLayoutVersion": "1.0.0"}))
+
+    # Base layers: copied by digest, unchanged
+    layers = []
+    for layer in base_manifest["layers"]:
+        dest = blob_path(out, layer["digest"])
+        shutil.copyfile(blob_path(base_dir, layer["digest"]), dest)
+        layers.append(layer)
+
+    metadata_text = retarget_metadata(base_metadata(base_dir, base_manifest["layers"]), name, version, arch)
+    gz, diff_id = delta_layer(tree, metadata_text)
+    digest, size = add_blob(out, gz)
+    layers.append({"mediaType": MT_LAYER, "digest": digest, "size": size})
+
+    config = json.loads(json.dumps(base_config))
+    labels = config.setdefault("config", {}).setdefault("Labels", {})
+    labels["org.flatpak.ref"] = ref
+    labels["org.flatpak.metadata"] = metadata_text
+    labels["org.flatpak.subject"] = f"Oculus {ref}"
+    # Sizes now include the added layer; the commit-specific labels of the base no longer describe this image
+    for key in [k for k in labels if k.startswith("org.flatpak.commit")]:
+        del labels[key]
+    for key in ("io.github.containers.DeltaUrl",):
+        labels.pop(key, None)
+    config.setdefault("rootfs", {"type": "layers", "diff_ids": []})["diff_ids"].append(diff_id)
+    config["history"] = [{"created_by": "fedora base layer"}] * (len(layers) - 1) + [{"created_by": "oculus layer"}]
+
+    config_digest, config_size = add_blob(out, json.dumps(config).encode())
+    manifest = {
+        "schemaVersion": 2,
+        "mediaType": MT_MANIFEST,
+        "config": {"mediaType": MT_CONFIG, "digest": config_digest, "size": config_size},
+        "layers": layers,
+    }
+    manifest_digest, manifest_size = add_blob(out, json.dumps(manifest).encode())
+    (out / "index.json").write_text(json.dumps({
+        "schemaVersion": 2,
+        "manifests": [{"mediaType": MT_MANIFEST, "digest": manifest_digest, "size": manifest_size,
+                       "annotations": {"org.opencontainers.image.ref.name": "latest"}}],
+    }))
+    return manifest_digest
+
+
+def main(argv):
+    if len(argv) != 6:
+        print(__doc__, file=sys.stderr)
+        return 2
+    print(build(*argv[1:]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

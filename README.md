@@ -7,7 +7,7 @@ Users add it with `oculus.flatpakrepo` (generated into the Pages site; the image
 | Path | What |
 | --- | --- |
 | `config.env` | OS version (runtime branch, `27.0`), Fedora release (`45`), registry and Pages URLs |
-| `runtime/` | Runtime recipes (Platform and Sdk): Fedora's package lists plus Oculus packages, `build-runtime.sh <platform|sdk> <out>` |
+| `runtime/` | Runtime recipes (Platform and Sdk): `build-runtime.sh <platform|sdk> <out>` layers the Oculus packages over Fedora's runtime image |
 | `apps/apps.yml` | The curated allowlist. Only these are built. `default: true` apps are preinstalled |
 | `apps/patches/<id>/` | Optional downstream patches applied before an app is built |
 | `scripts/` | Upstream check, manifest retargeting, app build, publish, mirror, index generation |
@@ -15,13 +15,13 @@ Users add it with `oculus.flatpakrepo` (generated into the Pages site; the image
 | `.github/workflows/` | `pipeline.yml` (daily + manual), `pages.yml` (index publish) |
 
 ## How it works
-1. `check-upstream.py` compares each app's latest release/commit and the runtime inputs (including the Pantheon repo image digest) with `state/versions.json`.
-2. A changed runtime is built in a Fedora container, once for `com.oculusdesktop.Platform` and once for `com.oculusdesktop.Sdk`: the package set is the f45 runtime's (`base-platform-packages.txt` / `base-sdk-packages.txt`) plus `oculus-platform-packages.txt` / `oculus-sdk-packages.txt` from `ghcr.io/oculus-desktop/pantheon-repo`. Fedora-owned extensions (GL drivers, locale, codecs) are mirrored so a machine with only this remote can install them.
+1. `check-upstream.py` compares each app's latest release/commit and the runtime inputs with `state/versions.json`. The runtime inputs include the digests of Fedora's `f45/flatpak-runtime` and `f45/flatpak-sdk` images and of the Pantheon repo image, so a new Fedora base image rebuilds the runtimes (and then every app) on the next daily run.
+2. The Oculus runtimes are not copies of Fedora's. Each image is Fedora's runtime layer, referenced by digest and untouched, plus one small Oculus layer. `make-delta.sh` installs `oculus-<kind>-packages.txt` from the Pantheon repo over Fedora's tree (its rpmdb tells dnf what's already there) and keeps only the new or changed files; `build-layered.py` writes the two-layer OCI image. The runtime `metadata` is Fedora's with only the `name`/`runtime`/`sdk` lines rewritten, so Fedora's extension points follow Fedora. Fedora-owned extensions (GL drivers, locale, codecs) are mirrored so a machine with only this remote can install them.
 3. Each changed app's upstream manifest is retargeted to the Oculus runtime (`retarget-manifest.py`) and built with `flatpak-builder`.
 4. `gen-index.py` writes `index/static` from the images in the registry and `oculus.flatpakrepo`; Pages publishes both.
 
 ## Maintenance
-- New Fedora release: change `FEDORA_RELEASE`, run `runtime/extract-base-packages.sh`, review the diff.
+- New Fedora release: change `FEDORA_RELEASE`. Fedora point updates need nothing; the daily run picks up the new base image.
 - New Oculus release: bump `OS_VERSION` (must match `VERSION_ID` in `/etc/os-release`).
 - Add an app: add it to `apps/apps.yml`. No paid or pay-what-you-want apps.
 

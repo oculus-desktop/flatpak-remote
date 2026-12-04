@@ -38,10 +38,18 @@ jobs:
         run: |
           . ./config.env
           echo "digest=$(skopeo inspect --format '{{.Digest}}' docker://$PANTHEON_REPO_IMAGE)" >> "$GITHUB_OUTPUT"
+      - name: Fedora base image digests
+        id: fedora
+        run: |
+          . ./config.env
+          rt=$(skopeo inspect --format '{{.Digest}}' docker://registry.fedoraproject.org/f$FEDORA_RELEASE/flatpak-runtime:latest)
+          sdk=$(skopeo inspect --format '{{.Digest}}' docker://registry.fedoraproject.org/f$FEDORA_RELEASE/flatpak-sdk:latest)
+          echo "digests=$rt $sdk" >> "$GITHUB_OUTPUT"
       - id: plan
         env:
           GH_TOKEN: ${{ github.token }}
           PANTHEON_DIGEST: ${{ steps.digest.outputs.digest }}
+          FEDORA_BASE_DIGESTS: ${{ steps.fedora.outputs.digests }}
           FORCE_REBUILD: ${{ inputs.force }}
         run: |
           python3 scripts/check-upstream.py > plan.json
@@ -70,7 +78,7 @@ jobs:
           podman cp repo:/repo ./repo
           podman run --rm --privileged -v "$PWD:/work:Z" -v "$PWD/repo/repo:/repo:ro,Z" \
             "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c \
-            'dnf -y install flatpak dnf-plugins-core && /work/runtime/build-runtime.sh "${{ matrix.kind }}" /work/out/runtime.oci'
+            'dnf -y install skopeo rsync python3 && /work/runtime/build-runtime.sh "${{ matrix.kind }}" /work/out/runtime.oci'
       - name: Publish the ${{ matrix.kind }} runtime
         env:
           GHCR_USER: ${{ github.actor }}

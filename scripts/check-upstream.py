@@ -5,7 +5,8 @@ Writes a JSON object to stdout:
   {"runtime": bool, "apps": [{id, repo, manifest, tag, sha, default}, ...]}
 An app is rebuilt when its upstream tag/commit changed since state/versions.json, or when the runtime
 is rebuilt (apps are built against it). The runtime is rebuilt when its inputs change: config.env,
-runtime/*, or the Pantheon repo image digest passed in PANTHEON_DIGEST.
+runtime/*, the Pantheon repo image digest (PANTHEON_DIGEST), or the digests of Fedora's runtime and SDK
+images (FEDORA_BASE_DIGESTS).
 """
 import hashlib
 import json
@@ -42,7 +43,9 @@ def runtime_fingerprint():
         if p.is_file():
             h.update(p.relative_to(ROOT).as_posix().encode())
             h.update(p.read_bytes())
+    # The runtime follows Fedora's base images and the Pantheon repo: a new digest of either means a rebuild
     h.update(os.environ.get("PANTHEON_DIGEST", "").encode())
+    h.update(os.environ.get("FEDORA_BASE_DIGESTS", "").encode())
     return h.hexdigest()
 
 
