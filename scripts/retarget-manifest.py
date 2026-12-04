@@ -15,7 +15,8 @@ Overlays live in apps/overlays/: `_default.yml` applies to every app, `<app-id>.
   modules:
     <module name>:               edit a module (searched recursively)
       remove: true
-      set: {key: value}          deep-merge into the module
+      set: {key: value}          deep-merge into the module (lists are extended)
+      replace: {key: value}      overwrite keys of the module outright (e.g. `sources`, `buildsystem`, `build-commands`)
       patches: [file, ...]       patch files from apps/overlays/<app-id>/, applied to the module's source
       config-opts: [..]          appended to the module's config-opts
       remove-config-opts: [..]   exact config-opts entries to drop from the module
@@ -142,6 +143,8 @@ def edit_modules(modules, edits, patch_dir):
         if edit:
             if "set" in edit:
                 m = deep_merge(m, edit["set"])
+            # `replace` overwrites keys outright (lists included), e.g. to swap a module's pinned source for a newer release
+            m.update(copy.deepcopy(edit.get("replace", {})))
             if edit.get("remove-config-opts") and "config-opts" in m:
                 m["config-opts"] = [o for o in m["config-opts"] if o not in edit["remove-config-opts"]]
             if edit.get("config-opts"):

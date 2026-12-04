@@ -272,6 +272,19 @@ class OverlayTest(unittest.TestCase):
             self.assertEqual((out["runtime"], out["sdk"], out["runtime-version"]), (self.rt.PLATFORM, self.rt.SDK, "27.0"))
             self.assertNotIn("sdk-extensions", out)
 
+    def test_replace_overwrites_module_keys_outright(self):
+        (self.dir / "x.y.yml").write_text("""
+modules:
+  lib:
+    replace: {buildsystem: meson, sources: [{type: archive, url: new.tar.xz}]}
+""")
+        m = self.manifest()
+        m["modules"][0]["sources"] = [{"type": "archive", "url": "old.tar.gz"}]
+        out, _ = self.rt.build(m, "27.0", "x.y", self.dir)
+        lib = out["modules"][0]
+        self.assertEqual(lib["sources"], [{"type": "archive", "url": "new.tar.xz"}])
+        self.assertEqual(lib["buildsystem"], "meson")
+
     def test_default_and_app_overlays_merge(self):
         (self.dir / "_default.yml").write_text("set: {build-options: {env: {A: '1'}}}\n")
         (self.dir / "x.y.yml").write_text("""

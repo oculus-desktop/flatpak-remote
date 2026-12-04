@@ -1,0 +1,11 @@
+# The pinned lxml 4.9.2 uses CPython internals that Python 3.14+ removed (ma_version_tag). A current lxml is built first;
+# python-docx then finds the requirement already satisfied and doesn't build the old sdist.
+add-modules:
+  - name: python3-lxml
+    buildsystem: simple
+    build-commands:
+      - pip3 install --verbose --no-index --find-links="file://${PWD}" --prefix=${FLATPAK_DEST} lxml --no-build-isolation
+    sources:
+      - type: file
+        url: https://files.pythonhosted.org/packages/7c/b6/bf9f4746ced527642368ca56a9afe7f8c640fbf672c0f3d64d90f3d4a11f/lxml-6.2.1.tar.gz
+        sha256: 6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6

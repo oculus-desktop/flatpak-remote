@@ -1,0 +1,11 @@
+# The pinned dbus-python 1.2.16 uses C API that Python 3.14+ removed (PyWeakref_GetObject). 1.4.0 supports it
+# and builds with meson.
+modules:
+  python-dbus:
+    replace:
+      buildsystem: meson
+      build-commands: []
+      sources:
+        - type: archive
+          url: https://dbus.freedesktop.org/releases/dbus-python/dbus-python-1.4.0.tar.xz
+          sha256: c36b28f10ffcc8f1f798aca973bcc132f91f33eb9b6b8904381b4077766043d5
