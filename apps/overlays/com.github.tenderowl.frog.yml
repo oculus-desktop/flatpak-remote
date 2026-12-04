@@ -1,6 +1,15 @@
 # Same as textsnatcher: the bundled tesseract 4.1.1 uses fixed-width integer types without including <cstdint>, an error
 # since GCC 13+, in many headers, so C++ compiles of this module include <cstdint> up front.
 modules:
+  # pytesseract 0.3.8's setup.py reads __version__ with exec() inside a function, which Python 3.13+ no longer allows
+  # (PEP 667), so the sdist moves to the current release.
+  python3-pytesseract:
+    replace-sources:
+      - match: "pytesseract-"
+        with:
+          type: file
+          url: https://files.pythonhosted.org/packages/9f/a6/7d679b83c285974a7cb94d739b461fa7e7a9b17a3abfd7bf6cbc5c2394b0/pytesseract-0.3.13.tar.gz
+          sha256: 4bf5f880c99406f52a3cfc2633e42d9dc67615e69d8a509d74867d3baddb5db9
   tesseract:
     set:
       build-options:
