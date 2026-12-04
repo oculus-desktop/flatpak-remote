@@ -1,5 +1,6 @@
 # The pinned binary wheels are cp312-only, which the Python 3.15 in the runtime rejects. The compiled ones (numpy,
-# contourpy, kiwisolver, pillow, matplotlib) are bumped to current cp315 x86_64 wheels; pure-Python wheels are kept.
+# contourpy, kiwisolver, pillow, matplotlib) are bumped to current cp315 x86_64 wheels; pure-Python wheels are kept, and
+# six and packaging are added because the Fedora runtime (unlike freedesktop's) does not provide them.
 modules:
   python-dependencies:
     replace:
@@ -31,3 +32,9 @@ modules:
         - type: file
           url: https://files.pythonhosted.org/packages/a1/97/d7e90225ac145046787a2ee0fa4cdc7e4d5cb6772ea232130b10f8a4095a/matplotlib-3.11.2-cp315-cp315-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
           sha256: cc82dde2a0d3e3ad472edce04897ad7146b8d8bfd1df8a32992eebb81af18fdc
+        - type: file
+          url: https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl
+          sha256: 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+        - type: file
+          url: https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl
+          sha256: 81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2
