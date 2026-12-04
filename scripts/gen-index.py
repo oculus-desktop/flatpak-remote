@@ -2,7 +2,8 @@
 """Generate the Flatpak OCI remote index (index/static) from the images in the registry.
 
 usage: gen-index.py <out-dir>
-Reads every image name from apps/apps.yml, the runtime, and runtime/mirrored-extensions.txt, inspects
+Reads every image name from apps/apps.yml, the apps recorded as built in state/versions.json (this is where the
+third-party apps live), the runtime, and runtime/mirrored-extensions.txt, inspects
 each with skopeo, and writes <out-dir>/index/static in the format the Flatpak client expects
 (the same shape Fedora's registry serves). Also writes oculus.flatpakrepo.
 """
@@ -35,11 +36,14 @@ def image_names(cfg):
     names = ["com.oculusdesktop.Platform", "com.oculusdesktop.Sdk"]
     for app in yaml.safe_load((ROOT / "apps" / "apps.yml").read_text())["apps"]:
         names.append(app["id"])
+    state_file = ROOT / "state" / "versions.json"
+    if state_file.exists():
+        names += json.loads(state_file.read_text()).get("apps", {})
     for line in (ROOT / "runtime" / "mirrored-extensions.txt").read_text().splitlines():
         line = line.strip()
         if line and not line.startswith("#"):
             names.append(f"fedora-f{cfg['FEDORA_RELEASE']}-{line}")
-    return [n.lower() for n in names]
+    return sorted({n.lower() for n in names}, key=lambda n: (not n.startswith("com.oculusdesktop."), n))
 
 
 def build_index(cfg, names, inspect=skopeo_inspect):

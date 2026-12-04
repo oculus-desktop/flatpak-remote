@@ -56,6 +56,14 @@ class IndexTest(unittest.TestCase):
         self.assertEqual(image["Labels"]["org.flatpak.ref"], "app/io.elementary.calculator/x86_64/stable")
         json.dumps(index)
 
+    def test_image_names_include_apps_recorded_as_built(self):
+        names = gen_index.image_names(CFG)
+        state = json.loads((gen_index.ROOT / "state" / "versions.json").read_text())["apps"]
+        self.assertTrue(state)
+        for app_id in state:
+            self.assertIn(app_id.lower(), names)
+        self.assertEqual(names[:2], ["com.oculusdesktop.platform", "com.oculusdesktop.sdk"])
+
     def test_unpublished_and_non_flatpak_images_are_skipped(self):
         index = gen_index.build_index(CFG, ["missing-app", "plain-image"], fake_inspect)
         self.assertEqual(index["Results"], [])
