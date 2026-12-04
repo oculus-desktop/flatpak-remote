@@ -19,9 +19,10 @@ permissions:
   pages: write
   id-token: write
 
+# A newer push supersedes an older push run; scheduled and manual runs always finish
 concurrency:
-  group: flatpak-remote
-  cancel-in-progress: false
+  group: flatpak-remote-${{ github.event_name == 'push' && 'push' || 'scheduled' }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   detect:
