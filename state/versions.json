@@ -94,6 +94,7 @@
   "com.github.subhadeepjasu.enigma": "60d2413f36bed1b9eb468deb9806ed10d9073afd:74d8ec0f95a2",
   "com.github.subhadeepjasu.ensembles": "56517f1e3f0f50d37377ecbbb02084fa7b077cb9:a002f599289f",
   "com.github.subhadeepjasu.pebbles": "fa96de8b2a1cdccd7d1c3ffdf60658c20ea7acb9:db535c756798",
+  "com.github.suzie97.communique": "5c093b21c9f1a9aaec0dd62d912ac217df91c5cb:d05ad75b6eb3",
   "com.github.syfds.soundy": "8087d981311f17b78cb9886cb45025d44265e213:ca35d2e2f2be",
   "com.github.tenderowl.frog": "f9255fcbb5d792512c4996128741b3bd13295a5b:3a3253bf6b80",
   "com.github.tenderowl.norka": "4efc3feae1c501d667833d554055d224ddcda429:c7dc7df5b40d",
@@ -148,12 +149,7 @@
   "org.gnome.Epiphany": "48b419168ffa91aba321ba013ca9a8e66fd720c1:74d8ec0f95a2",
   "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2"
  },
- "failed": {
-  "com.github.suzie97.communique": {
-   "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "5c093b21c9f1a9aaec0dd62d912ac217df91c5cb:f219450e51f3"
-  }
- },
+ "failed": {},
  "runtime": "52a99574bfd4891642bed1405e3d0ba5e8c16c8f94b6d094d9f385b370e5aca7",
  "runtime_content": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322"
 }
