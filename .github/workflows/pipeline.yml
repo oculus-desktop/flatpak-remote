@@ -114,6 +114,7 @@ jobs:
     needs: [detect, runtime]
     if: needs.detect.outputs.runtime == 'true'
     uses: ./.github/workflows/pages.yml
+    with: {name: runtime}
     secrets: inherit
 
   # Which apps need building depends on the runtime *content* they are built against, known only after it is built
@@ -311,4 +312,5 @@ jobs:
     # the apps that did build.
     if: always() && needs.finish.result == 'success'
     uses: ./.github/workflows/pages.yml
+    with: {name: final}
     secrets: inherit
