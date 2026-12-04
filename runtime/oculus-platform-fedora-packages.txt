@@ -26,3 +26,4 @@ libical-glib
 evolution-data-server
 libmarkdown
 folks
+aria2

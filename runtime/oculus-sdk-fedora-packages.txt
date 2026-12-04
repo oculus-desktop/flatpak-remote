@@ -60,3 +60,4 @@ libmarkdown
 libmarkdown-devel
 folks
 folks-devel
+aria2

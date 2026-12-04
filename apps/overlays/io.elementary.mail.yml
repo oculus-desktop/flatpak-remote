@@ -1,0 +1,3 @@
+# Release 8.0.1 uses the EDS 3.56 API (get_vee_uid_folder, CamelFolderThreadNode fields), which Fedora's evolution-data-server
+# 3.62 changed. The default branch already handles the newer API, so mail is built from it. Approved by the maintainer.
+source-ref: master

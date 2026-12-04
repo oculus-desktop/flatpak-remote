@@ -9,6 +9,12 @@ here=$(cd "$(dirname "$0")" && pwd)
 
 id=$1 repo=$2 manifest=$3 ref=$4 out=$5
 
+# An approved skip is decided before the source is fetched (the source of a skipped app may no longer be reachable)
+if grep -q '^skip:' "$here/../apps/overlays/$id.yml" 2>/dev/null; then
+    echo "skip: $(sed -n 's/^skip: *//p' "$here/../apps/overlays/$id.yml" | head -1)" >&2
+    exit 3
+fi
+
 git clone --quiet "https://github.com/$repo.git" "$out"
 git -C "$out" checkout --quiet "$ref"
 git -C "$out" submodule update --init --recursive --quiet || true
@@ -21,7 +27,29 @@ if compgen -G "$here/../apps/patches/$id/*.patch" >/dev/null; then
 fi
 
 if [ "$manifest" = auto ]; then
-    manifest=$(cd "$out" && find . -maxdepth 3 \( -name "$id.json" -o -name "$id.yml" -o -name "$id.yaml" \) | head -1 | sed 's|^\./||')
+    # Candidates, shallowest first; take the one whose app-id is this app's (a repo can hold a release and a "Devel" manifest
+    # under the same file name)
+    manifest=$(cd "$out" && find . -maxdepth 3 \( -name "$id.json" -o -name "$id.yml" -o -name "$id.yaml" \) | sed 's|^\./||' |
+        awk -F/ '{print NF, $0}' | sort -n -k1,1 -k2 | cut -d' ' -f2- |
+        python3 -c '
+import json, sys, yaml
+want = sys.argv[1]
+paths = [l.strip() for l in sys.stdin if l.strip()]
+for path in paths:
+    try:
+        text = open(path).read()
+        try:
+            data = json.loads(text)
+        except ValueError:
+            data = yaml.safe_load(text)
+    except Exception:
+        continue
+    if isinstance(data, dict) and (data.get("app-id") or data.get("id")) == want:
+        print(path)
+        sys.exit(0)
+if paths:
+    print(paths[0])
+' "$id" | head -1)
     [ -n "$manifest" ] || { echo "no manifest for $id in $repo" >&2; exit 1; }
 fi
 
