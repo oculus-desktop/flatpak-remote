@@ -14,7 +14,7 @@ leptonica:   [{packages: [leptonica, leptonica-devel]}]
 libpeas:     [{packages: [libpeas1, libpeas1-devel], any-version: true}, {packages: [libpeas, libpeas-devel]}]
 libaio:      [{packages: [libaio, libaio-devel], same-minor: true}]
 goocanvas:   [{packages: [goocanvas2, goocanvas2-devel]}, {packages: [goocanvas, goocanvas-devel]}]
-taglib:      [{packages: [taglib, taglib-devel]}]
+taglib:      [{packages: [taglib, taglib-devel], any-version: true}]  # any-version: niki bundles an unversioned git master that CMake 4 rejects (approved)
 json-glib:   [{packages: [json-glib, json-glib-devel]}]
 Soup:        [{packages: [libsoup3, libsoup3-devel]}]
 libsoup:     [{packages: [libsoup3, libsoup3-devel]}]
