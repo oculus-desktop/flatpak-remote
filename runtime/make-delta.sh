@@ -49,6 +49,13 @@ if [ -f "$fedora_list" ] && grep -qv '^\s*#\|^\s*$' "$fedora_list"; then
         --arch="$ARCH" --arch=noarch \
         --destdir="$work/rpms" $(grep -hv '^\s*#\|^\s*$' "$fedora_list")
 fi
+# Packages the base already has at this exact version (listed explicitly, so dnf still downloaded them) are left alone
+for f in "$work"/rpms/*.rpm; do
+    if rpm --root="$work/root" -q "$(rpm -qp --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}' "$f")" >/dev/null 2>&1; then
+        echo "already in the base: $(basename "$f")"
+        rm -f "$f"
+    fi
+done
 rpm --root="$work/root" --nodeps --noscripts --nosignature -Uvh "$work"/rpms/*.rpm
 
 # Versions of everything in the resulting runtime (Fedora's base plus our additions): apps use them to decide whether a
