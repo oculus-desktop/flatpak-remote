@@ -1,0 +1,1 @@
+skip: bundles the whole gtkmm 3 C++ stack (glibmm, cairomm, pangomm, atkmm, gtkmm), which no longer builds against the current GTK 3 headers; Fedora's gtkmm 3 packages are not in the SDK. Skipped at the maintainer's request.
