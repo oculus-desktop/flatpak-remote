@@ -80,6 +80,7 @@
   "com.github.raibtoffoletto.litteris": "b30fcaa1da250f02612297cf9adff35c10fa2ff7:74d8ec0f95a2",
   "com.github.rajkumaar23.badgie": "d1f58fb5face98376168bf349565640684de9471:74d8ec0f95a2",
   "com.github.rajsolai.response": "00db6cd0cd040c446bc53caa97307718bf89c5a5:9e3aa5a84adc",
+  "com.github.rajsolai.textsnatcher": "7192ac12cf875e2ee5337792436456a1d8a86243:7b4be007d327",
   "com.github.rkoesters.xkcd-gtk": "885489f1b67a5e1d8e5361e35440adfbd0177c79:74d8ec0f95a2",
   "com.github.ryonakano.atlas": "f14b913152678ca947ec04070f324d58a4c11f57:74d8ec0f95a2",
   "com.github.ryonakano.konbucase": "9900a25083ad868b5b3ccc74ced4af746d925599:74d8ec0f95a2",
@@ -145,17 +146,13 @@
   "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2"
  },
  "failed": {
-  "com.github.rajsolai.textsnatcher": {
-   "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "7192ac12cf875e2ee5337792436456a1d8a86243:50ea095ae0a6"
-  },
   "com.github.suzie97.communique": {
    "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
    "key": "5c093b21c9f1a9aaec0dd62d912ac217df91c5cb:085c15def71b"
   },
   "com.github.tenderowl.frog": {
    "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "f9255fcbb5d792512c4996128741b3bd13295a5b:793f0149c9a5"
+   "key": "f9255fcbb5d792512c4996128741b3bd13295a5b:fc3777b20493"
   },
   "io.elementary.videos": {
    "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
