@@ -13,8 +13,8 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 ostree --repo="$repo" checkout --subpath=/files/share "app/$id/$ARCH/stable" "$tmp/share" 2>/dev/null || true
 if grep -rqsE 'x-appcenter-stripe|x-appcenter-suggested-price' "$tmp/share/metainfo" "$tmp/share/appdata" 2>/dev/null; then
-    license=$(cat "$tmp"/share/metainfo/*.xml "$tmp"/share/appdata/*.xml 2>/dev/null \
-        | grep -oE '<project_license>[^<]*</project_license>' | head -1 | sed -E 's#</?project_license>##g')
+    license=$({ cat "$tmp"/share/metainfo/*.xml "$tmp"/share/appdata/*.xml 2>/dev/null || true; } \
+        | { grep -oE '<project_license>[^<]*</project_license>' || true; } | head -1 | sed -E 's#</?project_license>##g')
     # Open source = a declared SPDX license that is not proprietary or an unlisted LicenseRef
     if [ -z "$license" ] || echo "$license" | grep -qiE 'proprietary|licenseref|commercial'; then
         echo "$id is a paid app without an open-source license (project_license='$license'), skipping" >&2
