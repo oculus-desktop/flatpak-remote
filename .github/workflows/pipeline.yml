@@ -297,7 +297,12 @@ jobs:
           git add state/versions.json state/runtime-versions.txt
           if ! git diff --cached --quiet; then
             git commit -m "Record published Flatpak versions"
-            git push
+            # main moves while a run is in progress (people push); rebase our state commit onto it and retry
+            for attempt in 1 2 3 4 5; do
+              git pull --rebase -X theirs origin main && git push && break
+              [ "$attempt" = 5 ] && exit 1
+              sleep $((attempt * 5))
+            done
           fi
 
   index:
