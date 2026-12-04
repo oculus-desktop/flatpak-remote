@@ -2,6 +2,14 @@
 # contourpy, kiwisolver, pillow, matplotlib) are bumped to current cp315 x86_64 wheels; pure-Python wheels are kept, and
 # six and packaging are added because the Fedora runtime (unlike freedesktop's) does not provide them.
 modules:
+  # blueprint-compiler 0.14 loads GIRepository 2.0, which glib 2.80+ replaced with 3.0; 0.20 supports it
+  blueprint-compiler:
+    replace-sources:
+      - match: "blueprint-compiler"
+        with:
+          type: git
+          url: https://gitlab.gnome.org/jwestman/blueprint-compiler
+          tag: v0.20.4
   python-dependencies:
     replace:
       sources:

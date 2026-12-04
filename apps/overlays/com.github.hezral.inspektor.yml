@@ -1,14 +1,14 @@
 # libpwquality (built from git master) also builds its Python bindings with `python -m build`, which the SDK doesn't have.
 # The app uses the C library only, so the bindings are turned off.
-# The bundled perl's GDBM_File extension passes the wrong pointer type, an error since GCC 14. The module is a "simple"
-# build with its own ./Configure line (config-opts and CFLAGS are ignored), so the relaxed flag is added there, for
-# this module only.
+# The bundled perl 5.34 (inside the exiftool module) is old C that GCC 14+/15 rejects (incompatible pointer types in
+# GDBM_File, redeclared malloc/free in sdbm.c). It moves to the stable 5.42.3, which builds with current compilers.
 modules:
   libpwquality:
     config-opts: ["--disable-python-bindings"]
   perl:
-    replace:
-      build-commands:
-        - ./Configure -des -Dprefix=$FLATPAK_DEST -Dman1dir=none -Dman3dir=none -Accflags=-Wno-error=incompatible-pointer-types
-        - make
-        - make install
+    replace-sources:
+      - match: "perl5.git"
+        with:
+          type: git
+          url: https://github.com/Perl/perl5.git
+          tag: v5.42.3
