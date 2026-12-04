@@ -1,7 +1,11 @@
 # The bundled git defines a macro called `unreachable`, which collides with C23's unreachable() in <stddef.h>
-# (the default standard in GCC 15). Only this module is built as gnu17.
+# (the default standard in GCC 15), so only this module is built as gnu17.
+# Its imap-send.c reaches into OpenSSL 3's now-opaque ASN1 structs; git is only used for repositories here, so it is
+# built without OpenSSL's imap-send support (HTTPS goes through curl and is unaffected).
 modules:
   git:
     set:
       build-options:
         cflags: "-std=gnu17"
+    replace:
+      make-args: ["NO_OPENSSL=YesPlease"]
