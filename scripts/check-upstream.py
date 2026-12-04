@@ -38,8 +38,10 @@ def resolve(app):
 def runtime_fingerprint():
     h = hashlib.sha256()
     h.update((ROOT / "config.env").read_bytes())
-    for p in sorted((ROOT / "runtime").glob("*")):
-        h.update(p.read_bytes())
+    for p in sorted((ROOT / "runtime").rglob("*")):
+        if p.is_file():
+            h.update(p.relative_to(ROOT).as_posix().encode())
+            h.update(p.read_bytes())
     h.update(os.environ.get("PANTHEON_DIGEST", "").encode())
     return h.hexdigest()
 

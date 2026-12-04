@@ -73,6 +73,12 @@ class UpstreamTest(unittest.TestCase):
         self.assertEqual(len(todo["apps"]), 2)
 
 
+class FingerprintTest(unittest.TestCase):
+    def test_fingerprint_covers_nested_runtime_files(self):
+        # runtime/ contains directories (overlay/), which must not break hashing
+        self.assertEqual(len(check.runtime_fingerprint()), 64)
+
+
 class RetargetTest(unittest.TestCase):
     def test_runtime_sdk_and_version_replaced(self):
         m = retarget.retarget({"app-id": "x", "runtime": "io.elementary.Platform", "sdk": "io.elementary.Sdk",
