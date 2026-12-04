@@ -1,3 +1,7 @@
+# The manifest's module builds Norka's master (no pinned ref) and master installs the binary as `norka`, while the manifest
+# this app was released with still says `command: com.github.tenderowl.norka`.
+set:
+  command: norka
 # The pinned lxml (4.x) uses CPython internals that Python 3.14+ removed (ma_version_tag, ...), and python-docx pulls it
 # in as a dependency. The bundled sdist is swapped for a current lxml, which builds on Python 3.15.
 modules:
