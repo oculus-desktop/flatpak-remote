@@ -49,8 +49,8 @@ def pinned_version(module):
             continue
         if src.get("tag"):
             v = version_tuple(src["tag"])
-        elif src.get("url"):
-            v = version_tuple(src["url"].rsplit("/", 1)[-1])
+        elif src.get("url") or src.get("path"):
+            v = version_tuple((src.get("url") or src["path"]).rsplit("/", 1)[-1])
         else:
             continue
         if v:
