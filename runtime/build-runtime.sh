@@ -27,7 +27,9 @@ skopeo copy "docker://registry.fedoraproject.org/f$FEDORA_RELEASE/$base:latest" 
 RUNTIME_KIND="$kind" "$here/make-delta.sh" "$work/base" "$here/oculus-$kind-packages.txt" "$work/delta"
 
 # Fail early if the Oculus pieces didn't make it in
-test -e "$work/delta/files/lib64/libgranite-7.so.7" || { echo "granite is missing from the $kind delta" >&2; exit 1; }
+for lib in 'libgranite-7.so.7' 'libgranite.so.6' 'libgranite-9.so.*'; do
+    compgen -G "$work/delta/files/lib64/$lib" >/dev/null || { echo "$lib is missing from the $kind delta" >&2; exit 1; }
+done
 
 python3 "$here/build-layered.py" "$work/base" "$work/delta" "$name" "$OS_VERSION" "$out"
 echo "built $out"

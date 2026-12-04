@@ -6,3 +6,5 @@ oculus-icons
 oculus-stylesheet
 oculus-granite6
 oculus-granite6-devel
+oculus-granite9
+oculus-granite9-devel
