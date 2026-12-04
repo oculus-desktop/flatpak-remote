@@ -1,4 +1,1 @@
-# The bundled gnome-online-accounts 3.40.0 is fetched from download-fallback.gnome.org, a host that no longer resolves.
-# The SDK already has gnome-online-accounts 3.58 (same major version), so the Fedora package replaces the module
-# (apps/fedora-modules.yml). This file only records why; it changes this app's rebuild key so the failed build is retried.
-# The bundled libgee 0.20.4 also fails (incompatible pointer types), so the Fedora libgee replaces it too; retried again.
+skip: needs webkit2gtk-4.0, which Fedora 45 no longer ships (only 4.1 and 6.0), and the source uses the 4.0 API. Approved by the maintainer.
