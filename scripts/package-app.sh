@@ -1,7 +1,9 @@
 #!/bin/bash
-# Turn flatpak-builder's repo into an OCI bundle, skipping paid apps.
+# Turn flatpak-builder's repo into an OCI bundle, skipping paid apps that are not open source.
 #   package-app.sh <repo dir> <app-id> <out.oci>
-# Exit 3 = the app is paid (Oculus can't sell it) and was skipped.
+# An app that asks for payment (x-appcenter-stripe / x-appcenter-suggested-price) is still shipped when its metainfo
+# declares an open-source project_license: Oculus gives it away free and links to the developer's donation page.
+# Exit 3 = the app is paid and not verifiably open source, so it was skipped.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/../config.env"
@@ -11,8 +13,14 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 ostree --repo="$repo" checkout --subpath=/files/share "app/$id/$ARCH/stable" "$tmp/share" 2>/dev/null || true
 if grep -rqsE 'x-appcenter-stripe|x-appcenter-suggested-price' "$tmp/share/metainfo" "$tmp/share/appdata" 2>/dev/null; then
-    echo "$id is a paid app, skipping" >&2
-    exit 3
+    license=$(cat "$tmp"/share/metainfo/*.xml "$tmp"/share/appdata/*.xml 2>/dev/null \
+        | grep -oE '<project_license>[^<]*</project_license>' | head -1 | sed -E 's#</?project_license>##g')
+    # Open source = a declared SPDX license that is not proprietary or an unlisted LicenseRef
+    if [ -z "$license" ] || echo "$license" | grep -qiE 'proprietary|licenseref|commercial'; then
+        echo "$id is a paid app without an open-source license (project_license='$license'), skipping" >&2
+        exit 3
+    fi
+    echo "$id asks for payment but is open source ($license), shipping it free"
 fi
 
 flatpak build-bundle --oci --arch="$ARCH" "$repo" "$out" "$id" stable
