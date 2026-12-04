@@ -87,7 +87,7 @@ jobs:
           podman cp repo:/repo ./repo
           podman run --rm --privileged -v "$PWD:/work:Z" -v "$PWD/repo/repo:/repo:ro,Z" \
             "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c \
-            'dnf -y install skopeo python3 binutils dnf5-plugins && /work/runtime/build-runtime.sh "${{ matrix.kind }}" /work/out/runtime.oci'
+            'dnf -y install skopeo python3 binutils dnf5-plugins glib2-devel && /work/runtime/build-runtime.sh "${{ matrix.kind }}" /work/out/runtime.oci'
       - name: Publish the ${{ matrix.kind }} runtime
         env:
           GHCR_USER: ${{ github.actor }}

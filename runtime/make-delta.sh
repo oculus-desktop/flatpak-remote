@@ -65,6 +65,10 @@ for f in "$work"/rpms/*.rpm; do
 done
 rpm --root="$work/root" --nodeps --noscripts --nosignature -Uvh "$work"/rpms/*.rpm
 
+# Scriptlets were skipped, so recompile the GSettings schema cache here: packages like evolution-data-server add schemas
+# that apps can't load (GLib aborts "Settings schema ... is not installed") until gschemas.compiled lists them
+glib-compile-schemas "$work/root/usr/share/glib-2.0/schemas"
+
 # Versions of everything in the resulting runtime (Fedora's base plus our additions): apps use them to decide whether a
 # bundled library can be replaced by Fedora's
 if [ -n "${VERSIONS_OUT:-}" ]; then

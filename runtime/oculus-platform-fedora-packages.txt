@@ -27,3 +27,7 @@ evolution-data-server
 libmarkdown
 folks
 aria2
+# gtkmm 4 C++ bindings (GTK 4); libsigc++ and glibmm 2.68 are already in the base
+gtkmm4.0
+cairomm1.16
+pangomm2.48

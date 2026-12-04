@@ -1,1 +1,6 @@
-skip: bundles the whole gtkmm 3 C++ stack (glibmm, cairomm, pangomm, atkmm, gtkmm), which no longer builds against the current GTK 3 headers; Fedora's gtkmm 3 packages are not in the SDK. Skipped at the maintainer's request.
+# The manifest bundles the gtkmm 4 C++ stack (gtkmm 4.18, glibmm 2.84, cairomm, pangomm, atkmm, libsigc++), which no longer
+# builds against current GLib headers. The runtimes ship Fedora's gtkmm4.0 (4.24) stack instead, and the app only needs
+# gtkmm-4.0. atkmm isn't used: GTK 4 has no ATK, and gtkmm 4.24 doesn't depend on it.
+modules:
+  gtkmm:
+    remove: true
