@@ -105,40 +105,77 @@ jobs:
     needs: [detect, index-runtime]
     if: always() && needs.detect.outputs.any == 'true' && (needs.detect.outputs.runtime != 'true' || needs.index-runtime.result == 'success')
     runs-on: ubuntu-24.04
+    # Prebuilt flatpak-builder environment (flatpak, flatpak-builder, dbus, xvfb); our runtime comes from the oculus remote
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-24.08
+      options: --privileged
     strategy:
       fail-fast: false
       matrix:
         app: ${{ fromJSON(needs.detect.outputs.apps) }}
     steps:
       - uses: actions/checkout@v4
-      - name: Build and publish ${{ matrix.app.id }}
+      - name: Prepare ${{ matrix.app.id }}
+        run: |
+          scripts/prepare-app.sh "${{ matrix.app.id }}" "${{ matrix.app.repo }}" "${{ matrix.app.manifest }}" "${{ matrix.app.sha }}" "$PWD/src"
+      - name: Build ${{ matrix.app.id }}
+        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          manifest-path: src/oculus-manifest.json
+          build-bundle: false
+          branch: stable
+          repository-name: oculus
+          repository-url: https://flatpakrepo.oculusdesktop.com/oculus.flatpakrepo
+          cache: false
+          upload-artifact: false
+      - name: Package ${{ matrix.app.id }}
+        run: |
+          mkdir -p out
+          rc=0
+          scripts/package-app.sh repo "${{ matrix.app.id }}" "out/${{ matrix.app.id }}.oci" || rc=$?
+          if [ "$rc" -eq 3 ]; then rm -rf out; elif [ "$rc" -ne 0 ]; then exit "$rc"; fi
+          echo '{"${{ matrix.app.id }}": "${{ matrix.app.sha }}"}' > "built-${{ matrix.app.id }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: "app-${{ matrix.app.id }}"
+          path: |
+            out
+            built-*.json
+          if-no-files-found: ignore
+
+  publish:
+    needs: apps
+    if: always() && needs.apps.result != 'cancelled' && needs.apps.result != 'skipped'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: "app-*", path: apps-out}
+      - name: Push the OCI images to ghcr.io
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -a; . ./config.env; set +a
           sudo apt-get update -qq && sudo apt-get install -y skopeo
-          mkdir -p out
-          podman run --rm --privileged -e PAGES_URL -e BUILDER_FEDORA -v "$PWD:/work:Z" "registry.fedoraproject.org/fedora:${BUILDER_FEDORA:-44}" bash -c '
-            dnf -y install flatpak flatpak-builder git python3-pyyaml &&
-            flatpak remote-add --if-not-exists --system --no-gpg-verify oculus "oci+${PAGES_URL}" &&
-            flatpak --version && (flatpak --system remote-ls oculus || flatpak -vv --system remote-ls oculus 2>&1 | tail -40) &&
-            /work/scripts/build-app.sh "${{ matrix.app.id }}" "${{ matrix.app.repo }}" "${{ matrix.app.manifest }}" "${{ matrix.app.sha }}" /work/out/app.oci'
-          scripts/publish-oci.sh out/app.oci "${{ matrix.app.id }}"
-      - name: Record built version
-        run: |
-          echo '{"${{ matrix.app.id }}": "${{ matrix.app.sha }}"}' > "built-${{ matrix.app.id }}.json"
+          for oci in apps-out/*/out/*.oci; do
+            [ -d "$oci" ] || continue
+            id=$(basename "$oci" .oci)
+            scripts/publish-oci.sh "$oci" "$id"
+          done
+          mkdir -p built
+          cp apps-out/*/built-*.json built/ 2>/dev/null || true
       - uses: actions/upload-artifact@v4
-        with: {name: "built-${{ matrix.app.id }}", path: "built-*.json"}
+        with: {name: published, path: built}
+        if: always()
 
   finish:
-    needs: [detect, runtime, apps]
+    needs: [detect, runtime, apps, publish]
     if: always() && needs.detect.outputs.any == 'true' && needs.apps.result != 'cancelled'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: {pattern: "built-*", merge-multiple: true, path: built}
+        with: {name: published, path: built}
         continue-on-error: true
       - uses: actions/download-artifact@v4
         with: {name: plan, path: .}

@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -36,6 +37,29 @@ def resolve(app):
     return app["ref"], sha
 
 
+def reviewed_apps(excluded):
+    """Third-party apps elementary reviewed for its AppCenter: one JSON per app in appcenter-reviews
+    ({source, commit, version}). The manifest is found in the source repo at build time (manifest: auto)."""
+    apps = []
+    for f in gh("repos/elementary/appcenter-reviews/contents/applications"):
+        if not f["name"].endswith(".json"):
+            continue
+        app_id = f["name"][:-5]
+        if app_id in excluded:
+            continue
+        try:
+            info = json.loads(subprocess.run(["curl", "-fsSL", f["download_url"]], check=True,
+                                             capture_output=True, text=True).stdout)
+        except (subprocess.CalledProcessError, json.JSONDecodeError):
+            continue
+        m = re.match(r"https://github\.com/([^/]+/[^/]+?)(\.git)?/?$", info.get("source", ""))
+        if not m:
+            continue  # only GitHub sources are supported
+        apps.append({"id": app_id, "repo": m.group(1), "manifest": "auto", "ref": info["commit"],
+                     "pinned": info.get("version", info["commit"][:7]), "default": False})
+    return apps
+
+
 def runtime_fingerprint():
     h = hashlib.sha256()
     h.update((ROOT / "config.env").read_bytes())
@@ -54,7 +78,7 @@ def decide(apps, state, resolver, fingerprint, force=False):
     todo = []
     for app in apps:
         try:
-            tag, sha = resolver(app)
+            tag, sha = (app["pinned"], app["ref"]) if "pinned" in app else resolver(app)
         except subprocess.CalledProcessError as e:
             # One app's upstream being unreachable must not stop the others from building
             print(f"warning: can't resolve {app['id']}: {e}", file=sys.stderr)
@@ -66,6 +90,14 @@ def decide(apps, state, resolver, fingerprint, force=False):
 
 def main():
     apps = yaml.safe_load((ROOT / "apps" / "apps.yml").read_text())["apps"]
+    cfg = yaml.safe_load((ROOT / "apps" / "excluded.yml").read_text())
+    excluded = set(cfg.get("excluded", []))
+    apps = [a for a in apps if a["id"] not in excluded]
+    if cfg.get("include_reviewed", True):
+        have = {a["id"] for a in apps}
+        apps += [a for a in reviewed_apps(excluded) if a["id"] not in have]
+    if len(apps) > 250:  # GitHub's matrix limit is 256
+        print(f"warning: {len(apps)} apps, building the first 250", file=sys.stderr)
     state_file = ROOT / "state" / "versions.json"
     state = json.loads(state_file.read_text()) if state_file.exists() else {}
     force = os.environ.get("FORCE_REBUILD") == "true"
