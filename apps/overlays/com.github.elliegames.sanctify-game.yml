@@ -1,5 +1,5 @@
-# Godot 4.3's bundled glslang uses uint32_t without including <cstdint>, an error since GCC 13+. SCons ignores both the
-# environment's CXXFLAGS and (as it turned out) the command-line one, so the header is patched instead.
+# Godot 4.3's bundled glslang and thorvg use uint32_t/uint8_t without including <cstdint>, an error since GCC 13+. SCons
+# ignores both the environment's CXXFLAGS and the command-line one, so the headers are patched instead.
 modules:
   godot-tools:
-    patches: [glslang-cstdint.patch]
+    patches: [glslang-cstdint.patch, thorvg-cstdint.patch]
