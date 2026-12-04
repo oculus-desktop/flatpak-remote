@@ -31,6 +31,7 @@
   "com.github.davidmhewitt.torrential": "86556ffc6b75fa9e51a51f1c33b0bb2bf10d16be:467aa6fc40f8",
   "com.github.dbhowell.peeq": "695d8121bf38c5f13d8f1dccb1bfaa3605e4b708:3e0cc765c5da",
   "com.github.dcharles525.crypt": "5872ef52458da9543be160976a729e046913e334:6925fd22a273",
+  "com.github.donadigo.appeditor": "8612fc8f8f812bc50002d4086afa304228a72cae:e70d5ae45172",
   "com.github.donadigo.eddy": "71ba45ddb764362589d5527feeefc4b842636ddb:ee7e3cf8cf92",
   "com.github.dr_styki.screenrec": "d81b0d9733b6b7769f8893cd88b51839e0f7c473:74d8ec0f95a2",
   "com.github.eksanos.eksanos": "7e64e981ade67b8d0132b419cfa5d8892c9f1d61:74d8ec0f95a2",
@@ -48,6 +49,7 @@
   "com.github.jeremypw.gnonograms": "cfe59dde259569c541a5f15d373eda07d1087c6a:74d8ec0f95a2",
   "com.github.jeysonflores.hasher": "2bba8a2cc1864fc2d6fef745ddaae9c0c1c7272b:74d8ec0f95a2",
   "com.github.jeysonflores.switcher": "a681bf398d91cf7bb749b8dff0feb738b77eec4f:74d8ec0f95a2",
+  "com.github.jmoerman.goforit": "f3a518a1639239a29a9f864696e0f02612f60d40:506b79a86588",
   "com.github.lafydev.animage": "fe8a0c99ae9585122b12a116bd4b443395d305a0:74d8ec0f95a2",
   "com.github.leggettc18.leopod": "8352bc13fba04006803ef3d60a010ff573c38718:74d8ec0f95a2",
   "com.github.linuxhubit.catfacts": "e2607b63449311f1693c0cc29b708a9317ae72a8:74d8ec0f95a2",
@@ -60,6 +62,7 @@
   "com.github.marbetschar.time-limit": "f09e6746f6d13732abdae8891be00155d7d5d368:74d8ec0f95a2",
   "com.github.matfantinel.moneta": "7ff44b7b3d831ca0c14dfc1a98a80abb38ab29c7:74d8ec0f95a2",
   "com.github.matfantinel.reminduck": "b66efd6657ed74da38be5ba94a8e3ef51f651989:74d8ec0f95a2",
+  "com.github.matthiasjg.trimirjournal": "7f574fface9dfacc0f8f780ca24d4b6d73503247:6969d8ac9c7c",
   "com.github.muriloventuroso.easyssh": "86b81fc4bff351642695ca1f427d109b6ec67226:74d8ec0f95a2",
   "com.github.oowoosh0.pomodoro": "7e568f6533e55d34dae29eea7ffec6e078fe89d4:74d8ec0f95a2",
   "com.github.peteruithoven.resizer": "12c38f69de94ad0df732d333b1aa86786f048d23:74d8ec0f95a2",
@@ -70,6 +73,7 @@
   "com.github.philip_scott.notes-up": "7c7e26a8e67a49a92885f304fc5fa8ccb4be1d05:26b4e5c8230f",
   "com.github.philip_scott.spice-up": "6186bcd06bc6a77b6d06f11358877b9798ae59a4:74d8ec0f95a2",
   "com.github.phoneybadger.picker": "7f244e145529b696ea06b1461a050fde93477e2f:74d8ec0f95a2",
+  "com.github.phoneybadger.trimmer": "af85cb9b47157b024bc06540cf80f3fbf45d9d2a:9851be1300f0",
   "com.github.raibtoffoletto.litteris": "b30fcaa1da250f02612297cf9adff35c10fa2ff7:74d8ec0f95a2",
   "com.github.rajkumaar23.badgie": "d1f58fb5face98376168bf349565640684de9471:74d8ec0f95a2",
   "com.github.rajsolai.response": "00db6cd0cd040c446bc53caa97307718bf89c5a5:9e3aa5a84adc",
@@ -82,8 +86,12 @@
   "com.github.sdv43.whaler": "f1abedec12737d541e8fd07a64c04325d7018a3b:74d8ec0f95a2",
   "com.github.sergius02.qrit": "53edcfad435f7b1d7ac0bdc4848f02ab8c4c8cb0:74d8ec0f95a2",
   "com.github.sgpthomas.hourglass": "ca83d793c68ddc759f8d85ac1490edaef57e9465:74d8ec0f95a2",
+  "com.github.skarva.lockbox": "a4739deb0616e5d4c925a1ca7df1c22e147f49d1:64966d94dd83",
   "com.github.subhadeepjasu.enigma": "60d2413f36bed1b9eb468deb9806ed10d9073afd:74d8ec0f95a2",
+  "com.github.subhadeepjasu.ensembles": "56517f1e3f0f50d37377ecbbb02084fa7b077cb9:a002f599289f",
+  "com.github.syfds.soundy": "8087d981311f17b78cb9886cb45025d44265e213:ca35d2e2f2be",
   "com.github.tenderowl.turtle": "2072ca2e6dd4a3ed0664f9842efed89d01db34f6:74d8ec0f95a2",
+  "com.github.torikulhabib.niki": "ead992cf06b86609975774caa34bed93cc92cf4c:1d0ba6960d5c",
   "com.github.treagod.spectator": "a7fe1761c4450ea1521b0af200e3a53b5538fab0:60528ee69466",
   "com.github.watsonprojects.easydocs": "23462d7ad0716606a757300ffd9381c996165788:9fbda085f91f",
   "com.github.zelikos.rannum": "00b0c36625217e7ce32e634a71c0848c565c37df:74d8ec0f95a2",
@@ -121,6 +129,7 @@
   "io.github.phase1geo.minder": "fa7c1a71d8ff7fce484265b90727c8f03290bb2a:74d8ec0f95a2",
   "io.github.phase1geo.outliner": "e15b30d94af310bc9f82228f6d0fd8533b44e573:74d8ec0f95a2",
   "io.github.phase1geo.textshine": "6e95545b14fb2a616bf32815920739f0ff733de4:2aecfbf89788",
+  "io.github.stsdc.gadget_clock": "90d4b3ecd2b8bba9eebb40777eaf2ba908d7b197:02cf35e963a0",
   "io.github.teamcons.unboxing": "10fee35d2bd79f41705ba2f9a6293f1294bdd153:74d8ec0f95a2",
   "io.github.wpkelso.slate": "3ec9c75d1e47cf5e000cdb12475aa01cf2bdb71f:74d8ec0f95a2",
   "io.github.z0o0p.alohomora": "59d8017d1c45b5b68bd139addae587d9ac00829e:74d8ec0f95a2",
@@ -128,69 +137,37 @@
   "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2"
  },
  "failed": {
-  "com.github.donadigo.appeditor": {
-   "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "8612fc8f8f812bc50002d4086afa304228a72cae:74d8ec0f95a2"
-  },
   "com.github.elliegames.sanctify-game": {
    "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "859ae4bd7e25013ef83ba0a8c2a53b4757f735c5:d9ffa77cdde8"
+   "key": "859ae4bd7e25013ef83ba0a8c2a53b4757f735c5:98d7c6612ce4"
   },
   "com.github.hezral.inspektor": {
    "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "08eb92982b4477d05a48fe04763ebb2b9f246c32:0650a4145a48"
-  },
-  "com.github.jmoerman.goforit": {
-   "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "f3a518a1639239a29a9f864696e0f02612f60d40:74d8ec0f95a2"
-  },
-  "com.github.matthiasjg.trimirjournal": {
-   "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "7f574fface9dfacc0f8f780ca24d4b6d73503247:6d5850412566"
+   "key": "08eb92982b4477d05a48fe04763ebb2b9f246c32:e1ddc8dbfe02"
   },
   "com.github.phase1geo.journaler": {
    "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "e87e6d48a80d2880dea86e5abe4442304efd6861:7c61a68dfa6c"
-  },
-  "com.github.phoneybadger.trimmer": {
-   "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "af85cb9b47157b024bc06540cf80f3fbf45d9d2a:74d8ec0f95a2"
+   "key": "e87e6d48a80d2880dea86e5abe4442304efd6861:2b17e1bf6671"
   },
   "com.github.rajsolai.textsnatcher": {
    "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "7192ac12cf875e2ee5337792436456a1d8a86243:8833f139afb5"
-  },
-  "com.github.skarva.lockbox": {
-   "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "a4739deb0616e5d4c925a1ca7df1c22e147f49d1:74d8ec0f95a2"
-  },
-  "com.github.subhadeepjasu.ensembles": {
-   "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "56517f1e3f0f50d37377ecbbb02084fa7b077cb9:d4f0e82de38d"
+   "key": "7192ac12cf875e2ee5337792436456a1d8a86243:013eaf24c5b7"
   },
   "com.github.subhadeepjasu.pebbles": {
    "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "fa96de8b2a1cdccd7d1c3ffdf60658c20ea7acb9:9d14ff03d298"
+   "key": "fa96de8b2a1cdccd7d1c3ffdf60658c20ea7acb9:19cba6046c4f"
   },
   "com.github.suzie97.communique": {
    "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "5c093b21c9f1a9aaec0dd62d912ac217df91c5cb:74d8ec0f95a2"
-  },
-  "com.github.syfds.soundy": {
-   "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "8087d981311f17b78cb9886cb45025d44265e213:d358e2113dcb"
+   "key": "5c093b21c9f1a9aaec0dd62d912ac217df91c5cb:085c15def71b"
   },
   "com.github.tenderowl.frog": {
    "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "f9255fcbb5d792512c4996128741b3bd13295a5b:74d8ec0f95a2"
+   "key": "f9255fcbb5d792512c4996128741b3bd13295a5b:f5fd1808c3f8"
   },
   "com.github.tenderowl.norka": {
    "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "4efc3feae1c501d667833d554055d224ddcda429:a46d0570e215"
-  },
-  "com.github.torikulhabib.niki": {
-   "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "ead992cf06b86609975774caa34bed93cc92cf4c:74d8ec0f95a2"
+   "key": "4efc3feae1c501d667833d554055d224ddcda429:4e7c32af1370"
   },
   "io.elementary.videos": {
    "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
@@ -198,7 +175,7 @@
   },
   "io.github.ellie_commons.app-generator": {
    "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "2ed5fa0df3e33efa0400b24fc890df063315b0f2:74d8ec0f95a2"
+   "key": "2ed5fa0df3e33efa0400b24fc890df063315b0f2:fafa68a4e7c6"
   },
   "io.github.ellie_commons.sequeler": {
    "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
@@ -206,15 +183,11 @@
   },
   "io.github.libredeb.hashit": {
    "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "f29920448f6fb759266d13a0acbd670d72d4bdf4:74d8ec0f95a2"
-  },
-  "io.github.stsdc.gadget_clock": {
-   "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "90d4b3ecd2b8bba9eebb40777eaf2ba908d7b197:74d8ec0f95a2"
+   "key": "f29920448f6fb759266d13a0acbd670d72d4bdf4:22f44a2c4ac3"
   },
   "io.github.xchan14.larawan": {
    "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "948d415b68fd6c05ca03884ed726804aa11b6350:74d8ec0f95a2"
+   "key": "948d415b68fd6c05ca03884ed726804aa11b6350:7cd06b5d1d5a"
   }
  },
  "runtime": "52a99574bfd4891642bed1405e3d0ba5e8c16c8f94b6d094d9f385b370e5aca7",
