@@ -46,12 +46,6 @@ rpm --root="$work/root" --nodeps --noscripts --nosignature -Uvh "$work"/rpms/*.r
 mkdir -p "$out/files"
 python3 "$here/tree-delta.py" "$work/base/files" "$work/root/usr" "$out/files"
 
-# A Platform runtime has no development files; the SDK keeps them
-if [ "${RUNTIME_KIND:-platform}" = platform ]; then
-    rm -rf "$out/files/include" "$out/files/lib64/pkgconfig" "$out/files/share/pkgconfig" "$out/files/share/vala" \
-           "$out/files/share/gir-1.0"
-fi
-
 # Every shared library the delta's binaries need must exist in Fedora's runtime or in the delta
 missing=0
 while IFS= read -r elf; do

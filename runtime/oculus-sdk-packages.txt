@@ -1,5 +1,6 @@
-# Packages added on top of Fedora's SDK runtime (base-sdk-packages.txt).
-# The SDK is a superset of the Platform, so it carries the same Oculus pieces; granite ships its headers in the same package.
+# Packages added on top of Fedora's SDK runtime. The SDK is a superset of the Platform:
+# the same runtime packages plus their -devel subpackages.
 oculus-granite
+oculus-granite-devel
 oculus-icons
 oculus-stylesheet
