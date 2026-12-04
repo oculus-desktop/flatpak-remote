@@ -149,7 +149,8 @@ jobs:
 
   apps:
     needs: plan-apps
-    if: needs.plan-apps.outputs.any == 'true'
+    # always(): the default success() would skip this whenever the runtime job upstream was skipped (runtime unchanged)
+    if: always() && needs.plan-apps.result == 'success' && needs.plan-apps.outputs.any == 'true'
     runs-on: ubuntu-24.04
     # Prebuilt flatpak-builder environment (flatpak, flatpak-builder, dbus, xvfb); our runtime comes from the oculus remote
     container:
