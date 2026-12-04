@@ -1,6 +1,11 @@
 # The bundled tesseract 4.1.1 uses uint8_t/uint64_t/INT16_MAX in many headers without including <cstdint>, an error since
 # GCC 13+. Rather than patch header after header, C++ compiles of this module include <cstdint> up front.
 modules:
+  libbsd:
+    set:
+      build-options:
+        cflags: "-fno-lto"
+        ldflags: "-fno-lto"
   tesseract:
     set:
       build-options:
@@ -8,3 +13,5 @@ modules:
 # tesseract 4.1.1 needs leptonica's public `struct Box`, which the SDK's leptonica 1.87 no longer exposes, so the app
 # keeps its bundled leptonica 1.79 instead of the Fedora replacement.
 keep-bundled: [leptonica]
+# libbsd 0.9.1's versioned symbols (setproctitle@@LIBBSD_0.5) break under LTO with current binutils, so only this module
+# is built without LTO.
