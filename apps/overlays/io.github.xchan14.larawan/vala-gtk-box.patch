@@ -1,5 +1,5 @@
 diff --git a/src/views/SettingsView.vala b/src/views/SettingsView.vala
-index 15f44c2..710eeb3 100644
+index 15f44c2..6035ed6 100644
 --- a/src/views/SettingsView.vala
 +++ b/src/views/SettingsView.vala
 @@ -7,7 +7,7 @@ using Granite;
@@ -11,3 +11,78 @@ index 15f44c2..710eeb3 100644
  
      const double MAX_WINDOW_HEIGHT = 650;
      const double MAX_WINDOW_WIDTH = 650;
+@@ -98,7 +98,7 @@ public class Larawan.Views.SettingsView : Box {
+             modal = true
+         };
+ 
+-        var album_folder_box = new Box (Orientation.HORIZONTAL, 10);
++        var album_folder_box = new Gtk.Box (Orientation.HORIZONTAL, 10);
+         album_folder_box.append (folder_label);
+         album_folder_box.append (album_picker);
+         append (album_folder_box);
+@@ -114,13 +114,13 @@ public class Larawan.Views.SettingsView : Box {
+             hexpand = false
+         };
+ 
+-        var box = new Box (Orientation.HORIZONTAL, 10) {
++        var box = new Gtk.Box (Orientation.HORIZONTAL, 10) {
+             baseline_position = BaselinePosition.CENTER,
+         };
+         box.add_css_class ("recursive-box");
+         box.append (label);
+ 
+-        var control_box = new Box (Orientation.HORIZONTAL, 10);
++        var control_box = new Gtk.Box (Orientation.HORIZONTAL, 10);
+         var desc_label = new Label (_("Will include images from sub-directories if enabled."));
+         desc_label.add_css_class (Granite.STYLE_CLASS_H3_LABEL);
+         control_box.append (recursive_switch);
+@@ -145,7 +145,7 @@ public class Larawan.Views.SettingsView : Box {
+         };
+         duration_scale.adjustment.value = 7;
+ 
+-        var duration_box = new Box (Orientation.HORIZONTAL, 10) {
++        var duration_box = new Gtk.Box (Orientation.HORIZONTAL, 10) {
+             baseline_position = BaselinePosition.CENTER
+         };
+         duration_box.append (duration_label);
+@@ -168,11 +168,11 @@ public class Larawan.Views.SettingsView : Box {
+             "settings://applications/startup",
+             _("here.")
+         );
+-        var value_box = new Box (Orientation.HORIZONTAL, 0);
++        var value_box = new Gtk.Box (Orientation.HORIZONTAL, 0);
+         value_box.append (label_text);
+         value_box.append (startup_linkbutton);
+ 
+-        var box = new Box (Orientation.HORIZONTAL, 10);
++        var box = new Gtk.Box (Orientation.HORIZONTAL, 10);
+         box.add_css_class ("form-field");
+         box.append (label);
+         box.append (value_box);
+@@ -197,7 +197,7 @@ public class Larawan.Views.SettingsView : Box {
+             hexpand = true,
+         };
+ 
+-        var box = new Box (Orientation.HORIZONTAL, 10);
++        var box = new Gtk.Box (Orientation.HORIZONTAL, 10);
+         box.add_css_class ("form-field");
+         box.append (window_width_label);
+         box.append (window_width_scale);
+@@ -222,7 +222,7 @@ public class Larawan.Views.SettingsView : Box {
+             hexpand = true,
+         };
+ 
+-        var box = new Box (Orientation.HORIZONTAL, 10);
++        var box = new Gtk.Box (Orientation.HORIZONTAL, 10);
+         box.add_css_class ("form-field");
+         box.append (window_height_label);
+         box.append (window_height_scale);
+@@ -240,7 +240,7 @@ public class Larawan.Views.SettingsView : Box {
+             use_markup = true
+         };
+ 
+-        var box = new Box (Orientation.HORIZONTAL, 10);
++        var box = new Gtk.Box (Orientation.HORIZONTAL, 10);
+         box.add_css_class ("form-field");
+         box.append (label);
+         box.append (always_visible_label);

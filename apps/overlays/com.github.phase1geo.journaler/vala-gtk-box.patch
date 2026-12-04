@@ -1,5 +1,421 @@
+diff --git a/src/ImageArea.vala b/src/ImageArea.vala
+index 2dea5a2..2de5007 100644
+--- a/src/ImageArea.vala
++++ b/src/ImageArea.vala
+@@ -22,21 +22,21 @@
+ using Gtk;
+ using Gdk;
+ 
+-public class ImageArea : Box {
++public class ImageArea : Gtk.Box {
+ 
+   private int thumbnail_height = 100;
+ 
+   private MainWindow               _win;
+   private Journal                  _journal;
+   private DBEntry                  _entry;
+-  private Box                      _image_box;
++  private Gtk.Box                      _image_box;
+   private Gee.HashMap<string,bool> _extensions;
+   private Array<DBImage>           _images = new Array<DBImage>();
+ 
+   private Label   _viewer_date;
+   private Button  _viewer_prev_btn;
+   private Button  _viewer_next_btn;
+-  private Box     _viewer_prev_next_box;
++  private Gtk.Box     _viewer_prev_next_box;
+   private Picture _viewer_preview;
+   private Label   _viewer_detail;
+   private Entry   _viewer_description;
+@@ -75,7 +75,7 @@ public class ImageArea : Box {
+   /* Creates the image area */
+   private void add_image_area() {
+ 
+-    _image_box = new Box( Orientation.HORIZONTAL, 5 );
++    _image_box = new Gtk.Box( Orientation.HORIZONTAL, 5 );
+     _image_box.add_controller( create_image_drop() );
+     _image_box.add_css_class( "image-padding" );
+     _image_box.add_css_class( "text-background" );
+@@ -184,7 +184,7 @@ public class ImageArea : Box {
+         }
+       });
+ 
+-      var dbox = new Box( Orientation.HORIZONTAL, 0 ) {
++      var dbox = new Gtk.Box( Orientation.HORIZONTAL, 0 ) {
+         halign = Align.END,
+         valign = Align.START,
+         margin_start  = 5,
+@@ -331,7 +331,7 @@ public class ImageArea : Box {
+   }
+ 
+   /* Create the full image viewer window */
+-  public Box create_full_image_viewer() {
++  public Gtk.Box create_full_image_viewer() {
+ 
+     var close_btn = new Button.with_label( _( "To Entry" ) ) {
+       halign = Align.START,
+@@ -366,14 +366,14 @@ public class ImageArea : Box {
+       show_full_image( index + 1 );
+     });
+ 
+-    _viewer_prev_next_box = new Box( Orientation.HORIZONTAL, 5 ) {
++    _viewer_prev_next_box = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       halign = Align.END,
+       hexpand = true
+     };
+     _viewer_prev_next_box.append( _viewer_prev_btn );
+     _viewer_prev_next_box.append( _viewer_next_btn );
+ 
+-    var bbox = new Box( Orientation.HORIZONTAL, 5 ) {
++    var bbox = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       halign  = Align.FILL,
+       valign  = Align.START,
+       hexpand = true,
+@@ -404,7 +404,7 @@ public class ImageArea : Box {
+       margin_end   = 5
+     };
+     
+-    var dbox = new Box( Orientation.HORIZONTAL, 5 ) {
++    var dbox = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       margin_start  = 5,
+       margin_end    = 5,
+       margin_top    = 5,
+@@ -420,7 +420,7 @@ public class ImageArea : Box {
+       margin_bottom    = 20
+     };
+ 
+-    var box = new Box( Orientation.VERTICAL, 5 ) {
++    var box = new Gtk.Box( Orientation.VERTICAL, 5 ) {
+       halign  = Align.FILL,
+       valign  = Align.FILL,
+       hexpand = true,
+diff --git a/src/MainWindow.vala b/src/MainWindow.vala
+index f42e4f7..ef78992 100644
+--- a/src/MainWindow.vala
++++ b/src/MainWindow.vala
+@@ -277,8 +277,8 @@ public class MainWindow : Gtk.ApplicationWindow {
+       child        = _reviewer
+     };
+ 
+-    var lbox = new Box( Orientation.VERTICAL, 0 );
+-    var rbox = new Box( Orientation.VERTICAL, 0 );
++    var lbox = new Gtk.Box( Orientation.VERTICAL, 0 );
++    var rbox = new Gtk.Box( Orientation.VERTICAL, 0 );
+ 
+     add_content_area( app, lbox );
+     add_sidebar( rbox );
+@@ -292,7 +292,7 @@ public class MainWindow : Gtk.ApplicationWindow {
+       shrink_end_child   = false
+     };
+ 
+-    var ebox = new Box( Orientation.VERTICAL, 0 ) {
++    var ebox = new Gtk.Box( Orientation.VERTICAL, 0 ) {
+       halign  = Align.FILL,
+       valign  = Align.FILL,
+       vexpand = true,
+@@ -301,7 +301,7 @@ public class MainWindow : Gtk.ApplicationWindow {
+     ebox.append( _reviewer_revealer );
+     ebox.append( pw );
+ 
+-    var sbox = new Box( Orientation.VERTICAL, 0 ) {
++    var sbox = new Gtk.Box( Orientation.VERTICAL, 0 ) {
+       halign  = Align.FILL,
+       hexpand = true,
+       valign  = Align.FILL,
+@@ -311,7 +311,7 @@ public class MainWindow : Gtk.ApplicationWindow {
+     add_setlock_view( sbox );
+     locker.add_widget( sbox );
+ 
+-    var pbox = new Box( Orientation.VERTICAL, 0 ) {
++    var pbox = new Gtk.Box( Orientation.VERTICAL, 0 ) {
+       halign  = Align.FILL,
+       hexpand = true,
+       valign  = Align.FILL,
+@@ -321,7 +321,7 @@ public class MainWindow : Gtk.ApplicationWindow {
+     add_locked_view( pbox );
+     locker.add_widget( pbox );
+ 
+-    var tbox = new Box( Orientation.VERTICAL, 0 ) {
++    var tbox = new Gtk.Box( Orientation.VERTICAL, 0 ) {
+       halign  = Align.FILL,
+       hexpand = true,
+       valign  = Align.FILL,
+@@ -330,7 +330,7 @@ public class MainWindow : Gtk.ApplicationWindow {
+ 
+     add_template_view( app, tbox );
+ 
+-    var abox = new Box( Orientation.VERTICAL, 0 ) {
++    var abox = new Gtk.Box( Orientation.VERTICAL, 0 ) {
+       halign        = Align.FILL,
+       valign        = Align.FILL,
+       hexpand       = true,
+@@ -581,7 +581,7 @@ public class MainWindow : Gtk.ApplicationWindow {
+   }
+ 
+   /* Creates the content area stack where the textarea and reviewer image viewer are displayed */
+-  private void add_content_area( Gtk.Application app, Box box ) {
++  private void add_content_area( Gtk.Application app, Gtk.Box box ) {
+ 
+     _content_stack = new Stack();
+     _content_stack.add_named( add_text_area( app ), "text" );
+@@ -594,18 +594,18 @@ public class MainWindow : Gtk.ApplicationWindow {
+   }
+ 
+   /* Creates the textbox with today's entry. */
+-  private Box add_text_area( Gtk.Application app ) {
++  private Gtk.Box add_text_area( Gtk.Application app ) {
+     _text_area = new TextArea( app, this, _journals, _templates );
+     _stack_focus_widgets.set( "entry-view", _text_area.get_focus_widget() );
+     return( _text_area );
+   }
+ 
+   /* Displays empty image box */
+-  private Box add_empty_text_area() {
++  private Gtk.Box add_empty_text_area() {
+     var placeholder = new Granite.Placeholder( _( "No Entries In Review" ) ) {
+       description = _( "The review query results do not contain any entries." )
+     };
+-    var box = new Box( Orientation.VERTICAL, 5 ) {
++    var box = new Gtk.Box( Orientation.VERTICAL, 5 ) {
+       valign = Align.CENTER,
+       vexpand = true
+     };
+@@ -614,11 +614,11 @@ public class MainWindow : Gtk.ApplicationWindow {
+   }
+ 
+   /* Displays empty image box */
+-  private Box add_empty_image_area() {
++  private Gtk.Box add_empty_image_area() {
+     var placeholder = new Granite.Placeholder( _( "No Images In Review" ) ) {
+       description = _( "The review query results do not contain any entries with images." )
+     };
+-    var box = new Box( Orientation.VERTICAL, 5 ) {
++    var box = new Gtk.Box( Orientation.VERTICAL, 5 ) {
+       valign = Align.CENTER,
+       vexpand = true
+     };
+@@ -627,7 +627,7 @@ public class MainWindow : Gtk.ApplicationWindow {
+   }
+ 
+   /* Adds the sidebar */
+-  private void add_sidebar( Box box ) {
++  private void add_sidebar( Gtk.Box box ) {
+ 
+     _sidebar_stack = new Stack();
+     _sidebar_stack.add_named( add_current_sidebar(), "entries" );
+@@ -645,7 +645,7 @@ public class MainWindow : Gtk.ApplicationWindow {
+   }
+ 
+   /* Create the setlock view panel */
+-  private void add_setlock_view( Box box ) {
++  private void add_setlock_view( Gtk.Box box ) {
+ 
+     var lbl1 = new Label( Utils.make_title( "Enter Lock Password:" ) ) {
+       xalign = (float)1.0,
+@@ -686,7 +686,7 @@ public class MainWindow : Gtk.ApplicationWindow {
+       reset_timer();
+     });
+ 
+-    var bbox = new Box( Orientation.HORIZONTAL, 5 ) {
++    var bbox = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       halign = Align.END,
+       hexpand = true
+     };
+@@ -746,7 +746,7 @@ public class MainWindow : Gtk.ApplicationWindow {
+   }
+ 
+   /* Displays the locked view pane */
+-  private void add_locked_view( Box box ) {
++  private void add_locked_view( Gtk.Box box ) {
+ 
+     var lbl = new Label( Utils.make_title( "Password:" ) ) {
+       use_markup = true
+@@ -770,7 +770,7 @@ public class MainWindow : Gtk.ApplicationWindow {
+       });
+     });
+ 
+-    var pbox = new Box( Orientation.HORIZONTAL, 5 ) {
++    var pbox = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       halign = Align.CENTER,
+       valign = Align.CENTER,
+       vexpand = true
+@@ -787,7 +787,7 @@ public class MainWindow : Gtk.ApplicationWindow {
+   }
+ 
+   /* Creates the template editor pane */
+-  private void add_template_view( Gtk.Application app, Box box ) {
++  private void add_template_view( Gtk.Application app, Gtk.Box box ) {
+ 
+     _templater = new Templater( app, this, _text_area.image_area, _templates );
+ 
+@@ -806,7 +806,7 @@ public class MainWindow : Gtk.ApplicationWindow {
+   }
+ 
+   /* Create the rewards view */
+-  private void add_awards_view( Box box ) {
++  private void add_awards_view( Gtk.Box box ) {
+ 
+     _awards_box = new FlowBox() {
+       row_spacing    = 5,
+@@ -822,7 +822,7 @@ public class MainWindow : Gtk.ApplicationWindow {
+       child = _awards_box
+     };
+ 
+-    var bbox = new Box( Orientation.HORIZONTAL, 0 ) {
++    var bbox = new Gtk.Box( Orientation.HORIZONTAL, 0 ) {
+       halign  = Align.FILL,
+       hexpand = true
+     };
+@@ -852,7 +852,7 @@ public class MainWindow : Gtk.ApplicationWindow {
+   }
+ 
+   /* Creates the current journal sidebar */
+-  private Box add_current_sidebar() {
++  private Gtk.Box add_current_sidebar() {
+ 
+     _entries = new SidebarEntries( this, _text_area, _journals, _templates );
+ 
+@@ -870,7 +870,7 @@ public class MainWindow : Gtk.ApplicationWindow {
+   }
+ 
+   /* Adds the journal editor to the sidebar */
+-  private Box add_journal_edit() {
++  private Gtk.Box add_journal_edit() {
+ 
+     _editor = new SidebarEditor( this, _journals, _templates );
+ 
+@@ -1011,14 +1011,14 @@ public class MainWindow : Gtk.ApplicationWindow {
+         halign = Align.START
+       };
+ 
+-      var vbox = new Box( Orientation.VERTICAL, 5 ) {
++      var vbox = new Gtk.Box( Orientation.VERTICAL, 5 ) {
+         valign  = Align.CENTER,
+         vexpand = true,
+       };
+       vbox.append( lbl1 );
+       vbox.append( lbl2 );
+ 
+-      var hbox = new Box( Orientation.HORIZONTAL, 5 ) {
++      var hbox = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+         valign        = Align.FILL,
+         vexpand       = true,
+         margin_start  = 5,
+diff --git a/src/Preferences.vala b/src/Preferences.vala
+index a46d2f0..0800105 100644
+--- a/src/Preferences.vala
++++ b/src/Preferences.vala
+@@ -85,7 +85,7 @@ public class Preferences : Gtk.Dialog {
+     };
+     switcher.set_stack( stack );
+ 
+-    var box = new Box( Orientation.VERTICAL, 0 );
++    var box = new Gtk.Box( Orientation.VERTICAL, 0 );
+     box.append( switcher );
+     box.append( stack );
+ 
+@@ -395,7 +395,7 @@ public class Preferences : Gtk.Dialog {
+   }
+ 
+   /* Creates the preference panel for the login screens */
+-  private Box create_login() {
++  private Gtk.Box create_login() {
+ 
+     var lbl = new Label( Utils.make_title( _( "Select a Login Screen Background" ) ) ) {
+       use_markup = true
+@@ -424,7 +424,7 @@ public class Preferences : Gtk.Dialog {
+     };
+ 
+     var pbrowse = new Button.with_label( _( "Browse…" ) );
+-    var pbox = new Box( Orientation.HORIZONTAL, 5 ) {
++    var pbox = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       margin_start  = 5,
+       margin_end    = 5,
+       margin_top    = 5,
+@@ -488,7 +488,7 @@ public class Preferences : Gtk.Dialog {
+     var flow_child = login_box.get_child_at_index( _win.locker.current );
+     login_box.select_child( flow_child );
+ 
+-    var lbox = new Box( Orientation.VERTICAL, 0 ) {
++    var lbox = new Gtk.Box( Orientation.VERTICAL, 0 ) {
+       vexpand = true
+     };
+     lbox.append( login_box );
+@@ -501,7 +501,7 @@ public class Preferences : Gtk.Dialog {
+       child   = lbox
+     };
+ 
+-    var box = new Box( Orientation.VERTICAL, 5 );
++    var box = new Gtk.Box( Orientation.VERTICAL, 5 );
+     box.append( lbl );
+     box.append( scroll );
+ 
+@@ -512,7 +512,7 @@ public class Preferences : Gtk.Dialog {
+   /* Adds a login image to the given flowbox using the locker index */
+   private void add_login_image( FlowBox flowbox, int index ) {
+ 
+-    var box = new Box( Orientation.VERTICAL, 5 ) {
++    var box = new Gtk.Box( Orientation.VERTICAL, 5 ) {
+       margin_start  = 5,
+       margin_end    = 5,
+       margin_top    = 5,
+@@ -626,9 +626,9 @@ public class Preferences : Gtk.Dialog {
+   }
+ 
+   /* Creates advanced pane */
+-  private Box create_advanced() {
++  private Gtk.Box create_advanced() {
+ 
+-    var box = new Box( Orientation.VERTICAL, 5 );
++    var box = new Gtk.Box( Orientation.VERTICAL, 5 );
+     box.append( create_advanced_export() );
+     box.append( create_advanced_import() );
+ 
+@@ -754,7 +754,7 @@ public class Preferences : Gtk.Dialog {
+       menu_model = journals_menu
+     };
+ 
+-    var obox = new Box( Orientation.HORIZONTAL, 5 );
++    var obox = new Gtk.Box( Orientation.HORIZONTAL, 5 );
+     obox.append( one );
+     obox.append( _journal_mb );
+ 
+@@ -809,7 +809,7 @@ public class Preferences : Gtk.Dialog {
+       do_export( journal, for_import.active, include_images.active, _format_name );
+     });
+ 
+-    var bbox = new Box( Orientation.HORIZONTAL, 5 ) {
++    var bbox = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       halign  = Align.FILL,
+       hexpand = true
+     };
+@@ -894,7 +894,7 @@ public class Preferences : Gtk.Dialog {
+     };
+     _new_entry.hide();
+ 
+-    var jbox = new Box( Orientation.HORIZONTAL, 5 ) {
++    var jbox = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       halign  = Align.FILL,
+       hexpand = true
+     };
+@@ -918,13 +918,13 @@ public class Preferences : Gtk.Dialog {
+       _import.sensitive = (!_new_entry_shown || ((_new_entry.text != "") && (_journals.get_journal_by_name( _new_entry.text ) == null)));
+     });
+ 
+-    var bbox = new Box( Orientation.HORIZONTAL, 5 ) {
++    var bbox = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       halign  = Align.FILL,
+       hexpand = true
+     };
+     bbox.append( _import );
+ 
+-    var ibox = new Box( Orientation.VERTICAL, 5 ) {
++    var ibox = new Gtk.Box( Orientation.VERTICAL, 5 ) {
+       halign        = Align.FILL,
+       hexpand       = true,
+       margin_top    = 10,
 diff --git a/src/Reviewer.vala b/src/Reviewer.vala
-index 21880a2..e945f7e 100644
+index 21880a2..62de469 100644
 --- a/src/Reviewer.vala
 +++ b/src/Reviewer.vala
 @@ -83,7 +83,7 @@ public class Reviewer : Grid {
@@ -11,6 +427,77 @@ index 21880a2..e945f7e 100644
    private Gee.ArrayList<CheckButton>  _match_cb;
    private ScrolledWindow              _lb_scroll;
    private Label                       _lb_status;
+@@ -183,7 +183,7 @@ public class Reviewer : Grid {
+       change_select_of_all_items( _journal_lb, false );
+     });
+ 
+-    var bbox = new Box( Orientation.HORIZONTAL, 5 ) {
++    var bbox = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       halign  = Align.FILL,
+       hexpand = true
+     };
+@@ -192,7 +192,7 @@ public class Reviewer : Grid {
+ 
+     var sep = new Separator( Orientation.HORIZONTAL );
+ 
+-    var lbox = new Box( Orientation.VERTICAL, 5 ) {
++    var lbox = new Gtk.Box( Orientation.VERTICAL, 5 ) {
+       margin_start  = 5,
+       margin_end    = 5,
+       margin_top    = 5,
+@@ -220,7 +220,7 @@ public class Reviewer : Grid {
+       do_search();
+     });
+ 
+-    var tlbox = new Box( Orientation.VERTICAL, 0 );
++    var tlbox = new Gtk.Box( Orientation.VERTICAL, 0 );
+     tlbox.append( lbox_revealer );
+     tlbox.append( _trash_cb );
+ 
+@@ -234,7 +234,7 @@ public class Reviewer : Grid {
+       popover = popover
+     };
+ 
+-    var jbox = new Box( Orientation.HORIZONTAL, 5 );
++    var jbox = new Gtk.Box( Orientation.HORIZONTAL, 5 );
+     jbox.append( label );
+     jbox.append( _journal_mb );
+ 
+@@ -269,14 +269,14 @@ public class Reviewer : Grid {
+       change_select_of_all_items( _tag_lb, false );
+     });
+ 
+-    var bbox = new Box( Orientation.HORIZONTAL, 5 ) {
++    var bbox = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       halign  = Align.FILL,
+       hexpand = true
+     };
+     bbox.append( _tag_set_all );
+     bbox.append( _tag_clear_all );
+ 
+-    var lbox = new Box( Orientation.VERTICAL, 5 ) {
++    var lbox = new Gtk.Box( Orientation.VERTICAL, 5 ) {
+       margin_start  = 5,
+       margin_end    = 5,
+       margin_top    = 5,
+@@ -295,7 +295,7 @@ public class Reviewer : Grid {
+       popover = popover
+     };
+ 
+-    var tbox = new Box( Orientation.HORIZONTAL, 5 );
++    var tbox = new Gtk.Box( Orientation.HORIZONTAL, 5 );
+     tbox.append( label );
+     tbox.append( _tag_mb );
+ 
+@@ -324,7 +324,7 @@ public class Reviewer : Grid {
+       do_search();
+     });
+ 
+-    var dbox = new Box( Orientation.HORIZONTAL, 5 ) {
++    var dbox = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       halign  = Align.END,
+       hexpand = true
+     };
 @@ -969,7 +969,7 @@ public class Reviewer : Grid {
    }
  
@@ -20,6 +507,15 @@ index 21880a2..e945f7e 100644
  
      _match_cb = new Gee.ArrayList<CheckButton>();
  
+@@ -1029,7 +1029,7 @@ public class Reviewer : Grid {
+     /* Create the sidebar status UI */
+     var status_box = add_sidebar_status();
+ 
+-    var box = new Box( Orientation.VERTICAL, 5 ) {
++    var box = new Gtk.Box( Orientation.VERTICAL, 5 ) {
+     };
+     box.append( _lb_scroll );
+     box.append( _bulk_box );
 @@ -1042,7 +1042,7 @@ public class Reviewer : Grid {
    }
  
@@ -29,6 +525,24 @@ index 21880a2..e945f7e 100644
  
      _match_fbox = new FlowBox() {
        homogeneous    = true,
+@@ -1051,7 +1051,7 @@ public class Reviewer : Grid {
+       selection_mode = SelectionMode.BROWSE
+     };
+ 
+-    var mbox = new Box( Orientation.VERTICAL, 0 ) {
++    var mbox = new Gtk.Box( Orientation.VERTICAL, 0 ) {
+       vexpand = true
+     };
+     mbox.append( _match_fbox );
+@@ -1066,7 +1066,7 @@ public class Reviewer : Grid {
+       vexpand           = true
+     };
+ 
+-    var box = new Box( Orientation.VERTICAL, 5 ) {
++    var box = new Gtk.Box( Orientation.VERTICAL, 5 ) {
+       halign  = Align.FILL,
+       valign  = Align.FILL,
+       hexpand = true,
 @@ -1079,7 +1079,7 @@ public class Reviewer : Grid {
    }
  
@@ -38,6 +552,23 @@ index 21880a2..e945f7e 100644
  
      var stack = new Stack();
      stack.add_titled( create_reviewer_match_sidebar_entries(), "entries", _( "Entries" ) );
+@@ -1118,14 +1118,14 @@ public class Reviewer : Grid {
+       do_search();
+     });
+ 
+-    var sbox = new Box( Orientation.HORIZONTAL, 5 ) {
++    var sbox = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       halign  = Align.FILL,
+       hexpand = true
+     };
+     sbox.append( switcher );
+     sbox.append( sort_btn );
+ 
+-    var box = new Box( Orientation.VERTICAL, 5 ) {
++    var box = new Gtk.Box( Orientation.VERTICAL, 5 ) {
+       margin_start  = 5,
+       margin_end    = 5,
+       margin_top    = 5,
 @@ -1139,7 +1139,7 @@ public class Reviewer : Grid {
    }
  
@@ -47,6 +578,15 @@ index 21880a2..e945f7e 100644
  
      _restore_btn = new Button.from_icon_name( "edit-undo-symbolic" ) {
        tooltip_text = _( "Restore from trash" ),
+@@ -1165,7 +1165,7 @@ public class Reviewer : Grid {
+       setup_edit_tags();
+     });
+ 
+-    var box = new Box( Orientation.HORIZONTAL, 5 ) {
++    var box = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       homogeneous  = true,
+       halign       = Align.FILL,
+       hexpand      = true,
 @@ -1183,7 +1183,7 @@ public class Reviewer : Grid {
    }
  
@@ -56,3 +596,368 @@ index 21880a2..e945f7e 100644
  
      var status = new Label( Utils.make_title( _( "Shown Entries:" ) ) ) {
        use_markup = true
+@@ -1191,7 +1191,7 @@ public class Reviewer : Grid {
+ 
+     _lb_status = new Label( "" );
+ 
+-    var box = new Box( Orientation.HORIZONTAL, 5 ) {
++    var box = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       halign       = Align.CENTER,
+       margin_start = 5,
+       margin_end   = 5
+@@ -1376,13 +1376,13 @@ public class Reviewer : Grid {
+       halign  = Align.END,
+       hexpand = true
+     };
+-    var dbox = new Box( Orientation.HORIZONTAL, 0 ) {
++    var dbox = new Gtk.Box( Orientation.HORIZONTAL, 0 ) {
+       halign  = Align.FILL,
+       hexpand = true
+     };
+     dbox.append( journal );
+     dbox.append( date );
+-    var lbox = new Box( Orientation.VERTICAL, 2 ) {
++    var lbox = new Gtk.Box( Orientation.VERTICAL, 2 ) {
+       halign        = Align.FILL,
+       hexpand       = true,
+       width_request = 300,
+@@ -1418,7 +1418,7 @@ public class Reviewer : Grid {
+       child = check
+     };
+ 
+-    var box = new Box( Orientation.HORIZONTAL, 5 ) {
++    var box = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       halign  = Align.FILL,
+       hexpand = true
+     };
+diff --git a/src/SidebarEditor.vala b/src/SidebarEditor.vala
+index 5d283db..ac1508d 100644
+--- a/src/SidebarEditor.vala
++++ b/src/SidebarEditor.vala
+@@ -22,7 +22,7 @@
+ using Gtk;
+ using Gdk;
+ 
+-public class SidebarEditor : Box {
++public class SidebarEditor : Gtk.Box {
+ 
+   private MainWindow _win;
+   private Journals   _journals;
+@@ -185,7 +185,7 @@ public class SidebarEditor : Box {
+       _win.reset_timer();
+     });
+ 
+-    var box = new Box( Orientation.VERTICAL, 5 );
++    var box = new Gtk.Box( Orientation.VERTICAL, 5 );
+     box.append( lbl );
+     box.append( _description );
+ 
+@@ -243,14 +243,14 @@ public class SidebarEditor : Box {
+       done();
+     });
+ 
+-    var rbox = new Box( Orientation.HORIZONTAL, 5 ) {
++    var rbox = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       halign = Align.END,
+       hexpand = true,
+     };
+     rbox.append( cancel );
+     rbox.append( _save );
+ 
+-    var box = new Box( Orientation.HORIZONTAL, 5 );
++    var box = new Gtk.Box( Orientation.HORIZONTAL, 5 );
+     box.append( _del_revealer );
+     box.append( rbox );
+ 
+diff --git a/src/SidebarEntries.vala b/src/SidebarEntries.vala
+index bdd158b..eecaef8 100644
+--- a/src/SidebarEntries.vala
++++ b/src/SidebarEntries.vala
+@@ -22,7 +22,7 @@
+ using Gtk;
+ using Gdk;
+ 
+-public class SidebarEntries : Box {
++public class SidebarEntries : Gtk.Box {
+ 
+   private const int _sidebar_width = 300;
+ 
+@@ -189,7 +189,7 @@ public class SidebarEntries : Box {
+       menu_model = _journal_burger_menu
+     };
+ 
+-    var box = new Box( Orientation.HORIZONTAL, 5 ) {
++    var box = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       margin_start = 5,
+       margin_end = 5
+     };
+@@ -380,7 +380,7 @@ public class SidebarEntries : Box {
+ 
+     _lb_status = new Label( "" );
+ 
+-    var jbox = new Box( Orientation.HORIZONTAL, 5 );
++    var jbox = new Gtk.Box( Orientation.HORIZONTAL, 5 );
+     jbox.append( journal );
+     jbox.append( _lb_status );
+ 
+@@ -390,7 +390,7 @@ public class SidebarEntries : Box {
+ 
+     _cal_status = new Label( "" );
+ 
+-    var cbox = new Box( Orientation.HORIZONTAL, 5 );
++    var cbox = new Gtk.Box( Orientation.HORIZONTAL, 5 );
+     cbox.append( calendar );
+     cbox.append( _cal_status );
+ 
+@@ -400,11 +400,11 @@ public class SidebarEntries : Box {
+ 
+     _streak = new Label( "" );
+ 
+-    var sbox = new Box( Orientation.HORIZONTAL, 5 );
++    var sbox = new Gtk.Box( Orientation.HORIZONTAL, 5 );
+     sbox.append( streak );
+     sbox.append( _streak );
+ 
+-    var box = new Box( Orientation.HORIZONTAL, 10 ) {
++    var box = new Gtk.Box( Orientation.HORIZONTAL, 10 ) {
+       halign = Align.CENTER,
+       margin_start = 5,
+       margin_end = 5
+@@ -503,7 +503,7 @@ public class SidebarEntries : Box {
+         halign  = Align.END,
+         hexpand = true
+       };
+-      var box = new Box( Orientation.VERTICAL, 0 ) {
++      var box = new Gtk.Box( Orientation.VERTICAL, 0 ) {
+         halign        = Align.FILL,
+         hexpand       = true,
+         width_request = 300,
+@@ -518,7 +518,7 @@ public class SidebarEntries : Box {
+           halign  = Align.START,
+           hexpand = true
+         };
+-        var lbox = new Box( Orientation.HORIZONTAL, 0 );
++        var lbox = new Gtk.Box( Orientation.HORIZONTAL, 0 );
+         lbox.append( journal );
+         lbox.append( date );
+         box.append( lbox );
+diff --git a/src/Statistics.vala b/src/Statistics.vala
+index 5bac750..d3be2fd 100644
+--- a/src/Statistics.vala
++++ b/src/Statistics.vala
+@@ -56,7 +56,7 @@ public enum GoalType {
+ 
+ }
+ 
+-public class Statistics : Box {
++public class Statistics : Gtk.Box {
+ 
+   private Gtk.TextBuffer _buffer;
+   private Label          _label;
+diff --git a/src/TagBox.vala b/src/TagBox.vala
+index fd4f6fd..b2c2411 100644
+--- a/src/TagBox.vala
++++ b/src/TagBox.vala
+@@ -21,11 +21,11 @@
+ 
+ using Gtk;
+ 
+-public class TagBox : Box {
++public class TagBox : Gtk.Box {
+ 
+   private TagList       _tags;
+   private MainWindow    _win;
+-  private Box           _box;
++  private Gtk.Box           _box;
+   private TagEntry?     _new_tag_entry  = null;
+   private TagSelect?    _new_tag_select = null;
+   private List<Widget>  _tag_widgets;
+@@ -98,7 +98,7 @@ public class TagBox : Box {
+ 
+     }
+ 
+-    _box = new Box( Orientation.HORIZONTAL, 5 ) {
++    _box = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       valign = Align.CENTER
+     };
+     _box.append( new Gtk.Image.from_icon_name( "tag-symbolic" ) );
+diff --git a/src/TagEntry.vala b/src/TagEntry.vala
+index 8f8462f..4b8bbc6 100644
+--- a/src/TagEntry.vala
++++ b/src/TagEntry.vala
+@@ -21,7 +21,7 @@
+ 
+ using Gtk;
+ 
+-public class TagEntry : Box {
++public class TagEntry : Gtk.Box {
+ 
+   private MainWindow _win;
+   private Entry      _entry;
+diff --git a/src/TagListbox.vala b/src/TagListbox.vala
+index 4ee9d9e..141bcaa 100644
+--- a/src/TagListbox.vala
++++ b/src/TagListbox.vala
+@@ -1,6 +1,6 @@
+ using Gtk;
+ 
+-public class TagListbox : Box {
++public class TagListbox : Gtk.Box {
+ 
+   private TagList         _added;
+   private TagList         _removed;
+@@ -90,7 +90,7 @@ public class TagListbox : Box {
+     });
+     _save.add_css_class( "suggested-action" );
+ 
+-    var bbox = new Box( Orientation.HORIZONTAL, 5 );
++    var bbox = new Gtk.Box( Orientation.HORIZONTAL, 5 );
+ 
+     bbox.append( add );
+     bbox.append( del );
+@@ -136,7 +136,7 @@ public class TagListbox : Box {
+     del.clicked.connect(() => {
+       var selected = _lb.get_selected_rows();
+       selected.foreach((row) => {
+-        var rbox = (Box)row.get_child();
++        var rbox = (Gtk.Box)row.get_child();
+         var rlbl = (Label)rbox.get_first_child();
+         var tag  = rlbl.label;
+         if( !_added.remove_tag( tag ) ) {
+@@ -208,7 +208,7 @@ public class TagListbox : Box {
+       visible = add
+     };
+ 
+-    var box = new Box( Orientation.HORIZONTAL, 10 ) {
++    var box = new Gtk.Box( Orientation.HORIZONTAL, 10 ) {
+       halign        = Align.FILL,
+       hexpand       = true,
+       margin_start  = 5,
+diff --git a/src/TagSelect.vala b/src/TagSelect.vala
+index 6bb232e..dd844d4 100644
+--- a/src/TagSelect.vala
++++ b/src/TagSelect.vala
+@@ -21,7 +21,7 @@
+ 
+ using Gtk;
+ 
+-public class TagSelect : Box {
++public class TagSelect : Gtk.Box {
+ 
+   private MainWindow _win;
+   private DropDown   _select;
+diff --git a/src/Templater.vala b/src/Templater.vala
+index e0a74df..2c21fe0 100644
+--- a/src/Templater.vala
++++ b/src/Templater.vala
+@@ -149,7 +149,7 @@ public enum TransformFunction {
+ 
+ }
+ 
+-public class Templater : Box {
++public class Templater : Gtk.Box {
+ 
+   private Templates        _templates;
+   private Template?        _current;
+@@ -285,7 +285,7 @@ public class Templater : Box {
+       _save.sensitive = (_name.text != "") && ((_name.text != _current.name) || (_buffer.text != _current.text));
+     });
+ 
+-    var box = new Box( Orientation.HORIZONTAL, 5 );
++    var box = new Gtk.Box( Orientation.HORIZONTAL, 5 );
+     box.append( label );
+     box.append( _name );
+ 
+@@ -405,7 +405,7 @@ public class Templater : Box {
+       return( true );
+     });
+ 
+-    var box = new Box( Orientation.VERTICAL, 5 ) {
++    var box = new Gtk.Box( Orientation.VERTICAL, 5 ) {
+       halign  = Align.FILL,
+       valign  = Align.FILL,
+       hexpand = true,
+@@ -748,14 +748,14 @@ public class Templater : Box {
+     });
+     _save.add_css_class( "suggested-action" );
+ 
+-    var rbox = new Box( Orientation.HORIZONTAL, 5 ) {
++    var rbox = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       halign  = Align.END,
+       hexpand = true
+     };
+     rbox.append( cancel );
+     rbox.append( _save );
+ 
+-    var box = new Box( Orientation.HORIZONTAL, 5 ) {
++    var box = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       halign       = Align.FILL,
+       hexpand      = true,
+       margin_start = 5,
+diff --git a/src/TextArea.vala b/src/TextArea.vala
+index 6a07b3b..0c6db83 100644
+--- a/src/TextArea.vala
++++ b/src/TextArea.vala
+@@ -23,7 +23,7 @@ using Gtk;
+ using Gdk;
+ using WebKit;
+ 
+-public class TextArea : Box {
++public class TextArea : Gtk.Box {
+ 
+   private MainWindow       _win;
+   private Journals         _journals;
+@@ -288,7 +288,7 @@ public class TextArea : Box {
+       menu_model = create_burger_menu( false )
+     };
+ 
+-    var tbox = new Box( Orientation.HORIZONTAL, 5 );
++    var tbox = new Gtk.Box( Orientation.HORIZONTAL, 5 );
+     tbox.add_css_class( "title-box" );
+     tbox.add_css_class( "text-background" );
+     tbox.append( _title );
+@@ -324,7 +324,7 @@ public class TextArea : Box {
+       margin_top = 5
+     };
+ 
+-    var dtbox = new Box( Orientation.HORIZONTAL, 5 );
++    var dtbox = new Gtk.Box( Orientation.HORIZONTAL, 5 );
+     dtbox.append( _date );
+     dtbox.append( _time );
+ 
+@@ -341,7 +341,7 @@ public class TextArea : Box {
+     };
+     _jname.add_css_class( "text-background" );
+ 
+-    var dbox = new Box( Orientation.HORIZONTAL, 5 ) {
++    var dbox = new Gtk.Box( Orientation.HORIZONTAL, 5 ) {
+       halign = Align.FILL,
+       hexpand = true
+     };
+@@ -418,7 +418,7 @@ public class TextArea : Box {
+   }
+ 
+   /* Creates the date picker which will allow the user to adjust the date of the entry */
+-  private Box create_date_picker() {
++  private Gtk.Box create_date_picker() {
+ 
+     var title = new Label( Utils.make_title( _( "Change date" ) ) ) {
+       halign = Align.START,
+@@ -444,7 +444,7 @@ public class TextArea : Box {
+       }
+     });
+ 
+-    var box = new Box( Orientation.VERTICAL, 10 ) {
++    var box = new Gtk.Box( Orientation.VERTICAL, 10 ) {
+       margin_start  = 5,
+       margin_end    = 5,
+       margin_top    = 5,
+@@ -583,7 +583,7 @@ public class TextArea : Box {
+       return( false );
+     });
+ 
+-    var box = new Box( Orientation.VERTICAL, 0 );
++    var box = new Gtk.Box( Orientation.VERTICAL, 0 );
+     box.append( tscroll );
+     box.append( _image_area );
+ 
