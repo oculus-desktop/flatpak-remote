@@ -1,0 +1,7 @@
+# The bundled git defines a macro called `unreachable`, which collides with C23's unreachable() in <stddef.h>
+# (the default standard in GCC 15). Only this module is built as gnu17.
+modules:
+  git:
+    set:
+      build-options:
+        cflags: "-std=gnu17"

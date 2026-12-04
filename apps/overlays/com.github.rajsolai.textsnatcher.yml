@@ -1,5 +1,7 @@
-# The bundled tesseract 4.1.1 uses uint64_t/INT32_MAX without including <cstdint>, an error since GCC 13+. The module's
-# cxxflags did not reach its compile line, so the include is added to the source (a one-line patch).
+# The bundled tesseract 4.1.1 uses uint8_t/uint64_t/INT16_MAX in many headers without including <cstdint>, an error since
+# GCC 13+. Rather than patch header after header, C++ compiles of this module include <cstdint> up front.
 modules:
   tesseract:
-    patches: [tesseract-cstdint.patch]
+    set:
+      build-options:
+        cxxflags: "-include cstdint"

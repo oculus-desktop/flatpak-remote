@@ -1,0 +1,7 @@
+# Same as textsnatcher: the bundled tesseract 4.1.1 uses fixed-width integer types without including <cstdint>, an error
+# since GCC 13+, in many headers, so C++ compiles of this module include <cstdint> up front.
+modules:
+  tesseract:
+    set:
+      build-options:
+        cxxflags: "-include cstdint"
