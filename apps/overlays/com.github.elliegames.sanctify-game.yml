@@ -1,5 +1,27 @@
 # Godot 4.3's bundled glslang and thorvg use uint32_t/uint8_t without including <cstdint>, an error since GCC 13+. SCons
 # ignores both the environment's CXXFLAGS and the command-line one, so the headers are patched instead.
+# Godot links libstdc++ statically by default and the Fedora SDK has no libstdc++.a, so SCons is told to link it
+# dynamically (the Platform runtime provides libstdc++.so). SCONS_FLAGS is the manifest's own list plus that one option.
 modules:
   godot-tools:
     patches: [glslang-cstdint.patch, thorvg-cstdint.patch]
+    set:
+      build-options:
+        env:
+          SCONS_FLAGS: >-
+            platform=linuxbsd
+            CCFLAGS=-I/app/include
+            progress=no
+            builtin_freetype=no
+            builtin_libogg=no
+            builtin_libpng=no
+            builtin_libtheora=no
+            builtin_libvorbis=no
+            builtin_libwebp=no
+            builtin_openssl=no
+            builtin_libvpx=no
+            builtin_zlib=no
+            builtin_graphite=no
+            builtin_harfbuzz=no
+            udev=no
+            use_static_cpp=no
