@@ -48,7 +48,7 @@ jobs:
         id: rpms
         run: |
           set -a; . ./config.env; set +a
-          pk=$(cat runtime/oculus-*-fedora-packages.txt | grep -v '^#' | sort -u | tr '\n' ' ')
+          pk=$(cat runtime/oculus-*-fedora-packages.txt | grep -v '^#' | tr -d '!' | sort -u | tr '\n' ' ')
           podman run --rm registry.fedoraproject.org/fedora:$FEDORA_RELEASE sh -c "
             dnf repoquery -q --releasever=$FEDORA_RELEASE --arch=x86_64 --arch=noarch --latest-limit=1 --queryformat '%{name}-%{evr}.%{arch}\n' $pk
             dnf repoquery -q --releasever=$FEDORA_RELEASE --arch=x86_64 --arch=noarch --latest-limit=1 --recursive --providers-of=requires --queryformat '%{name}-%{evr}.%{arch}\n' $pk

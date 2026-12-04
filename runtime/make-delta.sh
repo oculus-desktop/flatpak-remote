@@ -47,7 +47,14 @@ fedora_list="$here/oculus-${RUNTIME_KIND:-platform}-fedora-packages.txt"
 if [ -f "$fedora_list" ] && grep -qv '^\s*#\|^\s*$' "$fedora_list"; then
     dnf -y download --resolve --use-host-config --releasever="$FEDORA_RELEASE" --installroot="$work/root" \
         --arch="$ARCH" --arch=noarch \
-        --destdir="$work/rpms" $(grep -hv '^\s*#\|^\s*$' "$fedora_list")
+        --destdir="$work/rpms" $(grep -hv '^\s*#\|^\s*$\|^!' "$fedora_list")
+    # "!name" lines: take just that package, without dependency resolution (its dependency is met by a differently
+    # named package the base already has, e.g. lash-devel wants jack-audio-connection-kit-devel, the base has pipewire's)
+    if grep -q '^!' "$fedora_list"; then
+        dnf -y download --use-host-config --releasever="$FEDORA_RELEASE" --installroot="$work/root" \
+            --arch="$ARCH" --arch=noarch \
+            --destdir="$work/rpms" $(grep -h '^!' "$fedora_list" | tr -d '!')
+    fi
 fi
 # Packages the base already has at this exact version (listed explicitly, so dnf still downloaded them) are left alone
 for f in "$work"/rpms/*.rpm; do
