@@ -51,6 +51,12 @@ if [ -f "$fedora_list" ] && grep -qv '^\s*#\|^\s*$' "$fedora_list"; then
 fi
 rpm --root="$work/root" --nodeps --noscripts --nosignature -Uvh "$work"/rpms/*.rpm
 
+# Versions of everything in the resulting runtime (Fedora's base plus our additions): apps use them to decide whether a
+# bundled library can be replaced by Fedora's
+if [ -n "${VERSIONS_OUT:-}" ]; then
+    rpm --root="$work/root" -qa --qf '%{NAME} %{VERSION}\n' | sort -u > "$VERSIONS_OUT"
+fi
+
 mkdir -p "$out/files"
 python3 "$here/tree-delta.py" "$work/base/files" "$work/root/usr" "$out/files"
 

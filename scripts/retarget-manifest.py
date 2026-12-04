@@ -3,11 +3,13 @@
 
 usage: retarget-manifest.py <manifest.(yml|json)> <out.json> <os-version> [<app-id>]
 
-Exit status 3 means the app is skipped (too old a runtime / explicit overlay `skip`); the reason is printed to stderr.
+Environment: SDK_VERSIONS = file of "<rpm name> <version>" lines for the SDK; with it, modules listed in
+apps/fedora-modules.yml are replaced by the SDK's Fedora packages when those are the same major version and same or newer.
+
+Exit status 3 means the app is skipped by an explicit overlay `skip`; the reason is printed to stderr.
 
 Overlays live in apps/overlays/: `_default.yml` applies to every app, `<app-id>.yml` to one app. Keys:
-  skip: "reason"                 don't build this app
-  allow-old-runtime: true        build even though the manifest targets io.elementary.Platform older than 6
+  skip: "reason"                 don't build this app (every skip needs the maintainer's approval; nothing is skipped automatically)
   set: {key: value}              deep-merge into the top-level manifest (build-options, finish-args are extended)
   remove-keys: [key, ...]        delete top-level keys
   modules:
@@ -16,10 +18,12 @@ Overlays live in apps/overlays/: `_default.yml` applies to every app, `<app-id>.
       set: {key: value}          deep-merge into the module
       patches: [file, ...]       patch files from apps/overlays/<app-id>/, applied to the module's source
       config-opts: [..]          appended to the module's config-opts
+      remove-config-opts: [..]   exact config-opts entries to drop from the module
   add-modules: [{...}, ...]      modules inserted before the app's own modules
 """
 import copy
 import json
+import os
 import pathlib
 import re
 import sys
@@ -33,22 +37,66 @@ OVERLAYS = ROOT / "apps" / "overlays"
 SKIP = 3
 
 
-def elementary_platform_version(manifest):
-    """Major version of io.elementary.Platform the manifest targets, or None."""
-    if manifest.get("runtime") != "io.elementary.Platform":
-        return None
-    m = re.match(r"(\d+)", str(manifest.get("runtime-version", "")))
-    return int(m.group(1)) if m else None
+def version_tuple(text):
+    m = re.search(r"\d+(?:\.\d+)+", text or "")
+    return tuple(int(x) for x in m.group(0).split(".")) if m else None
 
 
-MIN_ELEMENTARY_PLATFORM = 6  # granite 6 (GTK3) is the oldest toolkit the Oculus runtime ships
+def pinned_version(module):
+    """Version a module pins, from its git tag or source file name; None when it tracks a branch/commit."""
+    for src in module.get("sources", []):
+        if not isinstance(src, dict):
+            continue
+        if src.get("tag"):
+            v = version_tuple(src["tag"])
+        elif src.get("url"):
+            v = version_tuple(src["url"].rsplit("/", 1)[-1])
+        else:
+            continue
+        if v:
+            return v
+    return None
 
 
-def is_too_old(manifest):
-    """io.elementary.Platform 6 and 7 use granite 6 (GTK3) and 8+ granite 7 (GTK4): all shipped by the Oculus runtime.
-    Older ones need granite 5 or earlier, which we don't ship."""
-    v = elementary_platform_version(manifest)
-    return v is not None and v < MIN_ELEMENTARY_PLATFORM
+def read_versions(path):
+    versions = {}
+    for line in pathlib.Path(path).read_text().splitlines():
+        parts = line.split()
+        if len(parts) == 2:
+            versions[parts[0]] = version_tuple(parts[1]) or ()
+    return versions
+
+
+def fedora_replacements(modules, mapping, versions, app_id=None):
+    """Return {module name: note} for bundled modules the SDK's Fedora packages can replace."""
+    found = {}
+    for m in walk_modules(modules):
+        options = mapping.get(m.get("name"))
+        pinned = pinned_version(m)
+        if not options or not pinned:
+            continue
+        for option in options:
+            pkgs = option["packages"]
+            if not all(p in versions for p in pkgs):
+                continue
+            have = versions[pkgs[0]]
+            # `major-bump-apps` lists apps allowed to take a newer major version (e.g. a CLI-only use)
+            bump = app_id in option.get("major-bump-apps", [])
+            if have and (have[0] == pinned[0] or bump) and have >= pinned:
+                found[m["name"]] = f"{pkgs[0]} {'.'.join(map(str, have))} >= pinned {'.'.join(map(str, pinned))}"
+                break
+    return found
+
+
+def drop_modules(modules, names):
+    out = []
+    for m in modules:
+        if isinstance(m, dict) and m.get("name") in names:
+            continue
+        if isinstance(m, dict) and "modules" in m:
+            m = {**m, "modules": drop_modules(m["modules"], names)}
+        out.append(m)
+    return out
 
 
 def deep_merge(base, extra):
@@ -85,6 +133,8 @@ def edit_modules(modules, edits, patch_dir):
         if edit:
             if "set" in edit:
                 m = deep_merge(m, edit["set"])
+            if edit.get("remove-config-opts") and "config-opts" in m:
+                m["config-opts"] = [o for o in m["config-opts"] if o not in edit["remove-config-opts"]]
             if edit.get("config-opts"):
                 m["config-opts"] = list(m.get("config-opts", [])) + list(edit["config-opts"])
             for patch in edit.get("patches", []):
@@ -122,15 +172,19 @@ def retarget(manifest, version):
     return manifest
 
 
-def build(manifest, version, app_id=None, overlays_dir=OVERLAYS):
+def build(manifest, version, app_id=None, overlays_dir=OVERLAYS, versions=None):
     """Return (retargeted manifest, skip reason or None)."""
     default = load_overlay(overlays_dir / "_default.yml")
     app = load_overlay(overlays_dir / f"{app_id}.yml") if app_id else {}
     if app.get("skip"):
         return None, app["skip"]
-    if is_too_old(manifest) and not app.get("allow-old-runtime"):
-        return None, f"targets io.elementary.Platform {manifest['runtime-version']}; Oculus ships granite 6 and newer"
     out = retarget(manifest, version)
+    if versions is not None:
+        mapping = load_overlay(ROOT / "apps" / "fedora-modules.yml")
+        replaced = fedora_replacements(out.get("modules", []), mapping, versions, app_id)
+        for name, note in replaced.items():
+            print(f"using Fedora's {note} instead of bundled module {name}", file=sys.stderr)
+        out["modules"] = drop_modules(out.get("modules", []), set(replaced))
     out = apply_overlay(out, default, overlays_dir)
     out = apply_overlay(out, app, overlays_dir / (app_id or ""))
     return out, None
@@ -143,8 +197,13 @@ def main(argv):
     src, dst, version = argv[1:4]
     app_id = argv[4] if len(argv) == 5 else None
     with open(src) as f:
-        manifest = yaml.safe_load(f)  # JSON is valid YAML
-    out, reason = build(manifest, version, app_id)
+        text = f.read()
+        try:
+            manifest = json.loads(text)  # strict JSON first: YAML rejects the tabs some JSON manifests use
+        except ValueError:
+            manifest = yaml.safe_load(text)
+    versions = read_versions(os.environ["SDK_VERSIONS"]) if os.environ.get("SDK_VERSIONS") else None
+    out, reason = build(manifest, version, app_id, versions=versions)
     if reason:
         print(f"skip: {reason}", file=sys.stderr)
         return SKIP

@@ -1,1 +1,23 @@
-# Fedora packages added to the Platform runtime (none).
+# Fedora packages added to the Platform runtime. libsoup 2: several Pantheon apps still use it (libsoup 3 is in the base).
+libsoup
+# Libraries bundled by many third-party manifests; using Fedora's (approved by the maintainer) instead of building them per app
+libical
+espeak-ng
+tesseract
+libpeas1
+libaio
+goocanvas2
+gtksourceview4
+libXt
+libXmu
+vte291
+ImageMagick
+ImageMagick-libs
+cogl
+clutter
+clutter-gst3
+lash-libs
+libinstpatch
+glibmm2.68
+gupnp
+gssdp

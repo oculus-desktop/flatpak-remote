@@ -252,22 +252,12 @@ class OverlayTest(unittest.TestCase):
                 "sdk-extensions": ["org.freedesktop.Sdk.Extension.rust-stable"],
                 "modules": [{"name": "lib", "sources": []}, {"name": "x.y", "modules": [{"name": "inner", "config-opts": ["-a"]}]}], **kw}
 
-    def test_gtk3_apps_are_built_with_granite_6(self):
-        out, reason = self.rt.build(self.manifest(**{"runtime-version": "7.1"}), "27.0", overlays_dir=self.dir)
-        self.assertIsNone(reason)
-        self.assertEqual(out["runtime"], self.rt.PLATFORM)
-
-    def test_apps_older_than_granite_6_are_skipped(self):
-        out, reason = self.rt.build(self.manifest(**{"runtime-version": "5.1"}), "27.0", overlays_dir=self.dir)
-        self.assertIsNone(out)
-        self.assertIn("granite 6", reason)
-
-    def test_old_runtime_can_be_allowed_and_retargeted(self):
-        (self.dir / "x.y.yml").write_text("allow-old-runtime: true\n")
-        out, reason = self.rt.build(self.manifest(**{"runtime-version": "5"}), "27.0", "x.y", self.dir)
-        self.assertIsNone(reason)
-        self.assertEqual((out["runtime"], out["sdk"], out["runtime-version"]), (self.rt.PLATFORM, self.rt.SDK, "27.0"))
-        self.assertNotIn("sdk-extensions", out)
+    def test_nothing_is_skipped_automatically(self):
+        for version in ("5", "6", "7.1", "8.2"):
+            out, reason = self.rt.build(self.manifest(**{"runtime-version": version}), "27.0", overlays_dir=self.dir)
+            self.assertIsNone(reason)
+            self.assertEqual((out["runtime"], out["sdk"], out["runtime-version"]), (self.rt.PLATFORM, self.rt.SDK, "27.0"))
+            self.assertNotIn("sdk-extensions", out)
 
     def test_default_and_app_overlays_merge(self):
         (self.dir / "_default.yml").write_text("set: {build-options: {env: {A: '1'}}}\n")
@@ -287,6 +277,39 @@ add-modules: [{name: extra}]
         inner = out["modules"][1]["modules"][0]
         self.assertEqual(inner["config-opts"], ["-a", "-b"])
         self.assertTrue(inner["sources"][0]["path"].endswith("x.y/fix.patch"))
+
+    def test_config_opts_can_be_removed(self):
+        (self.dir / "x.y.yml").write_text("modules:\n  inner: {remove-config-opts: ['-a'], config-opts: ['-c']}\n")
+        out, _ = self.rt.build(self.manifest(), "27.0", "x.y", self.dir)
+        self.assertEqual(out["modules"][1]["modules"][0]["config-opts"], ["-c"])
+
+    def versions(self, **pkgs):
+        return {k.replace("_", "-"): self.rt.version_tuple(v) for k, v in pkgs.items()}
+
+    def lib_manifest(self, tag):
+        m = self.manifest()
+        m["modules"] = [{"name": "libical", "sources": [{"type": "git", "url": "https://x/libical", "tag": tag}]}] + m["modules"]
+        return m
+
+    def test_bundled_library_replaced_by_same_or_newer_fedora_one(self):
+        v = self.versions(libical="3.0.20", libical_devel="3.0.20")
+        out, _ = self.rt.build(self.lib_manifest("v3.0.16"), "27.0", overlays_dir=self.dir, versions=v)
+        self.assertNotIn("libical", [m["name"] for m in out["modules"]])
+        out, _ = self.rt.build(self.lib_manifest("v3.0.20"), "27.0", overlays_dir=self.dir, versions=v)  # same version
+        self.assertNotIn("libical", [m["name"] for m in out["modules"]])
+
+    def test_bundled_library_kept_when_fedora_is_older_other_major_or_absent(self):
+        v = self.versions(libical="3.0.20", libical_devel="3.0.20")
+        for tag, ver in (("v3.1.0", v), ("v2.0.0", v), ("v4.0.0", v), ("v3.0.16", self.versions(libical="3.0.20"))):
+            out, _ = self.rt.build(self.lib_manifest(tag), "27.0", overlays_dir=self.dir, versions=ver)
+            self.assertIn("libical", [m["name"] for m in out["modules"]], tag)
+
+    def test_unpinned_module_is_kept(self):
+        m = self.lib_manifest("v3.0.16")
+        m["modules"][0]["sources"] = [{"type": "git", "url": "https://x/libical", "branch": "master"}]
+        v = self.versions(libical="3.0.20", libical_devel="3.0.20")
+        out, _ = self.rt.build(m, "27.0", overlays_dir=self.dir, versions=v)
+        self.assertIn("libical", [mod["name"] for mod in out["modules"]])
 
     def test_explicit_skip(self):
         (self.dir / "x.y.yml").write_text("skip: needs rust nightly\n")

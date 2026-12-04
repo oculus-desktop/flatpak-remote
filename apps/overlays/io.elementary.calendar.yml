@@ -1,0 +1,4 @@
+# libical's test suite doesn't compile with GCC 14+ (incompatible pointer types); the tests aren't needed
+modules:
+  libical:
+    config-opts: ["-DLIBICAL_BUILD_TESTING=OFF"]

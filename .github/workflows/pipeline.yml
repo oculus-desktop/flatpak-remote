@@ -44,11 +44,23 @@ jobs:
           rt=$(skopeo inspect --format '{{.Digest}}' docker://registry.fedoraproject.org/f$FEDORA_RELEASE/flatpak-runtime:latest)
           sdk=$(skopeo inspect --format '{{.Digest}}' docker://registry.fedoraproject.org/f$FEDORA_RELEASE/flatpak-sdk:latest)
           echo "digests=$rt $sdk" >> "$GITHUB_OUTPUT"
+      - name: Fedora package versions
+        id: rpms
+        run: |
+          set -a; . ./config.env; set +a
+          pk=$(cat runtime/oculus-*-fedora-packages.txt | grep -v '^#' | sort -u | tr '\n' ' ')
+          podman run --rm registry.fedoraproject.org/fedora:$FEDORA_RELEASE sh -c "
+            dnf repoquery -q --releasever=$FEDORA_RELEASE --arch=x86_64 --arch=noarch --latest-limit=1 --queryformat '%{name}-%{evr}.%{arch}\n' $pk
+            dnf repoquery -q --releasever=$FEDORA_RELEASE --arch=x86_64 --arch=noarch --latest-limit=1 --recursive --providers-of=requires --queryformat '%{name}-%{evr}.%{arch}\n' $pk
+          " | sort -u > fedora-rpms.txt
+          wc -l fedora-rpms.txt
+          echo "hash=$(sha256sum fedora-rpms.txt | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - id: plan
         env:
           GH_TOKEN: ${{ github.token }}
           PANTHEON_DIGEST: ${{ steps.digest.outputs.digest }}
           FEDORA_BASE_DIGESTS: ${{ steps.fedora.outputs.digests }}
+          FEDORA_RPMS_HASH: ${{ steps.rpms.outputs.hash }}
           FORCE_REBUILD: ${{ inputs.force }}
         run: |
           python3 scripts/check-upstream.py runtime > plan.json
@@ -86,7 +98,11 @@ jobs:
           [ "${{ matrix.kind }}" = sdk ] && name=com.oculusdesktop.Sdk
           scripts/publish-oci.sh out/runtime.oci "$name"
       - uses: actions/upload-artifact@v4
-        with: {name: "runtime-hash-${{ matrix.kind }}", path: out/runtime.oci.content-hash}
+        with:
+          name: "runtime-hash-${{ matrix.kind }}"
+          path: |
+            out/runtime.oci.content-hash
+            out/runtime.oci.versions
       - name: Mirror Fedora runtime extensions
         if: matrix.kind == 'platform'
         env:
@@ -153,21 +169,29 @@ jobs:
         run: |
           addr=$(dbus-daemon --session --fork --print-address)
           echo "DBUS_SESSION_BUS_ADDRESS=$addr" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with: {name: runtime-hash-sdk, path: sdk-runtime}
+        continue-on-error: true
       - name: Prepare ${{ matrix.app.id }}
         id: prep
         run: |
+          # Versions of what the SDK contains: from this run's runtime build, else the last recorded ones
+          if [ -s sdk-runtime/runtime.oci.versions ]; then export SDK_VERSIONS=$PWD/sdk-runtime/runtime.oci.versions
+          elif [ -s state/runtime-versions.txt ]; then export SDK_VERSIONS=$PWD/state/runtime-versions.txt; fi
           rc=0
           scripts/prepare-app.sh "${{ matrix.app.id }}" "${{ matrix.app.repo }}" "${{ matrix.app.manifest }}" "${{ matrix.app.sha }}" "$PWD/src" || rc=$?
           if [ "$rc" -eq 3 ]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"   # not buildable for Oculus (e.g. GTK3); see the reason above
+            echo "skip=true" >> "$GITHUB_OUTPUT"   # skipped by an approved overlay; see the reason above
           elif [ "$rc" -ne 0 ]; then
             exit "$rc"
+          else
+            echo "manifest=src/$(cat src/.oculus-manifest-path)" >> "$GITHUB_OUTPUT"
           fi
       - name: Build ${{ matrix.app.id }}
         if: steps.prep.outputs.skip != 'true'
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
-          manifest-path: src/oculus-manifest.json
+          manifest-path: ${{ steps.prep.outputs.manifest }}
           build-bundle: false
           branch: stable
           repository-name: oculus
@@ -242,6 +266,9 @@ jobs:
         with: {name: plan, path: .}
       - uses: actions/download-artifact@v4
         with: {name: apps-plan, path: .}
+      - uses: actions/download-artifact@v4
+        with: {name: runtime-hash-sdk, path: sdk-runtime}
+        continue-on-error: true
       - name: Update state
         run: |
           python3 - <<'PY'
@@ -266,7 +293,8 @@ jobs:
           PY
           git config user.name "oculus-flatpak-bot"
           git config user.email "noreply@oculus-desktop.invalid"
-          git add state/versions.json
+          [ -s sdk-runtime/runtime.oci.versions ] && cp sdk-runtime/runtime.oci.versions state/runtime-versions.txt
+          git add state/versions.json state/runtime-versions.txt
           if ! git diff --cached --quiet; then
             git commit -m "Record published Flatpak versions"
             git push

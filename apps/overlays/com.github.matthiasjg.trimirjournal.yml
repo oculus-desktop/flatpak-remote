@@ -1,0 +1,6 @@
+# The bundled libgda assigns a GRecMutex* to a GMutex*, an error since GCC 14 (incompatible pointer types)
+modules:
+  libgda:
+    set:
+      build-options:
+        cflags: "-std=gnu17 -Wno-error=incompatible-pointer-types"

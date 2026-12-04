@@ -24,7 +24,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 skopeo copy "docker://registry.fedoraproject.org/f$FEDORA_RELEASE/$base:latest" "oci:$work/base:latest"
-RUNTIME_KIND="$kind" "$here/make-delta.sh" "$work/base" "$here/oculus-$kind-packages.txt" "$work/delta"
+VERSIONS_OUT="$out.versions" RUNTIME_KIND="$kind" "$here/make-delta.sh" "$work/base" "$here/oculus-$kind-packages.txt" "$work/delta"
 
 # Fail early if the Oculus pieces didn't make it in
 for lib in 'libgranite-7.so.7' 'libgranite.so.6' 'libgranite-9.so.*'; do

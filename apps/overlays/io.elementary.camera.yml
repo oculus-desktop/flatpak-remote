@@ -1,0 +1,5 @@
+# The manifest compiles cargo-c from source, but its old openssl-sys crate rejects Fedora's OpenSSL.
+# The SDK ships Fedora's cargo-c.
+modules:
+  cargo-c:
+    remove: true

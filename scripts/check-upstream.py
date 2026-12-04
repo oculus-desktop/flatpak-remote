@@ -70,6 +70,8 @@ def runtime_fingerprint():
     # The runtime follows Fedora's base images and the Pantheon repo: a new digest of either means a rebuild
     h.update(os.environ.get("PANTHEON_DIGEST", "").encode())
     h.update(os.environ.get("FEDORA_BASE_DIGESTS", "").encode())
+    # ...and the latest versions of the extra Fedora packages (and their dependencies) the runtimes install
+    h.update(os.environ.get("FEDORA_RPMS_HASH", "").encode())
     return h.hexdigest()
 
 

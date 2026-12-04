@@ -1,0 +1,31 @@
+# Libraries that manifests bundle as modules and Fedora also ships. When the SDK already contains the Fedora package
+# (and its -devel), and Fedora's version has the same major version as the manifest's pinned one and is the same or
+# newer, the bundled module is dropped and the app uses Fedora's. Nothing here adds packages to the runtimes: a module
+# is only replaced when everything it needs is already in the SDK (see apps/overlays/README.md).
+#
+# <module name>: {packages: [runtime and -devel packages that must all be present, alternatives are tried in order]}
+libical:     [{packages: [libical, libical-devel]}]
+libcanberra: [{packages: [libcanberra, libcanberra-devel]}]
+libqrencode: [{packages: [qrencode-libs, qrencode-devel]}]
+qrencode:    [{packages: [qrencode-libs, qrencode-devel]}]
+espeak-ng:   [{packages: [espeak-ng, espeak-ng-devel]}]
+tesseract:   [{packages: [tesseract, tesseract-devel]}]
+leptonica:   [{packages: [leptonica, leptonica-devel]}]
+libpeas:     [{packages: [libpeas1, libpeas1-devel]}, {packages: [libpeas, libpeas-devel]}]
+libaio:      [{packages: [libaio, libaio-devel]}]
+goocanvas:   [{packages: [goocanvas2, goocanvas2-devel]}, {packages: [goocanvas, goocanvas-devel]}]
+taglib:      [{packages: [taglib, taglib-devel]}]
+json-glib:   [{packages: [json-glib, json-glib-devel]}]
+Soup:        [{packages: [libsoup3, libsoup3-devel]}]
+libsoup:     [{packages: [libsoup3, libsoup3-devel]}]
+vte:         [{packages: [vte291, vte291-devel]}]
+imagemagick: [{packages: [ImageMagick, ImageMagick-libs, ImageMagick-devel], major-bump-apps: [com.github.peteruithoven.resizer]}]
+cogl:        [{packages: [cogl, cogl-devel]}]
+clutter:     [{packages: [clutter, clutter-devel]}]
+clutter-gst: [{packages: [clutter-gst3, clutter-gst3-devel]}]
+clutter-gst-3.0: [{packages: [clutter-gst3, clutter-gst3-devel]}]
+lash:        [{packages: [lash-libs, lash-devel]}]
+libinstpatch: [{packages: [libinstpatch, libinstpatch-devel]}]
+glibmm:      [{packages: [glibmm2.68, glibmm2.68-devel]}]
+gupnp:       [{packages: [gupnp, gupnp-devel]}]
+gssdp:       [{packages: [gssdp, gssdp-devel]}]

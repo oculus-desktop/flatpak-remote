@@ -1,0 +1,4 @@
+# The manifest passes meson options this release of the app no longer defines (it has no meson_options.txt)
+modules:
+  VServer:
+    remove-config-opts: ["-Dlibunity=false", "-Dubuntu-bionic-patched-vte=false"]

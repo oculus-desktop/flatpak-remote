@@ -1,7 +1,8 @@
 #!/bin/bash
 # Fetch an app's source, apply downstream patches and retarget its manifest at the Oculus runtime.
 #   prepare-app.sh <app-id> <repo owner/name> <manifest path or "auto"> <commit> <out-dir>
-# Writes <out-dir>/oculus-manifest.json (next to the app's sources, so relative paths still work).
+# Writes oculus-manifest.json next to the app's own manifest (so relative paths still work) and its path, relative to
+# <out-dir>, to <out-dir>/.oculus-manifest-path.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/../config.env"
@@ -24,6 +25,9 @@ if [ "$manifest" = auto ]; then
     [ -n "$manifest" ] || { echo "no manifest for $id in $repo" >&2; exit 1; }
 fi
 
+# Next to the original manifest: its relative paths (sources, included modules) are relative to its own directory
+dest="$(dirname "$manifest")/oculus-manifest.json"
 rc=0
-python3 "$here/retarget-manifest.py" "$out/$manifest" "$out/oculus-manifest.json" "$OS_VERSION" "$id" || rc=$?
+python3 "$here/retarget-manifest.py" "$out/$manifest" "$out/$dest" "$OS_VERSION" "$id" || rc=$?
 [ "$rc" -eq 0 ] || exit "$rc"
+echo "$dest" > "$out/.oculus-manifest-path"
