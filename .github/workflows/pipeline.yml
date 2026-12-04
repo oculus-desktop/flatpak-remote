@@ -77,7 +77,7 @@ jobs:
           podman create --name repo "$PANTHEON_REPO_IMAGE" /bin/true
           podman cp repo:/repo ./repo
           podman run --rm --privileged -v "$PWD:/work:Z" -v "$PWD/repo/repo:/repo:ro,Z" \
-            "registry.fedoraproject.org/fedora:${BUILDER_FEDORA:-44}" bash -c \
+            "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c \
             'dnf -y install skopeo python3 binutils dnf5-plugins && /work/runtime/build-runtime.sh "${{ matrix.kind }}" /work/out/runtime.oci'
       - name: Publish the ${{ matrix.kind }} runtime
         env:
