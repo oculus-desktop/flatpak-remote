@@ -78,7 +78,7 @@ jobs:
           podman cp repo:/repo ./repo
           podman run --rm --privileged -v "$PWD:/work:Z" -v "$PWD/repo/repo:/repo:ro,Z" \
             "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c \
-            'dnf -y install skopeo rsync python3 && /work/runtime/build-runtime.sh "${{ matrix.kind }}" /work/out/runtime.oci'
+            'dnf -y install skopeo python3 binutils dnf5-plugins && /work/runtime/build-runtime.sh "${{ matrix.kind }}" /work/out/runtime.oci'
       - name: Publish the ${{ matrix.kind }} runtime
         env:
           GHCR_USER: ${{ github.actor }}
@@ -103,7 +103,7 @@ jobs:
 
   apps:
     needs: [detect, index-runtime]
-    if: always() && needs.detect.outputs.any == 'true' && (needs.index-runtime.result == 'success' || needs.index-runtime.result == 'skipped')
+    if: always() && needs.detect.outputs.any == 'true' && (needs.detect.outputs.runtime != 'true' || needs.index-runtime.result == 'success')
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false

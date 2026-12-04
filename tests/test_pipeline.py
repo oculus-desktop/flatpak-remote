@@ -168,6 +168,29 @@ class LayeredImageTest(unittest.TestCase):
         self.assertIn("[Extension org.fedoraproject.Platform.GL]\nversions=f45;1.4", text)
 
 
+class TreeDeltaTest(unittest.TestCase):
+    def test_only_new_or_changed_paths_are_kept(self):
+        import os, tempfile
+        spec = importlib.util.spec_from_file_location("tree_delta", ROOT / "runtime" / "tree-delta.py")
+        tree_delta = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tree_delta)
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = pathlib.Path(tmp)
+            for side in ("base", "new"):
+                (tmp / side / "bin").mkdir(parents=True)
+                (tmp / side / "bin" / "same").write_text("x")
+                (tmp / side / "empty").write_text("")
+                os.symlink("same", tmp / side / "bin" / "link")
+            (tmp / "new" / "bin" / "changed").write_text("new")
+            (tmp / "base" / "bin" / "changed").write_text("old")
+            (tmp / "new" / "bin" / "added").write_text("a")
+            (tmp / "new" / "lib" / "sysimage").mkdir(parents=True)
+            (tmp / "new" / "lib" / "sysimage" / "rpmdb").write_text("db")
+            tree_delta.main(["x", str(tmp / "base"), str(tmp / "new"), str(tmp / "out")])
+            kept = sorted(p.relative_to(tmp / "out").as_posix() for p in (tmp / "out").rglob("*") if not p.is_dir())
+            self.assertEqual(kept, ["bin/added", "bin/changed"])
+
+
 class RetargetTest(unittest.TestCase):
     def test_runtime_sdk_and_version_replaced(self):
         m = retarget.retarget({"app-id": "x", "runtime": "io.elementary.Platform", "sdk": "io.elementary.Sdk",

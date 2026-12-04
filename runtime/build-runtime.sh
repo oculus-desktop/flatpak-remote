@@ -24,7 +24,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 skopeo copy "docker://registry.fedoraproject.org/f$FEDORA_RELEASE/$base:latest" "oci:$work/base:latest"
-"$here/make-delta.sh" "$work/base" "$here/oculus-$kind-packages.txt" "$work/delta"
+RUNTIME_KIND="$kind" "$here/make-delta.sh" "$work/base" "$here/oculus-$kind-packages.txt" "$work/delta"
 
 # Fail early if the Oculus pieces didn't make it in
 test -e "$work/delta/files/lib64/libgranite-7.so.7" || { echo "granite is missing from the $kind delta" >&2; exit 1; }

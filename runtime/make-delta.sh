@@ -35,12 +35,33 @@ if [ -d "$pantheon_repo" ]; then
     repo_opts=(--repofrompath="oculus-pantheon,file://$pantheon_repo" --setopt=oculus-pantheon.gpgcheck=0)
 fi
 
-dnf -y --installroot="$work/root" --use-host-config --releasever="$FEDORA_RELEASE" "${repo_opts[@]}" \
-    --setopt=install_weak_deps=False --setopt=tsflags=nodocs \
-    install $(grep -hv '^\s*#\|^\s*$' "$packages")
+# Take only the Oculus packages themselves. Letting dnf resolve dependencies would pull -devel packages and newer
+# Fedora builds into the delta (Fedora's base image can lag the repos), diverging from Fedora's runtime. Scriptlets are
+# skipped (they need a full system); dependencies are checked below instead.
+mkdir -p "$work/rpms"
+dnf -y download --use-host-config --releasever="$FEDORA_RELEASE" "${repo_opts[@]}" --destdir="$work/rpms" \
+    $(grep -hv '^\s*#\|^\s*$' "$packages")
+rpm --root="$work/root" --nodeps --noscripts --nosignature -Uvh "$work"/rpms/*.rpm
 
 mkdir -p "$out/files"
-rsync -a -c -m --compare-dest="$work/base/files/" \
-    --exclude='/lib/sysimage/***' --exclude='/share/doc/***' --exclude='/share/man/***' --exclude='/share/info/***' \
-    "$work/root/usr/" "$out/files/"
+python3 "$here/tree-delta.py" "$work/base/files" "$work/root/usr" "$out/files"
+
+# A Platform runtime has no development files; the SDK keeps them
+if [ "${RUNTIME_KIND:-platform}" = platform ]; then
+    rm -rf "$out/files/include" "$out/files/lib64/pkgconfig" "$out/files/share/pkgconfig" "$out/files/share/vala" \
+           "$out/files/share/gir-1.0"
+fi
+
+# Every shared library the delta's binaries need must exist in Fedora's runtime or in the delta
+missing=0
+while IFS= read -r elf; do
+    for lib in $(readelf -d "$elf" 2>/dev/null | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p'); do
+        if ! find "$work/root/usr/lib64" "$work/root/usr/lib" -name "$lib" -print -quit 2>/dev/null | grep -q .; then
+            echo "missing dependency: $elf needs $lib" >&2
+            missing=1
+        fi
+    done
+done < <(find "$out/files" -type f \( -name '*.so*' -o -perm -u+x \) -exec sh -c 'for f; do head -c4 "$f" | grep -q "ELF" && echo "$f"; done' sh {} +)
+[ "$missing" -eq 0 ] || exit 1
+
 echo "delta: $(find "$out/files" -type f | wc -l) files, $(du -sh "$out" | cut -f1)"
