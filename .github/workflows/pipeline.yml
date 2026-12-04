@@ -29,8 +29,6 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       runtime: ${{ steps.plan.outputs.runtime }}
-      apps: ${{ steps.plan.outputs.apps }}
-      any: ${{ steps.plan.outputs.any }}
     steps:
       - uses: actions/checkout@v4
       - run: pip install pyyaml
@@ -53,11 +51,9 @@ jobs:
           FEDORA_BASE_DIGESTS: ${{ steps.fedora.outputs.digests }}
           FORCE_REBUILD: ${{ inputs.force }}
         run: |
-          python3 scripts/check-upstream.py > plan.json
+          python3 scripts/check-upstream.py runtime > plan.json
           cat plan.json
           echo "runtime=$(jq -c .runtime plan.json)" >> "$GITHUB_OUTPUT"
-          echo "apps=$(jq -c .apps plan.json)" >> "$GITHUB_OUTPUT"
-          echo "any=$(jq '.runtime or (.apps|length>0)' plan.json)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with: {name: plan, path: plan.json}
 
@@ -89,6 +85,8 @@ jobs:
           name=com.oculusdesktop.Platform
           [ "${{ matrix.kind }}" = sdk ] && name=com.oculusdesktop.Sdk
           scripts/publish-oci.sh out/runtime.oci "$name"
+      - uses: actions/upload-artifact@v4
+        with: {name: "runtime-hash-${{ matrix.kind }}", path: out/runtime.oci.content-hash}
       - name: Mirror Fedora runtime extensions
         if: matrix.kind == 'platform'
         env:
@@ -102,10 +100,39 @@ jobs:
     uses: ./.github/workflows/pages.yml
     secrets: inherit
 
-  apps:
-    needs: [detect, index-runtime]
-    if: always() && needs.detect.outputs.any == 'true' && (needs.detect.outputs.runtime != 'true' || needs.index-runtime.result == 'success')
+  # Which apps need building depends on the runtime *content* they are built against, known only after it is built
+  plan-apps:
+    needs: [detect, runtime, index-runtime]
+    if: always() && needs.detect.result == 'success' && (needs.detect.outputs.runtime != 'true' || needs.index-runtime.result == 'success')
     runs-on: ubuntu-24.04
+    outputs:
+      apps: ${{ steps.plan.outputs.apps }}
+      any: ${{ steps.plan.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyyaml
+      - uses: actions/download-artifact@v4
+        with: {pattern: "runtime-hash-*", path: runtime-hashes}
+        continue-on-error: true
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE_REBUILD: ${{ inputs.force }}
+        run: |
+          # Hash of what was just built (empty when the runtime wasn't rebuilt: the recorded one is used)
+          if ls runtime-hashes/*/runtime.oci.content-hash >/dev/null 2>&1; then
+            export RUNTIME_CONTENT=$(cat runtime-hashes/*/runtime.oci.content-hash | sha256sum | cut -d' ' -f1)
+          fi
+          python3 scripts/check-upstream.py apps > apps-plan.json
+          cat apps-plan.json
+          echo "apps=$(jq -c .apps apps-plan.json)" >> "$GITHUB_OUTPUT"
+          echo "any=$(jq '.apps|length>0' apps-plan.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: {name: apps-plan, path: apps-plan.json}
+
+  apps:
+    needs: plan-apps
+    if: needs.plan-apps.outputs.any == 'true'
     # Prebuilt flatpak-builder environment (flatpak, flatpak-builder, dbus, xvfb); our runtime comes from the oculus remote
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-24.08
@@ -113,7 +140,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: ${{ fromJSON(needs.detect.outputs.apps) }}
+        app: ${{ fromJSON(needs.plan-apps.outputs.apps) }}
     steps:
       - uses: actions/checkout@v4
       - name: Create a machine-id (dbus-daemon, started by the builder action, needs one)
@@ -126,9 +153,17 @@ jobs:
           addr=$(dbus-daemon --session --fork --print-address)
           echo "DBUS_SESSION_BUS_ADDRESS=$addr" >> "$GITHUB_ENV"
       - name: Prepare ${{ matrix.app.id }}
+        id: prep
         run: |
-          scripts/prepare-app.sh "${{ matrix.app.id }}" "${{ matrix.app.repo }}" "${{ matrix.app.manifest }}" "${{ matrix.app.sha }}" "$PWD/src"
+          rc=0
+          scripts/prepare-app.sh "${{ matrix.app.id }}" "${{ matrix.app.repo }}" "${{ matrix.app.manifest }}" "${{ matrix.app.sha }}" "$PWD/src" || rc=$?
+          if [ "$rc" -eq 3 ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"   # not buildable for Oculus (e.g. GTK3); see the reason above
+          elif [ "$rc" -ne 0 ]; then
+            exit "$rc"
+          fi
       - name: Build ${{ matrix.app.id }}
+        if: steps.prep.outputs.skip != 'true'
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
           manifest-path: src/oculus-manifest.json
@@ -141,10 +176,15 @@ jobs:
       - name: Package ${{ matrix.app.id }}
         run: |
           mkdir -p out
-          rc=0
-          scripts/package-app.sh repo "${{ matrix.app.id }}" "out/${{ matrix.app.id }}.oci" || rc=$?
-          if [ "$rc" -eq 3 ]; then rm -rf out; elif [ "$rc" -ne 0 ]; then exit "$rc"; fi
-          echo '{"${{ matrix.app.id }}": "${{ matrix.app.sha }}"}' > "built-${{ matrix.app.id }}.json"
+          if [ "${{ steps.prep.outputs.skip }}" = true ]; then
+            rm -rf out
+          else
+            rc=0
+            scripts/package-app.sh repo "${{ matrix.app.id }}" "out/${{ matrix.app.id }}.oci" || rc=$?
+            if [ "$rc" -eq 3 ]; then rm -rf out; elif [ "$rc" -ne 0 ]; then exit "$rc"; fi
+          fi
+          # Record skipped apps too, so they aren't retried until upstream changes
+          echo '{"${{ matrix.app.id }}": "${{ matrix.app.key }}"}' > "built-${{ matrix.app.id }}.json"
       - uses: actions/upload-artifact@v4
         with:
           name: "app-${{ matrix.app.id }}"
@@ -152,6 +192,13 @@ jobs:
             out
             built-*.json
           if-no-files-found: ignore
+      - name: Remember the failure, which isn't retried until upstream, our overlay or the runtime changes
+        if: failure()
+        run: |
+          echo '{"${{ matrix.app.id }}": "${{ matrix.app.key }}"}' > "failed-${{ matrix.app.id }}.json"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: {name: "failed-${{ matrix.app.id }}", path: "failed-*.json"}
 
   publish:
     needs: apps
@@ -179,8 +226,8 @@ jobs:
         if: always()
 
   finish:
-    needs: [detect, runtime, apps, publish]
-    if: always() && needs.detect.outputs.any == 'true' && needs.apps.result != 'cancelled'
+    needs: [detect, runtime, plan-apps, apps, publish]
+    if: always() && needs.plan-apps.result == 'success' && needs.apps.result != 'cancelled' && (needs.plan-apps.outputs.any == 'true' || needs.detect.outputs.runtime == 'true')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -188,7 +235,12 @@ jobs:
         with: {name: published, path: built}
         continue-on-error: true
       - uses: actions/download-artifact@v4
+        with: {pattern: "failed-*", merge-multiple: true, path: failed}
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
         with: {name: plan, path: .}
+      - uses: actions/download-artifact@v4
+        with: {name: apps-plan, path: .}
       - name: Update state
         run: |
           python3 - <<'PY'
@@ -196,10 +248,19 @@ jobs:
           state_file = pathlib.Path("state/versions.json")
           state = json.loads(state_file.read_text()) if state_file.exists() else {"apps": {}}
           plan = json.load(open("plan.json"))
+          apps_plan = json.load(open("apps-plan.json"))
           if "${{ needs.runtime.result }}" == "success":
               state["runtime"] = plan["fingerprint"]
+          if "${{ needs.runtime.result }}" in ("success", "skipped"):
+              state["runtime_content"] = apps_plan["runtime_content"]
           for f in glob.glob("built/built-*.json"):
-              state.setdefault("apps", {}).update(json.load(open(f)))
+              built = json.load(open(f))
+              state.setdefault("apps", {}).update(built)
+              for app_id in built:
+                  state.get("failed", {}).pop(app_id, None)
+          for f in glob.glob("failed/failed-*.json"):
+              for app_id, key in json.load(open(f)).items():
+                  state.setdefault("failed", {})[app_id] = {"key": key, "fp": apps_plan["runtime_content"]}
           state_file.write_text(json.dumps(state, indent=1, sort_keys=True) + "\n")
           PY
           git config user.name "oculus-flatpak-bot"

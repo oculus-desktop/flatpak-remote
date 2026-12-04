@@ -1,0 +1,6 @@
+# goocanvas 2.x predates GCC 14's incompatible-pointer-types error
+modules:
+  goocanvas:
+    set:
+      build-options:
+        cflags: "-std=gnu17 -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration -Wno-error=int-conversion"

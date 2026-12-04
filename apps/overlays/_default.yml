@@ -1,0 +1,8 @@
+# Applied to every app's manifest after it is pointed at the Oculus runtime. See scripts/retarget-manifest.py.
+# Keep this minimal: Fedora's hardening flags (the SDK's flatpak-builder defaults) stay on, and compiler-error
+# workarounds belong in the overlay of the app (module) that needs them.
+set:
+  build-options:
+    env:
+      # Old vendored CMake projects fail on CMake 4 without this (it only relaxes a version check)
+      CMAKE_POLICY_VERSION_MINIMUM: "3.5"

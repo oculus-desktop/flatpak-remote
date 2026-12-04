@@ -67,29 +67,56 @@ class UpstreamTest(unittest.TestCase):
     def resolver(self, app):
         return "v1", "sha-" + app["id"]
 
+    def decide(self, state, fp="c1", overlay=lambda i: "o1", **kw):
+        return check.decide(self.apps, state, self.resolver, fp, overlay=overlay, **kw)
+
     def test_nothing_changed(self):
-        state = {"runtime": "fp", "apps": {"a": "sha-a", "b": "sha-b"}}
-        self.assertEqual(check.decide(self.apps, state, self.resolver, "fp")["apps"], [])
+        state = {"runtime_content": "c1", "apps": {"a": "sha-a:o1", "b": "sha-b:o1"}}
+        self.assertEqual(self.decide(state)["apps"], [])
 
     def test_only_changed_app_rebuilds(self):
-        state = {"runtime": "fp", "apps": {"a": "old", "b": "sha-b"}}
-        todo = check.decide(self.apps, state, self.resolver, "fp")
+        state = {"runtime_content": "c1", "apps": {"a": "old:o1", "b": "sha-b:o1"}}
+        todo = self.decide(state)
         self.assertEqual([a["id"] for a in todo["apps"]], ["a"])
-        self.assertFalse(todo["runtime"])
+        self.assertEqual(todo["apps"][0]["key"], "sha-a:o1")
+        self.assertEqual(todo["runtime_content"], "c1")
+
+    def test_changed_overlay_rebuilds_that_app_only(self):
+        state = {"runtime_content": "c1", "apps": {"a": "sha-a:o1", "b": "sha-b:o1"}}
+        todo = self.decide(state, overlay=lambda i: "o2" if i == "a" else "o1")
+        self.assertEqual([a["id"] for a in todo["apps"]], ["a"])
+
+    def test_known_failure_is_not_retried_until_something_changes(self):
+        state = {"runtime_content": "c1", "apps": {"b": "sha-b:o1"}, "failed": {"a": {"key": "sha-a:o1", "fp": "c1"}}}
+        self.assertEqual(self.decide(state)["apps"], [])
+        # upstream moved on, or we changed the overlay: try again
+        state["failed"]["a"]["key"] = "older:o1"
+        self.assertEqual([a["id"] for a in self.decide(state)["apps"]], ["a"])
+        state["failed"]["a"] = {"key": "sha-a:o1", "fp": "c1"}
+        self.assertEqual([a["id"] for a in self.decide(state, overlay=lambda i: "o2")["apps"]], ["a", "b"])
 
     def test_unresolvable_app_is_skipped_not_fatal(self):
         def resolver(app):
             if app["id"] == "a":
                 raise subprocess.CalledProcessError(1, "gh")
             return "v1", "sha-b"
-        todo = check.decide(self.apps, {}, resolver, "fp")
+        todo = check.decide(self.apps, {}, resolver, "c1", overlay=lambda i: "o1")
         self.assertEqual([a["id"] for a in todo["apps"]], ["b"])
 
-    def test_runtime_change_rebuilds_everything(self):
-        state = {"runtime": "old", "apps": {"a": "sha-a", "b": "sha-b"}}
-        todo = check.decide(self.apps, state, self.resolver, "fp")
-        self.assertTrue(todo["runtime"])
+    def test_runtime_change_rebuilds_everything_including_failures(self):
+        state = {"runtime_content": "old", "apps": {"a": "sha-a:o1"}, "failed": {"b": {"key": "sha-b:o1", "fp": "old"}}}
+        todo = self.decide(state)
         self.assertEqual(len(todo["apps"]), 2)
+
+    def test_runtime_inputs_changing_without_content_change_rebuilds_no_apps(self):
+        # e.g. an unrelated RPM rebuilt the Pantheon repo image: the runtime is rebuilt but its content is identical
+        self.assertTrue(check.runtime_plan({"runtime": "old"}, "new")["runtime"])
+        state = {"runtime": "old", "runtime_content": "c1", "apps": {"a": "sha-a:o1", "b": "sha-b:o1"}}
+        self.assertEqual(self.decide(state)["apps"], [])
+
+    def test_runtime_unchanged_needs_no_runtime_build(self):
+        self.assertFalse(check.runtime_plan({"runtime": "same"}, "same")["runtime"])
+        self.assertTrue(check.runtime_plan({"runtime": "same"}, "same", force=True)["runtime"])
 
 
 class FingerprintTest(unittest.TestCase):
@@ -157,6 +184,8 @@ class LayeredImageTest(unittest.TestCase):
             self.assertEqual(len(config["rootfs"]["diff_ids"]), 2)
             labels = config["config"]["Labels"]
             self.assertEqual(labels["org.flatpak.ref"], "runtime/com.oculusdesktop.Platform/x86_64/27.0")
+            content = (pathlib.Path(str(tmp / "out") + ".content-hash")).read_text().strip()
+            self.assertEqual(len(content), 64)
             self.assertNotIn("org.flatpak.commit", labels)
             self.assertIn("name=com.oculusdesktop.Platform", labels["org.flatpak.metadata"])
             import base64
@@ -208,3 +237,58 @@ class RetargetTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OverlayTest(unittest.TestCase):
+    def setUp(self):
+        import importlib.util, tempfile
+        spec = importlib.util.spec_from_file_location("retarget", ROOT / "scripts" / "retarget-manifest.py")
+        self.rt = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.rt)
+        self.dir = pathlib.Path(tempfile.mkdtemp())
+
+    def manifest(self, **kw):
+        return {"app-id": "x.y", "runtime": "io.elementary.Platform", "runtime-version": "8.2", "sdk": "io.elementary.Sdk",
+                "sdk-extensions": ["org.freedesktop.Sdk.Extension.rust-stable"],
+                "modules": [{"name": "lib", "sources": []}, {"name": "x.y", "modules": [{"name": "inner", "config-opts": ["-a"]}]}], **kw}
+
+    def test_gtk3_apps_are_built_with_granite_6(self):
+        out, reason = self.rt.build(self.manifest(**{"runtime-version": "7.1"}), "27.0", overlays_dir=self.dir)
+        self.assertIsNone(reason)
+        self.assertEqual(out["runtime"], self.rt.PLATFORM)
+
+    def test_apps_older_than_granite_6_are_skipped(self):
+        out, reason = self.rt.build(self.manifest(**{"runtime-version": "5.1"}), "27.0", overlays_dir=self.dir)
+        self.assertIsNone(out)
+        self.assertIn("granite 6", reason)
+
+    def test_old_runtime_can_be_allowed_and_retargeted(self):
+        (self.dir / "x.y.yml").write_text("allow-old-runtime: true\n")
+        out, reason = self.rt.build(self.manifest(**{"runtime-version": "5"}), "27.0", "x.y", self.dir)
+        self.assertIsNone(reason)
+        self.assertEqual((out["runtime"], out["sdk"], out["runtime-version"]), (self.rt.PLATFORM, self.rt.SDK, "27.0"))
+        self.assertNotIn("sdk-extensions", out)
+
+    def test_default_and_app_overlays_merge(self):
+        (self.dir / "_default.yml").write_text("set: {build-options: {env: {A: '1'}}}\n")
+        (self.dir / "x.y.yml").write_text("""
+set: {build-options: {env: {B: '2'}}, finish-args: [--share=network]}
+modules:
+  lib: {remove: true}
+  inner: {config-opts: [-b], patches: [fix.patch]}
+add-modules: [{name: extra}]
+""")
+        out, reason = self.rt.build(self.manifest(), "27.0", "x.y", self.dir)
+        self.assertIsNone(reason)
+        self.assertEqual(out["build-options"]["env"], {"A": "1", "B": "2"})
+        self.assertEqual(out["finish-args"], ["--share=network"])
+        names = [m["name"] for m in out["modules"]]
+        self.assertEqual(names, ["extra", "x.y"])
+        inner = out["modules"][1]["modules"][0]
+        self.assertEqual(inner["config-opts"], ["-a", "-b"])
+        self.assertTrue(inner["sources"][0]["path"].endswith("x.y/fix.patch"))
+
+    def test_explicit_skip(self):
+        (self.dir / "x.y.yml").write_text("skip: needs rust nightly\n")
+        out, reason = self.rt.build(self.manifest(), "27.0", "x.y", self.dir)
+        self.assertEqual((out, reason), (None, "needs rust nightly"))

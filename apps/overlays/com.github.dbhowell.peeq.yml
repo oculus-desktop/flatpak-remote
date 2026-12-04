@@ -1,0 +1,6 @@
+# old gtksourceview vs GCC 14 pointer-type errors
+modules:
+  gtksourceview:
+    set:
+      build-options:
+        cflags: "-std=gnu17 -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration -Wno-error=int-conversion"

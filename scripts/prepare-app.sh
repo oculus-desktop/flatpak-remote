@@ -24,4 +24,6 @@ if [ "$manifest" = auto ]; then
     [ -n "$manifest" ] || { echo "no manifest for $id in $repo" >&2; exit 1; }
 fi
 
-python3 "$here/retarget-manifest.py" "$out/$manifest" "$out/oculus-manifest.json" "$OS_VERSION"
+rc=0
+python3 "$here/retarget-manifest.py" "$out/$manifest" "$out/oculus-manifest.json" "$OS_VERSION" "$id" || rc=$?
+[ "$rc" -eq 0 ] || exit "$rc"

@@ -1,0 +1,6 @@
+# discount: incompatible pointer type is an error since GCC 14
+modules:
+  discount:
+    set:
+      build-options:
+        cflags: "-std=gnu17 -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration -Wno-error=int-conversion"

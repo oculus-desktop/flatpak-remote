@@ -151,6 +151,10 @@ def build(base_dir, tree, name, version, out_dir, arch="x86_64"):
     config.setdefault("rootfs", {"type": "layers", "diff_ids": []})["diff_ids"].append(diff_id)
     config["history"] = [{"created_by": "fedora base layer"}] * (len(layers) - 1) + [{"created_by": "oculus layer"}]
 
+    # What apps are built against: Fedora's base layers plus our (deterministic) layer, whatever the build timestamps say
+    content = hashlib.sha256("\n".join([l["digest"] for l in layers[:-1]] + [diff_id]).encode()).hexdigest()
+    out.with_name(out.name + ".content-hash").write_text(content + "\n")
+
     config_digest, config_size = add_blob(out, json.dumps(config).encode())
     manifest = {
         "schemaVersion": 2,

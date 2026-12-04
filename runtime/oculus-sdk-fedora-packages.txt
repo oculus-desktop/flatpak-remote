@@ -1,0 +1,5 @@
+# Fedora packages added to the SDK only (resolved against Fedora's SDK, so just what it lacks is added).
+# Rust toolchain (apps would otherwise use the freedesktop rust SDK extension) and clang (some manifests set CC=clang).
+rust
+cargo
+clang

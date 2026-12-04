@@ -4,3 +4,5 @@ oculus-granite
 oculus-granite-devel
 oculus-icons
 oculus-stylesheet
+oculus-granite6
+oculus-granite6-devel

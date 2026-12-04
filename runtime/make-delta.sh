@@ -41,6 +41,14 @@ fi
 mkdir -p "$work/rpms"
 dnf -y download --use-host-config --releasever="$FEDORA_RELEASE" "${repo_opts[@]}" --destdir="$work/rpms" \
     $(grep -hv '^\s*#\|^\s*$' "$packages")
+# Extra Fedora packages for this runtime kind (e.g. rust/cargo in the SDK). Resolved against the base's own rpmdb,
+# so only what the runtime lacks is downloaded.
+fedora_list="$here/oculus-${RUNTIME_KIND:-platform}-fedora-packages.txt"
+if [ -f "$fedora_list" ] && grep -qv '^\s*#\|^\s*$' "$fedora_list"; then
+    dnf -y download --resolve --use-host-config --releasever="$FEDORA_RELEASE" --installroot="$work/root" \
+        --arch="$ARCH" --arch=noarch \
+        --destdir="$work/rpms" $(grep -hv '^\s*#\|^\s*$' "$fedora_list")
+fi
 rpm --root="$work/root" --nodeps --noscripts --nosignature -Uvh "$work"/rpms/*.rpm
 
 mkdir -p "$out/files"

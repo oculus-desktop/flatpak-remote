@@ -1,0 +1,6 @@
+# old xprop uses 'true' as an identifier; C23 (GCC 15 default) makes it a keyword
+modules:
+  xprop:
+    set:
+      build-options:
+        cflags: "-std=gnu17"

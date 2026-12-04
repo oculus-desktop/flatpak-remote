@@ -1,0 +1,6 @@
+# missing <cstdint> includes with GCC 15+
+modules:
+  tesseract:
+    set:
+      build-options:
+        cxxflags: "-include cstdint"

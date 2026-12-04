@@ -1,0 +1,6 @@
+# implicit strcasecmp declaration is an error since GCC 14
+modules:
+  libpackagekit-glib2:
+    set:
+      build-options:
+        cflags: "-std=gnu17 -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration -Wno-error=int-conversion"
