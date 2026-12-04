@@ -1,4 +1,1 @@
-# Granite 7 added Granite.Box, so a bare `Box` is ambiguous with Gtk.Box when both namespaces are imported.
-modules:
-  Hash-it:
-    patches: [vala-gtk-box.patch]
+skip: needs source patching for Granite 7's Granite.Box clashing with Gtk.Box throughout the code; skipped at the maintainer's request.
