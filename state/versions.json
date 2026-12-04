@@ -95,6 +95,7 @@
   "com.github.subhadeepjasu.ensembles": "56517f1e3f0f50d37377ecbbb02084fa7b077cb9:a002f599289f",
   "com.github.subhadeepjasu.pebbles": "fa96de8b2a1cdccd7d1c3ffdf60658c20ea7acb9:db535c756798",
   "com.github.syfds.soundy": "8087d981311f17b78cb9886cb45025d44265e213:ca35d2e2f2be",
+  "com.github.tenderowl.frog": "f9255fcbb5d792512c4996128741b3bd13295a5b:3a3253bf6b80",
   "com.github.tenderowl.norka": "4efc3feae1c501d667833d554055d224ddcda429:c7dc7df5b40d",
   "com.github.tenderowl.turtle": "2072ca2e6dd4a3ed0664f9842efed89d01db34f6:74d8ec0f95a2",
   "com.github.torikulhabib.niki": "ead992cf06b86609975774caa34bed93cc92cf4c:1d0ba6960d5c",
@@ -149,10 +150,6 @@
   "com.github.suzie97.communique": {
    "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
    "key": "5c093b21c9f1a9aaec0dd62d912ac217df91c5cb:085c15def71b"
-  },
-  "com.github.tenderowl.frog": {
-   "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
-   "key": "f9255fcbb5d792512c4996128741b3bd13295a5b:82afe444c836"
   },
   "io.elementary.videos": {
    "fp": "138c9bca3b175bff60bbed615300a3022ab22106930b2056476300510eda9322",
