@@ -1,0 +1,14 @@
+# discount's configure.sh probes with old C (implicit int, implicit declarations), which GCC 14+ treats as errors
+modules:
+  libmarkdown2:
+    set:
+      build-options:
+        cflags: "-std=gnu17 -Wno-error=implicit-int -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types"
+# gtkspell's configure needs intltool-update, which the SDK doesn't ship; intltool (pure Perl) is built into the app first
+add-modules:
+  - name: intltool
+    cleanup: ["*"]
+    sources:
+      - type: archive
+        url: https://launchpad.net/intltool/trunk/0.51.0/+download/intltool-0.51.0.tar.gz
+        sha256: 67c74d94196b153b774ab9f89b2fa6c6ba79352407037c8c14d5aeb334e959cd
