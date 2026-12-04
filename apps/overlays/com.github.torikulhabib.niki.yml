@@ -1,0 +1,11 @@
+# The pinned taglib v1.11.1 sets cmake_policy(CMP0022 OLD), which current CMake no longer allows. Fedora's taglib is 2.x
+# (a different API), so the bundled one moves to v1.13.1, the last 1.x release, which also needs the old-CMake
+# compatibility switch since it declares cmake_minimum_required 3.0.
+modules:
+  taglib:
+    replace:
+      sources:
+        - type: git
+          url: https://github.com/taglib/taglib.git
+          tag: v1.13.1
+    config-opts: ["-DCMAKE_POLICY_VERSION_MINIMUM=3.5"]
