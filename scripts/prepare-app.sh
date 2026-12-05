@@ -26,6 +26,11 @@ if compgen -G "$here/../apps/patches/$id/*.patch" >/dev/null; then
     done
 fi
 
+# elementary's own apps: AppStream developer, links and screenshots must not present them as elementary products
+case "$id" in
+    io.elementary.*) python3 "$here/rebrand-metainfo.py" "$out" ;;
+esac
+
 if [ "$manifest" = auto ]; then
     # Candidates, shallowest first; take the one whose app-id is this app's (a repo can hold a release and a "Devel" manifest
     # under the same file name)

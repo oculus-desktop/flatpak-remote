@@ -52,5 +52,11 @@ writes `state/extra-codecs.json`. It is deliberately absent from `apps.yml` defa
 - Make the `ghcr.io/oculus-desktop/flatpak/*` packages public once they exist.
 - OCI image signing is not set up.
 
+## elementary apps
+`scripts/prepare-app.sh` runs `scripts/rebrand-metainfo.py` on every `io.elementary.*` app's source before building: the AppStream
+developer becomes the Oculus Desktop Project, links point at oculusdesktop.com and the central issue tracker, donation, translate
+and elementary issue links and elementary-hosted screenshots are dropped, and one "Based on upstream work" credit is kept.
+In-app About dialogs are not changed.
+
 ## Tests
-`python3 -m unittest tests/test_pipeline.py` (needs PyYAML). Covers index shape, rebuild decisions and manifest retargeting.
+`python3 -m unittest tests/test_pipeline.py tests/test_rebrand_metainfo.py` (needs PyYAML). Covers index shape, rebuild decisions and manifest retargeting.
