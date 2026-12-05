@@ -132,6 +132,9 @@ def load_apps():
     apps = [a for a in apps if a["id"] not in excluded]
     if cfg.get("include_reviewed", True):
         have = {a["id"] for a in apps}
+        # An elementary app rebuilt under its Oculus ID (com.oculusdesktop.X) is also the reviewed app io.elementary.X: don't
+        # build that one a second time from its old reviewed commit
+        have |= {"io.elementary." + a["id"].split(".", 2)[2] for a in apps if a["id"].startswith("com.oculusdesktop.")}
         apps += [a for a in reviewed_apps(excluded) if a["id"] not in have]
     if len(apps) > 250:  # GitHub's matrix limit is 256
         print(f"warning: {len(apps)} apps, building the first 250", file=sys.stderr)
