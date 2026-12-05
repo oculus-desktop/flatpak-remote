@@ -1519,8 +1519,8 @@ oculus-granite6 6.2.0
 oculus-granite6-devel 6.2.0
 oculus-granite9 9.0.0
 oculus-granite9-devel 9.0.0
-oculus-icons 9.0.0
-oculus-stylesheet 8.2.2
+oculus-icons 27.0
+oculus-stylesheet 27.0
 oniguruma 6.9.10
 oniguruma-devel 6.9.10
 onnx-libs 1.21.0

@@ -106,6 +106,18 @@
   "com.github.ztefn.haguichi": "7ec5321516525b6b7db5fb9adf157d7c9045ffcb:74d8ec0f95a2",
   "com.manexim.codecard": "01518f10faf634f2d8dd7878f1604e6a314c5577:74d8ec0f95a2",
   "com.manexim.home": "3342e88301109815bd0714b7150490afeac29e89:74d8ec0f95a2",
+  "com.oculusdesktop.calculator": "08c2caa38508fda046530e69eb5e6b11e2292393:74d8ec0f95a2",
+  "com.oculusdesktop.calendar": "29f640696de60bd46178d49163a255deaffb9fd6:ddbeeb8ed695",
+  "com.oculusdesktop.camera": "0f92c02238d75584094f7e6b319719c93f676da2:079772426747",
+  "com.oculusdesktop.capnet-assist": "75117f3a6ba52a137e42e137a45038885ee11151:74d8ec0f95a2",
+  "com.oculusdesktop.code": "346a538376f5c5c7a8e95977838a1512bb637491:74d8ec0f95a2",
+  "com.oculusdesktop.mail": "acdf25d5c21345e81f3379e51482fb060b76e31c:cae2a08d632e",
+  "com.oculusdesktop.maps": "30e12aa067d32a018a4c3f7c027084a2ff89073c:74d8ec0f95a2",
+  "com.oculusdesktop.music": "4872ce74afc183305e8bd232691e720f26dcad61:74d8ec0f95a2",
+  "com.oculusdesktop.photos": "82607e02d19b14dd7c4cbbd7696651ee4310d365:74d8ec0f95a2",
+  "com.oculusdesktop.screenshot": "dd38d033988ad473c67b5a1840268017b666de20:74d8ec0f95a2",
+  "com.oculusdesktop.tasks": "3c892ca846dba56d00d9febe07f4e78a2e66282f:5165c2f08dd5",
+  "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:e4b8c41f7e65",
   "dev.mysh.valapad": "3503a075b343fda4cc04313666fd8f0849d3997c:74d8ec0f95a2",
   "hr.from.josipantolis.life": "bff09fff3c58ded5dca3f4d1e70270f42aee6df8:74d8ec0f95a2",
   "hr.from.josipantolis.sage": "c38afe025c3cdc485d6c90ecd462b1aede96d3c0:74d8ec0f95a2",
@@ -156,11 +168,23 @@
   "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2"
  },
  "failed": {
-  "com.github.tenderowl.norka": {
-   "fp": "88b475707b3e144275543b4a2f907862899eddfa732293a95dc7cc57b21f927c",
-   "key": "4efc3feae1c501d667833d554055d224ddcda429:c7dc7df5b40d"
+  "com.github.philip_scott.spice-up": {
+   "fp": "6fb1348973149c62054da8e77fd86b7166232f5163de330b6c57bc0df7faa187",
+   "key": "6186bcd06bc6a77b6d06f11358877b9798ae59a4:74d8ec0f95a2"
+  },
+  "com.github.rajsolai.textsnatcher": {
+   "fp": "6fb1348973149c62054da8e77fd86b7166232f5163de330b6c57bc0df7faa187",
+   "key": "7192ac12cf875e2ee5337792436456a1d8a86243:7b4be007d327"
+  },
+  "com.github.syfds.soundy": {
+   "fp": "6fb1348973149c62054da8e77fd86b7166232f5163de330b6c57bc0df7faa187",
+   "key": "8087d981311f17b78cb9886cb45025d44265e213:ca35d2e2f2be"
+  },
+  "io.elementary.calculator": {
+   "fp": "6fb1348973149c62054da8e77fd86b7166232f5163de330b6c57bc0df7faa187",
+   "key": "b34a5891b574aefc33c559471d8276cbc3f44bda:74d8ec0f95a2"
   }
  },
- "runtime": "8ad6c93998f95bd68bf4eadc185877300afab47b36690d247ad8e641d952885b",
- "runtime_content": "88b475707b3e144275543b4a2f907862899eddfa732293a95dc7cc57b21f927c"
+ "runtime": "366df624325f6209bf263a4cc82654951d3a38572a20e4b4196c9975fcea2d8e",
+ "runtime_content": "6fb1348973149c62054da8e77fd86b7166232f5163de330b6c57bc0df7faa187"
 }
