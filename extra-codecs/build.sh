@@ -38,13 +38,20 @@ base = {
 for p in json.load(open(sys.argv[1])):
     if p["repoid"] not in base:
         sys.exit(f"no canonical URL for repo {p['repoid']}")
-    # location is relative to the repo ("Packages/x/foo.rpm")
-    print(p["name"], p["version"], base[p["repoid"]] + p["location"].lstrip("/"), sep="\t")
+    loc = p["location"]
+    if "://" in loc:
+        # dnf reports the mirror it picked as an absolute URL: keep the path below /free/fedora/ and use the canonical host
+        if "/free/fedora/" not in loc:
+            sys.exit(f"unexpected package location {loc}")
+        url = "https://download1.rpmfusion.org/free/fedora/" + loc.split("/free/fedora/", 1)[1]
+    else:
+        url = base[p["repoid"]] + loc.lstrip("/")    # relative to the repo ("Packages/x/foo.rpm")
+    print(p["name"], p["version"], url, sep="\t")
 PY
 
 # Download from the canonical URL, verify RPM Fusion's signature, record sha256 + size
 # The key came with rpmfusion-free-release
-rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-rpmfusion-free-fedora-"$FEDORA_RELEASE"
+rpm --import /usr/share/pki/rpm-gpg/RPM-GPG-KEY-rpmfusion-free-fedora-"$FEDORA_RELEASE"
 mkdir -p "$work/rpms"
 : > "$work/rpms.tsv"
 while IFS=$'\t' read -r name version url; do

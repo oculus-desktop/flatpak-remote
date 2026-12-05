@@ -59,5 +59,3 @@ gstreamer1-plugins-bad-free-extras
 gstreamer1-plugins-ugly-free
 # GStreamer wrapper for OpenH264 (it comes from Fedora's main repo; the Cisco binary itself arrives through the mirrored org.fedoraproject.Platform.Codecs.openh264 extension, downloaded on the user's machine)
 gstreamer1-plugin-openh264
-# OpenCL loader: the x264/x265 libraries in the Extra Codecs extension link libOpenCL (the GPU drivers come from the mesa-libopencl extension)
-ocl-icd
