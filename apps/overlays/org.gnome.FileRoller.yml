@@ -1,0 +1,9 @@
+# 7-Zip's makefiles compile with -Werror, and Fedora 45's GCC reports a false-positive -Warray-bounds in
+# CPP/7zip/Common/ProgressUtils.h, which stops the build. Keep the warnings, just don't fail on them.
+modules:
+  7zip:
+    replace:
+      build-commands:
+        - sed -i 's/-Werror//g' ../../*.mak
+        - make -j $FLATPAK_BUILDER_N_JOBS -f $makefile $makeFlags
+        - install -D b/*/7zz -t /app/bin
