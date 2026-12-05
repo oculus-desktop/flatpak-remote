@@ -110,15 +110,6 @@
   "hr.from.josipantolis.life": "bff09fff3c58ded5dca3f4d1e70270f42aee6df8:74d8ec0f95a2",
   "hr.from.josipantolis.sage": "c38afe025c3cdc485d6c90ecd462b1aede96d3c0:74d8ec0f95a2",
   "hr.from.josipantolis.starfish": "c67d3efd7867cd3889df337a015d8e49ab6b4b44:74d8ec0f95a2",
-  "com.oculusdesktop.calculator": "08c2caa38508fda046530e69eb5e6b11e2292393:74d8ec0f95a2",
-  "com.oculusdesktop.calendar": "29f640696de60bd46178d49163a255deaffb9fd6:a53b9fc3f712",
-  "com.oculusdesktop.camera": "0f92c02238d75584094f7e6b319719c93f676da2:d7481f55fda0",
-  "com.oculusdesktop.mail": "acdf25d5c21345e81f3379e51482fb060b76e31c:7d639a877351",
-  "com.oculusdesktop.music": "4872ce74afc183305e8bd232691e720f26dcad61:74d8ec0f95a2",
-  "com.oculusdesktop.photos": "82607e02d19b14dd7c4cbbd7696651ee4310d365:74d8ec0f95a2",
-  "com.oculusdesktop.screenshot": "dd38d033988ad473c67b5a1840268017b666de20:74d8ec0f95a2",
-  "com.oculusdesktop.tasks": "3c892ca846dba56d00d9febe07f4e78a2e66282f:c9197deff264",
-  "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:abde1dbc0e14",
   "io.github.alessandro_mattos.purrify": "2448839b3f6c3410b238f9105b336b9a6640a9f1:74d8ec0f95a2",
   "io.github.danirabbit.harvey": "3e5d285c6a25a6d720a0d9c1a8a52496980da9d4:74d8ec0f95a2",
   "io.github.danirabbit.nimbus": "5fc7c294daeeddfa57503f1b9c8794ad2699c8e5:74d8ec0f95a2",
@@ -147,9 +138,20 @@
   "io.github.xchan14.larawan": "948d415b68fd6c05ca03884ed726804aa11b6350:f66e9a2b688f",
   "io.github.z0o0p.alohomora": "59d8017d1c45b5b68bd139addae587d9ac00829e:74d8ec0f95a2",
   "org.gnome.Epiphany": "48b419168ffa91aba321ba013ca9a8e66fd720c1:74d8ec0f95a2",
+  "org.gnome.Papers": "7c31e01835bb91ba78d9d6acc4ae534436a84c27:8f5929cb4dbb",
+  "org.gnome.font-viewer": "72155438a174a2f55f71b7eb9cbdf98418166188:74d8ec0f95a2",
   "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2"
  },
- "failed": {},
- "runtime": "9ae76cfe061d0dee0eb1a3040a21f27d4cbca5f88b52974495aa00fe0d865cd5",
- "runtime_content": "60d3440655d0252a4ecdd61e5dcccabc0fe78e2f5c871bdccb2abb6834280714"
+ "failed": {
+  "com.github.hezral.inspektor": {
+   "fp": "88b475707b3e144275543b4a2f907862899eddfa732293a95dc7cc57b21f927c",
+   "key": "08eb92982b4477d05a48fe04763ebb2b9f246c32:cae57b401b45"
+  },
+  "org.gnome.FileRoller": {
+   "fp": "88b475707b3e144275543b4a2f907862899eddfa732293a95dc7cc57b21f927c",
+   "key": "4899c85caa77b20d65d4a4baa968c740d5fa61d8:74d8ec0f95a2"
+  }
+ },
+ "runtime": "bd99ffb20ce60e9a621379fbf177bd152c6422283669c3d38d9341329802f1a7",
+ "runtime_content": "88b475707b3e144275543b4a2f907862899eddfa732293a95dc7cc57b21f927c"
 }
