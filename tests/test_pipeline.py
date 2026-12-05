@@ -48,19 +48,19 @@ def fake_inspect(ref, raw=False):
     if raw:
         return {"mediaType": "application/vnd.oci.image.manifest.v1+json"}
     return {"Digest": "sha256:abc", "Architecture": "amd64", "Os": "linux",
-            "Labels": {"org.flatpak.ref": "app/io.elementary.calculator/x86_64/stable"}}
+            "Labels": {"org.flatpak.ref": "app/com.oculusdesktop.calculator/x86_64/stable"}}
 
 
 class IndexTest(unittest.TestCase):
     def test_index_shape_matches_flatpak_expectations(self):
-        index = gen_index.build_index(CFG, ["io.elementary.calculator"], fake_inspect)
+        index = gen_index.build_index(CFG, ["com.oculusdesktop.calculator"], fake_inspect)
         self.assertEqual(index["Registry"], "https://ghcr.io/")
         entry = index["Results"][0]
-        self.assertEqual(entry["Name"], "oculus-desktop/flatpak/io.elementary.calculator")
+        self.assertEqual(entry["Name"], "oculus-desktop/flatpak/com.oculusdesktop.calculator")
         image = entry["Images"][0]
         self.assertEqual(image["Digest"], "sha256:abc")
         self.assertEqual(image["Tags"], ["latest"])
-        self.assertEqual(image["Labels"]["org.flatpak.ref"], "app/io.elementary.calculator/x86_64/stable")
+        self.assertEqual(image["Labels"]["org.flatpak.ref"], "app/com.oculusdesktop.calculator/x86_64/stable")
         json.dumps(index)
 
     def test_image_names_include_apps_recorded_as_built(self):

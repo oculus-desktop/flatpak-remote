@@ -10,18 +10,18 @@
 # No paid or pay-what-you-want apps (Oculus has no way to pay for them). Apps that Oculus ships as
 # RPMs (Files, Terminal, ...) are not listed.
 apps:
-  - {id: io.elementary.calculator, repo: elementary/calculator, manifest: io.elementary.calculator.yml, ref: release, default: true}
-  - {id: io.elementary.calendar,   repo: elementary/calendar,   manifest: io.elementary.calendar.yml,   ref: release, default: true}
-  - {id: io.elementary.camera,     repo: elementary/camera,     manifest: io.elementary.camera.yml,     ref: release, default: true}
-  - {id: io.elementary.capnet-assist, repo: elementary/capnet-assist, manifest: io.elementary.capnet-assist.yml, ref: release, default: true}
-  - {id: io.elementary.code,       repo: elementary/code,       manifest: io.elementary.code.yml,       ref: release, default: true}
-  - {id: io.elementary.mail,      repo: elementary/mail,       manifest: io.elementary.mail.json,      ref: release, default: true}
-  - {id: io.elementary.maps,      repo: elementary/maps,       manifest: io.elementary.maps.yml,       ref: release, default: true}
-  - {id: io.elementary.music,      repo: elementary/music,      manifest: io.elementary.music.yml,      ref: release, default: true}
-  - {id: io.elementary.photos,     repo: elementary/photos,     manifest: io.elementary.photos.json,    ref: release, default: true}
-  - {id: io.elementary.screenshot, repo: elementary/screenshot, manifest: io.elementary.screenshot.yml, ref: release, default: true}
-  - {id: io.elementary.tasks,      repo: elementary/tasks,      manifest: io.elementary.tasks.json,     ref: release, default: true}
-  - {id: io.elementary.videos,     repo: elementary/videos,     manifest: io.elementary.videos.yml,     ref: release, default: true}
+  - {id: com.oculusdesktop.calculator, repo: elementary/calculator, manifest: com.oculusdesktop.calculator.yml, ref: release, default: true}
+  - {id: com.oculusdesktop.calendar,   repo: elementary/calendar,   manifest: com.oculusdesktop.calendar.yml,   ref: release, default: true}
+  - {id: com.oculusdesktop.camera,     repo: elementary/camera,     manifest: com.oculusdesktop.camera.yml,     ref: release, default: true}
+  - {id: com.oculusdesktop.capnet-assist, repo: elementary/capnet-assist, manifest: com.oculusdesktop.capnet-assist.yml, ref: release, default: true}
+  - {id: com.oculusdesktop.code,       repo: elementary/code,       manifest: com.oculusdesktop.code.yml,       ref: release, default: true}
+  - {id: com.oculusdesktop.mail,      repo: elementary/mail,       manifest: com.oculusdesktop.mail.json,      ref: release, default: true}
+  - {id: com.oculusdesktop.maps,      repo: elementary/maps,       manifest: com.oculusdesktop.maps.yml,       ref: release, default: true}
+  - {id: com.oculusdesktop.music,      repo: elementary/music,      manifest: com.oculusdesktop.music.yml,      ref: release, default: true}
+  - {id: com.oculusdesktop.photos,     repo: elementary/photos,     manifest: com.oculusdesktop.photos.json,    ref: release, default: true}
+  - {id: com.oculusdesktop.screenshot, repo: elementary/screenshot, manifest: com.oculusdesktop.screenshot.yml, ref: release, default: true}
+  - {id: com.oculusdesktop.tasks,      repo: elementary/tasks,      manifest: com.oculusdesktop.tasks.json,     ref: release, default: true}
+  - {id: com.oculusdesktop.videos,     repo: elementary/videos,     manifest: com.oculusdesktop.videos.yml,     ref: release, default: true}
   # The browser: elementary's patched Epiphany. Needs the patches in that repo to apply cleanly.
   - {id: org.gnome.Epiphany,       repo: elementary/browser,    manifest: org.gnome.epiphany.json,      ref: main,    default: true,
      notes: "elementary Epiphany with patches"}

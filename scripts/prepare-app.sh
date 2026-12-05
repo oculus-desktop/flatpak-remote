@@ -28,7 +28,12 @@ fi
 
 # elementary's own apps: AppStream developer, links and screenshots must not present them as elementary products
 case "$id" in
-    io.elementary.*) python3 "$here/rebrand-metainfo.py" "$out" ;;
+    com.oculusdesktop.*)
+        python3 "$here/rebrand-metainfo.py" "$out"
+        # The app is rebuilt under its Oculus Desktop ID: application id, desktop file, icons, resource paths and the
+        # manifest file name all follow (GSettings schema ids are kept). scripts/rename-ids.py is a copy of
+        # packages/scripts/rename-ids.py.
+        python3 "$here/rename-ids.py" --no-git "$out" ;;
 esac
 
 if [ "$manifest" = auto ]; then

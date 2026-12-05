@@ -55,7 +55,9 @@ def image_names(cfg):
             names.append(nvidia_gl_image(version))
     # Opt-in Extra Codecs: the stub app Oculus Software lists and its extra-data extension (extra-codecs/, published when built)
     names += ["com.oculusdesktop.ExtraCodecs", "extra-codecs-ext"]
-    return sorted({n.lower() for n in names}, key=lambda n: (not n.startswith("com.oculusdesktop."), n))
+    # The Oculus runtime, SDK and Extra Codecs first; apps now share the com.oculusdesktop. prefix, so they sort with the rest
+    first = {"com.oculusdesktop.extracodecs", "com.oculusdesktop.platform", "com.oculusdesktop.sdk"}
+    return sorted({n.lower() for n in names}, key=lambda n: (n not in first, n))
 
 
 def build_index(cfg, names, inspect=skopeo_inspect):

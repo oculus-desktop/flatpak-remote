@@ -1,6 +1,6 @@
 #!/bin/bash
 # Push an OCI bundle to the registry.
-#   publish-oci.sh <bundle.oci dir> <image-name>      e.g. io.elementary.calculator
+#   publish-oci.sh <bundle.oci dir> <image-name>      e.g. com.oculusdesktop.calculator
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/../config.env"
