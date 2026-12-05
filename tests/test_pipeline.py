@@ -69,6 +69,60 @@ class IndexTest(unittest.TestCase):
         self.assertEqual(index["Results"], [])
 
 
+class NvidiaGlTest(unittest.TestCase):
+    def load_planner(self):
+        spec = importlib.util.spec_from_file_location("nvidia_gl_plan", ROOT / "scripts" / "nvidia-gl-plan.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_new_host_version_is_built_and_old_ones_are_kept(self):
+        plan = self.load_planner().plan({"script": "x", "versions": ["615.71.10", "620.70.06"]}, ["620.70.10"], "x")
+        self.assertEqual(plan["todo"], ["620.70.10"])
+        self.assertEqual(plan["keep"], ["615.71.10", "620.70.06", "620.70.10"])
+
+    def test_only_the_newest_versions_are_kept(self):
+        state = {"script": "x", "versions": ["610.43.02", "615.71.10", "620.70.06"]}
+        plan = self.load_planner().plan(state, ["620.70.10"], "x")
+        self.assertNotIn("610.43.02", plan["keep"])
+        self.assertEqual(len(plan["keep"]), 3)
+
+    def test_a_changed_build_script_rebuilds_everything_kept(self):
+        plan = self.load_planner().plan({"script": "old", "versions": ["620.70.10"]}, ["620.70.10"], "new")
+        self.assertEqual(plan["todo"], ["620.70.10"])
+
+    def test_nothing_to_do_when_published_and_unchanged(self):
+        plan = self.load_planner().plan({"script": "x", "versions": ["620.70.10"]}, ["620.70.10"], "x")
+        self.assertEqual(plan["todo"], [])
+
+    def test_garbage_versions_are_ignored(self):
+        plan = self.load_planner().plan({"script": "x", "versions": []}, ["not a version", "620.70.10"], "x")
+        self.assertEqual(plan["todo"], ["620.70.10"])
+
+    def test_extension_image_matches_flatpaks_expectations(self):
+        import tempfile
+        spec = importlib.util.spec_from_file_location("make_extension", ROOT / "nvidia-gl" / "make-extension.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = pathlib.Path(tmp)
+            (tmp / "tree" / "lib").mkdir(parents=True)
+            (tmp / "tree" / "lib" / "libGLX_nvidia.so.620.70.10").write_bytes(b"x")
+            (tmp / "tree" / "lib" / "libGLX_nvidia.so.0").symlink_to("libGLX_nvidia.so.620.70.10")
+            ext = "org.fedoraproject.Platform.GL.nvidia-620-70-10"
+            mod.build(tmp / "tree", ext, "f45", tmp / "out.oci")
+            idx = json.loads((tmp / "out.oci" / "index.json").read_text())
+            manifest = json.loads(mod.bl.blob_path(tmp / "out.oci", idx["manifests"][0]["digest"]).read_text())
+            config = json.loads(mod.bl.blob_path(tmp / "out.oci", manifest["config"]["digest"]).read_text())
+            labels = config["config"]["Labels"]
+            self.assertEqual(labels["org.flatpak.ref"], f"runtime/{ext}/x86_64/f45")
+            self.assertIn(f"name={ext}", labels["org.flatpak.metadata"])
+            self.assertEqual(len(manifest["layers"]), 1)
+
+    def test_published_versions_are_indexed(self):
+        self.assertEqual(gen_index.nvidia_gl_image("620.70.10"), "nvidia-gl-620-70-10")
+
+
 class UpstreamTest(unittest.TestCase):
     apps = [{"id": "a", "ref": "release"}, {"id": "b", "ref": "master"}]
 

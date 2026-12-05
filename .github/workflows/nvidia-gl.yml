@@ -1,0 +1,136 @@
+name: NVIDIA GL extension
+
+# Flatpak apps need NVIDIA's userspace libraries inside the sandbox at exactly the host driver's version. Fedora's
+# runtime has the extension point (org.fedoraproject.Platform.GL, download-if=active-gl-driver) but nobody publishes
+# the matching org.fedoraproject.Platform.GL.nvidia-<version> extension, so this workflow builds one for every driver
+# version the published os-image ships, from NVIDIA's official RPMs (nvidia-gl/build.sh). Flatpak then installs it
+# automatically on NVIDIA machines.
+
+on:
+  schedule:
+    # Often: a new os-image should not wait a day for its extension
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild every kept version
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: [nvidia-gl/**, scripts/nvidia-gl-plan.py, runtime/build-layered.py, config.env]
+
+permissions:
+  contents: write
+  packages: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: nvidia-gl
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      todo: ${{ steps.plan.outputs.todo }}
+      any: ${{ steps.plan.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Driver version of the published OS image
+        id: host
+        run: |
+          set -a; . ./config.env; set +a
+          v=$(skopeo inspect --no-tags docker://ghcr.io/oculus-desktop/os-image:latest | jq -r '.Labels["org.oculus.nvidia.version"] // empty')
+          echo "OS image ships NVIDIA driver: ${v:-none}"
+          echo "versions=$v" >> "$GITHUB_OUTPUT"
+      - id: plan
+        env:
+          HOST_VERSIONS: ${{ steps.host.outputs.versions }}
+          FORCE_REBUILD: ${{ inputs.force }}
+        run: |
+          python3 scripts/nvidia-gl-plan.py > plan.json
+          cat plan.json
+          echo "todo=$(jq -c .todo plan.json)" >> "$GITHUB_OUTPUT"
+          echo "any=$(jq '.todo|length>0' plan.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: {name: nvidia-gl-plan, path: plan.json}
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.any == 'true'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.plan.outputs.todo) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build org.fedoraproject.Platform.GL.nvidia for ${{ matrix.version }}
+        run: |
+          set -a; . ./config.env; set +a
+          mkdir -p out
+          podman run --rm -v "$PWD:/work:Z" "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c \
+            'dnf -y install cpio python3 rpm curl >/dev/null && /work/nvidia-gl/build.sh "${{ matrix.version }}" /work/out/gl.oci'
+      - name: Publish
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y skopeo
+          v="${{ matrix.version }}"
+          scripts/publish-oci.sh out/gl.oci "nvidia-gl-${v//./-}"
+      - name: Record the build
+        run: |
+          echo '{"version": "${{ matrix.version }}"}' > "built-${{ matrix.version }}.json"
+      - uses: actions/upload-artifact@v4
+        with: {name: "nvidia-gl-built-${{ matrix.version }}", path: "built-*.json"}
+
+  finish:
+    needs: [plan, build]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.any == 'true' && needs.build.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    outputs:
+      changed: ${{ steps.state.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: nvidia-gl-plan, path: .}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "nvidia-gl-built-*", merge-multiple: true, path: built}
+        continue-on-error: true
+      - name: Record what was published
+        id: state
+        run: |
+          python3 - <<'PY'
+          import glob, json, pathlib
+          plan = json.load(open("plan.json"))
+          state_file = pathlib.Path("state/nvidia-gl.json")
+          state = json.loads(state_file.read_text()) if state_file.exists() else {}
+          built = [json.load(open(f))["version"] for f in glob.glob("built/built-*.json")]
+          published = set(state.get("versions", [])) | set(built)
+          state["versions"] = sorted(v for v in published if v in plan["keep"] or v in built)
+          # The recorded script hash moves only when everything planned was rebuilt, so a failed version is retried
+          if all(v in built for v in plan["todo"]):
+              state["script"] = plan["script"]
+          state_file.write_text(json.dumps(state, indent=1, sort_keys=True) + "\n")
+          PY
+          git config user.name "oculus-flatpak-bot"
+          git config user.email "noreply@oculus-desktop.invalid"
+          git add state/nvidia-gl.json
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          git commit -m "Record published NVIDIA GL extensions"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push && break
+            [ "$attempt" = 5 ] && exit 1
+            sleep $((attempt * 5))
+          done
+
+  index:
+    needs: finish
+    if: always() && needs.finish.result == 'success' && needs.finish.outputs.changed == 'true'
+    uses: ./.github/workflows/pages.yml
+    with: {name: nvidia-gl}
+    secrets: inherit

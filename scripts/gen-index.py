@@ -32,6 +32,11 @@ def skopeo_inspect(ref, raw=False):
     return json.loads(subprocess.run(cmd, check=True, capture_output=True, text=True).stdout)
 
 
+def nvidia_gl_image(version):
+    """Registry image holding org.fedoraproject.Platform.GL.nvidia-<version with dashes> (see nvidia-gl/build.sh)."""
+    return "nvidia-gl-" + version.replace(".", "-")
+
+
 def image_names(cfg):
     names = ["com.oculusdesktop.Platform", "com.oculusdesktop.Sdk"]
     for app in yaml.safe_load((ROOT / "apps" / "apps.yml").read_text())["apps"]:
@@ -43,6 +48,11 @@ def image_names(cfg):
         line = line.strip()
         if line and not line.startswith("#"):
             names.append(f"fedora-f{cfg['FEDORA_RELEASE']}-{line}")
+    # NVIDIA GL extensions, one per host driver version (nvidia-gl/, state/nvidia-gl.json)
+    nvidia_state = ROOT / "state" / "nvidia-gl.json"
+    if nvidia_state.exists():
+        for version in json.loads(nvidia_state.read_text()).get("versions", []):
+            names.append(nvidia_gl_image(version))
     return sorted({n.lower() for n in names}, key=lambda n: (not n.startswith("com.oculusdesktop."), n))
 
 
