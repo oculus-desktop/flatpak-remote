@@ -56,14 +56,26 @@ if [ -f "$fedora_list" ] && grep -qv '^\s*#\|^\s*$' "$fedora_list"; then
             --destdir="$work/rpms" $(grep -h '^!' "$fedora_list" | tr -d '!')
     fi
 fi
-# Packages the base already has at this exact version (listed explicitly, so dnf still downloaded them) are left alone
+# Packages the base already has at this exact version (listed explicitly, so dnf still downloaded them) are left alone,
+# but only if the base really has their libraries: Fedora's SDK image can record a package in its rpmdb while the files
+# were left out (llvm-libs), and then the package has to be taken after all
+replace=()
 for f in "$work"/rpms/*.rpm; do
     if rpm --root="$work/root" -q "$(rpm -qp --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}' "$f")" >/dev/null 2>&1; then
-        echo "already in the base: $(basename "$f")"
-        rm -f "$f"
+        absent=""
+        while IFS= read -r lib; do
+            [ -e "$work/root$lib" ] || { absent=$lib; break; }
+        done < <(rpm -qpl "$f" | grep -E '^/usr/lib(64)?/[^/]+\.so\.[0-9][0-9.]*$')
+        if [ -z "$absent" ]; then
+            echo "already in the base: $(basename "$f")"
+            rm -f "$f"
+        else
+            echo "in the base's rpmdb but $absent is missing, taking $(basename "$f")"
+            replace+=(--replacepkgs)
+        fi
     fi
 done
-rpm --root="$work/root" --nodeps --noscripts --nosignature -Uvh "$work"/rpms/*.rpm
+rpm --root="$work/root" --nodeps --noscripts --nosignature "${replace[@]:0:1}" -Uvh "$work"/rpms/*.rpm
 
 # Scriptlets were skipped, so recompile the GSettings schema cache here: packages like evolution-data-server add schemas
 # that apps can't load (GLib aborts "Settings schema ... is not installed") until gschemas.compiled lists them

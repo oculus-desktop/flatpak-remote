@@ -3,6 +3,11 @@
 rust
 cargo
 clang
+# Fedora's SDK image can list these as installed while shipping none of their libraries (rpmdb says yes, the files are
+# missing), so dnf would never download them and clang/rustc could not start. Listing them makes make-delta.sh take them
+# whenever the libraries are absent from the base tree.
+llvm-libs
+clang-libs
 cargo-c
 libsoup
 libsoup-devel
