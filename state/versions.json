@@ -103,7 +103,7 @@
   "com.github.treagod.spectator": "a7fe1761c4450ea1521b0af200e3a53b5538fab0:60528ee69466",
   "com.github.watsonprojects.easydocs": "23462d7ad0716606a757300ffd9381c996165788:9fbda085f91f",
   "com.github.zelikos.rannum": "00b0c36625217e7ce32e634a71c0848c565c37df:74d8ec0f95a2",
-  "com.github.ztefn.haguichi": "663d9797b518f5f3efae403e55b45cccba2f57d7:74d8ec0f95a2",
+  "com.github.ztefn.haguichi": "7ec5321516525b6b7db5fb9adf157d7c9045ffcb:74d8ec0f95a2",
   "com.manexim.codecard": "01518f10faf634f2d8dd7878f1604e6a314c5577:74d8ec0f95a2",
   "com.manexim.home": "3342e88301109815bd0714b7150490afeac29e89:74d8ec0f95a2",
   "dev.mysh.valapad": "3503a075b343fda4cc04313666fd8f0849d3997c:74d8ec0f95a2",
@@ -150,6 +150,6 @@
   "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2"
  },
  "failed": {},
- "runtime": "f72316e3f9be3a3b5225fb3e56b02062a17678587e70c5e75bf82c02e8a49cd9",
+ "runtime": "9ae76cfe061d0dee0eb1a3040a21f27d4cbca5f88b52974495aa00fe0d865cd5",
  "runtime_content": "60d3440655d0252a4ecdd61e5dcccabc0fe78e2f5c871bdccb2abb6834280714"
 }
