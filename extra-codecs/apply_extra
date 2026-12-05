@@ -1,0 +1,20 @@
+#!/bin/sh
+# Runs in the sandbox when Flatpak installs the extension, with the RPMs it downloaded (the extra data) in the current
+# directory, which becomes the extension's files/. Unpacks the libraries where the runtime's extension point expects them
+# (org.fedoraproject.Platform.Codecs: add-ld-path=lib, merge-dirs=bin;lib/dri;lib/gstreamer-1.0;lib/libheif;share/gstreamer-1.0/presets).
+set -e
+mkdir stage
+for rpm in *.rpm; do
+    bsdtar -xf "$rpm" -C stage
+done
+mkdir -p lib share
+cp -a stage/usr/lib64/. lib/
+# RPM Fusion's libavcodec replacement sits in lib64/ffmpeg; put it beside the other libraries so it comes before the runtime's
+if [ -d lib/ffmpeg ]; then
+    mv lib/ffmpeg/* lib/
+    rmdir lib/ffmpeg
+fi
+if [ -d stage/usr/share/gstreamer-1.0 ]; then
+    cp -a stage/usr/share/gstreamer-1.0 share/
+fi
+rm -rf stage ./*.rpm

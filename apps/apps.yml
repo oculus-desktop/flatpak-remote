@@ -13,7 +13,10 @@ apps:
   - {id: io.elementary.calculator, repo: elementary/calculator, manifest: io.elementary.calculator.yml, ref: release, default: true}
   - {id: io.elementary.calendar,   repo: elementary/calendar,   manifest: io.elementary.calendar.yml,   ref: release, default: true}
   - {id: io.elementary.camera,     repo: elementary/camera,     manifest: io.elementary.camera.yml,     ref: release, default: true}
-  - {id: io.elementary.mail,       repo: elementary/mail,       manifest: io.elementary.mail.json,      ref: release, default: true}
+  - {id: io.elementary.capnet-assist, repo: elementary/capnet-assist, manifest: io.elementary.capnet-assist.yml, ref: release, default: true}
+  - {id: io.elementary.code,       repo: elementary/code,       manifest: io.elementary.code.yml,       ref: release, default: true}
+  - {id: io.elementary.mail,      repo: elementary/mail,       manifest: io.elementary.mail.json,      ref: release, default: true}
+  - {id: io.elementary.maps,      repo: elementary/maps,       manifest: io.elementary.maps.yml,       ref: release, default: true}
   - {id: io.elementary.music,      repo: elementary/music,      manifest: io.elementary.music.yml,      ref: release, default: true}
   - {id: io.elementary.photos,     repo: elementary/photos,     manifest: io.elementary.photos.json,    ref: release, default: true}
   - {id: io.elementary.screenshot, repo: elementary/screenshot, manifest: io.elementary.screenshot.yml, ref: release, default: true}
@@ -22,3 +25,10 @@ apps:
   # The browser: elementary's patched Epiphany. Needs the patches in that repo to apply cleanly.
   - {id: org.gnome.Epiphany,       repo: elementary/browser,    manifest: org.gnome.epiphany.json,      ref: main,    default: true,
      notes: "elementary Epiphany with patches"}
+  # GNOME apps elementary preinstalls (elementary/default-settings flatpak/appcenter.preinstall)
+  - {id: org.gnome.Papers,         repo: elementary/papers,     manifest: org.gnome.papers.json,        ref: main,    default: true,
+     notes: "document viewer; elementary's manifest has no releases, so it tracks main"}
+  - {id: org.gnome.font-viewer,    repo: elementary/font-viewer, manifest: org.gnome.font-viewer.json,  ref: main,    default: true,
+     notes: "elementary's font-viewer flatpak; tracks main (no releases)"}
+  - {id: org.gnome.FileRoller,     repo: flathub/org.gnome.FileRoller, manifest: org.gnome.FileRoller.json, ref: master, default: true,
+     notes: "Flathub's manifest (built on org.gnome.Platform upstream, retargeted); no elementary repo for it"}

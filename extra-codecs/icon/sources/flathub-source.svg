@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Flathub source</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9bdb4d"/><stop offset="1" stop-color="#68b723"/></linearGradient>
+    <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".5" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+    <radialGradient id="bk"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="32" cy="57" rx="22" ry="3" fill="url(#bk)"/>
+  <rect x="6" y="5" width="52" height="52" rx="8" fill="url(#g)"/>
+  <rect x="6.5" y="5.5" width="51" height="51" rx="7.5" fill="none" stroke="#3a9104" stroke-opacity=".7"/>
+  <rect x="7.5" y="6.5" width="49" height="49" rx="6.5" fill="none" stroke="#fff" stroke-opacity=".35"/>
+  <g transform="translate(0 1)" opacity=".15" fill="#000"><g><circle cx="32" cy="31" r="6"/><g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M32 25V15M32 37v10M26 31H16M38 31h10M27.800 26.800l-7-7M36.200 26.800l7-7M27.800 35.200l-7 7M36.200 35.200l7 7" fill="none"/></g><circle cx="32" cy="13" r="3.500"/><circle cx="32" cy="49" r="3.500"/><circle cx="14" cy="31" r="3.500"/><circle cx="50" cy="31" r="3.500"/></g></g>
+  <g fill="#fff"><g><circle cx="32" cy="31" r="6"/><g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M32 25V15M32 37v10M26 31H16M38 31h10M27.800 26.800l-7-7M36.200 26.800l7-7M27.800 35.200l-7 7M36.200 35.200l7 7" fill="none"/></g><circle cx="32" cy="13" r="3.500"/><circle cx="32" cy="49" r="3.500"/><circle cx="14" cy="31" r="3.500"/><circle cx="50" cy="31" r="3.500"/></g></g>
+</svg>

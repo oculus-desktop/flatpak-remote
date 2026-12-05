@@ -1,0 +1,84 @@
+name: Extra Codecs
+
+# The opt-in "Extra Codecs" app: a stub app listed in Oculus Software plus the extra-data extension
+# org.fedoraproject.Platform.Codecs.ExtraCodecs, which makes the user's machine download the patent-encumbered codecs
+# (H.264, H.265, ...) from RPM Fusion. Nothing from RPM Fusion is stored or redistributed by Oculus. extra-codecs/build.sh
+# resolves the current RPMs, verifies their signatures and records checksums; this workflow republishes when they change.
+
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Publish even if nothing changed
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: [extra-codecs/**, runtime/build-layered.py, nvidia-gl/make-extension.py, config.env]
+
+permissions:
+  contents: write
+  packages: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: extra-codecs
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    outputs:
+      changed: ${{ steps.state.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          set -a; . ./config.env; set +a
+          mkdir -p out
+          podman run --rm -v "$PWD:/work:Z" "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c \
+            'dnf -y install python3 python3-gobject python3-pyyaml librsvg2-tools rpm curl >/dev/null && /work/extra-codecs/build.sh /work/out'
+      - name: Changed since the last publish?
+        id: new
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          fp=$(cat out/fingerprint)
+          old=$(jq -r '.fingerprint // empty' state/extra-codecs.json 2>/dev/null || true)
+          echo "fingerprint=$fp" >> "$GITHUB_OUTPUT"
+          if [ "$fp" != "$old" ] || [ "$FORCE" = true ]; then echo "publish=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Publish
+        if: steps.new.outputs.publish == 'true'
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y skopeo
+          scripts/publish-oci.sh out/ext.oci extra-codecs-ext
+          scripts/publish-oci.sh out/app.oci com.oculusdesktop.ExtraCodecs
+      - name: Record the build
+        id: state
+        if: steps.new.outputs.publish == 'true'
+        run: |
+          echo '{"fingerprint": "${{ steps.new.outputs.fingerprint }}"}' > state/extra-codecs.json
+          git config user.name "oculus-flatpak-bot"
+          git config user.email "noreply@oculus-desktop.invalid"
+          git add state/extra-codecs.json
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          git commit -m "Record published Extra Codecs"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push && break
+            [ "$attempt" = 5 ] && exit 1
+            sleep $((attempt * 5))
+          done
+
+  index:
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    uses: ./.github/workflows/pages.yml
+    with: {name: extra-codecs}
+    secrets: inherit

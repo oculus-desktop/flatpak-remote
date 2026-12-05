@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#667885"/>
+      <stop offset="1" stop-color="#273445"/>
+    </linearGradient>
+    <linearGradient id="hl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset=".12" stop-color="#fff" stop-opacity=".18"/>
+      <stop offset=".88" stop-color="#fff" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".4"/>
+    </linearGradient>
+    <linearGradient id="play" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#64baff"/>
+      <stop offset="1" stop-color="#3689e6"/>
+    </linearGradient>
+    <linearGradient id="shadow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".45" stop-color="#000" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="shadow-l" cx="1" cy=".5" r=".5" fx="1" fy=".5">
+      <stop offset="0" stop-color="#000" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shadow-r" cx="0" cy=".5" r=".5" fx="0" fy=".5">
+      <stop offset="0" stop-color="#000" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="bar-clip"><rect x="12" y="46" width="104" height="14" rx="3"/></clipPath>
+    <g id="bar">
+      <rect x="12" y="46" width="104" height="14" rx="3" fill="#fafafa"/>
+      <g clip-path="url(#bar-clip)">
+        <polygon points="-8,60 8,46 22,46 6,60" fill="#333333"/>
+        <polygon points="20,60 36,46 50,46 34,60" fill="#333333"/>
+        <polygon points="48,60 64,46 78,46 62,60" fill="#333333"/>
+        <polygon points="76,60 92,46 106,46 90,60" fill="#333333"/>
+        <polygon points="104,60 120,46 134,46 118,60" fill="#333333"/>
+        <polygon points="132,60 148,46 162,46 146,60" fill="#333333"/>
+      </g>
+      <rect x="12.5" y="46.5" width="103" height="13" rx="2.5" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.0" vector-effect="non-scaling-stroke"/>
+      <rect x="12.5" y="46.5" width="103" height="13" rx="2.5" fill="none" stroke="#1a1a1a" stroke-opacity=".55" stroke-width="1.0" vector-effect="non-scaling-stroke"/>
+    </g>
+  </defs>
+
+  <!-- drop shadow: a three-stop gradient rectangle bookended by two radial ones, 60% -->
+  <g opacity=".6">
+    <rect x="20" y="113" width="88" height="9" fill="url(#shadow)"/>
+    <rect x="12" y="113" width="8" height="9" fill="url(#shadow-l)"/>
+    <rect x="108" y="113" width="8" height="9" fill="url(#shadow-r)"/>
+  </g>
+
+  <!-- the slate -->
+  <path d="M12,58 H116 V109 Q116,113 112,113 H16 Q12,113 12,109 Z" fill="url(#body)"/>
+  <path d="M12.5,58 H115.5 V109 Q115.5,112.5 112,112.5 H16 Q12.5,112.5 12.5,109 Z" fill="none" stroke="#323f4c" stroke-opacity=".7" stroke-width="1.0" vector-effect="non-scaling-stroke"/>
+  <path d="M13.5,59 H114.5 V109 Q114.5,111.5 112,111.5 H16 Q13.5,111.5 13.5,109 Z" fill="none" stroke="url(#hl)" stroke-width="1.0" vector-effect="non-scaling-stroke"/>
+
+  <!-- the fixed striped bar, then the raised arm (tilted backward, hinged at the left) -->
+  <use href="#bar"/>
+  <g transform="rotate(-8 18 43) translate(0 -17)"><use href="#bar"/></g>
+  <circle cx="18" cy="45" r="3.2" fill="#7e8087" stroke="#323f4c" stroke-opacity=".7" stroke-width="1.0" vector-effect="non-scaling-stroke"/>
+
+  <!-- the play glyph: a 1px lower shadow (15%) and a 1px outline shadow (7%) -->
+  <polygon points="55,73 55,102 83,87.5" fill="#000" fill-opacity=".15" stroke="#000" stroke-opacity=".07" stroke-width="1.0" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+  <polygon points="55,72 55,101 83,86.5" fill="url(#play)" stroke="#0d52bf" stroke-opacity=".7" stroke-width="1.0" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+</svg>

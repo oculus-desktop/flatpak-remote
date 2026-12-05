@@ -53,6 +53,8 @@ def image_names(cfg):
     if nvidia_state.exists():
         for version in json.loads(nvidia_state.read_text()).get("versions", []):
             names.append(nvidia_gl_image(version))
+    # Opt-in Extra Codecs: the stub app Oculus Software lists and its extra-data extension (extra-codecs/, published when built)
+    names += ["com.oculusdesktop.ExtraCodecs", "extra-codecs-ext"]
     return sorted({n.lower() for n in names}, key=lambda n: (not n.startswith("com.oculusdesktop."), n))
 
 

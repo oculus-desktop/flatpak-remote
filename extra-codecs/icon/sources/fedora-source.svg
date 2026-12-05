@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Fedora Flatpaks source</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64baff"/><stop offset="1" stop-color="#3689e6"/></linearGradient>
+    <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".5" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+    <radialGradient id="bk"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="32" cy="57" rx="22" ry="3" fill="url(#bk)"/>
+  <rect x="6" y="5" width="52" height="52" rx="8" fill="url(#g)"/>
+  <rect x="6.5" y="5.5" width="51" height="51" rx="7.5" fill="none" stroke="#0d52bf" stroke-opacity=".7"/>
+  <rect x="7.5" y="6.5" width="49" height="49" rx="6.5" fill="none" stroke="#fff" stroke-opacity=".35"/>
+  <g transform="translate(0 1)" opacity=".15" fill="#000"><path d="M9 40c0-3 5-6 12-7l22 0c7 1 12 4 12 7 0 4-10 8-23 8S9 44 9 40z"/><path d="M21 36c0-8 1-14 4-17 2-2 4-2 5 0l2 2 2-2c1-2 3-2 5 0 3 3 4 9 4 17z"/><path d="M21.300 33.500c7 2 14 2 21.400 0l.3 3.500c-7 2.500-15 2.500-22 0z"/></g>
+  <g fill="#fff"><path d="M9 40c0-3 5-6 12-7l22 0c7 1 12 4 12 7 0 4-10 8-23 8S9 44 9 40z"/><path d="M21 36c0-8 1-14 4-17 2-2 4-2 5 0l2 2 2-2c1-2 3-2 5 0 3 3 4 9 4 17z"/><path d="M21.300 33.500c7 2 14 2 21.400 0l.3 3.500c-7 2.500-15 2.500-22 0z" fill="#0d52bf" fill-opacity=".55"/></g>
+</svg>

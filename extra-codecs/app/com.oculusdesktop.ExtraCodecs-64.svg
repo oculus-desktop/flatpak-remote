@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#667885"/>
+      <stop offset="1" stop-color="#273445"/>
+    </linearGradient>
+    <linearGradient id="hl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset=".12" stop-color="#fff" stop-opacity=".18"/>
+      <stop offset=".88" stop-color="#fff" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".4"/>
+    </linearGradient>
+    <linearGradient id="play" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#64baff"/>
+      <stop offset="1" stop-color="#3689e6"/>
+    </linearGradient>
+    <linearGradient id="shadow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".45" stop-color="#000" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="shadow-l" cx="1" cy=".5" r=".5" fx="1" fy=".5">
+      <stop offset="0" stop-color="#000" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shadow-r" cx="0" cy=".5" r=".5" fx="0" fy=".5">
+      <stop offset="0" stop-color="#000" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="bar-clip"><rect x="6" y="23" width="52" height="7" rx="1.5"/></clipPath>
+    <g id="bar">
+      <rect x="6" y="23" width="52" height="7" rx="1.5" fill="#fafafa"/>
+      <g clip-path="url(#bar-clip)">
+        <polygon points="-4,30 4,23 11,23 3,30" fill="#333333"/>
+        <polygon points="10,30 18,23 25,23 17,30" fill="#333333"/>
+        <polygon points="24,30 32,23 39,23 31,30" fill="#333333"/>
+        <polygon points="38,30 46,23 53,23 45,30" fill="#333333"/>
+        <polygon points="52,30 60,23 67,23 59,30" fill="#333333"/>
+        <polygon points="66,30 74,23 81,23 73,30" fill="#333333"/>
+      </g>
+      <rect x="6.5" y="23.5" width="51" height="6" rx="1.25" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.0" vector-effect="non-scaling-stroke"/>
+      <rect x="6.5" y="23.5" width="51" height="6" rx="1.25" fill="none" stroke="#1a1a1a" stroke-opacity=".55" stroke-width="1.0" vector-effect="non-scaling-stroke"/>
+    </g>
+  </defs>
+
+  <!-- drop shadow: a three-stop gradient rectangle bookended by two radial ones, 60% -->
+  <g opacity=".6">
+    <rect x="10" y="56.5" width="44" height="4.5" fill="url(#shadow)"/>
+    <rect x="6" y="56.5" width="4" height="4.5" fill="url(#shadow-l)"/>
+    <rect x="54" y="56.5" width="4" height="4.5" fill="url(#shadow-r)"/>
+  </g>
+
+  <!-- the slate -->
+  <path d="M6,29 H58 V54.5 Q58,56.5 56,56.5 H8 Q6,56.5 6,54.5 Z" fill="url(#body)"/>
+  <path d="M6.5,29 H57.5 V54.5 Q57.5,56 56,56 H8 Q6.5,56 6.5,54.5 Z" fill="none" stroke="#323f4c" stroke-opacity=".7" stroke-width="1.0" vector-effect="non-scaling-stroke"/>
+  <path d="M7.5,30 H56.5 V54.5 Q56.5,55 56,55 H8 Q7.5,55 7.5,54.5 Z" fill="none" stroke="url(#hl)" stroke-width="1.0" vector-effect="non-scaling-stroke"/>
+
+  <!-- the fixed striped bar, then the raised arm (tilted backward, hinged at the left) -->
+  <use href="#bar"/>
+  <g transform="rotate(-8 9 21.5) translate(0 -8.5)"><use href="#bar"/></g>
+  <circle cx="9" cy="22.5" r="1.6" fill="#7e8087" stroke="#323f4c" stroke-opacity=".7" stroke-width="1.0" vector-effect="non-scaling-stroke"/>
+
+  <!-- the play glyph: a 1px lower shadow (15%) and a 1px outline shadow (7%) -->
+  <polygon points="27.5,37 27.5,51.5 41.5,44.25" fill="#000" fill-opacity=".15" stroke="#000" stroke-opacity=".07" stroke-width="1.0" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+  <polygon points="27.5,36 27.5,50.5 41.5,43.25" fill="url(#play)" stroke="#0d52bf" stroke-opacity=".7" stroke-width="1.0" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+</svg>

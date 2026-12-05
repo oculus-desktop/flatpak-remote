@@ -7,6 +7,13 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
+def load_path(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def load(name, filename):
     spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / filename)
     module = importlib.util.module_from_spec(spec)
@@ -62,7 +69,8 @@ class IndexTest(unittest.TestCase):
         self.assertTrue(state)
         for app_id in state:
             self.assertIn(app_id.lower(), names)
-        self.assertEqual(names[:2], ["com.oculusdesktop.platform", "com.oculusdesktop.sdk"])
+        self.assertEqual(names[:3], ["com.oculusdesktop.extracodecs", "com.oculusdesktop.platform", "com.oculusdesktop.sdk"])
+        self.assertIn("extra-codecs-ext", names)
 
     def test_unpublished_and_non_flatpak_images_are_skipped(self):
         index = gen_index.build_index(CFG, ["missing-app", "plain-image"], fake_inspect)
@@ -121,6 +129,91 @@ class NvidiaGlTest(unittest.TestCase):
 
     def test_published_versions_are_indexed(self):
         self.assertEqual(gen_index.nvidia_gl_image("620.70.10"), "nvidia-gl-620-70-10")
+
+
+class ExtraCodecsTest(unittest.TestCase):
+    """The opt-in Extra Codecs stub app and its extra-data extension (extra-codecs/make-extra-codecs.py)."""
+    SHA = "ab" * 32
+
+    @classmethod
+    def setUpClass(cls):
+        import tempfile
+        try:
+            import gi  # noqa: F401  (PyGObject encodes the extra-data GVariant; CI's Fedora container has it)
+        except ImportError:
+            raise unittest.SkipTest("PyGObject not installed")
+        cls.mod = load_path("make_extra_codecs", ROOT / "extra-codecs" / "make-extra-codecs.py")
+        cls.tmp = tempfile.TemporaryDirectory()
+        tmp = pathlib.Path(cls.tmp.name)
+        (tmp / "rpms.json").write_text(json.dumps([
+            {"name": "x264-libs", "version": "1", "url": "https://example.invalid/x264.rpm", "sha256": cls.SHA, "size": 123456},
+            {"name": "x265-libs", "version": "2", "url": "https://example.invalid/x265.rpm", "sha256": "cd" * 32, "size": 7}]))
+        assert cls.mod.main(["x", str(tmp / "rpms.json"), str(tmp / "out")]) == 0
+        cls.out = tmp / "out"
+
+    @classmethod
+    def tearDownClass(cls):
+        if hasattr(cls, "tmp"):
+            cls.tmp.cleanup()
+
+    def labels(self, name):
+        bl = self.mod.bl
+        idx = json.loads((self.out / name / "index.json").read_text())
+        manifest = json.loads(bl.blob_path(self.out / name, idx["manifests"][0]["digest"]).read_text())
+        return json.loads(bl.blob_path(self.out / name, manifest["config"]["digest"]).read_text())["config"]["Labels"]
+
+    def test_extra_data_label_round_trips(self):
+        import base64
+        from gi.repository import GLib
+        label = self.mod.extra_data_label([{"file": "x264-libs.rpm", "size": 123456, "sha256": self.SHA, "url": "https://e/x"}])
+        inner = GLib.Variant.new_from_bytes(GLib.VariantType("v"), GLib.Bytes.new(base64.b64decode(label)), False).get_variant()
+        name, size, installed, sha, uri = inner.unpack()[0]
+        self.assertEqual(bytes(name), b"x264-libs.rpm\0")
+        self.assertEqual(int.from_bytes(size.to_bytes(8, "little"), "big"), 123456)   # Flatpak stores the size big-endian
+        self.assertEqual(bytes(sha).hex(), self.SHA)
+        self.assertEqual(uri, "https://e/x")
+
+    def test_extension_declares_extra_data(self):
+        labels = self.labels("ext.oci")
+        self.assertEqual(labels["org.flatpak.ref"], "runtime/org.fedoraproject.Platform.Codecs.ExtraCodecs/x86_64/f45")
+        meta = labels["org.flatpak.metadata"]
+        self.assertIn("[Extra Data]", meta)
+        self.assertIn(f"checksum={self.SHA}", meta)
+        self.assertIn("name1=x265-libs.rpm", meta)      # entries after the first are numbered
+        self.assertIn("org.flatpak.commit-metadata.xa.extra-data-sources", labels)
+
+    def test_stub_app_is_listable_and_pulls_the_extension(self):
+        labels = self.labels("app.oci")
+        self.assertEqual(labels["org.flatpak.ref"], "app/com.oculusdesktop.ExtraCodecs/x86_64/stable")
+        meta = labels["org.flatpak.metadata"]
+        self.assertIn("[Extension org.fedoraproject.Platform.Codecs.ExtraCodecs]", meta)
+        self.assertIn("autodelete=true", meta)
+        appdata = labels["org.freedesktop.appstream.appdata"]
+        self.assertIn("<id>com.oculusdesktop.ExtraCodecs</id>", appdata)
+        self.assertIn("https://oculusdesktop.com", appdata)
+        self.assertIn('type="flatpak"', appdata)
+
+    def test_apply_extra_unpacks_codec_libraries(self):
+        import os, shutil, tempfile
+        if not shutil.which("tar"):
+            self.skipTest("no tar")
+        with tempfile.TemporaryDirectory() as d:
+            d = pathlib.Path(d)
+            (d / "bin").mkdir()
+            (d / "bin" / "bsdtar").write_text('#!/bin/sh\nexec tar "$@"\n')
+            (d / "bin" / "bsdtar").chmod(0o755)
+            # a fake "rpm" is a tar here, which is all the bsdtar shim reads
+            src = d / "src" / "usr" / "lib64" / "ffmpeg"
+            src.mkdir(parents=True)
+            (src / "libavcodec.so.62").write_text("x")
+            (d / "src" / "usr" / "share" / "gstreamer-1.0").mkdir(parents=True)
+            run = d / "run"
+            run.mkdir()
+            subprocess.run(["tar", "-cf", str(run / "x264-libs.rpm"), "-C", str(d / "src"), "usr"], check=True)
+            subprocess.run(["sh", str(ROOT / "extra-codecs" / "apply_extra")], cwd=run, check=True,
+                           env={**os.environ, "PATH": f"{d / 'bin'}:{os.environ['PATH']}"})
+            self.assertTrue((run / "lib" / "libavcodec.so.62").exists())       # lib/ffmpeg/* moved up to lib/
+            self.assertFalse((run / "x264-libs.rpm").exists())                  # the downloaded RPMs are removed
 
 
 class UpstreamTest(unittest.TestCase):

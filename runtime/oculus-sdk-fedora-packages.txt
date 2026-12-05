@@ -75,3 +75,50 @@ cairomm1.16
 cairomm1.16-devel
 pangomm2.48
 pangomm2.48-devel
+# libvala (runtime + -devel), see oculus-platform-fedora-packages.txt
+libvala
+libvala-devel
+# libhandy and libssh2 (runtime + -devel), see oculus-platform-fedora-packages.txt
+libhandy
+libhandy-devel
+libssh2
+libssh2-devel
+# Code's remaining bundled libraries (runtime + -devel), see oculus-platform-fedora-packages.txt
+gtkspell3
+gtkspell3-devel
+editorconfig-libs
+editorconfig-devel
+libpeas
+libpeas-devel
+libgit2_1.9
+libgit2_1.9-devel
+libgit2-glib
+libgit2-glib-devel
+ctags
+# Apps elementary preinstalls (Papers, font-viewer, File Roller, Maps, Captive Network Assistant) and their libraries
+# (runtime + -devel), see oculus-platform-fedora-packages.txt
+djvulibre
+djvulibre-devel
+exempi
+exempi-devel
+geocode-glib
+geocode-glib-devel
+libshumate
+libshumate-devel
+gnome-desktop4
+gnome-desktop4-devel
+poppler-glib
+poppler-glib-devel
+poppler-data
+libportal
+libportal-devel
+libportal-gtk4
+libportal-gtk4-devel
+# Extra GStreamer plugins Fedora itself ships (AC-3, MPEG-2 and DVD decoding, ASF, ...). RPM Fusion adds only H.264/HEVC/VC-1/VVC/aptX on top, which stay out (US patents still in force)
+gstreamer1-plugins-good-extras
+gstreamer1-plugins-bad-free-extras
+gstreamer1-plugins-ugly-free
+# GStreamer wrapper for OpenH264 (it comes from Fedora's main repo; the Cisco binary itself arrives through the mirrored org.fedoraproject.Platform.Codecs.openh264 extension, downloaded on the user's machine)
+gstreamer1-plugin-openh264
+# OpenCL loader: the x264/x265 libraries in the Extra Codecs extension link libOpenCL (the GPU drivers come from the mesa-libopencl extension)
+ocl-icd

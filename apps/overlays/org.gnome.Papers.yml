@@ -1,0 +1,4 @@
+# Papers: Fedora poppler (>= 25.07 needed) replaces the bundled 26.11 build; bundled poppler also needs openjpeg2-devel the SDK lacks
+modules:
+  poppler:
+    remove: true

@@ -12,6 +12,7 @@ Users add it with `oculus.flatpakrepo` (generated into the Pages site; the image
 | `apps/patches/<id>/` | Optional downstream patches applied before an app is built |
 | `scripts/` | Upstream check, manifest retargeting, app build, publish, mirror, index generation |
 | `nvidia-gl/` | Builds `org.fedoraproject.Platform.GL.nvidia-<driver>`: the NVIDIA GL/EGL/Vulkan libraries Flatpak apps need, matching the host driver exactly |
+| `extra-codecs/` | Builds the opt-in **Extra Codecs** stub app (listed in Oculus Software) and its extra-data extension that downloads the patent-encumbered RPM Fusion codecs on the user's machine |
 | `state/versions.json` | What was last published (the daily job commits it) |
 | `.github/workflows/` | `pipeline.yml` (daily + manual), `pages.yml` (index publish) |
 
@@ -29,6 +30,17 @@ per driver version (`org.fedoraproject.Platform.GL.nvidia-620-70-10`, branch `f<
 and publishes it as `nvidia-gl-<version>`. It reads the driver version from the `org.oculus.nvidia.version` label of
 `os-image:latest` every 3 hours and keeps the newest 3 versions (systems that haven't updated yet still run an older driver).
 Flatpak then downloads the matching extension on NVIDIA machines when apps are installed or updated.
+
+## Extra Codecs (opt-in)
+Codecs that are patent-encumbered where the user lives (H.264/H.265 encode and decode, VVC, ...) are not part of the Platform and
+are never stored on Oculus servers. `extra-codecs.yml` publishes two images daily (only when something changed):
+the stub app `com.oculusdesktop.ExtraCodecs` (what Oculus Software lists: name, description, icon, `oculusdesktop.com`) and
+the extension `org.fedoraproject.Platform.Codecs.ExtraCodecs` (`extra-codecs-ext`). The extension is Flatpak *extra data*, like
+Fedora's OpenH264: it records RPM Fusion's download URLs and sha256 sums, and the user's machine downloads, verifies and unpacks
+the RPMs (`apply_extra`) into the runtime's `org.fedoraproject.Platform.Codecs` extension point. Installing the app installs the
+extension (it declares it); removing the app removes it. `extra-codecs/build.sh` resolves the RPM Fusion closure
+(`resolve.py`, failing if a dependency is neither RPM Fusion nor already in the runtime), checks RPM Fusion's signatures and
+writes `state/extra-codecs.json`. It is deliberately absent from `apps.yml` defaults, `preinstall.list` and `extensions.list`.
 
 ## Maintenance
 - New Fedora release: change `FEDORA_RELEASE`. Fedora point updates need nothing; the daily run picks up the new base image.

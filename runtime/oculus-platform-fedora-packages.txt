@@ -31,3 +31,33 @@ aria2
 gtkmm4.0
 cairomm1.16
 pangomm2.48
+# libvala: elementary Code's outline plugin loads it at runtime (upstream builds against the elementary SDK for it)
+libvala
+# libhandy and libssh2 (Code bundles them; Fedora's versions match)
+libhandy
+libssh2
+# Code's remaining bundled libraries (Fedora has same-major, same-or-newer versions); ctags is the binary Code runs
+gtkspell3
+editorconfig-libs
+libpeas
+libgit2_1.9
+libgit2-glib
+ctags
+# Apps elementary preinstalls (Papers, font-viewer, File Roller, Maps, Captive Network Assistant) and their libraries
+djvulibre
+exempi
+geocode-glib
+libshumate
+gnome-desktop4
+poppler-glib
+poppler-data
+libportal
+libportal-gtk4
+# Extra GStreamer plugins Fedora itself ships (AC-3, MPEG-2 and DVD decoding, ASF, ...). RPM Fusion adds only H.264/HEVC/VC-1/VVC/aptX on top, which stay out (US patents still in force)
+gstreamer1-plugins-good-extras
+gstreamer1-plugins-bad-free-extras
+gstreamer1-plugins-ugly-free
+# GStreamer wrapper for OpenH264 (it comes from Fedora's main repo; the Cisco binary itself arrives through the mirrored org.fedoraproject.Platform.Codecs.openh264 extension, downloaded on the user's machine)
+gstreamer1-plugin-openh264
+# OpenCL loader: the x264/x265 libraries in the Extra Codecs extension link libOpenCL (the GPU drivers come from the mesa-libopencl extension)
+ocl-icd
