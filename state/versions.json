@@ -149,16 +149,7 @@
   "org.gnome.Epiphany": "48b419168ffa91aba321ba013ca9a8e66fd720c1:74d8ec0f95a2",
   "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2"
  },
- "failed": {
-  "com.github.hezral.inspektor": {
-   "fp": "0c7a0b6e29a8a5684f677d335415886924948742f4bde2fc55894c027e9008b7",
-   "key": "08eb92982b4477d05a48fe04763ebb2b9f246c32:cae57b401b45"
-  },
-  "hr.from.josipantolis.starfish": {
-   "fp": "0c7a0b6e29a8a5684f677d335415886924948742f4bde2fc55894c027e9008b7",
-   "key": "c67d3efd7867cd3889df337a015d8e49ab6b4b44:74d8ec0f95a2"
-  }
- },
- "runtime": "b185e115211265b51b69c200916554ed391b60e809144d8f7fdf817ba24c81e9",
- "runtime_content": "0c7a0b6e29a8a5684f677d335415886924948742f4bde2fc55894c027e9008b7"
+ "failed": {},
+ "runtime": "f72316e3f9be3a3b5225fb3e56b02062a17678587e70c5e75bf82c02e8a49cd9",
+ "runtime_content": "60d3440655d0252a4ecdd61e5dcccabc0fe78e2f5c871bdccb2abb6834280714"
 }
