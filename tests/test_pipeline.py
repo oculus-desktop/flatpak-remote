@@ -407,6 +407,46 @@ class SourceRefTest(unittest.TestCase):
         self.assertEqual(cu.with_source_ref(other), other)
 
 
+class ResolvePathTest(unittest.TestCase):
+    """An app in a multi-app registry is rebuilt only when commits touch its own directory."""
+
+    def setUp(self):
+        self.cu = load("cu_path", "check-upstream.py")
+        self.calls = []
+
+        def fake_gh(path):
+            self.calls.append(path)
+            if "commits?" in path:
+                return [{"sha": "aaa111"}]
+            return {"sha": "head999"}
+
+        self.cu.gh = fake_gh
+
+    def test_path_resolves_to_the_last_commit_touching_it(self):
+        app = {"id": "x.y", "repo": "o/registry", "ref": "main", "path": "registry/x.y"}
+        self.assertEqual(self.cu.resolve(app), ("main", "aaa111"))
+        self.assertEqual(self.calls, ["repos/o/registry/commits?sha=main&path=registry/x.y&per_page=1"])
+
+    def test_without_path_the_branch_head_is_used(self):
+        app = {"id": "x.y", "repo": "o/registry", "ref": "main"}
+        self.assertEqual(self.cu.resolve(app), ("main", "head999"))
+
+    def test_a_path_no_commit_touches_is_an_unresolvable_app(self):
+        self.cu.gh = lambda path: []
+        app = {"id": "x.y", "repo": "o/registry", "ref": "main", "path": "registry/gone"}
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.cu.resolve(app)
+
+    def test_the_claude_entry_is_scoped_to_its_registry_directory(self):
+        import yaml
+        apps = yaml.safe_load((ROOT / "apps" / "apps.yml").read_text())["apps"]
+        entry = next(a for a in apps if a["id"] == "com.anthropic.ClaudeDesktop")
+        self.assertEqual(entry["repo"], "flatpark/flatpark")
+        self.assertEqual(entry["path"], "registry/com.anthropic.ClaudeDesktop")
+        self.assertTrue(entry["manifest"].startswith(entry["path"] + "/"))
+        self.assertFalse(entry["default"])
+
+
 class OverlayTest(unittest.TestCase):
     def setUp(self):
         import importlib.util, tempfile
@@ -419,6 +459,16 @@ class OverlayTest(unittest.TestCase):
         return {"app-id": "x.y", "runtime": "io.elementary.Platform", "runtime-version": "8.2", "sdk": "io.elementary.Sdk",
                 "sdk-extensions": ["org.freedesktop.Sdk.Extension.rust-stable"],
                 "modules": [{"name": "lib", "sources": []}, {"name": "x.y", "modules": [{"name": "inner", "config-opts": ["-a"]}]}], **kw}
+
+    def test_added_modules_find_their_files_next_to_the_overlay(self):
+        (self.dir / "x.y.yml").write_text(
+            "add-modules:\n  - name: helper\n    sources:\n      - {type: file, path: helper.sh}\n"
+            "      - {type: git, url: 'https://x/y', tag: v1}\n")
+        out, _ = self.rt.build(self.manifest(), "27.0", "x.y", self.dir)
+        added = out["modules"][0]
+        self.assertEqual(added["name"], "helper")
+        self.assertEqual(added["sources"][0]["path"], str((self.dir / "x.y" / "helper.sh").resolve()))
+        self.assertNotIn("path", added["sources"][1])
 
     def test_nothing_is_skipped_automatically(self):
         for version in ("5", "6", "7.1", "8.2"):

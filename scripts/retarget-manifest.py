@@ -23,7 +23,8 @@ Overlays live in apps/overlays/: `_default.yml` applies to every app, `<app-id>.
       remove-config-opts: [..]   exact config-opts entries to drop from the module
   keep-bundled: [module, ...]    modules to keep as bundled even though a Fedora package could replace them (e.g. the
                                  app's other bundled code needs the old API)
-  add-modules: [{...}, ...]      modules inserted before the app's own modules
+  add-modules: [{...}, ...]      modules inserted before the app's own modules; their relative `file`/`dir`/`patch`
+                                 source paths are files in apps/overlays/<app-id>/
 """
 import copy
 import json
@@ -171,7 +172,11 @@ def apply_overlay(manifest, overlay, patch_dir):
     if overlay.get("modules"):
         manifest["modules"] = edit_modules(manifest.get("modules", []), overlay["modules"], patch_dir)
     if overlay.get("add-modules"):
-        manifest["modules"] = list(overlay["add-modules"]) + list(manifest.get("modules", []))
+        added = copy.deepcopy(overlay["add-modules"])
+        for m in added:
+            # Relative file/dir/patch sources of an added module are files kept next to the overlay (apps/overlays/<app-id>/)
+            absolutize_sources(m, patch_dir.resolve())
+        manifest["modules"] = added + list(manifest.get("modules", []))
     return manifest
 
 

@@ -42,6 +42,31 @@ extension (it declares it); removing the app removes it. `extra-codecs/build.sh`
 (`resolve.py`, failing if a dependency is neither RPM Fusion nor already in the runtime), checks RPM Fusion's signatures and
 writes `state/extra-codecs.json`. It is deliberately absent from `apps.yml` defaults, `preinstall.list` and `extensions.list`.
 
+## Claude (runs commands on the host)
+`com.anthropic.ClaudeDesktop` is FlatPark's package of Anthropic's Claude app, built on the Oculus Platform instead of the Freedesktop
+SDK and Electron BaseApp. It is proprietary and **extra data**: the app is downloaded from Anthropic on the user's machine (URL and sha256
+come from FlatPark's manifest); the remote stores only the wrapper and metadata. It is not preinstalled (`default: false`).
+
+Unmodified, the Code tab runs every command inside the sandbox, with no access to the host's terminal tools. The Oculus build runs the
+**shell, terminal and `git` on the host** by default (`apps/overlays/com.anthropic.ClaudeDesktop*`):
+- The launcher evals `oculus-host-exec setup`, which exports `SHELL` and `CLAUDE_CODE_SHELL` as `/app/bin/oculus-host-bash` (or `-zsh` when the
+  user's login shell is zsh). Claude Code only accepts a shell path containing `bash` or `zsh`, hence the names. Each command then
+  runs through `flatpak-spawn --host` in the same directory, with the app's environment minus sandbox-only variables (`PATH`, `XDG_*`, `LD_*`, ...),
+  so the host's login profile, PATH (mise, nvm, cargo) and credentials apply. `/app/bin/git` is the same helper: the Platform has no git.
+- `TMPDIR` is `$XDG_RUNTIME_DIR/app/<id>` (same path on both sides) and the app has `--filesystem=home`, so Claude Code's shell snapshot
+  and working-directory files are visible to the host commands.
+- **This is a sandbox escape by design**: the app has `--talk-name=org.freedesktop.Flatpak` and can run any command as the user. Turn it off with
+  `flatpak override --user --no-talk-name=org.freedesktop.Flatpak com.anthropic.ClaudeDesktop` (the app then uses its own sandboxed shell; there is no git
+  in the sandbox), or set `OCULUS_CLAUDE_SANDBOXED=1` to keep the permission but stay in the sandbox.
+- Cowork (Claude's tasks in a QEMU VM) is on out of the box: `--device=all`, `--filesystem=host-os:ro` and the portal permission are the three
+  overrides upstream asks users to add. It needs `qemu-system-x86-core`, `edk2-ovmf`, `virtiofsd` and `bubblewrap` on the host and the `vhost_vsock`
+  module (the Oculus image has them; elsewhere install them). Turn it off with `flatpak override --user --nodevice=all --nofilesystem=host-os com.anthropic.ClaudeDesktop`.
+
+How it is built: `apps.yml` tracks FlatPark's registry directory only (`path:`, so unrelated FlatPark commits don't rebuild it);
+`apps/patches/com.anthropic.ClaudeDesktop/0001-*.patch` adds one line to upstream's launcher (a patch that stops applying fails the build, not the app);
+the overlay adds zypak (replaces the BaseApp), the gvfs-trash stand-in and the host-exec helper, and extends `finish-args`.
+`tests/test_claude_host_exec.py` checks the helper against a fake `flatpak-spawn`.
+
 ## Maintenance
 - New Fedora release: change `FEDORA_RELEASE`. Fedora point updates need nothing; the daily run picks up the new base image.
 - New Oculus release: bump `OS_VERSION` (must match `VERSION_ID` in `/etc/os-release`).

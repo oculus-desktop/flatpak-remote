@@ -32,3 +32,10 @@ apps:
      notes: "elementary's font-viewer flatpak; tracks main (no releases)"}
   - {id: org.gnome.FileRoller,     repo: flathub/org.gnome.FileRoller, manifest: org.gnome.FileRoller.json, ref: master, default: true,
      notes: "Flathub's manifest (built on org.gnome.Platform upstream, retargeted); no elementary repo for it"}
+  # Claude (desktop app + Code tab), taken from FlatPark's package. Proprietary: the app is Flatpak extra-data, downloaded
+  # from Anthropic on the user's machine (Oculus stores nothing). Downstream overlay + patch make commands run on the host
+  # (see apps/overlays/com.anthropic.ClaudeDesktop.yml). `path` limits rebuilds to commits in that registry directory.
+  - {id: com.anthropic.ClaudeDesktop, repo: flatpark/flatpark,
+     manifest: registry/com.anthropic.ClaudeDesktop/com.anthropic.ClaudeDesktop.yml, path: registry/com.anthropic.ClaudeDesktop,
+     ref: main, default: false,
+     notes: "proprietary extra-data; shell, terminal and git run on the host via flatpak-spawn"}

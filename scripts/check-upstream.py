@@ -3,6 +3,7 @@
 
 Writes a JSON object to stdout:
   {"runtime": bool, "apps": [{id, repo, manifest, tag, sha, default}, ...]}
+An apps.yml entry may set `path`: the app lives in that directory of a multi-app repo, and only commits touching it count.
 An app is rebuilt when its upstream tag/commit changed since state/versions.json, or when the runtime
 is rebuilt (apps are built against it). The runtime is rebuilt when its inputs change: config.env,
 runtime/*, the Pantheon repo image digest (PANTHEON_DIGEST), or the digests of Fedora's runtime and SDK
@@ -33,6 +34,13 @@ def resolve(app):
         tag = gh(f"repos/{repo}/releases/latest")["tag_name"]
         sha = gh(f"repos/{repo}/commits/{tag}")["sha"]
         return tag, sha
+    if app.get("path"):
+        # A repo that holds many apps (a registry): the app only changes when its own directory does, so rebuild on the
+        # last commit that touched `path`, not on every commit to the branch
+        commits = gh(f"repos/{repo}/commits?sha={app['ref']}&path={app['path']}&per_page=1")
+        if not commits:
+            raise subprocess.CalledProcessError(1, f"gh api commits path={app['path']}", stderr="no commit touches the path")
+        return app["ref"], commits[0]["sha"]
     sha = gh(f"repos/{repo}/commits/{app['ref']}")["sha"]
     return app["ref"], sha
 

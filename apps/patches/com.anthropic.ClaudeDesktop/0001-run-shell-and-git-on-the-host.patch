@@ -1,0 +1,14 @@
+diff --git a/registry/com.anthropic.ClaudeDesktop/claude-desktop-wrapper b/registry/com.anthropic.ClaudeDesktop/claude-desktop-wrapper
+index 715df13..374ba36 100755
+--- a/registry/com.anthropic.ClaudeDesktop/claude-desktop-wrapper
++++ b/registry/com.anthropic.ClaudeDesktop/claude-desktop-wrapper
+@@ -27,5 +27,9 @@ if [ -e /dev/kvm ] && [ -d /run/host/usr ] &&
+   export ZYPAK_LD_PRELOAD="/app/lib/cowork-shim.so${ZYPAK_LD_PRELOAD:+:$ZYPAK_LD_PRELOAD}"
+ fi
+ 
++# Oculus: run the Code tab's shell, terminal and git on the host instead of in this sandbox. Prints nothing (so the
++# app keeps its own sandboxed shell) when the portal permission is missing or OCULUS_CLAUDE_SANDBOXED=1.
++eval "$(/app/libexec/oculus-host-exec setup)"
++
+ cd /app/extra/claude-desktop
+ exec zypak-wrapper ./claude-desktop --ozone-platform-hint=auto "$@"

@@ -1,0 +1,53 @@
+# Claude (desktop app and Code tab), FlatPark's package built on the Oculus runtime. See README, "Claude".
+#
+# Upstream builds on org.freedesktop.Sdk with the Electron BaseApp. retarget-manifest.py already moves it to the Oculus
+# Platform and drops `base`; this overlay supplies what the BaseApp provided (zypak) and makes the app run its shell,
+# terminal and git on the host.
+#
+# Checked against the Fedora 45 runtime: it has every library Electron needs (GTK 3, NSS, at-spi2, cups, gbm, libnotify,
+# libsecret, libXss, ...), bsdtar for apply_extra, and flatpak-spawn. It has no git, which is why `git` is a shim.
+set:
+  finish-args:
+    # Commands run on the host through the Flatpak portal (flatpak-spawn --host). This is a sandbox escape by design:
+    # the app can start any program as the user. The launcher falls back to the sandbox's own shell when it is revoked
+    # (flatpak override --user --no-talk-name=org.freedesktop.Flatpak com.anthropic.ClaudeDesktop).
+    - --talk-name=org.freedesktop.Flatpak
+    # The app itself reads and edits the projects it works on (file tree, diffs); the host's ~/.claude (settings, history,
+    # shell snapshots) is shared with host runs of Claude Code.
+    - --filesystem=home
+    # Cowork (Claude's tasks in a QEMU VM). The launcher only enables it when /dev/kvm exists and the host has QEMU,
+    # UEFI firmware and virtiofsd (the Oculus image does). Together with the portal permission above these are the
+    # three overrides upstream's COWORK.md asks users to add by hand.
+    - --device=all
+    - --filesystem=host-os:ro
+
+add-modules:
+  # What org.electronjs.Electron2.BaseApp gave the app. zypak maps Chromium's sandbox onto the Flatpak sandbox (the
+  # launcher runs the app through zypak-wrapper). Same pin as the BaseApp.
+  - name: zypak
+    sources:
+      - type: git
+        url: https://github.com/refi64/zypak
+        tag: v2025.09
+        commit: 693a71c5ffa80ec9c9ce2ae03b1ccc493c698e53
+  # Electron moves files to the trash with gvfs-trash; the BaseApp ships this stand-in
+  - name: gvfs-trash
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 gvfs-trash /app/bin/gvfs-trash
+    sources:
+      - type: script
+        dest-filename: gvfs-trash
+        commands:
+          - exec rm -r "$@"
+  # Shell, terminal and git on the host: one helper, three names (see the script's header)
+  - name: oculus-host-exec
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 oculus-host-exec /app/libexec/oculus-host-exec
+      - ln -s ../libexec/oculus-host-exec /app/bin/oculus-host-bash
+      - ln -s ../libexec/oculus-host-exec /app/bin/oculus-host-zsh
+      - ln -s ../libexec/oculus-host-exec /app/bin/git
+    sources:
+      - type: file
+        path: oculus-host-exec
