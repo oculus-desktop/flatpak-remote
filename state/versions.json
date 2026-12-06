@@ -1,6 +1,6 @@
 {
  "apps": {
-  "com.anthropic.ClaudeDesktop": "4e01d708071ce518fafafbe5d3d2c6429bbc088f:8034f175426d",
+  "com.anthropic.ClaudeDesktop": "4e01d708071ce518fafafbe5d3d2c6429bbc088f:e479f145d8db",
   "com.github.akiraux.akira": "c26a02cb649a7f8de342e57ffdef9b7a60fb128a:46fb31b7605a",
   "com.github.alecaddd.sequeler": "a0ff2796a915c24da3073d71318b29febdf66d1a:414aac005e78",
   "com.github.alecaddd.taxi": "dfcbc62e4d7cb8091106fcc7d5d70a8a26321492:74d8ec0f95a2",
@@ -111,7 +111,7 @@
   "com.oculusdesktop.calendar": "29f640696de60bd46178d49163a255deaffb9fd6:ddbeeb8ed695",
   "com.oculusdesktop.camera": "0f92c02238d75584094f7e6b319719c93f676da2:079772426747",
   "com.oculusdesktop.capnet-assist": "75117f3a6ba52a137e42e137a45038885ee11151:74d8ec0f95a2",
-  "com.oculusdesktop.code": "67cad1d387e34408872d3c35a5464a06f005c56f:74d8ec0f95a2",
+  "com.oculusdesktop.code": "7e9b8c8e98d3848a0fde0fb9653862f31650f29e:74d8ec0f95a2",
   "com.oculusdesktop.mail": "acdf25d5c21345e81f3379e51482fb060b76e31c:cae2a08d632e",
   "com.oculusdesktop.maps": "30e12aa067d32a018a4c3f7c027084a2ff89073c:74d8ec0f95a2",
   "com.oculusdesktop.music": "4872ce74afc183305e8bd232691e720f26dcad61:74d8ec0f95a2",
@@ -169,10 +169,6 @@
   "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2"
  },
  "failed": {
-  "com.github.hezral.inspektor": {
-   "fp": "f122001eb8545a9816258edbe6f45b6917d1b02070b0b85f2926cfab7aec88f5",
-   "key": "08eb92982b4477d05a48fe04763ebb2b9f246c32:cae57b401b45"
-  },
   "io.elementary.calculator": {
    "fp": "6fb1348973149c62054da8e77fd86b7166232f5163de330b6c57bc0df7faa187",
    "key": "b34a5891b574aefc33c559471d8276cbc3f44bda:74d8ec0f95a2"
