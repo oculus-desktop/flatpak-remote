@@ -91,7 +91,47 @@ def _path_repl(m):
     return "/com/oculusdesktop/" + (new.replace("-", "_") if underscore else new)
 
 
-def rename_text(text):
+def schema_ids_of(texts):
+    """Schema, enum and flags ids declared by the gschema files among texts (the ids the app is built against)."""
+    ids = set()
+    for text in texts:
+        ids.update(re.findall(r'<(?:schema|enum|flags)\b[^>]*\bid="([^"]+)"', text))
+    return ids
+
+
+def project_name_of(meson_text):
+    m = re.search(r"project\s*\(\s*['\"]([^'\"]+)['\"]", meson_text or "")
+    return m.group(1) if m else None
+
+
+def restore_derived_schema_ids(text, project, schema_ids):
+    """Schema ids built from the project name (Constants.PROJECT_NAME + ".saved-state", meson.project_name() + '...')
+    become the literal original id, because the installed schema keeps its upstream id when the project is renamed."""
+    if not project or not schema_ids:
+        return text
+
+    def lit(m):
+        suffix = m.group("suffix")
+        if project + suffix in schema_ids:
+            q = m.group("q")
+            return f"{q}{project}{suffix}{q}"
+        return m.group(0)
+
+    return re.sub(r"""(?:\b[\w.]*PROJECT_NAME|meson\.project_name\s*\(\s*\))\s*\+\s*(?P<q>["'])(?P<suffix>\.[^"'\n]*)(?P=q)""",
+                  lit, text)
+
+
+def protected_schema_re(schema_ids):
+    """Schema ids that carry an app suffix (io.elementary.code.settings). The bare ids that equal an app id stay with
+    the masked contexts, because the same string is also the application id."""
+    keep = sorted((i for i in schema_ids if i.count(".") >= 3 or (i.count(".") == 2 and not FAMILY_RE.fullmatch(i))),
+                  key=len, reverse=True)
+    if not keep:
+        return None
+    return re.compile(r"(?<![A-Za-z0-9_.-])(" + "|".join(re.escape(i) for i in keep) + r")(?![A-Za-z0-9_-])")
+
+
+def rename_text(text, protect=None):
     """Return text with ids renamed, skipping masked schema contexts and gsettings/dconf lines."""
     keep = []
 
@@ -107,6 +147,8 @@ def rename_text(text):
         for mre in MASK_RES:
             line = mre.sub(mask, line)
         line = PROTECTED_RE.sub(mask, line)
+        if protect is not None:
+            line = protect.sub(mask, line)
         line = DBUS_APPCENTER_RE.sub("com.oculusdesktop.Software", line)
         line = FAMILY_RE.sub(lambda m: "com.oculusdesktop." + new_family(m.group(1)), line)
         line = PATH_RE.sub(_path_repl, line)
@@ -139,6 +181,14 @@ def tracked_files(repo, use_git):
 
 def process(repo, check, use_git):
     changed_files, renamed = [], []
+    schema_ids, project = set(), None
+    for rel in tracked_files(repo, use_git):
+        path = os.path.join(repo, rel)
+        if rel == "meson.build" and os.path.isfile(path):
+            project = project_name_of(open(path, encoding="utf-8", errors="replace").read())
+        if re.search(r"\.gschema\.xml(\.in)*$", rel) and os.path.isfile(path):
+            schema_ids |= schema_ids_of([open(path, encoding="utf-8", errors="replace").read()])
+    protect = protected_schema_re(schema_ids)
     for rel in tracked_files(repo, use_git):
         top = rel.split("/")[0]
         base = os.path.basename(rel)
@@ -164,7 +214,7 @@ def process(repo, check, use_git):
                 if not check:
                     open(path, "w", encoding="utf-8").write(new)
             continue
-        new = rename_text(text)
+        new = rename_text(restore_derived_schema_ids(text, project, schema_ids), protect)
         if new != text:
             changed_files.append(rel)
             if not check:

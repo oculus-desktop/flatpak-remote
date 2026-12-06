@@ -1,6 +1,11 @@
 # GSettings schema ids that are never renamed (generated: see rename-ids.py --help).
 # Schema ids that are also an app/component id (ambiguous) are protected by context only and listed after 'ambiguous:'.
 io.elementary.appcenter.settings
+io.elementary.code.folder-manager
+io.elementary.code.plugins.spell
+io.elementary.code.saved-state
+io.elementary.code.services
+io.elementary.code.settings
 io.elementary.desktop.background
 io.elementary.desktop.bluetooth
 io.elementary.desktop.quick-settings
