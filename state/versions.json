@@ -168,11 +168,19 @@
   "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2"
  },
  "failed": {
+  "com.oculusdesktop.code": {
+   "fp": "20e8c11ff4f287e874678a0c230f477af3cd073ffb1d0ca654ad67e5b185dbe6",
+   "key": "346a538376f5c5c7a8e95977838a1512bb637491:74d8ec0f95a2"
+  },
+  "com.oculusdesktop.photos": {
+   "fp": "20e8c11ff4f287e874678a0c230f477af3cd073ffb1d0ca654ad67e5b185dbe6",
+   "key": "82607e02d19b14dd7c4cbbd7696651ee4310d365:74d8ec0f95a2"
+  },
   "io.elementary.calculator": {
    "fp": "6fb1348973149c62054da8e77fd86b7166232f5163de330b6c57bc0df7faa187",
    "key": "b34a5891b574aefc33c559471d8276cbc3f44bda:74d8ec0f95a2"
   }
  },
- "runtime": "366df624325f6209bf263a4cc82654951d3a38572a20e4b4196c9975fcea2d8e",
- "runtime_content": "6fb1348973149c62054da8e77fd86b7166232f5163de330b6c57bc0df7faa187"
+ "runtime": "f227f83938b9f837c5feb423a96ef4e2e829c8fb9690958f88accce853f26f67",
+ "runtime_content": "20e8c11ff4f287e874678a0c230f477af3cd073ffb1d0ca654ad67e5b185dbe6"
 }
