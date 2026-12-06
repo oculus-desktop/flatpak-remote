@@ -46,6 +46,13 @@ class DerivedSchemaIdsTest(unittest.TestCase):
         text = "install_data('io.elementary.code.plugins.spell.gschema.xml')"
         self.assertEqual(self.run_rename(text), "install_data('com.oculusdesktop.code.plugins.spell.gschema.xml')")
 
+    def test_longer_file_names_that_begin_with_a_schema_id_follow_the_app(self):
+        ids = {"io.elementary.photos", "io.elementary.photos.plugins"}
+        protect = rename.protected_schema_re(ids)
+        text = "'plugins/x/io.elementary.photos.plugins.transitions.gresource.xml'"
+        self.assertEqual(rename.rename_text(text, protect),
+                         "'plugins/x/com.oculusdesktop.photos.plugins.transitions.gresource.xml'")
+
     def test_the_app_id_is_still_renamed(self):
         self.assertEqual(self.run_rename("io.elementary.code.desktop"), "com.oculusdesktop.code.desktop")
         self.assertEqual(self.run_rename("io.elementary.code"), "com.oculusdesktop.code")
