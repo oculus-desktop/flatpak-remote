@@ -111,7 +111,7 @@
   "com.oculusdesktop.calendar": "29f640696de60bd46178d49163a255deaffb9fd6:ddbeeb8ed695",
   "com.oculusdesktop.camera": "0f92c02238d75584094f7e6b319719c93f676da2:079772426747",
   "com.oculusdesktop.capnet-assist": "75117f3a6ba52a137e42e137a45038885ee11151:74d8ec0f95a2",
-  "com.oculusdesktop.code": "346a538376f5c5c7a8e95977838a1512bb637491:74d8ec0f95a2",
+  "com.oculusdesktop.code": "67cad1d387e34408872d3c35a5464a06f005c56f:74d8ec0f95a2",
   "com.oculusdesktop.mail": "acdf25d5c21345e81f3379e51482fb060b76e31c:cae2a08d632e",
   "com.oculusdesktop.maps": "30e12aa067d32a018a4c3f7c027084a2ff89073c:74d8ec0f95a2",
   "com.oculusdesktop.music": "4872ce74afc183305e8bd232691e720f26dcad61:74d8ec0f95a2",
@@ -169,23 +169,15 @@
   "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2"
  },
  "failed": {
-  "com.github.alexkdeveloper.dfc": {
-   "fp": "20e8c11ff4f287e874678a0c230f477af3cd073ffb1d0ca654ad67e5b185dbe6",
-   "key": "61f69259fff7bc5b5d86319d817700bf24163e25:74d8ec0f95a2"
-  },
   "com.github.hezral.inspektor": {
-   "fp": "20e8c11ff4f287e874678a0c230f477af3cd073ffb1d0ca654ad67e5b185dbe6",
+   "fp": "f122001eb8545a9816258edbe6f45b6917d1b02070b0b85f2926cfab7aec88f5",
    "key": "08eb92982b4477d05a48fe04763ebb2b9f246c32:cae57b401b45"
-  },
-  "com.oculusdesktop.calculator": {
-   "fp": "20e8c11ff4f287e874678a0c230f477af3cd073ffb1d0ca654ad67e5b185dbe6",
-   "key": "08c2caa38508fda046530e69eb5e6b11e2292393:74d8ec0f95a2"
   },
   "io.elementary.calculator": {
    "fp": "6fb1348973149c62054da8e77fd86b7166232f5163de330b6c57bc0df7faa187",
    "key": "b34a5891b574aefc33c559471d8276cbc3f44bda:74d8ec0f95a2"
   }
  },
- "runtime": "f227f83938b9f837c5feb423a96ef4e2e829c8fb9690958f88accce853f26f67",
- "runtime_content": "20e8c11ff4f287e874678a0c230f477af3cd073ffb1d0ca654ad67e5b185dbe6"
+ "runtime": "a5046a29f3f32600512b1a9afb62adaea85453d3b2f29d47dc26ab32b20e1206",
+ "runtime_content": "f122001eb8545a9816258edbe6f45b6917d1b02070b0b85f2926cfab7aec88f5"
 }
