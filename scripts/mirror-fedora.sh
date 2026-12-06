@@ -15,5 +15,11 @@ while read -r name; do
     dst="docker://$REGISTRY_HOST/$REGISTRY_NS/fedora-f$FEDORA_RELEASE-$name:latest"
     # Only the architecture we build for: copying every image of the manifest list uploads in parallel, and ghcr denied
     # the later uploads while it was still creating the package
-    skopeo copy --retry-times 3 --override-arch amd64 --override-os linux --dest-creds "${GHCR_USER:-oculus-desktop}:$GHCR_TOKEN" "$src" "$dst"
+    work=$(mktemp -d)
+    skopeo copy --retry-times 3 --override-arch amd64 --override-os linux "$src" "oci:$work/src:latest"
+    # An extension with extra data runs apply_extra in the runtime it names; make that our runtime (retarget-extension.py)
+    if python3 "$here/retarget-extension.py" "$work/src" "$work/out" "$OS_VERSION" >/dev/null; then from="$work/out"
+    else [ $? = 3 ] || exit 1; from="$work/src"; fi
+    skopeo copy --retry-times 3 --dest-creds "${GHCR_USER:-oculus-desktop}:$GHCR_TOKEN" "oci:$from:latest" "$dst"
+    rm -rf "$work"
 done < "$here/../runtime/mirrored-extensions.txt"
