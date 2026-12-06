@@ -1,5 +1,6 @@
 {
  "apps": {
+  "com.anthropic.ClaudeDesktop": "4e01d708071ce518fafafbe5d3d2c6429bbc088f:8034f175426d",
   "com.github.akiraux.akira": "c26a02cb649a7f8de342e57ffdef9b7a60fb128a:46fb31b7605a",
   "com.github.alecaddd.sequeler": "a0ff2796a915c24da3073d71318b29febdf66d1a:414aac005e78",
   "com.github.alecaddd.taxi": "dfcbc62e4d7cb8091106fcc7d5d70a8a26321492:74d8ec0f95a2",
