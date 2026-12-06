@@ -121,8 +121,11 @@ def write_image(tree, ref, metadata, extra_labels, out_dir, created_by):
 
 
 def extension_metadata(cfg, sources):
-    ref = f"org.fedoraproject.Platform/{cfg['ARCH']}/f{cfg['FEDORA_RELEASE']}"
-    sdk = f"org.fedoraproject.Sdk/{cfg['ARCH']}/f{cfg['FEDORA_RELEASE']}"
+    # apply_extra runs in the runtime named here, so it must be one that is installed: Oculus machines have
+    # com.oculusdesktop.Platform (every app needs it), never org.fedoraproject.Platform ("runtime/org.fedoraproject.Platform/
+    # x86_64/f45 not installed" aborted the install)
+    ref = f"com.oculusdesktop.Platform/{cfg['ARCH']}/{cfg['OS_VERSION']}"
+    sdk = f"com.oculusdesktop.Sdk/{cfg['ARCH']}/{cfg['OS_VERSION']}"
     lines = ["[Runtime]", f"name={EXT_ID}", f"runtime={ref}", f"sdk={sdk}", "", "[Extra Data]"]
     for i, s in enumerate(sources):
         suffix = "" if i == 0 else str(i)    # flatpak-builder numbers the entries after the first
