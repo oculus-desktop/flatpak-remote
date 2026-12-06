@@ -26,15 +26,24 @@ if compgen -G "$here/../apps/patches/$id/*.patch" >/dev/null; then
     done
 fi
 
-# elementary's own apps: AppStream developer, links and screenshots must not present them as elementary products
-case "$id" in
-    com.oculusdesktop.*)
-        python3 "$here/rebrand-metainfo.py" "$out"
-        # The app is rebuilt under its Oculus Desktop ID: application id, desktop file, icons, resource paths and the
-        # manifest file name all follow (GSettings schema ids are kept). scripts/rename-ids.py is a copy of
-        # packages/scripts/rename-ids.py.
-        python3 "$here/rename-ids.py" --no-git "$out" ;;
-esac
+# elementary's own apps (and forks of them, such as Code): AppStream developer, links and screenshots must not present
+# them as elementary products. Apps marked `native: true` in apps.yml originate at Oculus (own ID, metadata and
+# tracker), so there is nothing to rebrand or rename.
+native=$(python3 -c '
+import sys, yaml
+apps = yaml.safe_load(open(sys.argv[1]))["apps"]
+print(any(a["id"] == sys.argv[2] and a.get("native") for a in apps))
+' "$here/../apps/apps.yml" "$id")
+if [ "$native" != True ]; then
+    case "$id" in
+        com.oculusdesktop.*)
+            python3 "$here/rebrand-metainfo.py" "$out"
+            # The app is rebuilt under its Oculus Desktop ID: application id, desktop file, icons, resource paths and the
+            # manifest file name all follow (GSettings schema ids are kept). scripts/rename-ids.py is a copy of
+            # packages/scripts/rename-ids.py.
+            python3 "$here/rename-ids.py" --no-git "$out" ;;
+    esac
+fi
 
 if [ "$manifest" = auto ]; then
     # Candidates, shallowest first; take the one whose app-id is this app's (a repo can hold a release and a "Devel" manifest
