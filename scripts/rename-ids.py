@@ -39,6 +39,9 @@ FAMILY_RE = re.compile(
     r"(?<![A-Za-z0-9_.-])io\.elementary\.(" + "|".join(sorted(FAMILIES, key=len, reverse=True)) + r")(?![A-Za-z0-9_-])")
 _PATH_FAMILIES = sorted(set(FAMILIES) | {f.replace("-", "_") for f in FAMILIES}, key=len, reverse=True)
 PATH_RE = re.compile(r"(?<![A-Za-z0-9_.-])/io/elementary/(" + "|".join(_PATH_FAMILIES) + r")(?![A-Za-z0-9_-])")
+# File names are built from meson.project_name() plus a suffix, so a "-suffix" may follow the family name
+BASENAME_RE = re.compile(
+    r"(?<![A-Za-z0-9_.-])io\.elementary\.(" + "|".join(sorted(FAMILIES, key=len, reverse=True)) + r")(?![A-Za-z0-9_])")
 DBUS_APPCENTER_RE = re.compile(r"(?<![A-Za-z0-9_.-])io\.elementary\.AppCenter(?![A-Za-z0-9_-])")
 PORTAL_RE = re.compile(r"org\.freedesktop\.impl\.portal\.desktop\.elementary\.")
 
@@ -117,7 +120,8 @@ def rename_basename(name):
     # schema files keep their schema ids inside but follow the app in their file names (meson refers to them by name)
     if re.search(r"(\.override(\.in)*$|^LICENSE|^COPYING|^COPYRIGHT)", name):
         return name
-    new = FAMILY_RE.sub(lambda m: "com.oculusdesktop." + new_family(m.group(1)), name)
+    new = BASENAME_RE.sub(lambda m: "com.oculusdesktop." + new_family(m.group(1)), name)
+    new = PORTAL_RE.sub("org.freedesktop.impl.portal.desktop.oculus.", new)
     return DBUS_APPCENTER_RE.sub("com.oculusdesktop.Software", new)
 
 
@@ -173,8 +177,8 @@ def process(repo, check, use_git):
             all_paths.add("/".join(parts[:i]))
     for rel in sorted(all_paths, key=lambda p: -p.count("/")):
         base = os.path.basename(rel)
-        if rel.split("/")[0] in SKIP_DIRS:
-            continue
+        if rel.split("/")[0] in SKIP_DIRS and not re.fullmatch(r"po/[^/]+\.pot", rel):
+            continue  # translation catalogs are regenerated; only the template follows the project name
         nb = rename_basename(base)
         if nb != base:
             dest = os.path.join(os.path.dirname(rel), nb)
