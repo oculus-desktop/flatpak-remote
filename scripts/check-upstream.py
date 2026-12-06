@@ -90,6 +90,12 @@ def overlay_hash(app_id):
     for d in (ROOT / "apps" / "overlays" / app_id, ROOT / "apps" / "patches" / app_id):
         if d.is_dir():
             paths += sorted(q for q in d.rglob("*") if q.is_file())
+    # Files shared between overlays (the host-exec helper) change the build of every app whose overlay uses them
+    own = ROOT / "apps" / "overlays" / f"{app_id}.yml"
+    own_text = own.read_text() if own.is_file() else ""
+    for shared in sorted((ROOT / "apps" / "overlays" / "_shared").glob("*")):
+        if shared.is_file() and shared.name in own_text:
+            paths.append(shared)
     for q in paths:
         if q.is_file():
             h.update(q.relative_to(ROOT).as_posix().encode())

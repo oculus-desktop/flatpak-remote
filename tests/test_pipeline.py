@@ -599,3 +599,28 @@ add-modules: [{name: extra}]
         (self.dir / "x.y.yml").write_text("skip: needs rust nightly\n")
         out, reason = self.rt.build(self.manifest(), "27.0", "x.y", self.dir)
         self.assertEqual((out, reason), (None, "needs rust nightly"))
+
+
+class SharedOverlayFilesTest(unittest.TestCase):
+    """Overlay sources fall back to apps/overlays/_shared/ when the app's own directory does not have them."""
+
+    def test_a_source_missing_from_the_app_directory_resolves_to_the_shared_file(self):
+        retarget = load_path("retarget_shared", ROOT / "scripts" / "retarget-manifest.py")
+        module = {"name": "m", "sources": [{"type": "file", "path": "oculus-host-exec"}]}
+        retarget.absolutize_sources(module, ROOT / "apps" / "overlays" / "com.example.NoSuchApp")
+        self.assertEqual(module["sources"][0]["path"], str(retarget.SHARED / "oculus-host-exec"))
+
+    def test_the_apps_own_file_wins(self):
+        import tempfile
+        retarget = load_path("retarget_shared2", ROOT / "scripts" / "retarget-manifest.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            (pathlib.Path(tmp) / "oculus-host-exec").write_text("own")
+            module = {"name": "m", "sources": [{"type": "file", "path": "oculus-host-exec"}]}
+            retarget.absolutize_sources(module, pathlib.Path(tmp))
+            self.assertEqual(module["sources"][0]["path"], str(pathlib.Path(tmp).resolve() / "oculus-host-exec"))
+
+    def test_the_claude_overlay_resolves_the_shared_helper(self):
+        retarget = load_path("retarget_shared3", ROOT / "scripts" / "retarget-manifest.py")
+        module = {"name": "oculus-host-exec", "sources": [{"type": "file", "path": "oculus-host-exec"}]}
+        retarget.absolutize_sources(module, ROOT / "apps" / "overlays" / "com.anthropic.ClaudeDesktop")
+        self.assertTrue(pathlib.Path(module["sources"][0]["path"]).is_file())

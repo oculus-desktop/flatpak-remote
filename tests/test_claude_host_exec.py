@@ -1,4 +1,4 @@
-"""The host-exec helper of the Claude app (apps/overlays/com.anthropic.ClaudeDesktop/oculus-host-exec).
+"""The host-exec helper of the Claude app (apps/overlays/_shared/oculus-host-exec).
 
 flatpak-spawn is replaced by a script that records what it was asked to run, so the tests check the request the helper
 makes to the Flatpak portal without a Flatpak sandbox.
@@ -10,7 +10,7 @@ import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-HELPER = ROOT / "apps" / "overlays" / "com.anthropic.ClaudeDesktop" / "oculus-host-exec"
+HELPER = ROOT / "apps" / "overlays" / "_shared" / "oculus-host-exec"
 
 FAKE_SPAWN = """#!/bin/sh
 # Stand-in for flatpak-spawn: the login-shell query answers, anything else is recorded one argument per line
@@ -29,7 +29,7 @@ class HostExecTest(unittest.TestCase):
         spawn = self.bin / "flatpak-spawn"
         spawn.write_text(FAKE_SPAWN)
         spawn.chmod(0o755)
-        for name in ("oculus-host-bash", "oculus-host-zsh", "git", "oculus-host-exec"):
+        for name in ("oculus-host-bash", "oculus-host-zsh", "git", "oculus-host", "oculus-host-exec"):
             (self.bin / name).symlink_to(HELPER)
         self.log = self.tmp / "spawn.log"
         self.info = self.tmp / "flatpak-info"
@@ -110,6 +110,26 @@ class HostExecTest(unittest.TestCase):
         self.assertEqual((proc.returncode, proc.stdout.strip()), (0, "local"))
         self.assertFalse(self.log.exists())
         self.assertEqual(self.run_helper("oculus-host-exec", "setup", env={"OCULUS_CLAUDE_SANDBOXED": "1"}).stdout, "")
+
+    def test_every_opt_out_variable_keeps_the_shell_in_the_sandbox(self):
+        for name in ("OCULUS_HOST_EXEC=0", "OCULUS_CODE_SANDBOXED=1"):
+            key, value = name.split("=")
+            proc = self.run_helper("oculus-host-bash", "-c", "echo local", env={key: value})
+            self.assertEqual((proc.returncode, proc.stdout.strip()), (0, "local"), name)
+            self.assertFalse(self.log.exists(), name)
+
+    def test_oculus_host_runs_any_program_on_the_host(self):
+        proc = self.run_helper("oculus-host", "podman", "ps", "-a", cwd=str(ROOT))
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        lines = self.spawned()
+        self.assertEqual(lines[:3], ["--host", "--watch-bus", f"--directory={ROOT}"])
+        self.assertEqual(lines[-3:], ["podman", "ps", "-a"])
+
+    def test_oculus_host_needs_a_program_and_the_permission(self):
+        self.assertEqual(self.run_helper("oculus-host").returncode, 2)
+        proc = self.run_helper("oculus-host", "podman", talk=False)
+        self.assertEqual(proc.returncode, 127)
+        self.assertIn("not available inside the sandbox", proc.stderr)
 
     def test_setup_prints_nothing_without_the_permission(self):
         self.assertEqual(self.run_helper("oculus-host-exec", "setup", talk=False).stdout, "")

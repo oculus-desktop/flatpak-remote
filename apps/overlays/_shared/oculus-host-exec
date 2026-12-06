@@ -1,11 +1,16 @@
 #!/bin/sh
-# Run Claude's shell, terminal and git on the host instead of inside the Flatpak sandbox.
+# Run an app's shell, terminal and git (or any command) on the host instead of inside the Flatpak sandbox.
 #
-# Installed as /app/libexec/oculus-host-exec and reached through three names in /app/bin:
+# Shared by every app that opts in (apps/overlays/_shared/, see apps/overlays/README.md): an overlay installs it as
+# /app/libexec/oculus-host-exec and links the names it needs into /app/bin. Claude (apps/overlays/com.anthropic.ClaudeDesktop.yml)
+# uses the three below; any app can add `oculus-host` to run an arbitrary program on the host.
+#
+# Names:
 #   oculus-host-bash   the Code tab's Bash tool and terminal, when the user's login shell is not zsh
 #   oculus-host-zsh    the same, when it is zsh (the Code tab builds its shell snapshot in the dialect the
 #                      shell's name announces, so the name has to match the real shell)
 #   git                the app's own git calls (diffs, status); the Platform has no git
+#   oculus-host        `oculus-host <program> [args...]`: run any program on the host, in the current directory
 # and once, at launch, as `oculus-host-exec setup` (see claude-desktop-wrapper).
 #
 # How the pieces fit (checked against Claude Desktop 18.35 and Claude Code 2.1.337):
@@ -15,15 +20,17 @@
 #     keeping its scratch files in $TMPDIR. The launcher points TMPDIR at $XDG_RUNTIME_DIR/app/$FLATPAK_ID, a path
 #     that is the same inside and outside the sandbox, and the app has --filesystem=home, so the host sees both.
 #   - flatpak-spawn --host starts the command through the Flatpak session helper, which needs
-#     --talk-name=org.freedesktop.Flatpak. Without it (or with OCULUS_CLAUDE_SANDBOXED=1) nothing is set up and the
-#     app runs its commands in the sandbox, as it would unmodified.
+#     --talk-name=org.freedesktop.Flatpak. Without it (or with OCULUS_HOST_EXEC=0, or the older OCULUS_CLAUDE_SANDBOXED=1 /
+#     OCULUS_CODE_SANDBOXED=1) nothing is set up and the app runs its commands in the sandbox, as it would unmodified.
 set -u
 
 flatpak_info=${OCULUS_FLATPAK_INFO:-/.flatpak-info}
 
 # Host access is on when the app may talk to the Flatpak portal and the user has not opted out
 host_exec_enabled() {
+    [ "${OCULUS_HOST_EXEC:-}" = 0 ] && return 1
     [ "${OCULUS_CLAUDE_SANDBOXED:-}" = 1 ] && return 1
+    [ "${OCULUS_CODE_SANDBOXED:-}" = 1 ] && return 1
     grep -qx 'org.freedesktop.Flatpak=talk' "$flatpak_info" 2>/dev/null
 }
 
@@ -87,7 +94,7 @@ login_shell_kind() {
 }
 
 fail_sandboxed() {
-    echo "oculus-host-exec: $1 is not available inside the sandbox; allow the portal (flatpak override --user --talk-name=org.freedesktop.Flatpak $FLATPAK_ID) or unset OCULUS_CLAUDE_SANDBOXED" >&2
+    echo "oculus-host-exec: $1 is not available inside the sandbox; allow the portal (flatpak override --user --talk-name=org.freedesktop.Flatpak $FLATPAK_ID) or unset OCULUS_HOST_EXEC" >&2
     exit 127
 }
 
@@ -104,6 +111,11 @@ case $(basename "$0") in
         host_exec_enabled || fail_sandboxed git
         exec_on_host git "$@"
         ;;
+    oculus-host)
+        [ $# -gt 0 ] || { echo "usage: oculus-host <program> [args...]" >&2; exit 2; }
+        host_exec_enabled || fail_sandboxed "$1"
+        exec_on_host "$@"
+        ;;
     oculus-host-exec)
         case ${1:-} in
             setup)
@@ -113,7 +125,7 @@ case $(basename "$0") in
                 printf 'export CLAUDE_CODE_SHELL=$SHELL\n'
                 ;;
             *)
-                echo "usage: oculus-host-exec setup (other names are symlinks: oculus-host-bash, oculus-host-zsh, git)" >&2
+                echo "usage: oculus-host-exec setup (other names are symlinks: oculus-host-bash, oculus-host-zsh, git, oculus-host)" >&2
                 exit 2
                 ;;
         esac

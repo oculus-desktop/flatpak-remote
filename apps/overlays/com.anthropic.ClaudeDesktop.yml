@@ -40,7 +40,8 @@ add-modules:
         dest-filename: gvfs-trash
         commands:
           - exec rm -r "$@"
-  # Shell, terminal and git on the host: one helper, three names (see the script's header)
+  # Shell, terminal and git on the host: one helper, three names (see the script's header). The script is shared with
+  # other apps (apps/overlays/_shared/) and found there by retarget-manifest.py.
   - name: oculus-host-exec
     buildsystem: simple
     build-commands:

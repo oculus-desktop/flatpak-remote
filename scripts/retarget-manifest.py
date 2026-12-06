@@ -24,7 +24,7 @@ Overlays live in apps/overlays/: `_default.yml` applies to every app, `<app-id>.
   keep-bundled: [module, ...]    modules to keep as bundled even though a Fedora package could replace them (e.g. the
                                  app's other bundled code needs the old API)
   add-modules: [{...}, ...]      modules inserted before the app's own modules; their relative `file`/`dir`/`patch`
-                                 source paths are files in apps/overlays/<app-id>/
+                                 source paths are files in apps/overlays/<app-id>/, or else in apps/overlays/_shared/
 """
 import copy
 import json
@@ -39,6 +39,7 @@ PLATFORM = "com.oculusdesktop.Platform"
 SDK = "com.oculusdesktop.Sdk"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OVERLAYS = ROOT / "apps" / "overlays"
+SHARED = OVERLAYS / "_shared"  # files several overlays use (the host-exec helper)
 SKIP = 3
 
 
@@ -233,7 +234,10 @@ def absolutize_sources(module, base):
     for src in module.get("sources", []):
         if isinstance(src, dict) and src.get("type", "") in PATH_SOURCES and src.get("path") \
                 and not os.path.isabs(src["path"]):
-            src["path"] = str((base / src["path"]).resolve())
+            path = base / src["path"]
+            if not path.exists() and (SHARED / src["path"]).exists():
+                path = SHARED / src["path"]
+            src["path"] = str(path.resolve())
     for sub in module.get("modules", []):
         if isinstance(sub, dict):
             absolutize_sources(sub, base)
