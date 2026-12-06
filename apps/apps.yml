@@ -41,3 +41,17 @@ apps:
      manifest: registry/com.anthropic.ClaudeDesktop/com.anthropic.ClaudeDesktop.yml, path: registry/com.anthropic.ClaudeDesktop,
      ref: main, default: false,
      notes: "proprietary extra-data; shell, terminal and git run on the host via flatpak-spawn"}
+  # Antigravity IDE (Google), taken from FlatPark's package. Proprietary extra-data like Claude; terminal and git run on the host
+  # (see apps/overlays/com.google.AntigravityIDE.yml and docs/adr/0012).
+  - {id: com.google.AntigravityIDE, repo: flatpark/flatpark,
+     manifest: registry/com.google.AntigravityIDE/com.google.AntigravityIDE.yml, path: registry/com.google.AntigravityIDE,
+     ref: main, default: false,
+     notes: "proprietary extra-data; terminal and git run on the host via flatpak-spawn"}
+  # Oculus-native virtual machine manager (QEMU/KVM, Windows 11 appliance). QEMU, swtpm and virtiofsd run on the host
+  # through oculus-machines-run (os-image), so this Flatpak only works on Oculus.
+  - {id: com.oculusdesktop.machines, repo: oculus-desktop/oculus-machines, manifest: com.oculusdesktop.machines.yml, ref: release, default: false,
+     notes: "Oculus-native VM manager; host QEMU via flatpak-spawn --host"}
+  # Quill: native Granite word processor over the WordCraft (MIT OR Apache-2.0) Rust engine via a C-ABI shim.
+  # Early scaffolding; keep disabled-by-default until the engine bridge opens real documents.
+  - {id: com.oculusdesktop.quill, repo: oculus-desktop/oculus-quill, manifest: com.oculusdesktop.quill.yml, ref: release, default: false,
+     notes: "Oculus-native word processor; Rust engine built with cargo from the SDK"}

@@ -67,6 +67,13 @@ How it is built: `apps.yml` tracks FlatPark's registry directory only (`path:`, 
 the overlay adds zypak (replaces the BaseApp), the gvfs-trash stand-in and the host-exec helper, and extends `finish-args`.
 `tests/test_claude_host_exec.py` checks the helper against a fake `flatpak-spawn`.
 
+## Antigravity IDE (runs commands on the host)
+`com.google.AntigravityIDE` is FlatPark's package of Google's Antigravity IDE (extra data, not preinstalled), retargeted like Claude.
+The overlay adds zypak, the gvfs-trash stand-in and `oculus-host-exec`; a one-line launcher patch evals `oculus-host-exec setup antigravity`,
+so the integrated terminal runs the host's shell (`SHELL=/app/bin/oculus-host-bash`) and `git` is the host's. **Sandbox escape by design**
+(`--talk-name=org.freedesktop.Flatpak`, ADR 0012). Turn it off with `flatpak override --user --no-talk-name=org.freedesktop.Flatpak com.google.AntigravityIDE`
+or `OCULUS_HOST_EXEC=0`. There is no Cowork.
+
 ## Maintenance
 - New Fedora release: change `FEDORA_RELEASE`. Fedora point updates need nothing; the daily run picks up the new base image.
 - New Oculus release: bump `OS_VERSION` (must match `VERSION_ID` in `/etc/os-release`).

@@ -11,7 +11,8 @@
 #                      shell's name announces, so the name has to match the real shell)
 #   git                the app's own git calls (diffs, status); the Platform has no git
 #   oculus-host        `oculus-host <program> [args...]`: run any program on the host, in the current directory
-# and once, at launch, as `oculus-host-exec setup` (see claude-desktop-wrapper).
+# and once, at launch, as `oculus-host-exec setup [app]` (see claude-desktop-wrapper). `setup` alone is Claude's;
+# `setup antigravity` is for VS Code-based apps (Antigravity IDE), whose terminal takes its shell from $SHELL.
 #
 # How the pieces fit (checked against Claude Desktop 18.35 and Claude Code 2.1.337):
 #   - The Code tab's CLI takes CLAUDE_CODE_SHELL, then SHELL, but only a path containing "bash" or "zsh" that is
@@ -68,19 +69,74 @@ exec_on_host() {
     exec flatpak-spawn --host --watch-bus --directory="$dir" "$@"
 }
 
+# A terminal session on the host: python3 runs this relay, which starts the shell on a pty of the host's own. The terminal we were
+# given belongs to the sandbox (its own /dev/pts), so the host cannot make it the shell's controlling terminal: bash would
+# print "cannot set terminal process group" and have no job control (Ctrl-Z, fg, bg), and `tty` would fail. The relay copies
+# bytes both ways, keeps the pty's size in step with the terminal (flatpak-spawn does not forward SIGWINCH, so it polls)
+# and passes the exit status on. Ctrl-C and Ctrl-Z work because the host pty's line discipline handles them.
+host_pty_relay() {
+    cat <<'RELAY'
+import os, pty, sys, tty, termios, fcntl, struct, select, signal
+def size(fd):
+    return fcntl.ioctl(fd, termios.TIOCGWINSZ, b"\0" * 8)
+argv = sys.argv[1:]
+pid, master = pty.fork()
+if pid == 0:
+    os.execvp(argv[0], argv)
+saved = termios.tcgetattr(0)
+tty.setraw(0)
+cur = None
+def sync():
+    global cur
+    s = size(0)
+    if s != cur:
+        cur = s
+        fcntl.ioctl(master, termios.TIOCSWINSZ, s)
+        try: os.killpg(os.getpgid(pid), signal.SIGWINCH)
+        except OSError: pass
+sync()
+status = 0
+try:
+    while True:
+        r, _, _ = select.select([0, master], [], [], 0.2)
+        sync()
+        if 0 in r:
+            d = os.read(0, 4096)
+            if not d: break
+            os.write(master, d)
+        if master in r:
+            try: d = os.read(master, 4096)
+            except OSError: break
+            if not d: break
+            os.write(1, d)
+finally:
+    termios.tcsetattr(0, termios.TCSADRAIN, saved)
+_, st = os.waitpid(pid, 0)
+sys.exit(os.waitstatus_to_exitcode(st))
+RELAY
+}
+
 # The program the host runs for a shell request. Everything is resolved on the host, in one spawn: the host's
-# bash or zsh (not this sandbox's), started with the arguments the app passed.
+# bash or zsh (not this sandbox's), started with the arguments the app passed. With a terminal on stdin and stdout
+# the shell runs under the relay above (unless OCULUS_HOST_PTY=0 or the host has no python3).
 host_shell() {
     kind=$1
     shift
+    relay=
+    if [ -t 0 ] && [ -t 1 ] && [ "${OCULUS_HOST_PTY:-}" != 0 ]; then
+        relay=$(host_pty_relay)
+    fi
     set -- sh -c '
-        kind=$1; shift
+        kind=$1; relay=$2; shift 2
         sh=$(command -v "$kind" 2>/dev/null) || sh=/usr/bin/$kind
         [ -x "$sh" ] || sh=/bin/$kind
         [ -x "$sh" ] || { echo "oculus-host-exec: no $kind on the host" >&2; exit 127; }
         SHELL=$sh; export SHELL
+        if [ -n "$relay" ] && command -v python3 >/dev/null 2>&1; then
+            exec python3 -c "$relay" "$sh" "$@"
+        fi
         exec "$sh" "$@"
-    ' oculus-host-exec "$kind" "$@"
+    ' oculus-host-exec "$kind" "$relay" "$@"
     exec_on_host "$@"
 }
 
@@ -98,13 +154,31 @@ fail_sandboxed() {
     exit 127
 }
 
+# True when the shell was asked to run a program of this app (`-c '/app/extra/...'`). The host has no /app, so such a
+# command (VS Code's shell-environment probe runs its own Electron binary this way) has to run in the sandbox.
+runs_sandbox_program() {
+    while [ $# -gt 1 ]; do
+        case $1 in
+            -c | -[a-z]*c)
+                case $2 in
+                    /app/* | \'/app/* | \"/app/*) return 0 ;;
+                esac
+                return 1 ;;
+        esac
+        shift
+    done
+    return 1
+}
+
 case $(basename "$0") in
     oculus-host-bash)
         host_exec_enabled || exec /usr/bin/bash "$@"
+        runs_sandbox_program "$@" && exec /usr/bin/bash "$@"
         host_shell bash "$@"
         ;;
     oculus-host-zsh)
         host_exec_enabled || exec /usr/bin/bash "$@"
+        runs_sandbox_program "$@" && exec /usr/bin/bash "$@"
         host_shell zsh "$@"
         ;;
     git)
@@ -122,10 +196,14 @@ case $(basename "$0") in
                 # Printed for the launcher to eval. Nothing when host access is off, so the app keeps its own shell.
                 host_exec_enabled || exit 0
                 printf 'export SHELL=/app/bin/oculus-host-%s\n' "$(login_shell_kind)"
-                printf 'export CLAUDE_CODE_SHELL=$SHELL\n'
+                case ${2:-claude} in
+                    claude) printf 'export CLAUDE_CODE_SHELL=$SHELL\n' ;;
+                    antigravity) ;;
+                    *) echo "oculus-host-exec: unknown app $2 for setup" >&2; exit 2 ;;
+                esac
                 ;;
             *)
-                echo "usage: oculus-host-exec setup (other names are symlinks: oculus-host-bash, oculus-host-zsh, git, oculus-host)" >&2
+                echo "usage: oculus-host-exec setup [claude|antigravity] (other names are symlinks: oculus-host-bash, oculus-host-zsh, git, oculus-host)" >&2
                 exit 2
                 ;;
         esac

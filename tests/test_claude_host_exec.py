@@ -47,7 +47,7 @@ class HostExecTest(unittest.TestCase):
             **(env or {}),
         }
         return subprocess.run([str(self.bin / name), *args], env=full, cwd=cwd or str(self.tmp),
-                              capture_output=True, text=True)
+                              capture_output=True, text=True, stdin=subprocess.DEVNULL)
 
     def spawned(self):
         return self.log.read_text().splitlines()
@@ -81,7 +81,7 @@ class HostExecTest(unittest.TestCase):
         self.run_helper("oculus-host-bash", "-c", "-l", "echo $HOME && pwd -P >| /x")
         lines = self.spawned()
         # host: sh -c '<resolve the host's bash and exec it>' oculus-host-exec bash <the app's arguments>
-        self.assertEqual(lines[-5:], ["oculus-host-exec", "bash", "-c", "-l", "echo $HOME && pwd -P >| /x"])
+        self.assertEqual(lines[-5:], ["bash", "", "-c", "-l", "echo $HOME && pwd -P >| /x"])  # "" = no relay (no terminal)
         script_start = lines.index("sh")
         self.assertEqual(lines[script_start + 1], "-c")
         self.assertIn('exec "$sh" "$@"', "\n".join(lines[script_start + 2:-5]))
@@ -144,6 +144,51 @@ class HostExecTest(unittest.TestCase):
         proc = subprocess.run(["sh", "-c", f'eval "$1"; echo "$SHELL|$CLAUDE_CODE_SHELL"', "sh", out],
                               capture_output=True, text=True)
         self.assertEqual(proc.stdout.strip(), "/app/bin/oculus-host-bash|/app/bin/oculus-host-bash")
+
+    def test_setup_for_antigravity_exports_only_the_shell(self):
+        out = self.run_helper("oculus-host-exec", "setup", "antigravity").stdout
+        self.assertEqual(out, "export SHELL=/app/bin/oculus-host-bash\n")
+        self.assertEqual(self.run_helper("oculus-host-exec", "setup", "antigravity", talk=False).stdout, "")
+
+    def test_a_command_running_a_program_of_the_app_stays_in_the_sandbox(self):
+        # VS Code resolves the shell environment with `$SHELL -i -l -c '"/app/extra/.../antigravity-ide" -p ...'`
+        proc = self.run_helper("oculus-host-bash", "-i", "-l", "-c", "'/app/extra/x/ide' -p 1; true")
+        self.assertFalse(self.log.exists(), "must not spawn on the host")
+        proc = self.run_helper("oculus-host-bash", "-c", "echo hi")
+        self.assertIn("--host", self.spawned())
+
+    def test_a_terminal_runs_the_host_shell_under_the_pty_relay(self):
+        import pty
+        master, slave = pty.openpty()
+        try:
+            env = {"PATH": f"{self.bin}:/usr/bin:/bin", "HOME": "/home/tester", "OCULUS_FLATPAK_INFO": str(self.info),
+                   "FAKE_SPAWN_LOG": str(self.log)}
+            subprocess.run([str(self.bin / "oculus-host-bash"), "-i"], env=env, stdin=slave, stdout=slave, stderr=slave)
+        finally:
+            os.close(master)
+            os.close(slave)
+        lines = self.spawned()
+        self.assertTrue(any('exec python3 -c "$relay"' in line for line in lines))
+        self.assertTrue(any("pty.fork" in line for line in lines))   # the relay itself is the argument
+
+    def test_without_a_terminal_there_is_no_relay(self):
+        self.run_helper("oculus-host-bash", "-c", "echo hi")
+        self.assertFalse(any("pty.fork" in line for line in self.spawned()))
+
+    def test_the_relay_can_be_turned_off(self):
+        import pty
+        master, slave = pty.openpty()
+        try:
+            env = {"PATH": f"{self.bin}:/usr/bin:/bin", "HOME": "/home/tester", "OCULUS_FLATPAK_INFO": str(self.info),
+                   "FAKE_SPAWN_LOG": str(self.log), "OCULUS_HOST_PTY": "0"}
+            subprocess.run([str(self.bin / "oculus-host-bash"), "-i"], env=env, stdin=slave, stdout=slave, stderr=slave)
+        finally:
+            os.close(master)
+            os.close(slave)
+        self.assertFalse(any("pty.fork" in line for line in self.spawned()))
+
+    def test_setup_rejects_an_unknown_app(self):
+        self.assertEqual(self.run_helper("oculus-host-exec", "setup", "nope").returncode, 2)
 
     def test_the_shell_names_contain_bash_or_zsh_as_the_claude_cli_requires(self):
         # The CLI ignores a CLAUDE_CODE_SHELL / SHELL that does not contain "bash" or "zsh"

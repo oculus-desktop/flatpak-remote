@@ -1,0 +1,41 @@
+# Antigravity IDE (Electron, VS Code based), FlatPark's package built on the Oculus runtime. See README, "Antigravity IDE".
+#
+# Same recipe as Claude (com.anthropic.ClaudeDesktop.yml) without Cowork: zypak replaces the Electron BaseApp, and the
+# integrated terminal and git run on the host.
+set:
+  finish-args:
+    # Commands run on the host through the Flatpak portal (flatpak-spawn --host). A sandbox escape by design (ADR 0012);
+    # revoke with: flatpak override --user --no-talk-name=org.freedesktop.Flatpak com.google.AntigravityIDE
+    - --talk-name=org.freedesktop.Flatpak
+
+add-modules:
+  # What org.electronjs.Electron2.BaseApp gave the app. zypak maps Chromium's sandbox onto the Flatpak sandbox (the
+  # launcher runs the app through zypak-wrapper). Same pin as the BaseApp.
+  - name: zypak
+    sources:
+      - type: git
+        url: https://github.com/refi64/zypak
+        tag: v2025.09
+        commit: 693a71c5ffa80ec9c9ce2ae03b1ccc493c698e53
+  # Electron moves files to the trash with gvfs-trash; the BaseApp ships this stand-in
+  - name: gvfs-trash
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 gvfs-trash /app/bin/gvfs-trash
+    sources:
+      - type: script
+        dest-filename: gvfs-trash
+        commands:
+          - exec rm -r "$@"
+  # Shell, terminal and git on the host: one helper, three names (see the script's header). The script is shared with
+  # other apps (apps/overlays/_shared/) and found there by retarget-manifest.py.
+  - name: oculus-host-exec
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 oculus-host-exec /app/libexec/oculus-host-exec
+      - ln -s ../libexec/oculus-host-exec /app/bin/oculus-host-bash
+      - ln -s ../libexec/oculus-host-exec /app/bin/oculus-host-zsh
+      - ln -s ../libexec/oculus-host-exec /app/bin/git
+    sources:
+      - type: file
+        path: oculus-host-exec

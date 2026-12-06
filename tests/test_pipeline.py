@@ -446,6 +446,15 @@ class ResolvePathTest(unittest.TestCase):
         self.assertTrue(entry["manifest"].startswith(entry["path"] + "/"))
         self.assertFalse(entry["default"])
 
+    def test_the_antigravity_entry_is_scoped_to_its_registry_directory(self):
+        import yaml
+        apps = yaml.safe_load((ROOT / "apps" / "apps.yml").read_text())["apps"]
+        entry = next(a for a in apps if a["id"] == "com.google.AntigravityIDE")
+        self.assertEqual(entry["repo"], "flatpark/flatpark")
+        self.assertEqual(entry["path"], "registry/com.google.AntigravityIDE")
+        self.assertTrue(entry["manifest"].startswith(entry["path"] + "/"))
+        self.assertFalse(entry["default"])
+
 
 class OverlayTest(unittest.TestCase):
     def setUp(self):
@@ -623,4 +632,10 @@ class SharedOverlayFilesTest(unittest.TestCase):
         retarget = load_path("retarget_shared3", ROOT / "scripts" / "retarget-manifest.py")
         module = {"name": "oculus-host-exec", "sources": [{"type": "file", "path": "oculus-host-exec"}]}
         retarget.absolutize_sources(module, ROOT / "apps" / "overlays" / "com.anthropic.ClaudeDesktop")
+        self.assertTrue(pathlib.Path(module["sources"][0]["path"]).is_file())
+
+    def test_the_antigravity_overlay_resolves_the_shared_helper(self):
+        retarget = load_path("retarget_shared4", ROOT / "scripts" / "retarget-manifest.py")
+        module = {"name": "oculus-host-exec", "sources": [{"type": "file", "path": "oculus-host-exec"}]}
+        retarget.absolutize_sources(module, ROOT / "apps" / "overlays" / "com.google.AntigravityIDE")
         self.assertTrue(pathlib.Path(module["sources"][0]["path"]).is_file())
