@@ -1,6 +1,6 @@
 {
  "apps": {
-  "com.anthropic.ClaudeDesktop": "4e01d708071ce518fafafbe5d3d2c6429bbc088f:b0f15eec0dfa",
+  "com.anthropic.ClaudeDesktop": "4e01d708071ce518fafafbe5d3d2c6429bbc088f:e27a9f694019",
   "com.github.akiraux.akira": "c26a02cb649a7f8de342e57ffdef9b7a60fb128a:46fb31b7605a",
   "com.github.alecaddd.sequeler": "a0ff2796a915c24da3073d71318b29febdf66d1a:414aac005e78",
   "com.github.alecaddd.taxi": "dfcbc62e4d7cb8091106fcc7d5d70a8a26321492:74d8ec0f95a2",
@@ -105,7 +105,7 @@
   "com.github.watsonprojects.easydocs": "23462d7ad0716606a757300ffd9381c996165788:9fbda085f91f",
   "com.github.zelikos.rannum": "00b0c36625217e7ce32e634a71c0848c565c37df:74d8ec0f95a2",
   "com.github.ztefn.haguichi": "7ec5321516525b6b7db5fb9adf157d7c9045ffcb:74d8ec0f95a2",
-  "com.google.AntigravityIDE": "4e01d708071ce518fafafbe5d3d2c6429bbc088f:63a086d2d871",
+  "com.google.AntigravityIDE": "4e01d708071ce518fafafbe5d3d2c6429bbc088f:9ef7dcee8066",
   "com.manexim.codecard": "01518f10faf634f2d8dd7878f1604e6a314c5577:74d8ec0f95a2",
   "com.manexim.home": "3342e88301109815bd0714b7150490afeac29e89:74d8ec0f95a2",
   "com.oculusdesktop.calculator": "08c2caa38508fda046530e69eb5e6b11e2292393:74d8ec0f95a2",
