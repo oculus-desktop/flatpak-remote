@@ -128,7 +128,9 @@ def protected_schema_re(schema_ids):
                   key=len, reverse=True)
     if not keep:
         return None
-    return re.compile(r"(?<![A-Za-z0-9_.-])(" + "|".join(re.escape(i) for i in keep) + r")(?![A-Za-z0-9_-])")
+    # not when the id is the start of a file name (io.elementary.code.plugins.spell.gschema.xml): files follow the app
+    return re.compile(r"(?<![A-Za-z0-9_.-])(" + "|".join(re.escape(i) for i in keep)
+                      + r")(?![A-Za-z0-9_-]|\.(?:gschema|override|desktop|metainfo|appdata|service|svg|png|xml|in)\b)")
 
 
 def rename_text(text, protect=None):

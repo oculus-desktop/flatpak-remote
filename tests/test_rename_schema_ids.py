@@ -41,6 +41,11 @@ class DerivedSchemaIdsTest(unittest.TestCase):
     def test_literal_schema_ids_with_a_suffix_are_protected(self):
         self.assertEqual(self.run_rename("x = io.elementary.code.settings"), "x = io.elementary.code.settings")
 
+    def test_file_names_that_start_with_a_schema_id_follow_the_app(self):
+        # meson.build installs the schema by file name, and the file is renamed with the app
+        text = "install_data('io.elementary.code.plugins.spell.gschema.xml')"
+        self.assertEqual(self.run_rename(text), "install_data('com.oculusdesktop.code.plugins.spell.gschema.xml')")
+
     def test_the_app_id_is_still_renamed(self):
         self.assertEqual(self.run_rename("io.elementary.code.desktop"), "com.oculusdesktop.code.desktop")
         self.assertEqual(self.run_rename("io.elementary.code"), "com.oculusdesktop.code")
