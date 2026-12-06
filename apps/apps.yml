@@ -14,7 +14,9 @@ apps:
   - {id: com.oculusdesktop.calendar,   repo: elementary/calendar,   manifest: com.oculusdesktop.calendar.yml,   ref: release, default: true}
   - {id: com.oculusdesktop.camera,     repo: elementary/camera,     manifest: com.oculusdesktop.camera.yml,     ref: release, default: true}
   - {id: com.oculusdesktop.capnet-assist, repo: elementary/capnet-assist, manifest: com.oculusdesktop.capnet-assist.yml, ref: release, default: true}
-  - {id: com.oculusdesktop.code,       repo: elementary/code,       manifest: com.oculusdesktop.code.yml,       ref: release, default: true}
+  # Oculus's own fork of elementary Code (GTK3 8.4.0 base) with developer integration; never built from upstream.
+  - {id: com.oculusdesktop.code,       repo: oculus-desktop/oculus-code, manifest: com.oculusdesktop.code.yml, ref: release, default: true,
+     notes: "Oculus fork of elementary Code (host git/terminal, LSP, project tasks)"}
   - {id: com.oculusdesktop.mail,      repo: elementary/mail,       manifest: com.oculusdesktop.mail.json,      ref: release, default: true}
   - {id: com.oculusdesktop.maps,      repo: elementary/maps,       manifest: com.oculusdesktop.maps.yml,       ref: release, default: true}
   - {id: com.oculusdesktop.music,      repo: elementary/music,      manifest: com.oculusdesktop.music.yml,      ref: release, default: true}
