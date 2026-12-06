@@ -52,3 +52,22 @@ add-modules:
     sources:
       - type: file
         path: oculus-host-exec
+
+# Upstream's description is written for FlatPark's own build (no home access, Cowork and host git opt-in, git from the
+# Freedesktop SDK). scripts/edit-metainfo.py replaces those blocks; a rule that stops matching fails the build.
+metainfo:
+  description:
+    - match: "Permissions: this package grants network"
+      with: |
+        <p>Permissions: this package grants network, display, GPU, audio, notifications, keyring and home directory access (the Code tab reads and edits your projects), and the right to run commands on your system through the Flatpak portal. That last permission means the Code tab's shell, terminal and git run on your system with your full access: the app is not really sandboxed. To keep them in the sandbox instead (no git there):</p>
+        <ul>
+          <li><code>flatpak override --user --no-talk-name=org.freedesktop.Flatpak com.anthropic.ClaudeDesktop</code></li>
+        </ul>
+    - match: "Cowork is off by default."
+      with: "<p>Cowork runs tasks in a QEMU virtual machine and is on out of the box here: it needs QEMU, UEFI firmware (OVMF), virtiofsd and bubblewrap on your system (Oculus Desktop has them), and the app gets your devices and a read-only view of your system's files. To turn it off (the host shell stays): <code>flatpak override --user --nodevice=all --nofilesystem=host-os com.anthropic.ClaudeDesktop</code></p>"
+    - match: "Enable Cowork:"
+      with: ""
+    - match: "With those overrides on, and only then"
+      with: "<p>With Cowork on, the package preloads a small library (LD_PRELOAD) into the app: it points the app's checks for QEMU, the firmware and virtiofsd at your system's copies, starts the app's own Cowork helper on your system, where QEMU can use /dev/kvm, and connects the app to it. The app's files are not changed.</p>"
+    - match: "git comes from the Freedesktop SDK"
+      with: "<p>git is your system's: the sandbox has none, so the app's git calls run on your system through the Flatpak portal. Your identity, credential helpers (gh, libsecret) and SSH agent apply as in your own terminal.</p>"

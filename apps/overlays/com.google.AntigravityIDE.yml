@@ -39,3 +39,18 @@ add-modules:
     sources:
       - type: file
         path: oculus-host-exec
+
+# Upstream's description is written for FlatPark's own build (Freedesktop SDK, host access opt-in). scripts/edit-metainfo.py
+# replaces those blocks; a rule that stops matching fails the build.
+metainfo:
+  description:
+    - match: "This Flatpak uses the Freedesktop SDK"
+      with: "<p>This build runs on the Oculus Desktop runtime. Only the launcher differs from the community package: it starts the integrated terminal and git on your system, not in the sandbox.</p>"
+    - match: "Permissions: by default this package grants"
+      with: |
+        <p>Permissions: this package grants home directory access (the agents work on your project files), network, display, GPU, notifications and keyring access, and the right to run commands on your system through the Flatpak portal. That last permission means the integrated terminal, git and anything the agents run have your full access: the app is not really sandboxed. To run them in the sandbox instead (no git there):</p>
+        <ul>
+          <li><code>flatpak override --user --no-talk-name=org.freedesktop.Flatpak com.google.AntigravityIDE</code></li>
+        </ul>
+    - match: "Host command execution:"
+      with: ""

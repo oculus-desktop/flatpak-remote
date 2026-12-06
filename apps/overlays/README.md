@@ -15,6 +15,13 @@ See the docstring in `scripts/retarget-manifest.py` for every key.
 `source-ref: <branch>` builds the app from that branch's head instead of the commit its review pinned (for when the pinned
 commit no longer exists upstream). Like every deviation from the reviewed source, it needs the maintainer's approval.
 
+## metainfo
+
+`metainfo: {description: [{match: "text", with: "<p>..</p>"}]}` rewrites blocks of the upstream AppStream description
+(`scripts/edit-metainfo.py`, run by `prepare-app.sh` after the patches). Each rule replaces the one `<p>`/`<ul>` block that contains
+`match` (an empty `with` deletes it). A rule that matches nothing, or more than one block, fails the build. Used for Claude and
+Antigravity IDE, whose upstream text describes FlatPark's sandbox, not the Oculus build.
+
 ## `_shared/`: files several overlays use
 
 `_shared/oculus-host-exec` runs an app's shell, terminal, git, or any program on the host through `flatpak-spawn --host`

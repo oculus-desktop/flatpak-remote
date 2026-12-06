@@ -26,6 +26,9 @@ if compgen -G "$here/../apps/patches/$id/*.patch" >/dev/null; then
     done
 fi
 
+# Upstream's AppStream text that is wrong for the Oculus build (apps/overlays/<id>.yml, `metainfo:`); fails when it no longer matches
+python3 "$here/edit-metainfo.py" "$out" "$id"
+
 # elementary's own apps (and forks of them, such as Code): AppStream developer, links and screenshots must not present
 # them as elementary products. Apps marked `native: true` in apps.yml originate at Oculus (own ID, metadata and
 # tracker), so there is nothing to rebrand or rename.
