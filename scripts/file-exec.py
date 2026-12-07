@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Make an app's launcher hand over files, not URIs: `Exec=… %U` becomes `%F` (and `%u` becomes `%f`).
+"""Make an app's launcher hand over files, not URIs: `Exec=… %U` becomes `%F` (and `%u` becomes `%f`), and
+`DBusActivatable=true` is dropped.
 
 Usage: file-exec.py <source dir> <app id> <retargeted manifest .json>
 
@@ -26,6 +27,9 @@ def rewrite(path):
     for line in path.read_text().splitlines(keepends=True):
         if line.startswith("["):
             in_entry = line.strip() == "[Desktop Entry]"
+        elif in_entry and line.strip() == "DBusActivatable=true":
+            changed = True
+            continue  # GIO would send raw URIs over D-Bus and skip Exec
         elif in_entry and line.startswith("Exec="):
             new = re.sub(r"%[Uu]\b", lambda m: SWAP[m.group(0)], line)
             changed |= new != line
@@ -43,7 +47,7 @@ def main():
     if not changed and len(sys.argv) > 3:
         manifest = pathlib.Path(sys.argv[3])
         data = json.loads(manifest.read_text())
-        awk = r'/^\[/{e=($0=="[Desktop Entry]")} e&&/^Exec=/{sub(/ %U$/," %F");sub(/ %u$/," %f")} {print}'
+        awk = r'/^\[/{e=($0=="[Desktop Entry]")} e&&/^DBusActivatable=true$/{next} e&&/^Exec=/{sub(/ %U$/," %F");sub(/ %u$/," %f")} {print}'
         launcher = f"/app/share/applications/{app_id}.desktop"
         data["modules"].append({
             "name": "file-exec",
