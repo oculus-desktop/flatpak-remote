@@ -117,7 +117,7 @@
   "com.oculusdesktop.maps": "30e12aa067d32a018a4c3f7c027084a2ff89073c:74d8ec0f95a2",
   "com.oculusdesktop.music": "4872ce74afc183305e8bd232691e720f26dcad61:74d8ec0f95a2",
   "com.oculusdesktop.photos": "82607e02d19b14dd7c4cbbd7696651ee4310d365:74d8ec0f95a2",
-  "com.oculusdesktop.quill": "e2dff6ba769492bfe019166ec053a610b0f03dde:74d8ec0f95a2",
+  "com.oculusdesktop.quill": "5ab75302f53985f8c8ff59c67bcc3277b9060cb0:74d8ec0f95a2",
   "com.oculusdesktop.screenshot": "dd38d033988ad473c67b5a1840268017b666de20:74d8ec0f95a2",
   "com.oculusdesktop.tasks": "3c892ca846dba56d00d9febe07f4e78a2e66282f:5165c2f08dd5",
   "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:e4b8c41f7e65",
@@ -171,11 +171,19 @@
   "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2"
  },
  "failed": {
+  "com.github.bcedu.valasimplehttpserver": {
+   "fp": "d145381e6f05785cb5a139f657ce154547f86a2acdb676c813c921637344cbe5",
+   "key": "3e7c976df62b8f6d1c5eec0523f762a9a353eb79:e49c3d7ea38f"
+  },
+  "com.github.hezral.inspektor": {
+   "fp": "d145381e6f05785cb5a139f657ce154547f86a2acdb676c813c921637344cbe5",
+   "key": "08eb92982b4477d05a48fe04763ebb2b9f246c32:cae57b401b45"
+  },
   "io.elementary.calculator": {
    "fp": "6fb1348973149c62054da8e77fd86b7166232f5163de330b6c57bc0df7faa187",
    "key": "b34a5891b574aefc33c559471d8276cbc3f44bda:74d8ec0f95a2"
   }
  },
- "runtime": "c44497f55a0058a3974f35bec0b746eb2e2e9f23506b0d886710662e0cd8eae0",
- "runtime_content": "f122001eb8545a9816258edbe6f45b6917d1b02070b0b85f2926cfab7aec88f5"
+ "runtime": "9528d24c0bbec9fcbcf28d29d9b071aa1d8469576df7af1e02b19e89c74ba80f",
+ "runtime_content": "d145381e6f05785cb5a139f657ce154547f86a2acdb676c813c921637344cbe5"
 }
