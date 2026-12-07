@@ -19,6 +19,9 @@ jobs:
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
+    env:
+      # Set when the Oculus GitHub App secrets are available to this repository
+      CAN_NOTIFY: ${{ secrets.OCULUS_APP_ID != '' }}
     steps:
       - uses: actions/checkout@v4
       - run: pip install pyyaml && sudo apt-get update -qq && sudo apt-get install -y skopeo
@@ -34,3 +37,20 @@ jobs:
       - run: sleep 20
       - uses: actions/deploy-pages@v4
         with: {artifact_name: "github-pages-${{ inputs.name }}-${{ github.run_attempt }}"}
+      # The website builds its App Catalog from this index. Without the secrets it catches up on its daily run.
+      - name: Create dispatch token
+        id: app
+        if: env.CAN_NOTIFY == 'true'
+        continue-on-error: true
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.OCULUS_APP_ID }}
+          private-key: ${{ secrets.OCULUS_APP_PRIVATE_KEY }}
+          owner: oculus-desktop
+          repositories: website
+      - name: Tell the website the catalog changed
+        if: steps.app.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: gh api repos/oculus-desktop/website/dispatches -f event_type=catalog-updated
