@@ -83,9 +83,19 @@ def runtime_fingerprint():
     return h.hexdigest()
 
 
+PLAIN_KEYS = {"id", "repo", "manifest", "ref", "default", "notes", "path"}
+
+
 def overlay_hash(app_id):
-    """Hash of everything downstream that changes how an app is built: its overlays and patches."""
+    """Hash of everything downstream that changes how an app is built: its overlays and patches, and its apps.yml
+    build switches (native, file_exec, ... : not the plain id/repo/manifest/ref/notes fields, so those edits don't rebuild)."""
     h = hashlib.sha256()
+    entry = next((a for a in yaml.safe_load((ROOT / "apps" / "apps.yml").read_text())["apps"] if a["id"] == app_id), {})
+    switches = {k: v for k, v in entry.items() if k not in PLAIN_KEYS}
+    if switches:
+        h.update(json.dumps(switches, sort_keys=True).encode())
+        if switches.get("file_exec"):
+            h.update((ROOT / "scripts" / "file-exec.py").read_bytes())
     paths = [ROOT / "apps" / "overlays" / "_default.yml", ROOT / "apps" / "overlays" / f"{app_id}.yml"]
     for d in (ROOT / "apps" / "overlays" / app_id, ROOT / "apps" / "patches" / app_id):
         if d.is_dir():

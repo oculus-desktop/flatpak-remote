@@ -639,3 +639,27 @@ class SharedOverlayFilesTest(unittest.TestCase):
         module = {"name": "oculus-host-exec", "sources": [{"type": "file", "path": "oculus-host-exec"}]}
         retarget.absolutize_sources(module, ROOT / "apps" / "overlays" / "com.google.AntigravityIDE")
         self.assertTrue(pathlib.Path(module["sources"][0]["path"]).is_file())
+
+class OverlayHashSwitchesTest(unittest.TestCase):
+    """apps.yml build switches (file_exec, native, ...) rebuild the app; plain fields such as notes do not."""
+
+    def hashes(self, entry):
+        import tempfile
+        import yaml
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "apps").mkdir()
+            (root / "scripts").mkdir()
+            (root / "scripts" / "file-exec.py").write_text("x")
+            (root / "apps" / "apps.yml").write_text(yaml.safe_dump({"apps": [dict(id="a", repo="o/a", **entry)]}))
+            old = check.ROOT
+            check.ROOT = root
+            try:
+                return check.overlay_hash("a")
+            finally:
+                check.ROOT = old
+
+    def test_switch_changes_hash_but_notes_do_not(self):
+        base = self.hashes({})
+        self.assertEqual(base, self.hashes({"notes": "anything", "default": True}))
+        self.assertNotEqual(base, self.hashes({"file_exec": True}))
