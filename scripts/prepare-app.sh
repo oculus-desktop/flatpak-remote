@@ -81,3 +81,15 @@ rc=0
 python3 "$here/retarget-manifest.py" "$out/$manifest" "$out/$dest" "$OS_VERSION" "$id" || rc=$?
 [ "$rc" -eq 0 ] || exit "$rc"
 echo "$dest" > "$out/.oculus-manifest-path"
+
+# Apps flagged `file_exec: true` in apps.yml open files: their launcher must pass files (%F), not URIs (%U), so files on
+# online accounts reach the sandbox through the document portal (scripts/file-exec.py).
+file_exec=$(python3 -c '
+import sys, yaml
+apps = yaml.safe_load(open(sys.argv[1]))["apps"]
+print(any(a["id"] == sys.argv[2] and a.get("file_exec") for a in apps))
+' "$here/../apps/apps.yml" "$id")
+if [ "$file_exec" = True ]; then
+    python3 "$here/file-exec.py" "$out" "$id" "$out/$dest"
+fi
+
