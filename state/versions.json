@@ -114,7 +114,7 @@
   "com.oculusdesktop.capnet-assist": "75117f3a6ba52a137e42e137a45038885ee11151:74d8ec0f95a2",
   "com.oculusdesktop.code": "fcd2ad3af925283040c1cb83dee88a324f0cf83b:1af3f66c37a3",
   "com.oculusdesktop.mail": "714236ff2d60c973cffe74f6af63b5e045bafbc3:cae2a08d632e",
-  "com.oculusdesktop.maps": "30e12aa067d32a018a4c3f7c027084a2ff89073c:1f649e0bdbe8",
+  "com.oculusdesktop.maps": "30e12aa067d32a018a4c3f7c027084a2ff89073c:27699ed3f041",
   "com.oculusdesktop.music": "4872ce74afc183305e8bd232691e720f26dcad61:d7aaa510f3cd",
   "com.oculusdesktop.photos": "82607e02d19b14dd7c4cbbd7696651ee4310d365:d7aaa510f3cd",
   "com.oculusdesktop.quill": "f5441432a28dd44ffae5b94cc5144f8b8e2d2154:8f96ff333bc4",
@@ -168,6 +168,6 @@
    "key": "08eb92982b4477d05a48fe04763ebb2b9f246c32:cae57b401b45"
   }
  },
- "runtime": "14dbbd0a49c5f55013c18c3d6c636dc2186c00724c54dcb722c0fd47c089dec0",
+ "runtime": "feed61b9d35bdbce754e3e101f608ede6ba47a44074a9c287e0be0d77f697dc8",
  "runtime_content": "d145381e6f05785cb5a139f657ce154547f86a2acdb676c813c921637344cbe5"
 }
