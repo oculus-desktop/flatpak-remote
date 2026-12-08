@@ -113,7 +113,7 @@
   "com.oculusdesktop.camera": "0f92c02238d75584094f7e6b319719c93f676da2:079772426747",
   "com.oculusdesktop.capnet-assist": "75117f3a6ba52a137e42e137a45038885ee11151:74d8ec0f95a2",
   "com.oculusdesktop.code": "fcd2ad3af925283040c1cb83dee88a324f0cf83b:1af3f66c37a3",
-  "com.oculusdesktop.mail": "714236ff2d60c973cffe74f6af63b5e045bafbc3:cae2a08d632e",
+  "com.oculusdesktop.mail": "7206303f3863c0a1085b2b8c85ed59c3e3728db6:cae2a08d632e",
   "com.oculusdesktop.maps": "30e12aa067d32a018a4c3f7c027084a2ff89073c:27699ed3f041",
   "com.oculusdesktop.music": "4872ce74afc183305e8bd232691e720f26dcad61:d7aaa510f3cd",
   "com.oculusdesktop.photos": "82607e02d19b14dd7c4cbbd7696651ee4310d365:d7aaa510f3cd",
@@ -121,6 +121,7 @@
   "com.oculusdesktop.screenshot": "dd38d033988ad473c67b5a1840268017b666de20:74d8ec0f95a2",
   "com.oculusdesktop.tasks": "3c892ca846dba56d00d9febe07f4e78a2e66282f:5165c2f08dd5",
   "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:e6ba8132b27e",
+  "com.valvesoftware.Steam": "6e7846ff7743da4ae2ea28fbfc7ba117182610e8:d938edd8e8a4:967923c36fcc5017",
   "dev.mysh.valapad": "3503a075b343fda4cc04313666fd8f0849d3997c:74d8ec0f95a2",
   "hr.from.josipantolis.life": "bff09fff3c58ded5dca3f4d1e70270f42aee6df8:74d8ec0f95a2",
   "hr.from.josipantolis.sage": "c38afe025c3cdc485d6c90ecd462b1aede96d3c0:74d8ec0f95a2",
@@ -154,20 +155,17 @@
   "io.github.z0o0p.alohomora": "59d8017d1c45b5b68bd139addae587d9ac00829e:74d8ec0f95a2",
   "org.gnome.Epiphany": "48b419168ffa91aba321ba013ca9a8e66fd720c1:74d8ec0f95a2",
   "org.gnome.FileRoller": "4899c85caa77b20d65d4a4baa968c740d5fa61d8:04d68af86762",
-  "org.gnome.Papers": "7c31e01835bb91ba78d9d6acc4ae534436a84c27:2a55815a86ca",
+  "org.gnome.Papers": "2d1517d351038563ffd9f6ccc79f7324367054cd:2a55815a86ca",
   "org.gnome.font-viewer": "72155438a174a2f55f71b7eb9cbdf98418166188:d7aaa510f3cd",
   "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2"
  },
+ "compat_i386": "4af5219c237286d8",
  "failed": {
-  "com.github.hezral.inspektor": {
-   "fp": "ddba6766b4cbcceb43322e421227ce12b806095cbffdaab8dd1200bb24e9c55c",
-   "key": "08eb92982b4477d05a48fe04763ebb2b9f246c32:cae57b401b45"
-  },
-  "com.github.phase1geo.textshine": {
-   "fp": "ddba6766b4cbcceb43322e421227ce12b806095cbffdaab8dd1200bb24e9c55c",
-   "key": "520e27b99a77a3c1222fa788f1e1d561a34266d0:3830cc3a714a"
+  "com.github.raibtoffoletto.litteris": {
+   "fp": "b0409568dc095d7ff1ac4bc91f37c42db89436ac646c22559fbd24061248c853",
+   "key": "b30fcaa1da250f02612297cf9adff35c10fa2ff7:74d8ec0f95a2"
   }
  },
- "runtime": "b9f16c3b62314b00087c73b7de093c83225f28d5ab8bad84733eb5f5eb43f2b5",
- "runtime_content": "ddba6766b4cbcceb43322e421227ce12b806095cbffdaab8dd1200bb24e9c55c"
+ "runtime": "cbbabd5f193dfb565f7530f6da98303f175367d85280a7d994e39f2432e5b586",
+ "runtime_content": "b0409568dc095d7ff1ac4bc91f37c42db89436ac646c22559fbd24061248c853"
 }

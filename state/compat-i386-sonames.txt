@@ -329,8 +329,6 @@ libLTO.so
 libLTO.so.23.1
 libLerc.so.4
 libMESSAGING-SEND-private-samba.so
-libOpenCL.so.1
-libOpenCL.so.1.0.0
 libOpenGL.so.0
 libOpenGL.so.0.0.0
 libRemarks.so
@@ -1162,7 +1160,6 @@ libharfbuzz-subset.so.0
 libharfbuzz-subset.so.0.61500.0
 libharfbuzz.so.0
 libharfbuzz.so.0.61500.0
-libhdr10plus.so
 libheif-aomdec.so
 libheif-aomenc.so
 libheif-dav1d.so
@@ -1775,8 +1772,6 @@ libwebpdemux.so.2.0.17
 libwebpmux.so.3
 libwebpmux.so.3.1.2
 libwebrtc-audio-processing-2.so.1
-libx264.so.165
-libx265.so.217
 libxcb-composite.so.0
 libxcb-composite.so.0.0.0
 libxcb-damage.so.0
