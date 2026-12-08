@@ -72,7 +72,7 @@ jobs:
           set -a; . ./config.env; set +a
           mkdir -p out
           podman run --rm -v "$PWD:/work:Z" "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c \
-            'dnf -y install cpio python3 rpm curl >/dev/null && /work/nvidia-gl/build.sh "${{ matrix.version }}" /work/out/gl.oci'
+            'dnf -y install binutils cpio python3 rpm curl >/dev/null && /work/nvidia-gl/build.sh "${{ matrix.version }}" /work/out/gl.oci'
       - name: Publish
         env:
           GHCR_USER: ${{ github.actor }}

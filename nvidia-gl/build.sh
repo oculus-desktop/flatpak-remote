@@ -7,7 +7,7 @@
 # [Extension org.fedoraproject.Platform.GL] (versions=f<N>, subdirectories=true, download-if=active-gl-driver) then installs
 # it automatically on NVIDIA machines. Fedora ships no such extension, so the Oculus remote publishes one per driver version.
 #
-# Runs in a Fedora container (fedora:$FEDORA_RELEASE) with dnf, cpio, rpm and python3:
+# Runs in a Fedora container (fedora:$FEDORA_RELEASE) with dnf, cpio, rpm, binutils and python3:
 #   build.sh <driver-version> <out-dir.oci>
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -36,7 +36,9 @@ key=$(curl -fsSL "$repo/cuda-$rel.repo" | sed -n 's/^gpgkey=//p' | head -n1)
 printf '[nvidia-gl]\nname=NVIDIA\nbaseurl=%s\nenabled=1\ngpgcheck=1\ngpgkey=%s\n' "$repo" "$key" > /etc/yum.repos.d/nvidia-gl.repo
 echo "using $repo for $nv" >&2
 
-dnf -y download --destdir "$rpms" --arch x86_64 "nvidia-driver-libs-3:$nv" "nvidia-driver-cuda-libs-3:$nv" egl-gbm egl-wayland2 egl-x11
+# nvidia-driver-common holds libnvidia-gpucomp (which the GL and EGL cores link to) and libnvidia-ml
+dnf -y download --destdir "$rpms" --arch x86_64 "nvidia-driver-libs-3:$nv" "nvidia-driver-cuda-libs-3:$nv" \
+    "nvidia-driver-common-3:$nv" egl-gbm egl-wayland2 egl-x11
 for f in "$rpms"/*.rpm; do rpm2cpio "$f" | (cd "$root" && cpio -idm --quiet); done
 
 u="$root/usr"
@@ -63,6 +65,12 @@ for need in "lib/libGLX_nvidia.so.0" "lib/libEGL_nvidia.so.0" "lib/libnvidia-glc
     [ -e "$tree/$need" ] || [ -L "$tree/$need" ] || { echo "extension is missing $need" >&2; exit 1; }
 done
 grep -q 'libGLX_nvidia.so.0' "$tree/vulkan/icd.d/nvidia_icd.x86_64.json"
+# Every NVIDIA library that another one links to must be in the extension (the runtime has none of them)
+while IFS= read -r elf; do
+    while IFS= read -r lib; do
+        [ -e "$tree/lib/$lib" ] || { echo "${elf#"$tree"/} needs $lib, which is not in the extension" >&2; exit 1; }
+    done < <(readelf -d "$elf" 2>/dev/null | sed -n 's/.*(NEEDED).*\[\(\(libnv\|libcuda\|libGLX_nvidia\|libEGL_nvidia\)[^]]*\)\].*/\1/p')
+done < <(find "$tree/lib" -type f -name '*.so*')
 # No absolute links into the host: every link must resolve inside the extension
 while IFS= read -r l; do
     t=$(readlink "$l"); case "$t" in /*) echo "absolute symlink $l -> $t" >&2; exit 1 ;; esac
