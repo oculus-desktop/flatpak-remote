@@ -1,6 +1,6 @@
-# Apps never built for the Oculus remote.
+# Apps never built for the Oculus remote, and delisted if they already were. Developers ask for this with an issue.
 # include_reviewed: also build every third-party app elementary reviewed for its AppCenter
 # (github.com/elementary/appcenter-reviews), pinned to the reviewed commit.
 include_reviewed: true
-# Paid apps are also skipped automatically at build time (x-appcenter-stripe / suggested price).
+# Paid apps without an open-source license are also skipped at build time (scripts/package-app.sh).
 excluded: []

@@ -5,12 +5,17 @@ usage: gen-index.py <out-dir>
 Reads every image name from apps/apps.yml, the apps recorded as built in state/versions.json (this is where the
 third-party apps live), the runtime, and runtime/mirrored-extensions.txt, inspects
 each with skopeo, and writes <out-dir>/index/static in the format the Flatpak client expects
-(the same shape Fedora's registry serves). Also writes oculus.flatpakrepo.
+(the same shape Fedora's registry serves). Also writes oculus.flatpakrepo, and copies state/signatures to
+<out-dir>/sigs. When signing/enforce exists the remote file makes clients check signatures, and an image whose
+newest build isn't signed yet keeps its previously published entry.
 """
+import base64
 import json
 import pathlib
+import shutil
 import subprocess
 import sys
+import urllib.request
 
 import yaml
 
@@ -58,9 +63,53 @@ def image_names(cfg):
     names += ["com.oculusdesktop.ExtraCodecs", "extra-codecs-ext", "extra-codecs-i386-ext", "openh264-i386-ext"]
     # The optional Proton-GE add-on for Steam (proton-ge/, published when built)
     names.append("proton-ge-ext")
+    # Apps in excluded.yml are delisted even though their images are still in the registry
+    excluded = yaml.safe_load((ROOT / "apps" / "excluded.yml").read_text()).get("excluded") or []
+    gone = {n.lower() for n in excluded}
+    names = [n for n in names if n.lower() not in gone]
     # The Oculus runtime, SDK and Extra Codecs first; apps now share the com.oculusdesktop. prefix, so they sort with the rest
     first = {"com.oculusdesktop.extracodecs", "com.oculusdesktop.platform", "com.oculusdesktop.sdk"}
     return sorted({n.lower() for n in names}, key=lambda n: (n not in first, n))
+
+
+def is_signed(repo, digest):
+    return (ROOT / "state" / "signatures" / (repo + "@" + digest.replace(":", "="))).is_dir()
+
+
+def published_index(cfg):
+    """The entries clients see now, by name."""
+    try:
+        with urllib.request.urlopen(f"{cfg['PAGES_URL']}/index/static", timeout=60) as response:
+            return {entry["Name"]: entry for entry in json.load(response)["Results"]}
+    except (OSError, ValueError, KeyError) as e:
+        print(f"warning: can't read the published index: {e}", file=sys.stderr)
+        return {}
+
+
+def signed_entries(results, previous, signed=is_signed):
+    """Replace each unsigned entry with the published one if that is signed, so a publish in progress never makes
+    an app uninstallable. An app with no signed build at all is left out."""
+    out = []
+    for entry in results:
+        name = entry["Name"]
+        if all(signed(name, i["Digest"]) for i in entry["Images"]):
+            out.append(entry)
+            continue
+        old = previous.get(name)
+        if old and all(signed(name, i["Digest"]) for i in old["Images"]):
+            print(f"warning: {name} isn't signed yet, keeping the published build", file=sys.stderr)
+            out.append(old)
+        else:
+            print(f"warning: leaving out {name}: no signed build", file=sys.stderr)
+    return out
+
+
+def repo_file(cfg, root=ROOT):
+    text = REPO_FILE.format(pages=cfg["PAGES_URL"])
+    if (root / "signing" / "enforce").exists():
+        key = base64.b64encode((root / "signing" / "oculus.gpg").read_bytes()).decode()
+        text += f"GPGKey={key}\nSignatureLookaside={cfg['PAGES_URL']}/sigs\n"
+    return text
 
 
 def build_index(cfg, names, inspect=skopeo_inspect):
@@ -112,9 +161,14 @@ def main(argv):
     out = pathlib.Path(argv[1])
     cfg = load_config()
     index = build_index(cfg, image_names(cfg))
+    if (ROOT / "signing" / "enforce").exists():
+        index["Results"] = signed_entries(index["Results"], published_index(cfg))
     (out / "index").mkdir(parents=True, exist_ok=True)
     (out / "index" / "static").write_text(json.dumps(index, indent=1))
-    (out / "oculus.flatpakrepo").write_text(REPO_FILE.format(pages=cfg["PAGES_URL"]))
+    (out / "oculus.flatpakrepo").write_text(repo_file(cfg))
+    signatures = ROOT / "state" / "signatures"
+    if signatures.is_dir():
+        shutil.copytree(signatures, out / "sigs", dirs_exist_ok=True)
     print(f"indexed {len(index['Results'])} images")
     return 0
 

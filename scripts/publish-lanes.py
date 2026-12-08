@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Publish what the build lanes produced.
+
+usage: publish-lanes.py <apps-plan.json> <artifacts dir> <results dir>
+<artifacts dir>/lane-<n>/ is what lane n uploaded. Build jobs run third-party code, so nothing they upload is
+taken on trust: a lane may only publish and report the apps the plan gave it, and an image's Flatpak ref must be
+that app's. Accepted images go to publish-oci.sh; their markers are copied to <results dir>.
+"""
+import hashlib
+import json
+import pathlib
+import re
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+
+
+def blob(oci, digest):
+    """A blob's JSON, only if its content is what its name says."""
+    if not DIGEST.fullmatch(digest):
+        raise ValueError(f"bad digest {digest!r}")
+    data = (oci / "blobs" / "sha256" / digest.split(":")[1]).read_bytes()
+    if hashlib.sha256(data).hexdigest() != digest.split(":")[1]:
+        raise ValueError(f"blob {digest} doesn't match its content")
+    return json.loads(data)
+
+
+def check_image(oci, app_id):
+    """Raise unless the OCI layout holds exactly one image, of app_id."""
+    manifests = json.loads((oci / "index.json").read_text())["manifests"]
+    if len(manifests) != 1:
+        raise ValueError(f"{len(manifests)} images in one bundle")
+    manifest = blob(oci, manifests[0]["digest"])
+    labels = blob(oci, manifest["config"]["digest"])["config"]["Labels"]
+    want = f"app/{app_id}/x86_64/stable"
+    # The ref is also read from annotations: none of them may name something else
+    refs = [labels.get("org.flatpak.ref")]
+    for annotated in (manifest, manifests[0]):
+        refs.append((annotated.get("annotations") or {}).get("org.flatpak.ref", want))
+    for found in refs:
+        if found != want:
+            raise ValueError(f"image is {found!r}, not {want!r}")
+
+
+def publish_oci(oci, app_id):
+    subprocess.run([str(ROOT / "scripts" / "publish-oci.sh"), str(oci), app_id], check=True)
+
+
+def publish(plan, artifacts, results, push=publish_oci):
+    """Returns the list of problems."""
+    results.mkdir(parents=True, exist_ok=True)
+    problems = []
+    for number, apps in enumerate(plan["lanes"]):
+        lane = artifacts / f"lane-{number}"
+        for app in apps:
+            app_id = app["id"]
+            if (lane / f"failed-{app_id}").exists():
+                (results / f"failed-{app_id}").touch()
+            if not (lane / f"built-{app_id}").exists():
+                continue
+            oci = lane / f"{app_id}.oci"
+            try:
+                if oci.is_dir():  # absent for an approved skip
+                    check_image(oci, app_id)
+                    push(oci, app_id)
+            except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as e:
+                problems.append(f"{app_id}: {e}")
+                continue  # no marker: it stays pending and is built again
+            (results / f"built-{app_id}").touch()
+    return problems
+
+
+def main(argv):
+    if len(argv) != 4:
+        print(__doc__, file=sys.stderr)
+        return 2
+    plan = json.loads(pathlib.Path(argv[1]).read_text())
+    problems = publish(plan, pathlib.Path(argv[2]), pathlib.Path(argv[3]))
+    for p in problems:
+        print(f"::error::not published: {p}")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
