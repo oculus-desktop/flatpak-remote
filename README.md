@@ -92,12 +92,29 @@ a Fedora package built into it changes. Not preinstalled. Valve's launcher and s
 ## Maintenance
 - New Fedora release: change `FEDORA_RELEASE`. Fedora point updates need nothing; the daily run picks up the new base image.
 - New Oculus release: bump `OS_VERSION` (must match `VERSION_ID` in `/etc/os-release`).
-- Add an app: add it to `apps/apps.yml`. No paid or pay-what-you-want apps.
+- Add an app: add it to `apps/apps.yml`, with `repo` (GitHub) or `git` (any https clone URL). It must be free to
+  install. Proprietary apps are fine; the packaging recipe must be public and open source.
+- elementary's reviewed apps are built by default. Open-source ones that ask for payment are shipped free; paid ones
+  without an open-source license are skipped.
+- Remove an app (a developer's opt-out): add its ID to `excluded` in `apps/excluded.yml`. It leaves the index with the
+  next publish.
 
-## One-time setup (not done yet)
-- Create the `oculus-desktop/flatpak-remote` GitHub repo and enable Pages (source: GitHub Actions).
-- Make the `ghcr.io/oculus-desktop/flatpak/*` packages public once they exist.
-- OCI image signing is not set up.
+## Build lanes
+The apps that need building are split into at most 20 lanes of nearly equal size (`check-upstream.py`), and each lane
+builds its apps one after another (`build-lane.py`). A failed app doesn't stop its lane. An app that never got a result
+(the lane ran out of time or died) is recorded as pending and built by the next run. Build jobs have a read-only token;
+the publish job accepts from a lane only the apps that lane was given (`publish-lanes.py`).
+
+## Signing
+Every publish signs the image it pushed (`publish-oci.sh`, `sign-image.py`); signatures are committed to
+`state/signatures/` and served as `/sigs/`. The key's signing subkey is the `OCULUS_SIGNING_KEY` secret of the
+`publish` environment; the public key is `signing/oculus.gpg`. Each image is signed under the registry's name and the
+index's host, because system installs expect the latter (flatpak/flatpak#6962).
+
+Clients check signatures only while `signing/enforce` exists. To turn that on:
+1. Run the "Sign published images" workflow, so everything already published is signed.
+2. Test a system install and update against the signed remote in a VM.
+3. Add `signing/enforce`, and ship the os-image change that updates existing installs.
 
 ## elementary apps
 `scripts/prepare-app.sh` runs `scripts/rebrand-metainfo.py` on every `io.elementary.*` app's source before building: the AppStream
@@ -106,4 +123,4 @@ and elementary issue links and elementary-hosted screenshots are dropped, and on
 In-app About dialogs are not changed.
 
 ## Tests
-`python3 -m unittest tests/test_pipeline.py tests/test_rebrand_metainfo.py` (needs PyYAML). Covers index shape, rebuild decisions and manifest retargeting.
+`python3 -m unittest discover -s tests` (needs PyYAML). Covers index shape, rebuild decisions, build lanes, signing and manifest retargeting.

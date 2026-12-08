@@ -29,6 +29,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    environment: publish
     outputs:
       changed: ${{ steps.state.outputs.changed }}
     steps:
@@ -53,9 +54,13 @@ jobs:
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OCULUS_SIGNING_KEY: ${{ secrets.OCULUS_SIGNING_KEY }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y skopeo
           scripts/publish-oci.sh out/ext.oci proton-ge-ext
+      - name: Record the signatures
+        if: always()
+        run: scripts/commit-signatures.sh
       - name: Record the build
         id: state
         if: steps.new.outputs.publish == 'true'

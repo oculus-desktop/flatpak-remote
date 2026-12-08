@@ -1,0 +1,34 @@
+name: Sign published images
+
+# Signs every image in the published index that has no signature yet. For turning signing on (images published
+# before it) and for rotating the key. Run by hand: it vouches for whatever the index lists at that moment.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: read
+  pages: write
+  id-token: write
+
+jobs:
+  sign:
+    runs-on: ubuntu-24.04
+    environment: publish
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sign
+        env:
+          OCULUS_SIGNING_KEY: ${{ secrets.OCULUS_SIGNING_KEY }}
+        run: |
+          . ./config.env
+          python3 scripts/sign-image.py --index "$PAGES_URL/index/static"
+      - name: Record the signatures
+        run: scripts/commit-signatures.sh
+
+  index:
+    needs: sign
+    uses: ./.github/workflows/pages.yml
+    with: {name: signatures}
+    secrets: inherit

@@ -61,6 +61,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.any == 'true'
     runs-on: ubuntu-24.04
+    environment: publish
     strategy:
       fail-fast: false
       matrix:
@@ -77,11 +78,15 @@ jobs:
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OCULUS_SIGNING_KEY: ${{ secrets.OCULUS_SIGNING_KEY }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y skopeo
           v="${{ matrix.version }}"
           scripts/publish-oci.sh out/gl.oci "nvidia-gl-${v//./-}"
           scripts/publish-oci.sh out/gl32.oci "nvidia-gl32-${v//./-}"
+      - name: Record the signatures
+        if: always()
+        run: scripts/commit-signatures.sh
       - name: Record the build
         run: |
           echo '{"version": "${{ matrix.version }}"}' > "built-${{ matrix.version }}.json"

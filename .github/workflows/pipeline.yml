@@ -75,6 +75,7 @@ jobs:
     needs: detect
     if: needs.detect.outputs.runtime == 'true'
     runs-on: ubuntu-24.04
+    environment: publish
     strategy:
       fail-fast: false
       matrix:
@@ -94,6 +95,7 @@ jobs:
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OCULUS_SIGNING_KEY: ${{ secrets.OCULUS_SIGNING_KEY }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y skopeo
           name=com.oculusdesktop.Platform
@@ -110,7 +112,11 @@ jobs:
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OCULUS_SIGNING_KEY: ${{ secrets.OCULUS_SIGNING_KEY }}
         run: scripts/mirror-fedora.sh
+      - name: Record the signatures
+        if: always()
+        run: scripts/commit-signatures.sh
 
   index-runtime:
     needs: [detect, runtime]
@@ -125,6 +131,7 @@ jobs:
     needs: [detect, runtime]
     if: always() && needs.detect.result == 'success' && needs.runtime.result != 'cancelled'
     runs-on: ubuntu-24.04
+    environment: publish
     outputs:
       changed: ${{ steps.compat.outputs.changed }}
       fingerprint: ${{ steps.compat.outputs.fingerprint }}
@@ -159,9 +166,11 @@ jobs:
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OCULUS_SIGNING_KEY: ${{ secrets.OCULUS_SIGNING_KEY }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y skopeo
           scripts/publish-oci.sh out/compat.oci com.oculusdesktop.Platform.Compat.i386
+          scripts/commit-signatures.sh
       - name: Fetch the apps' package bundles
         id: bundles
         run: |
@@ -193,7 +202,7 @@ jobs:
     if: always() && needs.detect.result == 'success' && (needs.detect.outputs.runtime != 'true' || needs.index-runtime.result == 'success')
     runs-on: ubuntu-24.04
     outputs:
-      apps: ${{ steps.plan.outputs.apps }}
+      lanes: ${{ steps.plan.outputs.lanes }}
       any: ${{ steps.plan.outputs.any }}
     steps:
       - uses: actions/checkout@v4
@@ -213,16 +222,22 @@ jobs:
           fi
           python3 scripts/check-upstream.py apps > apps-plan.json
           cat apps-plan.json
-          echo "apps=$(jq -c .apps apps-plan.json)" >> "$GITHUB_OUTPUT"
+          # Lane numbers only: the apps themselves stay in the apps-plan artifact
+          echo "lanes=$(jq -c '.lanes|keys' apps-plan.json)" >> "$GITHUB_OUTPUT"
           echo "any=$(jq '.apps|length>0' apps-plan.json)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with: {name: apps-plan, path: apps-plan.json}
 
+  # At most 20 lanes (check-upstream.py), each building several apps one after another (build-lane.py)
   apps:
     needs: plan-apps
     # always(): the default success() would skip this whenever the runtime job upstream was skipped (runtime unchanged)
     if: always() && needs.plan-apps.result == 'success' && needs.plan-apps.outputs.any == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    # This job builds third-party code: nothing it can reach may publish, push or sign
+    permissions:
+      contents: read
     # Prebuilt flatpak-builder environment (flatpak, flatpak-builder, dbus, xvfb); our runtime comes from the oculus remote
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-24.08
@@ -230,10 +245,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: ${{ fromJSON(needs.plan-apps.outputs.apps) }}
+        lane: ${{ fromJSON(needs.plan-apps.outputs.lanes) }}
     steps:
       - uses: actions/checkout@v4
-      - name: Create a machine-id (dbus-daemon, started by the builder action, needs one)
+        with: {persist-credentials: false}
+      - name: Create a machine-id (dbus-daemon needs one)
         run: |
           mkdir -p /var/lib/dbus
           [ -s /etc/machine-id ] || tr -d - < /proc/sys/kernel/random/uuid > /etc/machine-id
@@ -243,90 +259,54 @@ jobs:
           addr=$(dbus-daemon --session --fork --print-address)
           echo "DBUS_SESSION_BUS_ADDRESS=$addr" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v4
+        with: {name: apps-plan, path: .}
+      - uses: actions/download-artifact@v4
         with: {name: runtime-hash-sdk, path: sdk-runtime}
         continue-on-error: true
       - uses: actions/download-artifact@v4
-        if: matrix.app.rpm_bundle
         with: {name: rpm-bundles, path: rpm-bundles}
-      - name: Prepare ${{ matrix.app.id }}
-        id: prep
+        continue-on-error: true
+      - name: Add the Oculus remote
+        run: flatpak remote-add --if-not-exists oculus https://flatpakrepo.oculusdesktop.com/oculus.flatpakrepo
+      - name: Build lane ${{ matrix.lane }}
         run: |
           # Versions of what the SDK contains: from this run's runtime build, else the last recorded ones
           if [ -s sdk-runtime/runtime.oci.versions ]; then export SDK_VERSIONS=$PWD/sdk-runtime/runtime.oci.versions
           elif [ -s state/runtime-versions.txt ]; then export SDK_VERSIONS=$PWD/state/runtime-versions.txt; fi
-          if [ "${{ matrix.app.rpm_bundle }}" = true ]; then export RPM_BUNDLE_DIR="$PWD/rpm-bundles/${{ matrix.app.id }}"; fi
-          rc=0
-          scripts/prepare-app.sh "${{ matrix.app.id }}" "${{ matrix.app.repo }}" "${{ matrix.app.manifest }}" "${{ matrix.app.sha }}" "$PWD/src" || rc=$?
-          if [ "$rc" -eq 3 ]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"   # skipped by an approved overlay; see the reason above
-          elif [ "$rc" -ne 0 ]; then
-            exit "$rc"
-          else
-            echo "manifest=src/$(cat src/.oculus-manifest-path)" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Build ${{ matrix.app.id }}
-        if: steps.prep.outputs.skip != 'true'
-        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
-        with:
-          manifest-path: ${{ steps.prep.outputs.manifest }}
-          build-bundle: false
-          branch: stable
-          repository-name: oculus
-          repository-url: https://flatpakrepo.oculusdesktop.com/oculus.flatpakrepo
-          cache: false
-          upload-artifact: false
-      - name: Package ${{ matrix.app.id }}
-        run: |
-          mkdir -p out
-          if [ "${{ steps.prep.outputs.skip }}" = true ]; then
-            rm -rf out
-          else
-            rc=0
-            export I386_SONAMES="$PWD/rpm-bundles/i386-sonames.txt"
-            scripts/package-app.sh repo "${{ matrix.app.id }}" "out/${{ matrix.app.id }}.oci" || rc=$?
-            if [ "$rc" -eq 3 ]; then rm -rf out; elif [ "$rc" -ne 0 ]; then exit "$rc"; fi
-          fi
-          # Record skipped apps too, so they aren't retried until upstream changes
-          echo '{"${{ matrix.app.id }}": "${{ matrix.app.key }}"}' > "built-${{ matrix.app.id }}.json"
+          export RPM_BUNDLES=$PWD/rpm-bundles
+          python3 scripts/build-lane.py apps-plan.json "${{ matrix.lane }}" "upload/lane-${{ matrix.lane }}"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: "app-${{ matrix.app.id }}"
-          path: |
-            out
-            built-*.json
+          name: "lane-${{ matrix.lane }}"
+          path: upload
           if-no-files-found: ignore
-      - name: Remember the failure, which isn't retried until upstream, our overlay or the runtime changes
-        if: failure()
-        run: |
-          echo '{"${{ matrix.app.id }}": "${{ matrix.app.key }}"}' > "failed-${{ matrix.app.id }}.json"
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with: {name: "failed-${{ matrix.app.id }}", path: "failed-*.json"}
 
   publish:
-    needs: apps
+    needs: [plan-apps, apps]
     if: always() && needs.apps.result != 'cancelled' && needs.apps.result != 'skipped'
     runs-on: ubuntu-24.04
+    environment: publish
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: {pattern: "app-*", path: apps-out}
+        with: {name: apps-plan, path: .}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "lane-*", merge-multiple: true, path: apps-out}
       - name: Push the OCI images to ghcr.io
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OCULUS_SIGNING_KEY: ${{ secrets.OCULUS_SIGNING_KEY }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y skopeo
-          for oci in apps-out/*/out/*.oci; do
-            [ -d "$oci" ] || continue
-            id=$(basename "$oci" .oci)
-            scripts/publish-oci.sh "$oci" "$id"
-          done
-          mkdir -p built
-          cp apps-out/*/built-*.json built/ 2>/dev/null || true
-      - uses: actions/upload-artifact@v4
-        with: {name: published, path: built}
+          python3 scripts/publish-lanes.py apps-plan.json apps-out results
+      - name: Record the signatures
         if: always()
+        run: scripts/commit-signatures.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: published, path: results, if-no-files-found: ignore}
 
   finish:
     needs: [detect, runtime, i386, plan-apps, apps, publish]
@@ -334,11 +314,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with: {ref: main}
+      - run: pip install pyyaml
       - uses: actions/download-artifact@v4
-        with: {name: published, path: built}
-        continue-on-error: true
-      - uses: actions/download-artifact@v4
-        with: {pattern: "failed-*", merge-multiple: true, path: failed}
+        with: {name: published, path: results}
         continue-on-error: true
       - uses: actions/download-artifact@v4
         with: {name: plan, path: .}
@@ -356,7 +335,7 @@ jobs:
       - name: Update state
         run: |
           python3 - <<'PY'
-          import json, glob, pathlib
+          import json, pathlib
           state_file = pathlib.Path("state/versions.json")
           state = json.loads(state_file.read_text()) if state_file.exists() else {"apps": {}}
           plan = json.load(open("plan.json"))
@@ -367,16 +346,10 @@ jobs:
               state["runtime_content"] = apps_plan["runtime_content"]
           if "${{ needs.i386.result }}" == "success" and "${{ needs.i386.outputs.changed }}" == "true":
               state["compat_i386"] = "${{ needs.i386.outputs.fingerprint }}"
-          for f in glob.glob("built/built-*.json"):
-              built = json.load(open(f))
-              state.setdefault("apps", {}).update(built)
-              for app_id in built:
-                  state.get("failed", {}).pop(app_id, None)
-          for f in glob.glob("failed/failed-*.json"):
-              for app_id, key in json.load(open(f)).items():
-                  state.setdefault("failed", {})[app_id] = {"key": key, "fp": apps_plan["runtime_content"]}
           state_file.write_text(json.dumps(state, indent=1, sort_keys=True) + "\n")
           PY
+          mkdir -p results
+          python3 scripts/check-upstream.py record apps-plan.json results
           git config user.name "oculus-flatpak-bot"
           git config user.email "noreply@oculus-desktop.invalid"
           [ -s sdk-runtime/runtime.oci.versions ] && cp sdk-runtime/runtime.oci.versions state/runtime-versions.txt
@@ -396,22 +369,25 @@ jobs:
   # An app with an upstream contract (apps/contracts/) follows upstream on its own, so a failure must be seen: the last
   # good build stays published meanwhile
   report:
-    needs: apps
+    needs: [apps, publish]
     if: always() && needs.apps.result == 'failure'
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: {pattern: "failed-*", merge-multiple: true, path: failed}
+        with: {name: published, path: results}
         continue-on-error: true
       - name: Open or update an issue
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          for f in failed/failed-*.json; do
+          for f in results/failed-*; do
             [ -e "$f" ] || continue
-            id=$(basename "$f" .json); id=${id#failed-}
+            id=${f#results/failed-}
             [ -e "apps/contracts/$id.yml" ] || continue
             title="Build failing: $id"
             body="The build of $id failed, so the published version no longer follows upstream. Log: $RUN_URL"

@@ -29,7 +29,9 @@ jobs:
       # Set when the Oculus GitHub App secrets are available to this repository
       CAN_NOTIFY: ${{ secrets.OCULUS_APP_ID != '' }}
     steps:
+      # main as it is now, not the commit that started the run: the jobs before this one commit state and signatures
       - uses: actions/checkout@v4
+        with: {ref: main}
       - run: pip install pyyaml && sudo apt-get update -qq && sudo apt-get install -y skopeo
       - name: Generate the OCI index and remote file
         run: |

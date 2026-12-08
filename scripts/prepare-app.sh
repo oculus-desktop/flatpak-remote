@@ -1,6 +1,6 @@
 #!/bin/bash
 # Fetch an app's source, apply downstream patches and retarget its manifest at the Oculus runtime.
-#   prepare-app.sh <app-id> <repo owner/name> <manifest path or "auto"> <commit> <out-dir>
+#   prepare-app.sh <app-id> <GitHub owner/name, or an https clone URL> <manifest path or "auto"> <commit> <out-dir>
 # Writes oculus-manifest.json next to the app's own manifest (so relative paths still work) and its path, relative to
 # <out-dir>, to <out-dir>/.oculus-manifest-path.
 set -euo pipefail
@@ -15,7 +15,12 @@ if grep -q '^skip:' "$here/../apps/overlays/$id.yml" 2>/dev/null; then
     exit 3
 fi
 
-git clone --quiet "https://github.com/$repo.git" "$out"
+case "$repo" in
+    # A `git:` source can be any host: nothing but https, including for its submodules
+    https://*) url=$repo; export GIT_ALLOW_PROTOCOL=https GIT_TERMINAL_PROMPT=0 ;;
+    *) url="https://github.com/$repo.git" ;;
+esac
+git clone --quiet -- "$url" "$out"
 git -C "$out" checkout --quiet "$ref"
 git -C "$out" submodule update --init --recursive --quiet || true
 
