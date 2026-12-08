@@ -82,7 +82,9 @@ def main(argv):
     cfg = codecs.load_config()
     with tempfile.TemporaryDirectory() as tmp:
         codecs.build_extra_data(cfg, EXT_ID, "stable", [source], HERE / "apply_extra", out / "ext.oci", tmp,
-                                "oculus proton-ge add-on", extension_of=APP_REF, appdata=appstream(metainfo))
+                                "oculus proton-ge add-on", extension_of=APP_REF, appdata=appstream(metainfo),
+                                # Steam looks for this at the top of the add-on; it points on into extra/ (apply_extra)
+                                links={"compatibilitytool.vdf": "extra/compatibilitytool.vdf"})
     h = hashlib.sha256(json.dumps(source, sort_keys=True).encode())
     for path in (HERE / "apply_extra", HERE / "build.py", ROOT / "config.env"):
         h.update(path.read_bytes())

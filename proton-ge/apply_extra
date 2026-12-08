@@ -1,9 +1,12 @@
 #!/bin/sh
-# Runs when Flatpak installs the add-on, with GloriousEggroll's release (the extra data) in the current directory, which
-# becomes the extension's files/: Steam mounts it as compatibilitytools.d/Proton-GE.
+# Runs when Flatpak installs the add-on, with GloriousEggroll's release (the extra data) in the current directory, the
+# extension's files/extra/. Steam mounts files/ as compatibilitytools.d/Proton-GE and reads compatibilitytool.vdf there
+# (a link into extra/), whose install_path says where the tool itself is.
 set -e
 tar --no-same-owner -xzf proton-ge.tar.gz --strip-components=1
 rm -f proton-ge.tar.gz
 # The same tool names Flathub's add-on uses, so a game set to use it keeps working across releases
 sed -i -E 's/"display_name" "GE-Proton([0-9-]+)(-x86_64)?"/"display_name" "GE-Proton\1 (Flatpak)"/g' compatibilitytool.vdf
 sed -i -E 's/"GE-Proton[0-9-]+(-x86_64)?" \/\/ Internal name of this tool/"GE-Proton (Flatpak)" \/\/ Internal name of this tool/g' compatibilitytool.vdf
+grep -qE '"install_path" +"\."' compatibilitytool.vdf || { echo "compatibilitytool.vdf has no install_path \".\"" >&2; exit 1; }
+sed -i -E 's/"install_path" +"\."/"install_path" "extra"/' compatibilitytool.vdf

@@ -13,6 +13,9 @@ The extension (org.fedoraproject.Platform.Codecs.ExtraCodecs) holds no codec bin
 downloads the RPMs from RPM Fusion, checks their sha256 and runs files/bin/apply_extra (extra-codecs/apply_extra) to unpack
 them. The runtime's extension point org.fedoraproject.Platform.Codecs mounts it.
 
+Flatpak runs apply_extra in files/extra/, and nothing outside it can be written, so the image carries links from where the
+extension point looks (files/lib, files/share) to where the files are unpacked.
+
 The stub app (com.oculusdesktop.ExtraCodecs) is what Oculus Software lists. It does nothing itself: it declares the
 extension, so installing it makes Flatpak install the extension too (and removing it removes the extension).
 """
@@ -142,21 +145,24 @@ def build_extension(cfg, packages, out_dir, tmp, ext_id=EXT_ID):
     sources = [{"file": f"{p['name']}.rpm", "sha256": p["sha256"], "size": int(p["size"]), "url": p["url"]}
                for p in packages]
     return build_extra_data(cfg, ext_id, f"f{cfg['FEDORA_RELEASE']}", sources, HERE / "apply_extra", out_dir, tmp,
-                            "oculus extra codecs extension")
+                            "oculus extra codecs extension", links={"lib": "extra/lib", "share": "extra/share"})
 
 
 def build_openh264(cfg, source, out_dir, tmp):
     return build_extra_data(cfg, OPENH264_32_ID, cfg["OS_VERSION"], [source], HERE / "apply_extra_openh264", out_dir,
-                            tmp, "oculus 32-bit openh264 extension")
+                            tmp, "oculus 32-bit openh264 extension", links={"lib": "extra/lib"})
 
 
 def build_extra_data(cfg, ext_id, branch, sources, apply_extra, out_dir, tmp, created_by, extension_of=None,
-                     appdata=None):
-    """An extension image holding only apply_extra: the user's machine downloads `sources` and apply_extra unpacks them."""
+                     appdata=None, links=None):
+    """An extension image holding only apply_extra: the user's machine downloads `sources` and apply_extra unpacks them.
+    `links` ({name: target}) are the image's symbolic links into extra/, where apply_extra runs."""
     tree = pathlib.Path(tmp) / f"{ext_id}-tree"
     (tree / "bin").mkdir(parents=True)
     shutil.copy(apply_extra, tree / "bin" / "apply_extra")
     (tree / "bin" / "apply_extra").chmod(0o755)
+    for name, target in (links or {}).items():
+        (tree / name).symlink_to(target)
     ref = f"runtime/{ext_id}/{cfg['ARCH']}/{branch}"
     metadata = extension_metadata(cfg, sources, ext_id)
     if extension_of:
