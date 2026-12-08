@@ -161,11 +161,33 @@ modules:
           ln -s ../lib /app/links/lib64
           ln -s ../../lib /app/links/lib/x86_64-linux-gnu
           ln -s ../../lib32 /app/links/lib/i386-linux-gnu
-          for name in libshared-library-guard.so mangohud vkbasalt; do
+          for name in libshared-library-guard.so liboculus-multiarch.so mangohud vkbasalt; do
             ln -s "../../lib32/$name" "/app/links/lib/$name"
           done
 
 add-modules:
+  # Without it no game starts once a game's container has run (see the source). Loaded by steam_wrapper (apps/patches).
+  - name: multiarch-audit
+    buildsystem: simple
+    build-commands:
+      - gcc $CFLAGS $LDFLAGS -Wall -Werror -fPIC -shared -o liboculus-multiarch.so multiarch-audit.c
+      - install -Dm755 liboculus-multiarch.so /app/lib/liboculus-multiarch.so
+    sources: &audit-source
+      - type: file
+        path: multiarch-audit.c
+  - name: multiarch-audit-32bit
+    buildsystem: simple
+    build-options:
+      libdir: /app/lib32
+      cflags: -O2 -m32
+      cflags-override: true
+      ldflags: -m32
+      ldflags-override: true
+    build-commands:
+      - gcc $CFLAGS $LDFLAGS -Wall -Werror -fPIC -shared -o liboculus-multiarch.so multiarch-audit.c
+      - install -Dm755 liboculus-multiarch.so /app/lib32/liboculus-multiarch.so
+    sources: *audit-source
+
   # OBS game capture, the part that runs inside the game (Fedora ships only the OBS plugin). 64-bit only.
   - name: obs-vkcapture
     buildsystem: cmake-ninja

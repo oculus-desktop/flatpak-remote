@@ -1,0 +1,21 @@
+Load our multiarch audit library next to the shared library guard (apps/overlays).
+
+--- a/steam_wrapper/steam_wrapper.py
++++ b/steam_wrapper/steam_wrapper.py
+@@ -462,11 +462,11 @@
+ 
+ 
+ def configure_shared_library_guard():
+-    mode = int(os.environ.get("SHARED_LIBRARY_GUARD", 1))
+-    if not mode:
+-        return
+-    else:
+-        os.environ["LD_AUDIT"] = f"/app/links/$LIB/libshared-library-guard.so"
++    # Ours is needed with or without the guard: games do not start without it (see multiarch-audit.c)
++    audit = ["/app/links/$LIB/liboculus-multiarch.so"]
++    if int(os.environ.get("SHARED_LIBRARY_GUARD", 1)):
++        audit.append("/app/links/$LIB/libshared-library-guard.so")
++    os.environ["LD_AUDIT"] = ":".join(audit)
+ 
+ 
+ def main(steam_binary=STEAM_PATH):
