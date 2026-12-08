@@ -11,7 +11,12 @@ Exit status 3 means the app is skipped by an explicit overlay `skip`; the reason
 Overlays live in apps/overlays/: `_default.yml` applies to every app, `<app-id>.yml` to one app. Keys:
   skip: "reason"                 don't build this app (every skip needs the maintainer's approval; nothing is skipped automatically)
   set: {key: value}              deep-merge into the top-level manifest (build-options, finish-args are extended)
-  remove-keys: [key, ...]        delete top-level keys
+  remove-keys: [key, ...]        delete top-level keys; "add-extensions/<name>" deletes one entry of a mapping
+  strict: true                   fail when a module or key the overlay names is not in the upstream manifest
+  extra-data:                    have the user's machine download a module's source instead of shipping it: adds an
+    <module name>:               extra-data source with the url and sha256 of the module's first url source
+      filename: name             the name apply_extra finds it under
+      drop-source: true          also remove the build-time source (nothing of it is needed in the image)
   modules:
     <module name>:               edit a module (searched recursively)
       remove: true
@@ -31,6 +36,7 @@ import json
 import os
 import pathlib
 import re
+import subprocess
 import sys
 
 import yaml
@@ -169,7 +175,11 @@ def apply_overlay(manifest, overlay, patch_dir):
     if "set" in overlay:
         manifest = deep_merge(manifest, overlay["set"])
     for key in overlay.get("remove-keys", []):
-        manifest.pop(key, None)
+        parent, slash, child = key.partition("/")
+        if not slash:
+            manifest.pop(key, None)
+        elif isinstance(manifest.get(parent), dict):
+            manifest[parent] = {k: v for k, v in manifest[parent].items() if k != child}
     if overlay.get("modules"):
         manifest["modules"] = edit_modules(manifest.get("modules", []), overlay["modules"], patch_dir)
     if overlay.get("add-modules"):
@@ -179,6 +189,60 @@ def apply_overlay(manifest, overlay, patch_dir):
             absolutize_sources(m, patch_dir.resolve())
         manifest["modules"] = added + list(manifest.get("modules", []))
     return manifest
+
+
+def check_strict(manifest, overlay):
+    """Raise when the overlay names something the upstream manifest no longer has (its edit would silently do nothing)."""
+    names = {m.get("name") for m in walk_modules(manifest.get("modules", []))}
+    missing = [f"module {n}" for n in [*overlay.get("modules", {}), *overlay.get("extra-data", {})] if n not in names]
+    for key in overlay.get("remove-keys", []):
+        parent, slash, child = key.partition("/")
+        if slash and child not in (manifest.get(parent) or {}):
+            missing.append(key)
+    if missing:
+        raise SystemExit("the overlay names things upstream no longer has: " + ", ".join(missing))
+
+
+def download_size(url):
+    """Size of the file behind url, from the server's headers."""
+    out = subprocess.run(["curl", "-fsSLI", "--retry", "3", url], check=True, capture_output=True, text=True).stdout
+    sizes = re.findall(r"(?im)^content-length:\s*(\d+)", out)
+    if not sizes or int(sizes[-1]) == 0:
+        raise SystemExit(f"no size for {url}")
+    return int(sizes[-1])
+
+
+def add_extra_data(modules, wanted, size_of):
+    for m in walk_modules(modules):
+        rule = wanted.get(m.get("name"))
+        if not rule:
+            continue
+        sources = m.get("sources", [])
+        src = next((s for s in sources if isinstance(s, dict) and s.get("url") and s.get("sha256")), None)
+        if src is None:
+            raise SystemExit(f"module {m['name']} has no url source to turn into extra data")
+        extra = {"type": "extra-data", "filename": rule["filename"], "url": src["url"], "sha256": src["sha256"],
+                 "size": size_of(src["url"])}
+        if rule.get("drop-source"):
+            sources = [s for s in sources if s is not src]
+        m["sources"] = [*sources, extra]
+
+
+def substitute(value, variables):
+    """Replace @NAME@ placeholders in an overlay's strings."""
+    if isinstance(value, str):
+        for name, replacement in variables.items():
+            value = value.replace(f"@{name}@", replacement)
+        return value
+    if isinstance(value, list):
+        return [substitute(v, variables) for v in value]
+    if isinstance(value, dict):
+        return {substitute(k, variables): substitute(v, variables) for k, v in value.items()}
+    return value
+
+
+def fedora_release():
+    return re.search(r"(?m)^FEDORA_RELEASE=(\S+)", (ROOT / "config.env").read_text()).group(1)
 
 
 def load_overlay(path):
@@ -197,12 +261,15 @@ def retarget(manifest, version):
     return manifest
 
 
-def build(manifest, version, app_id=None, overlays_dir=OVERLAYS, versions=None):
+def build(manifest, version, app_id=None, overlays_dir=OVERLAYS, versions=None, size_of=download_size):
     """Return (retargeted manifest, skip reason or None)."""
     default = load_overlay(overlays_dir / "_default.yml")
     app = load_overlay(overlays_dir / f"{app_id}.yml") if app_id else {}
     if app.get("skip"):
         return None, app["skip"]
+    app = substitute(app, {"OS_VERSION": version, "FEDORA_RELEASE": fedora_release()})
+    if app.get("strict"):
+        check_strict(manifest, app)
     out = retarget(manifest, version)
     if versions is not None:
         mapping = load_overlay(ROOT / "apps" / "fedora-modules.yml")
@@ -216,7 +283,21 @@ def build(manifest, version, app_id=None, overlays_dir=OVERLAYS, versions=None):
         out["modules"] = drop_modules(out.get("modules", []), set(replaced))
     out = apply_overlay(out, default, overlays_dir)
     out = apply_overlay(out, app, overlays_dir / (app_id or ""))
+    if app.get("extra-data"):
+        out = copy.deepcopy(out)
+        add_extra_data(out.get("modules", []), app["extra-data"], size_of)
     return out, None
+
+
+def rpm_bundle_module(app_id, bundle_dir):
+    """A module that unpacks the app's fetched RPMs (scripts/resolve-rpm-bundle.py) with apps/rpm-bundles/<id>.sh."""
+    bundle_dir = pathlib.Path(bundle_dir).resolve()
+    rows = json.loads((bundle_dir / "lock.json").read_text())
+    script = ROOT / "apps" / "rpm-bundles" / f"{app_id}.sh"
+    sources = [{"type": "file", "path": str(bundle_dir / r["file"])} for r in rows]
+    sources.append({"type": "file", "path": str(script), "dest-filename": "unpack.sh"})
+    return {"name": "oculus-rpm-bundle", "buildsystem": "simple", "build-commands": ["bash unpack.sh"],
+            "sources": sources}
 
 
 def load_manifest_text(text):
@@ -275,11 +356,15 @@ def main(argv):
         manifest = load_manifest_text(text)
     if isinstance(manifest.get("modules"), list):
         manifest["modules"] = inline_includes(manifest["modules"], pathlib.Path(src).resolve().parent)
+    if app_id and (ROOT / "apps" / "contracts" / f"{app_id}.yml").exists():
+        subprocess.run([sys.executable, str(ROOT / "scripts" / "check-contract.py"), app_id, src], check=True)
     versions = read_versions(os.environ["SDK_VERSIONS"]) if os.environ.get("SDK_VERSIONS") else None
     out, reason = build(manifest, version, app_id, versions=versions)
     if reason:
         print(f"skip: {reason}", file=sys.stderr)
         return SKIP
+    if os.environ.get("RPM_BUNDLE_DIR"):
+        out["modules"] = [rpm_bundle_module(app_id, os.environ["RPM_BUNDLE_DIR"]), *out.get("modules", [])]
     with open(dst, "w") as f:
         json.dump(out, f, indent=2)
     return 0

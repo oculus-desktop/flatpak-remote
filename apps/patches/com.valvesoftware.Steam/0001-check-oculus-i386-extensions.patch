@@ -1,0 +1,48 @@
+Check for the Oculus i386 extension and the 32-bit NVIDIA libraries, not freedesktop's extensions.
+
+diff --git a/steam_wrapper/steam_wrapper.py b/steam_wrapper/steam_wrapper.py
+index aaf86a6..5264acf 100644
+--- a/steam_wrapper/steam_wrapper.py
++++ b/steam_wrapper/steam_wrapper.py
+@@ -122,7 +122,8 @@ def read_flatpak_info():
+         "runtime-path": flatpak_info.get_string("Instance", "runtime-path"),
+         "app-extensions": keyfile_get_string_dict(flatpak_info, "Instance", "app-extensions"),
+         "runtime-extensions": keyfile_get_string_dict(flatpak_info, "Instance", "runtime-extensions"),
+-        "filesystems": filesystems
++        "filesystems": filesystems,
++        "fedora-release": GLib.get_os_info("VERSION_ID"),
+     }
+ 
+ 
+@@ -421,23 +422,22 @@ def check_extensions(flatpak_info):
+     installed_ext_ids = set(flatpak_info["runtime-extensions"]) | \
+                         set(flatpak_info["app-extensions"])
+ 
+-    compat_ids = ["org.freedesktop.Platform.Compat.i386"]
+-    # For each installed .GL. extension, check for its .GL32. counterpart
+-    GL_EXT_PREFIX = "org.freedesktop.Platform.GL"
++    compat_refs = {"com.oculusdesktop.Platform.Compat.i386": runtime_branch}
++    # NVIDIA's libraries are per driver version: each 64-bit extension needs its 32-bit one
++    GL_EXT_PREFIX = "org.fedoraproject.Platform.GL"
+     for ext_id in installed_ext_ids:
+-        if ".Debug" in ext_id:
+-            continue
+-        if ext_id.startswith(f"{GL_EXT_PREFIX}."):
+-            compat_ids.append(f"{GL_EXT_PREFIX}32" + ext_id[len(GL_EXT_PREFIX):])
++        if ext_id.startswith(f"{GL_EXT_PREFIX}.nvidia-"):
++            branch = "f" + flatpak_info["fedora-release"]
++            compat_refs[f"{GL_EXT_PREFIX}32" + ext_id[len(GL_EXT_PREFIX):]] = branch
+ 
+     missing_ids = []
+-    for ext_id in compat_ids:
++    for ext_id in compat_refs:
+         if ext_id not in installed_ext_ids:
+             missing_ids.append(ext_id)
+     if missing_ids:
+         MSG_NO_I386_COMPAT.show({
+             "ext_ids": "\n".join(missing_ids),
+-            "to_install_refs": " ".join(f"{i}//{runtime_branch}" for i in missing_ids),
++            "to_install_refs": " ".join(f"{i}//{compat_refs[i]}" for i in missing_ids),
+         })
+         return False
+     return True

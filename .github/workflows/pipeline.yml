@@ -11,13 +11,14 @@ on:
         default: false
   push:
     branches: [main]
-    paths: [apps/**, runtime/**, scripts/**, config.env]
+    paths: [apps/**, compat-i386/**, runtime/**, scripts/**, config.env]
 
 permissions:
   contents: write
   packages: write
   pages: write
   id-token: write
+  issues: write
 
 # A newer push supersedes an older push run; scheduled and manual runs always finish
 concurrency:
@@ -52,6 +53,7 @@ jobs:
           podman run --rm registry.fedoraproject.org/fedora:$FEDORA_RELEASE sh -c "
             dnf repoquery -q --releasever=$FEDORA_RELEASE --arch=x86_64 --arch=noarch --latest-limit=1 --queryformat '%{name}-%{evr}.%{arch}\n' $pk
             dnf repoquery -q --releasever=$FEDORA_RELEASE --arch=x86_64 --arch=noarch --latest-limit=1 --recursive --providers-of=requires --queryformat '%{name}-%{evr}.%{arch}\n' $pk
+            dnf repoquery -q --releasever=$FEDORA_RELEASE --arch=i686 --latest-limit=1 --queryformat '%{name}-%{evr}.%{arch}\n' $(cat runtime/oculus-*-i686-packages.txt | grep -v '^#' | tr '\n' ' ')
           " | sort -u > fedora-rpms.txt
           wc -l fedora-rpms.txt
           echo "hash=$(sha256sum fedora-rpms.txt | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
@@ -117,9 +119,77 @@ jobs:
     with: {name: runtime}
     secrets: inherit
 
+  # The 32-bit userspace extension (compat-i386/) and the Fedora packages that apps with `rpm_bundle` build in. Both
+  # follow Fedora's updates: the extension is rebuilt when its packages change, an app when its bundle does.
+  i386:
+    needs: [detect, runtime]
+    if: always() && needs.detect.result == 'success' && needs.runtime.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    outputs:
+      changed: ${{ steps.compat.outputs.changed }}
+      fingerprint: ${{ steps.compat.outputs.fingerprint }}
+      bundles: ${{ steps.bundles.outputs.hashes }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyyaml
+      - uses: actions/download-artifact@v4
+        with: {name: runtime-hash-platform, path: platform-runtime}
+        continue-on-error: true
+      - name: Resolve the i386 extension's packages
+        id: compat
+        env:
+          FORCE_REBUILD: ${{ inputs.force }}
+        run: |
+          set -a; . ./config.env; set +a
+          mkdir -p out
+          podman run --rm -v "$PWD:/work:Z" -w /work "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c \
+            'dnf -y install python3 >/dev/null && python3 scripts/resolve-rpm-bundle.py resolve compat-i386/packages.txt --arch i686 > out/compat.lock.json && python3 scripts/resolve-rpm-bundle.py hash out/compat.lock.json > out/compat.hash'
+          python3 scripts/check-upstream.py compat "$(cat out/compat.hash)" > compat-plan.json
+          cat compat-plan.json
+          echo "changed=$(jq -c .compat compat-plan.json)" >> "$GITHUB_OUTPUT"
+          echo "fingerprint=$(jq -r .fingerprint compat-plan.json)" >> "$GITHUB_OUTPUT"
+      - name: Build the i386 extension
+        if: steps.compat.outputs.changed == 'true'
+        run: |
+          set -a; . ./config.env; set +a
+          podman run --rm -v "$PWD:/work:Z" -w /work "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c \
+            'dnf -y install python3 cpio binutils glib2 >/dev/null && compat-i386/build.sh out/compat.lock.json out/compat.oci'
+      - name: Publish the i386 extension
+        if: steps.compat.outputs.changed == 'true'
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y skopeo
+          scripts/publish-oci.sh out/compat.oci com.oculusdesktop.Platform.Compat.i386
+      - name: Fetch the apps' package bundles
+        id: bundles
+        run: |
+          set -a; . ./config.env; set +a
+          # What is in the platform: from this run's runtime build, else the last recorded one
+          if [ -s platform-runtime/runtime.oci.versions ]; then cp platform-runtime/runtime.oci.versions out/platform-versions.txt
+          else cp state/platform-versions.txt out/platform-versions.txt; fi
+          mkdir -p bundles
+          # What the i386 extension provides, for the check on apps' 32-bit binaries
+          if [ -s out/compat.oci.sonames ]; then cp out/compat.oci.sonames bundles/i386-sonames.txt
+          else cp state/compat-i386-sonames.txt bundles/i386-sonames.txt; fi
+          podman run --rm -v "$PWD:/work:Z" -w /work "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -ec '
+            dnf -y install python3 >/dev/null
+            for list in apps/rpm-bundles/*.txt; do
+              id=$(basename "$list" .txt)
+              mkdir -p "bundles/$id"
+              python3 scripts/resolve-rpm-bundle.py resolve "$list" --arch x86_64 \
+                --have x86_64=out/platform-versions.txt --have i686=out/compat.lock.json > "bundles/$id/lock.json"
+              python3 scripts/resolve-rpm-bundle.py hash "bundles/$id/lock.json" > "bundles/$id.hash"
+              python3 scripts/resolve-rpm-bundle.py fetch "bundles/$id/lock.json" "bundles/$id"
+            done'
+          echo "hashes=$(python3 -c 'import json, pathlib; print(json.dumps({p.stem: p.read_text().strip() for p in pathlib.Path("bundles").glob("*.hash")}))')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: {name: rpm-bundles, path: bundles}
+
   # Which apps need building depends on the runtime *content* they are built against, known only after it is built
   plan-apps:
-    needs: [detect, runtime, index-runtime]
+    needs: [detect, runtime, index-runtime, i386]
     if: always() && needs.detect.result == 'success' && (needs.detect.outputs.runtime != 'true' || needs.index-runtime.result == 'success')
     runs-on: ubuntu-24.04
     outputs:
@@ -135,6 +205,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           FORCE_REBUILD: ${{ inputs.force }}
+          RPM_BUNDLE_HASHES: ${{ needs.i386.outputs.bundles }}
         run: |
           # Hash of what was just built (empty when the runtime wasn't rebuilt: the recorded one is used)
           if ls runtime-hashes/*/runtime.oci.content-hash >/dev/null 2>&1; then
@@ -174,12 +245,16 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {name: runtime-hash-sdk, path: sdk-runtime}
         continue-on-error: true
+      - uses: actions/download-artifact@v4
+        if: matrix.app.rpm_bundle
+        with: {name: rpm-bundles, path: rpm-bundles}
       - name: Prepare ${{ matrix.app.id }}
         id: prep
         run: |
           # Versions of what the SDK contains: from this run's runtime build, else the last recorded ones
           if [ -s sdk-runtime/runtime.oci.versions ]; then export SDK_VERSIONS=$PWD/sdk-runtime/runtime.oci.versions
           elif [ -s state/runtime-versions.txt ]; then export SDK_VERSIONS=$PWD/state/runtime-versions.txt; fi
+          if [ "${{ matrix.app.rpm_bundle }}" = true ]; then export RPM_BUNDLE_DIR="$PWD/rpm-bundles/${{ matrix.app.id }}"; fi
           rc=0
           scripts/prepare-app.sh "${{ matrix.app.id }}" "${{ matrix.app.repo }}" "${{ matrix.app.manifest }}" "${{ matrix.app.sha }}" "$PWD/src" || rc=$?
           if [ "$rc" -eq 3 ]; then
@@ -207,6 +282,7 @@ jobs:
             rm -rf out
           else
             rc=0
+            export I386_SONAMES="$PWD/rpm-bundles/i386-sonames.txt"
             scripts/package-app.sh repo "${{ matrix.app.id }}" "out/${{ matrix.app.id }}.oci" || rc=$?
             if [ "$rc" -eq 3 ]; then rm -rf out; elif [ "$rc" -ne 0 ]; then exit "$rc"; fi
           fi
@@ -253,8 +329,8 @@ jobs:
         if: always()
 
   finish:
-    needs: [detect, runtime, plan-apps, apps, publish]
-    if: always() && needs.plan-apps.result == 'success' && needs.apps.result != 'cancelled' && (needs.plan-apps.outputs.any == 'true' || needs.detect.outputs.runtime == 'true')
+    needs: [detect, runtime, i386, plan-apps, apps, publish]
+    if: always() && needs.plan-apps.result == 'success' && needs.apps.result != 'cancelled' && (needs.plan-apps.outputs.any == 'true' || needs.detect.outputs.runtime == 'true' || needs.i386.outputs.changed == 'true')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -271,6 +347,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {name: runtime-hash-sdk, path: sdk-runtime}
         continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with: {name: runtime-hash-platform, path: platform-runtime}
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with: {name: rpm-bundles, path: rpm-bundles}
+        continue-on-error: true
       - name: Update state
         run: |
           python3 - <<'PY'
@@ -283,6 +365,8 @@ jobs:
               state["runtime"] = plan["fingerprint"]
           if "${{ needs.runtime.result }}" in ("success", "skipped"):
               state["runtime_content"] = apps_plan["runtime_content"]
+          if "${{ needs.i386.result }}" == "success" and "${{ needs.i386.outputs.changed }}" == "true":
+              state["compat_i386"] = "${{ needs.i386.outputs.fingerprint }}"
           for f in glob.glob("built/built-*.json"):
               built = json.load(open(f))
               state.setdefault("apps", {}).update(built)
@@ -296,7 +380,9 @@ jobs:
           git config user.name "oculus-flatpak-bot"
           git config user.email "noreply@oculus-desktop.invalid"
           [ -s sdk-runtime/runtime.oci.versions ] && cp sdk-runtime/runtime.oci.versions state/runtime-versions.txt
-          git add state/versions.json state/runtime-versions.txt
+          [ -s platform-runtime/runtime.oci.versions ] && cp platform-runtime/runtime.oci.versions state/platform-versions.txt
+          [ -s rpm-bundles/i386-sonames.txt ] && cp rpm-bundles/i386-sonames.txt state/compat-i386-sonames.txt
+          git add state/versions.json state/runtime-versions.txt state/platform-versions.txt state/compat-i386-sonames.txt
           if ! git diff --cached --quiet; then
             git commit -m "Record published Flatpak versions"
             # main moves while a run is in progress (people push); rebase our state commit onto it and retry
@@ -306,6 +392,32 @@ jobs:
               sleep $((attempt * 5))
             done
           fi
+
+  # An app with an upstream contract (apps/contracts/) follows upstream on its own, so a failure must be seen: the last
+  # good build stays published meanwhile
+  report:
+    needs: apps
+    if: always() && needs.apps.result == 'failure'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: "failed-*", merge-multiple: true, path: failed}
+        continue-on-error: true
+      - name: Open or update an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          for f in failed/failed-*.json; do
+            [ -e "$f" ] || continue
+            id=$(basename "$f" .json); id=${id#failed-}
+            [ -e "apps/contracts/$id.yml" ] || continue
+            title="Build failing: $id"
+            body="The build of $id failed, so the published version no longer follows upstream. Log: $RUN_URL"
+            number=$(gh issue list --state open --search "in:title \"$title\"" --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -1)
+            if [ -n "$number" ]; then gh issue comment "$number" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
+          done
 
   index:
     needs: finish

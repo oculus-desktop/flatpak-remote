@@ -1,0 +1,179 @@
+# Flathub's Steam rebuilt on the Oculus runtime (docs/adr/0014). Flathub gets its 32-bit userspace and drivers from
+# freedesktop extensions; here they come from Fedora's i686 packages (compat-i386/), mounted at the same place.
+strict: true
+
+set:
+  build-options:
+    libdir: /app/lib
+  # Later --env entries win over upstream's, which name freedesktop's multiarch directories
+  finish-args:
+    - --env=XDG_CONFIG_DIRS=/etc/xdg
+    - --env=XDG_DATA_DIRS=/app/share:/app/utils/share:/app/lib/i386-linux-gnu/share:/usr/share:/usr/share/runtime/share:/run/host/user-share:/run/host/share:/usr/lib/pressure-vessel/overrides/share
+    - --env=GST_PLUGIN_SYSTEM_PATH=/app/lib/gstreamer-1.0:/app/lib32/gstreamer-1.0:/usr/lib64/codecs/lib/gstreamer-1.0:/app/lib/i386-linux-gnu/codecs-extra/lib/gstreamer-1.0:/usr/lib64/gstreamer-1.0:/app/lib/i386-linux-gnu/gstreamer-1.0
+    - --env=LIBVA_DRIVERS_PATH=/usr/lib64/codecs/lib/dri:/usr/lib64/dri-intel-vaapi:/usr/lib64/dri-nvidia-vaapi:/usr/lib64/GL/lib/dri:/usr/lib64/dri:/app/lib/i386-linux-gnu/codecs-extra/lib/dri:/usr/lib/dri
+    - --env=GBM_BACKENDS_PATH=/usr/lib64/GL/lib/gbm:/usr/lib64/gbm:/app/lib/i386-linux-gnu/GL/lib/gbm:/usr/lib/gbm
+    - --env=PYTHONPATH=/app/lib/python-site:/app/utils/lib/python3.13/site-packages
+  add-extensions:
+    com.oculusdesktop.Platform.Compat.i386:
+      directory: lib/i386-linux-gnu
+      version: "@OS_VERSION@"
+    org.fedoraproject.Platform.GL32:
+      directory: lib/i386-linux-gnu/GL
+      version: f@FEDORA_RELEASE@
+      subdirectories: true
+      no-autodownload: true
+      autodelete: false
+      add-ld-path: lib
+      merge-dirs: lib/gbm;vdpau
+      download-if: active-gl-driver
+      enable-if: active-gl-driver
+      autoprune-unless: active-gl-driver
+    com.oculusdesktop.Platform.openh264.i386:
+      directory: lib/i386-linux-gnu/openh264
+      version: "@OS_VERSION@"
+      add-ld-path: lib
+      autodelete: false
+    # Opt-in, installed by the Extra Codecs app
+    com.oculusdesktop.Platform.Codecs.ExtraCodecs.i386:
+      directory: lib/i386-linux-gnu/codecs-extra
+      version: f@FEDORA_RELEASE@
+      add-ld-path: lib
+      no-autodownload: true
+      autodelete: false
+
+remove-keys:
+  - add-extensions/org.freedesktop.Platform.Compat.i386
+  - add-extensions/org.freedesktop.Platform.Compat.i386.Debug
+  - add-extensions/org.freedesktop.Platform.GL32
+  - add-extensions/org.freedesktop.Platform.GL32.Debug
+  - add-extensions/org.freedesktop.Platform.VAAPI.Intel.i386
+  - add-extensions/org.freedesktop.Platform.VAAPI.nvidia.i386
+  - add-extensions/org.freedesktop.Platform.codecs_extra.i386
+
+# Valve's license does not allow redistributing its launcher or steamcmd (its tarball points at the Steam Subscriber
+# Agreement), so the user's machine downloads both from Valve. Only the menu entry, icons and metadata are in the image.
+extra-data:
+  steam:
+    filename: steam.tar.gz
+  steamcmd:
+    filename: steamcmd_linux.tar.gz
+    drop-source: true
+
+modules:
+  # In the Oculus runtime or SDK already, or in the i386 extension (gperftools)
+  zlib-ng: {remove: true}
+  py3cairo: {remove: true}
+  google-perfools: {remove: true}
+  python3-jsonschema: {remove: true}
+  python3-PyYAML: {remove: true}
+  python3-meson-python: {remove: true}
+  python3-PyGObject: {remove: true}
+  dotconf: {remove: true}
+  libspeechd: {remove: true}
+
+  # Fedora's gcc builds 32-bit with -m32, in place of freedesktop's toolchain-i386. The SDK's default flags say -m64,
+  # so the flags are replaced rather than added to.
+  discord-rpc-32bit:
+    replace:
+      build-options: &m32
+        libdir: /app/lib32
+        cflags: -O2 -m32
+        cflags-override: true
+        cxxflags: -O2 -m32
+        cxxflags-override: true
+        ldflags: -m32 -L/app/lib32
+        ldflags-override: true
+        prepend-pkg-config-path: /app/lib32/pkgconfig:/usr/lib/pkgconfig
+        env:
+          CC: gcc -m32
+          CXX: g++ -m32
+  shared-library-guard-32bit:
+    replace:
+      build-options: *m32
+
+  steam:
+    replace:
+      build-commands:
+        - |
+          set -e
+          sed -i s:/usr/bin/steam:/app/bin/steam: steam.desktop
+          desktop-file-edit --remove-key=PrefersNonDefaultGPU steam.desktop
+          desktop-file-edit --remove-key=X-KDE-RunOnDiscreteGpu steam.desktop
+          desktop-file-edit --set-key=StartupWMClass --set-value=Steam steam.desktop
+          install -Dm644 -t /app/share/applications steam.desktop
+          for size in 16 24 32 48 256; do
+            install -Dm644 icons/$size/steam.png /app/share/icons/hicolor/${size}x${size}/apps/steam.png
+          done
+          install -Dm644 icons/48/steam_tray_mono.png /app/share/pixmaps/steam_tray_mono.png
+          install -Dm644 -t /app/share/metainfo com.valvesoftware.Steam.metainfo.xml
+          # Filled by apply_extra on the user's machine
+          mkdir -p /app/bin /app/lib
+          ln -s ../extra/steam /app/lib/steam
+          ln -sf /bin/true /app/bin/steamdeps
+          cp /usr/bin/cmp /app/bin
+          ln -sf steam-wrapper /app/bin/steam
+          cat > /app/bin/apply_extra <<'EOF'
+          #!/bin/sh
+          set -e
+          mkdir steam-src steam steamcmd
+          tar --no-same-owner -xzf steam.tar.gz -C steam-src --strip-components=1
+          sed -i s:/usr/lib/:/app/lib/: steam-src/steam
+          install -m755 steam-src/bin_steam.sh steam-src/bin_steamdeps.py steam/
+          cp -r steam-src/steam_launcher steam/
+          install -m644 steam-src/bootstraplinux_ubuntu12_32.tar.xz steam-src/steam_subscriber_agreement.txt steam/
+          install -m644 steam-src/steam.desktop steam/
+          tar --no-same-owner -xzf steamcmd_linux.tar.gz -C steamcmd
+          chmod -R u+w steamcmd
+          rm -rf ./steam-src ./steam.tar.gz ./steamcmd_linux.tar.gz
+          EOF
+          chmod 755 /app/bin/apply_extra
+
+  steamcmd:
+    replace:
+      build-commands:
+        - |
+          set -e
+          ln -s extra/steamcmd /app/steamcmd
+          ln -s steamcmd-wrapper /app/bin/steamcmd
+
+  platform-bootstrap:
+    replace:
+      build-commands:
+        - |
+          set -e
+          mkdir -p /app/bin /app/etc /app/lib/i386-linux-gnu /app/lib32
+          cp /usr/bin/addr2line /app/bin/
+          cp -P /usr/lib64/libbfd-*.so /usr/lib64/libsframe.so.* /app/lib/
+          # Searched after the extensions' own directories. /lib64 is left to the runtime's order, which puts its codec
+          # extensions first
+          cat > /app/etc/ld.so.conf <<'EOF'
+          /app/lib32
+          /app/lib/i386-linux-gnu
+          /app/lib/i386-linux-gnu/pulseaudio
+          EOF
+          shared-library-guard-config-converter blocklist/* --outfile /app/etc/freedesktop-sdk.ld.so.blockedlist
+          mkdir -p /app/share/steam/compatibilitytools.d /app/utils
+          # Python modules installed here, whatever the runtime's Python version is
+          ln -s "$(python3 -c 'import sys; print("python%d.%d" % sys.version_info[:2])')/site-packages" /app/lib/python-site
+          # The wrapper and the overlay tools load libraries as /app/links/$LIB/...: $LIB is lib64 or lib to Fedora's
+          # loader, and lib/<triplet> to the Steam Linux Runtime's
+          mkdir -p /app/links/lib
+          ln -s ../lib /app/links/lib64
+          ln -s ../../lib /app/links/lib/x86_64-linux-gnu
+          ln -s ../../lib32 /app/links/lib/i386-linux-gnu
+          for name in libshared-library-guard.so mangohud vkbasalt; do
+            ln -s "../../lib32/$name" "/app/links/lib/$name"
+          done
+
+add-modules:
+  # OBS game capture, the part that runs inside the game (Fedora ships only the OBS plugin). 64-bit only.
+  - name: obs-vkcapture
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_PLUGIN=OFF
+    sources:
+      - type: git
+        url: https://github.com/nowrep/obs-vkcapture.git
+        tag: v1.5.6
+        commit: a9ea91fe1994708067e95d4159852b11b4209a16

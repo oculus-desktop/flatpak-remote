@@ -58,3 +58,8 @@ apps:
   # of oculus-desktop/oculus-quill; the engine builds offline from the repo's cargo-sources.json.
   - {id: com.oculusdesktop.quill, repo: oculus-desktop/oculus-quill, manifest: com.oculusdesktop.quill.yml, ref: release, default: false, native: true,
      notes: "Oculus-native word processor; Rust engine built with cargo from the SDK"}
+  # Steam (Valve), taken from Flathub's package and rebuilt on the Oculus runtime; tracks Flathub's stable branch
+  # (see apps/overlays/com.valvesoftware.Steam.yml and docs/adr/0014). Valve's files are extra-data.
+  - {id: com.valvesoftware.Steam, repo: flathub/com.valvesoftware.Steam, manifest: com.valvesoftware.Steam.yml,
+     ref: master, default: false, rpm_bundle: true,
+     notes: "proprietary extra-data; 32-bit userspace from the Oculus i386 extension"}

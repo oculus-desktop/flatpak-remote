@@ -1,0 +1,46 @@
+#!/bin/bash
+# Install the RPMs of com.valvesoftware.Steam.txt into /app (run by flatpak-builder, with the RPMs in the current
+# directory). 64-bit libraries go to /app/lib, 32-bit ones to /app/lib32, and paths under /usr are rewritten to match.
+set -euo pipefail
+
+mkdir -p x86_64 i686
+for arch in x86_64 i686; do
+    for rpm in *."$arch".rpm; do
+        [ -e "$rpm" ] || continue
+        bsdtar -xf "$rpm" -C "$arch"
+    done
+done
+for rpm in *.noarch.rpm; do
+    [ -e "$rpm" ] || continue
+    bsdtar -xf "$rpm" -C x86_64
+done
+
+mkdir -p /app/bin /app/lib /app/lib32 /app/share/vulkan/implicit_layer.d
+
+# 32-bit first: where both architectures ship a file of the same name, the 64-bit one is kept
+for entry in i686/usr/lib/*; do
+    case "$(basename "$entry")" in
+        .build-id|systemd|sysusers.d|tmpfiles.d|udev) ;;
+        *) cp -a "$entry" /app/lib32/ ;;
+    esac
+done
+for entry in x86_64/usr/lib64/*; do cp -a "$entry" /app/lib/; done
+cp -a x86_64/usr/bin/. /app/bin/
+# The GameMode daemon runs on the host; only the client side belongs here
+rm -f /app/bin/gamemoded /app/bin/gamemode-simulate-game
+
+for dir in gamescope X11 libdecor; do
+    if [ -d "x86_64/usr/share/$dir" ]; then cp -a "x86_64/usr/share/$dir" /app/share/; fi
+done
+cp -a i686/usr/share/vulkan/implicit_layer.d/. /app/share/vulkan/implicit_layer.d/
+cp -a x86_64/usr/share/vulkan/implicit_layer.d/. /app/share/vulkan/implicit_layer.d/
+
+sed -i -e 's#/usr/\$LIB/#/app/links/$LIB/#g' -e 's#/usr/lib64/#/app/lib/#g' -e 's#"/usr/lib/#"/app/lib32/#g' \
+    /app/share/vulkan/implicit_layer.d/*.json
+# mangohud preloads "/usr/\$LIB/..." (the backslash keeps $LIB for the loader)
+sed -i 's#/usr/\\\$LIB/#/app/links/\\$LIB/#g' /app/bin/mangohud
+grep -q '/app/links/\\\$LIB/mangohud' /app/bin/mangohud
+if grep -l '"/usr/' /app/share/vulkan/implicit_layer.d/*.json; then
+    echo "a Vulkan layer manifest still points into /usr" >&2
+    exit 1
+fi

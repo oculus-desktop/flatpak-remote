@@ -13,8 +13,10 @@ Users add it with `oculus.flatpakrepo` (generated into the Pages site; the image
 | `scripts/` | Upstream check, manifest retargeting, app build, publish, mirror, index generation |
 | `nvidia-gl/` | Builds `org.fedoraproject.Platform.GL.nvidia-<driver>`: the NVIDIA GL/EGL/Vulkan libraries Flatpak apps need, matching the host driver exactly |
 | `extra-codecs/` | Builds the opt-in **Extra Codecs** stub app (listed in Oculus Software) and its extra-data extension that downloads the patent-encumbered RPM Fusion codecs on the user's machine |
+| `compat-i386/` | Builds `com.oculusdesktop.Platform.Compat.i386`, the 32-bit userspace, from Fedora's i686 packages |
+| `proton-ge/` | Builds the optional Proton-GE add-on for Steam (extra data) |
 | `state/versions.json` | What was last published (the daily job commits it) |
-| `.github/workflows/` | `pipeline.yml` (daily + manual), `pages.yml` (index publish) |
+| `.github/workflows/` | `pipeline.yml` (daily + manual), `pages.yml` (index publish), `nvidia-gl.yml`, `extra-codecs.yml`, `proton-ge.yml` |
 
 ## How it works
 1. `check-upstream.py` compares each app's latest release/commit and the runtime inputs with `state/versions.json`. The runtime inputs include the digests of Fedora's `f45/flatpak-runtime` and `f45/flatpak-sdk` images and of the Pantheon repo image, so a new Fedora base image rebuilds the runtimes (and then every app) on the next daily run.
@@ -73,6 +75,19 @@ The overlay adds zypak, the gvfs-trash stand-in and `oculus-host-exec`; a one-li
 so the integrated terminal runs the host's shell (`SHELL=/app/bin/oculus-host-bash`) and `git` is the host's. **Sandbox escape by design**
 (`--talk-name=org.freedesktop.Flatpak`, ADR 0012). Turn it off with `flatpak override --user --no-talk-name=org.freedesktop.Flatpak com.google.AntigravityIDE`
 or `OCULUS_HOST_EXEC=0`. There is no Cowork.
+
+## Steam
+`com.valvesoftware.Steam` is Flathub's package built on the Oculus Platform (docs ADR 0014). It is rebuilt when Flathub's `master` moves or
+a Fedora package built into it changes. Not preinstalled. Valve's launcher and steamcmd are **extra data**, downloaded from Valve.
+
+- `apps/overlays/com.valvesoftware.Steam.yml`: how upstream's manifest is changed. It is `strict`, so naming a module or extension that
+  upstream dropped fails the build.
+- `apps/contracts/com.valvesoftware.Steam.yml`: what we assume about upstream (module names, extensions, environment, replaced commands).
+  On drift the build fails and an issue is opened; review the difference, adapt the overlay, then record it again with
+  `scripts/check-contract.py ... --write`. The last good build stays published meanwhile.
+- `apps/rpm-bundles/com.valvesoftware.Steam.*`: Fedora packages built in (MangoHud, vkBasalt, gamescope, GameMode client, ...).
+- `apps/checks/com.valvesoftware.Steam.sh`: every 32-bit binary must find its libraries.
+- 32-bit support is the `Compat.i386` extension, mounted at `/app/lib/i386-linux-gnu`; the runtime has links to it (`runtime/i386-links.txt`).
 
 ## Maintenance
 - New Fedora release: change `FEDORA_RELEASE`. Fedora point updates need nothing; the daily run picks up the new base image.

@@ -1,0 +1,26 @@
+# Fedora packages built into Steam: what the wrapper needs and the runtime lacks, and the overlay tools that Flathub
+# offers as freedesktop extensions. Installed by com.valvesoftware.Steam.sh; their dependencies that the runtime (x86_64)
+# or the i386 extension (i686) lack come along (scripts/resolve-rpm-bundle.py).
+zenity
+
+mangohud
+mangohud.i686
+vkBasalt
+vkBasalt.i686
+gamemode
+gamemode.i686
+gamescope
+xorg-x11-server-Xwayland
+# Recorded as present in the platform but missing its files, as some of Fedora's base packages are
+libfontenc
+
+# Their packaging also pulls in the host side (daemons, plotting scripts); only the in-sandbox parts are used
+-bash
+-coreutils
+-coreutils-single
+-filesystem
+-systemd
+-polkit
+-python3*
+-shadow-utils
+-hicolor-icon-theme

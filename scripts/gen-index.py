@@ -32,13 +32,14 @@ def skopeo_inspect(ref, raw=False):
     return json.loads(subprocess.run(cmd, check=True, capture_output=True, text=True).stdout)
 
 
-def nvidia_gl_image(version):
-    """Registry image holding org.fedoraproject.Platform.GL.nvidia-<version with dashes> (see nvidia-gl/build.sh)."""
-    return "nvidia-gl-" + version.replace(".", "-")
+def nvidia_gl_image(version, bits=64):
+    """Registry image holding org.fedoraproject.Platform.GL(32).nvidia-<version with dashes> (see nvidia-gl/build.sh)."""
+    return ("nvidia-gl-" if bits == 64 else "nvidia-gl32-") + version.replace(".", "-")
 
 
 def image_names(cfg):
-    names = ["com.oculusdesktop.Platform", "com.oculusdesktop.Sdk"]
+    # The 32-bit userspace extension (compat-i386/)
+    names = ["com.oculusdesktop.Platform", "com.oculusdesktop.Sdk", "com.oculusdesktop.Platform.Compat.i386"]
     for app in yaml.safe_load((ROOT / "apps" / "apps.yml").read_text())["apps"]:
         names.append(app["id"])
     state_file = ROOT / "state" / "versions.json"
@@ -52,9 +53,11 @@ def image_names(cfg):
     nvidia_state = ROOT / "state" / "nvidia-gl.json"
     if nvidia_state.exists():
         for version in json.loads(nvidia_state.read_text()).get("versions", []):
-            names.append(nvidia_gl_image(version))
+            names += [nvidia_gl_image(version), nvidia_gl_image(version, bits=32)]
     # Opt-in Extra Codecs: the stub app Oculus Software lists and its extra-data extension (extra-codecs/, published when built)
-    names += ["com.oculusdesktop.ExtraCodecs", "extra-codecs-ext"]
+    names += ["com.oculusdesktop.ExtraCodecs", "extra-codecs-ext", "extra-codecs-i386-ext", "openh264-i386-ext"]
+    # The optional Proton-GE add-on for Steam (proton-ge/, published when built)
+    names.append("proton-ge-ext")
     # The Oculus runtime, SDK and Extra Codecs first; apps now share the com.oculusdesktop. prefix, so they sort with the rest
     first = {"com.oculusdesktop.extracodecs", "com.oculusdesktop.platform", "com.oculusdesktop.sdk"}
     return sorted({n.lower() for n in names}, key=lambda n: (n not in first, n))

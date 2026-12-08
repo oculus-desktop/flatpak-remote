@@ -96,7 +96,9 @@ def overlay_hash(app_id):
         h.update(json.dumps(switches, sort_keys=True).encode())
         if switches.get("file_exec"):
             h.update((ROOT / "scripts" / "file-exec.py").read_bytes())
-    paths = [ROOT / "apps" / "overlays" / "_default.yml", ROOT / "apps" / "overlays" / f"{app_id}.yml"]
+    paths = [ROOT / "apps" / "overlays" / "_default.yml", ROOT / "apps" / "overlays" / f"{app_id}.yml",
+             ROOT / "apps" / "contracts" / f"{app_id}.yml"]
+    paths += sorted((ROOT / "apps" / "rpm-bundles").glob(f"{app_id}.*"))
     for d in (ROOT / "apps" / "overlays" / app_id, ROOT / "apps" / "patches" / app_id):
         if d.is_dir():
             paths += sorted(q for q in d.rglob("*") if q.is_file())
@@ -113,7 +115,17 @@ def overlay_hash(app_id):
     return h.hexdigest()[:12]
 
 
-def decide(apps, state, resolver, content, force=False, overlay=overlay_hash):
+def compat_fingerprint(lock_hash):
+    """Everything the i386 extension is made of: which Fedora packages (their lock's hash) and how they are packed."""
+    h = hashlib.sha256(lock_hash.encode())
+    for p in [ROOT / "config.env", ROOT / "nvidia-gl" / "make-extension.py", ROOT / "runtime" / "build-layered.py",
+              ROOT / "scripts" / "check-elf-deps.py", *sorted((ROOT / "compat-i386").glob("*"))]:
+        h.update(p.relative_to(ROOT).as_posix().encode())
+        h.update(p.read_bytes())
+    return h.hexdigest()[:16]
+
+
+def decide(apps, state, resolver, content, force=False, overlay=overlay_hash, bundles=None):
     """An app is rebuilt when its upstream commit or our overlays/patches changed, or the runtime *content* it is built
     against changed (a hash of Fedora's base layers plus our layer, so unrelated RPM rebuilds don't count).
     A build that failed is not retried until one of those changes (state["failed"][id] = {key, fp})."""
@@ -127,6 +139,13 @@ def decide(apps, state, resolver, content, force=False, overlay=overlay_hash):
             print(f"warning: can't resolve {app['id']}: {e}", file=sys.stderr)
             continue
         key = f"{sha}:{overlay(app['id'])}"
+        if app.get("rpm_bundle"):
+            # Fedora packages built into the app: a new version of one rebuilds it
+            bundle = (bundles or {}).get(app["id"])
+            if not bundle:
+                print(f"warning: no package lock for {app['id']}, not building it", file=sys.stderr)
+                continue
+            key += f":{bundle}"
         failed = state.get("failed", {}).get(app["id"]) or {}
         known_failure = failed.get("key") == key and failed.get("fp") == content
         built = state.get("apps", {}).get(app["id"]) == key
@@ -168,7 +187,9 @@ def load_apps():
 def main(argv):
     """check-upstream.py runtime   -> {"runtime": bool, "fingerprint": ...}
     check-upstream.py apps      -> {"runtime_content": ..., "apps": [...]}   (RUNTIME_CONTENT = hash of the runtimes
-                                    just built; unset when the runtime wasn't rebuilt, then the recorded one is used)"""
+                                    just built; unset when the runtime wasn't rebuilt, then the recorded one is used;
+                                    RPM_BUNDLE_HASHES = {app id: lock hash} for apps with rpm_bundle)
+    check-upstream.py compat <lock hash>  -> {"compat": bool, "fingerprint": ...}   (rebuild the i386 extension?)"""
     stage = argv[1] if len(argv) > 1 else ""
     state_file = ROOT / "state" / "versions.json"
     state = json.loads(state_file.read_text()) if state_file.exists() else {}
@@ -177,7 +198,11 @@ def main(argv):
         out = runtime_plan(state, runtime_fingerprint(), force)
     elif stage == "apps":
         content = os.environ.get("RUNTIME_CONTENT") or state.get("runtime_content", "")
-        out = decide(load_apps(), state, resolve, content, force)
+        bundles = json.loads(os.environ.get("RPM_BUNDLE_HASHES") or "{}")
+        out = decide(load_apps(), state, resolve, content, force, bundles=bundles)
+    elif stage == "compat" and len(argv) == 3:
+        fingerprint = compat_fingerprint(argv[2])
+        out = {"compat": force or state.get("compat_i386") != fingerprint, "fingerprint": fingerprint}
     else:
         print(main.__doc__, file=sys.stderr)
         return 2

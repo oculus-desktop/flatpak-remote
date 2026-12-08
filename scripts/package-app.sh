@@ -23,5 +23,11 @@ if grep -rqsE 'x-appcenter-stripe|x-appcenter-suggested-price' "$tmp/share/metai
     echo "$id asks for payment but is open source ($license), shipping it free"
 fi
 
+# An app's own checks on what was built
+if [ -x "$here/../apps/checks/$id.sh" ]; then
+    ostree --repo="$repo" checkout --user-mode "app/$id/$ARCH/stable" "$tmp/app"
+    "$here/../apps/checks/$id.sh" "$tmp/app"
+fi
+
 flatpak build-bundle --oci --arch="$ARCH" "$repo" "$out" "$id" stable
 echo "built $out"
