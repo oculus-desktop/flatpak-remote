@@ -1515,8 +1515,8 @@ nv-codec-headers 13.1.15.0
 ocaml-srpm-macros 11
 oculus-granite 7.8.1
 oculus-granite-devel 7.8.1
-oculus-granite6 6.2.0
-oculus-granite6-devel 6.2.0
+oculus-granite6 6.2.1
+oculus-granite6-devel 6.2.1
 oculus-granite9 9.0.0
 oculus-granite9-devel 9.0.0
 oculus-icons 27.0

@@ -160,12 +160,7 @@
   "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2"
  },
  "compat_i386": "4af5219c237286d8",
- "failed": {
-  "com.github.raibtoffoletto.litteris": {
-   "fp": "b0409568dc095d7ff1ac4bc91f37c42db89436ac646c22559fbd24061248c853",
-   "key": "b30fcaa1da250f02612297cf9adff35c10fa2ff7:74d8ec0f95a2"
-  }
- },
- "runtime": "cbbabd5f193dfb565f7530f6da98303f175367d85280a7d994e39f2432e5b586",
- "runtime_content": "b0409568dc095d7ff1ac4bc91f37c42db89436ac646c22559fbd24061248c853"
+ "failed": {},
+ "runtime": "5f18112265d4eb8f3592a40f34fa5ad00e1c8e7be4237a306e3ae0d3e0b19f54",
+ "runtime_content": "71aea656fc8c3ae6ce95e8a8447e58f73d7073920c12af2b389ecfb1f43e23ad"
 }
