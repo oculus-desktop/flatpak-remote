@@ -1,0 +1,33 @@
+# Flatpak Builder as an app, so developers get it from Oculus Apps with one `flatpak install`. Same ID, command and
+# permissions as Flathub's org.flatpak.Builder; the programs are Fedora's packages (apps/rpm-bundles/).
+app-id: org.flatpak.Builder
+runtime: com.oculusdesktop.Platform
+runtime-version: '27.0'
+sdk: com.oculusdesktop.Sdk
+command: flatpak-builder-wrapper
+separate-locales: false
+
+finish-args:
+  - --require-version=1.0.0
+  - --allow=devel
+  - --talk-name=org.freedesktop.Flatpak
+  - --filesystem=host
+  - --share=network
+  - --filesystem=xdg-data/flatpak
+  - --filesystem=/var/lib/flatpak
+  - --env=GIT_CONFIG_NOSYSTEM=1
+
+modules:
+  - name: wrapper
+    buildsystem: simple
+    build-commands:
+      - install -Dm0755 flatpak-builder-wrapper.sh /app/bin/flatpak-builder-wrapper
+      - install -Dm0755 flatpak-validate-icon.sh /app/bin/flatpak-validate-icon-nested
+      - install -Dm0644 org.flatpak.Builder.metainfo.xml /app/share/metainfo/org.flatpak.Builder.metainfo.xml
+    sources:
+      - type: file
+        path: flatpak-builder-wrapper.sh
+      - type: file
+        path: flatpak-validate-icon.sh
+      - type: file
+        path: org.flatpak.Builder.metainfo.xml

@@ -1,16 +1,21 @@
-# Curated allowlist for the Oculus Flatpak remote. Nothing is built that isn't listed here.
+# Curated allowlist for the Oculus Flatpak remote. Third-party apps are built from here, and from elementary's
+# reviewed apps (excluded.yml).
 #
 #   id:        Flatpak app ID
 #   repo:      GitHub repo holding the manifest (owner/name); upstream releases are tracked from it
+#   git:       instead of repo: an https clone URL on any host
 #   manifest:  manifest path inside the repo
-#   ref:       "release" builds the latest GitHub release tag, or give a branch name to track it
+#   ref:       "release" builds the latest GitHub release (with `git`, the highest version tag such as v1.2.0), or
+#              give a branch name to track it
 #   default:   true = preinstalled on a fresh Oculus image (os-image preinstall.list)
 #   native:    true = the app originated at Oculus (not an elementary app or fork): its ID and metadata are used as they
 #              are, with no rebranding or ID renaming (scripts/prepare-app.sh)
 #   notes:     why it is here / what is patched
 #
-# No paid or pay-what-you-want apps (Oculus has no way to pay for them). Apps that Oculus ships as
-# RPMs (Files, Terminal, ...) are not listed.
+# Apps must be free to install (Oculus has no payments). They may be open source or proprietary, but the packaging
+# recipe (manifest and the files it uses) must be public and under an open-source license. Apps whose binaries we may
+# not redistribute use extra-data. Open-source apps that elementary sells are shipped free (scripts/package-app.sh).
+# Apps that Oculus ships as RPMs (Files, Terminal, ...) are not listed.
 apps:
   - {id: com.oculusdesktop.calculator, repo: elementary/calculator, manifest: com.oculusdesktop.calculator.yml, ref: release, default: true}
   - {id: com.oculusdesktop.calendar,   repo: elementary/calendar,   manifest: com.oculusdesktop.calendar.yml,   ref: release, default: true, file_exec: true}
@@ -63,3 +68,8 @@ apps:
   - {id: com.valvesoftware.Steam, repo: flathub/com.valvesoftware.Steam, manifest: com.valvesoftware.Steam.yml,
      ref: master, default: false, rpm_bundle: true,
      notes: "proprietary extra-data; 32-bit userspace from the Oculus i386 extension"}
+  # Flatpak Builder, for people writing apps (the developer guides on oculusdesktop.com). Our own recipe in this
+  # repository over Fedora's packages.
+  - {id: org.flatpak.Builder, repo: oculus-desktop/flatpak-remote, manifest: apps/recipes/org.flatpak.Builder/org.flatpak.Builder.yml,
+     path: apps/recipes/org.flatpak.Builder, ref: main, default: false, native: true, rpm_bundle: true,
+     notes: "developer tool; Fedora packages on the Oculus SDK"}

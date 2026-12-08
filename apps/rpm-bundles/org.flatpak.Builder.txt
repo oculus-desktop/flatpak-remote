@@ -1,0 +1,42 @@
+# Fedora packages built into Flatpak Builder: what the SDK lacks. Installed by org.flatpak.Builder.sh; their other
+# dependencies come along (scripts/resolve-rpm-bundle.py).
+flatpak-builder
+flatpak
+flatpak-libs
+ostree
+ostree-libs
+# libflatpak links to it
+malcontent-libs
+
+# In the SDK already (the app runs on it), or part of the host side that isn't used from inside the sandbox
+-bash
+-coreutils
+-coreutils-single
+-filesystem
+-systemd*
+-polkit*
+-shadow-utils
+-python3*
+-perl*
+-git*
+-appstream*
+-debugedit
+-elfutils*
+-bubblewrap
+-xdg-dbus-proxy
+-dbus*
+-selinux-policy*
+-flatpak-selinux
+-flatpak-session-helper
+-ostree-grub2
+-kernel*
+-grub2*
+-dracut*
+-p11-kit-server
+-fontconfig
+-xdg-desktop-portal*
+
+# Parental controls' own tools; only its library is needed
+-malcontent
+-malcontent-ui*
+-malcontent-control
