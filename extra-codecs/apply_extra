@@ -8,7 +8,13 @@ for rpm in *.rpm; do
     bsdtar -xf "$rpm" -C stage
 done
 mkdir -p lib share
-cp -a stage/usr/lib64/. lib/
+# The 32-bit extension's RPMs install to usr/lib, the 64-bit one's to usr/lib64
+if [ -d stage/usr/lib64 ]; then
+    cp -a stage/usr/lib64/. lib/
+else
+    cp -a stage/usr/lib/. lib/
+    rm -rf lib/.build-id
+fi
 # RPM Fusion's libavcodec replacement sits in lib64/ffmpeg; put it beside the other libraries so it comes before the runtime's
 if [ -d lib/ffmpeg ]; then
     mv lib/ffmpeg/* lib/

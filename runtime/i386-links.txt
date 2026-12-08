@@ -1,0 +1,16 @@
+# Names under /usr/lib that Fedora's i686 libraries load files from. runtime/make-delta.sh turns each into a link into
+# /app/lib/i386-linux-gnu, where apps mount com.oculusdesktop.Platform.Compat.i386.
+ld-linux.so.2
+alsa-lib
+dri
+gbm
+gconv
+gdk-pixbuf-2.0
+gio
+gstreamer-1.0
+gtk-2.0
+gtk-3.0
+pipewire-0.3
+pulseaudio
+spa-0.2
+vdpau

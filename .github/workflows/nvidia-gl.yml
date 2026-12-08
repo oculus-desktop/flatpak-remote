@@ -72,7 +72,7 @@ jobs:
           set -a; . ./config.env; set +a
           mkdir -p out
           podman run --rm -v "$PWD:/work:Z" "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c \
-            'dnf -y install binutils cpio python3 rpm curl >/dev/null && /work/nvidia-gl/build.sh "${{ matrix.version }}" /work/out/gl.oci'
+            'dnf -y install binutils cpio python3 rpm curl >/dev/null && /work/nvidia-gl/build.sh "${{ matrix.version }}" /work/out/gl.oci /work/out/gl32.oci'
       - name: Publish
         env:
           GHCR_USER: ${{ github.actor }}
@@ -81,6 +81,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y skopeo
           v="${{ matrix.version }}"
           scripts/publish-oci.sh out/gl.oci "nvidia-gl-${v//./-}"
+          scripts/publish-oci.sh out/gl32.oci "nvidia-gl32-${v//./-}"
       - name: Record the build
         run: |
           echo '{"version": "${{ matrix.version }}"}' > "built-${{ matrix.version }}.json"

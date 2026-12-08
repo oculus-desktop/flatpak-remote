@@ -29,6 +29,9 @@ tar -xzf "$base/blobs/${layers/:/\/}" -C "$work/base"
 # Install into a root whose /usr is the Fedora runtime's files/ and whose /etc is usr/etc
 cp -a "$work/base/files" "$work/root/usr"
 ln -s usr/etc "$work/root/etc"
+# Some packages list files under /lib (libgcc): the same directory as /usr/lib, as on a real system
+ln -s usr/lib "$work/root/lib"
+ln -s usr/lib64 "$work/root/lib64"
 
 repo_opts=()
 if [ -d "$pantheon_repo" ]; then
@@ -56,6 +59,12 @@ if [ -f "$fedora_list" ] && grep -qv '^\s*#\|^\s*$' "$fedora_list"; then
             --destdir="$work/rpms" $(grep -h '^!' "$fedora_list" | tr -d '!')
     fi
 fi
+# 32-bit development packages (the SDK only), for apps that build i686 helpers with gcc -m32
+i686_list="$here/oculus-${RUNTIME_KIND:-platform}-i686-packages.txt"
+if [ -f "$i686_list" ]; then
+    dnf -y download --resolve --use-host-config --releasever="$FEDORA_RELEASE" --installroot="$work/root" \
+        --arch=i686 --arch=noarch --destdir="$work/rpms" $(grep -hv '^\s*#\|^\s*$' "$i686_list")
+fi
 # Packages the base already has at this exact version (listed explicitly, so dnf still downloaded them) are left alone,
 # but only if the base really has their libraries: Fedora's SDK image can record a package in its rpmdb while the files
 # were left out (llvm-libs), and then the package has to be taken after all
@@ -80,6 +89,20 @@ rpm --root="$work/root" --nodeps --noscripts --nosignature "${replace[@]:0:1}" -
 # Scriptlets were skipped, so recompile the GSettings schema cache here: packages like evolution-data-server add schemas
 # that apps can't load (GLib aborts "Settings schema ... is not installed") until gschemas.compiled lists them
 glib-compile-schemas "$work/root/usr/share/glib-2.0/schemas"
+
+# 32-bit support for apps that mount Fedora's i686 userspace (com.oculusdesktop.Platform.Compat.i386) at
+# /app/lib/i386-linux-gnu: those libraries have /usr/lib/<name> compiled in, so the names point there. The links dangle
+# in other apps. They are relative, so they also resolve under /run/parent.
+for name in $(grep -v '^\s*#\|^\s*$' "$here/i386-links.txt"); do
+    if [ -e "$work/root/usr/lib/$name" ] || [ -L "$work/root/usr/lib/$name" ]; then
+        # The SDK has real 32-bit files there (its i686 packages); the platform must not
+        [ -f "$i686_list" ] && continue
+        echo "/usr/lib/$name is already in the runtime; it can't become a link into the i386 extension" >&2
+        exit 1
+    fi
+    ln -s "../../app/lib/i386-linux-gnu/$name" "$work/root/usr/lib/$name"
+done
+ln -sfn ../../app/lib/i386-linux-gnu "$work/root/usr/lib/i386-linux-gnu"
 
 # Versions of everything in the resulting runtime (Fedora's base plus our additions): apps use them to decide whether a
 # bundled library can be replaced by Fedora's

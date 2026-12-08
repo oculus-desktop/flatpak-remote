@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Build the Extra Codecs extension and its stub app as OCI Flatpak images.
 
-usage: make-extra-codecs.py <rpms.json> <out-dir> [--png-64 FILE] [--png-128 FILE]
+usage: make-extra-codecs.py <rpms.json> <out-dir> [--rpms-i386 FILE] [--png-64 FILE] [--png-128 FILE]
 
 <rpms.json> lists the RPM Fusion packages the extension downloads on the user's machine:
     [{"name", "version", "url", "sha256", "size"}, ...]       (build.sh writes it)
-Writes <out-dir>/ext.oci and <out-dir>/app.oci.
+Writes <out-dir>/ext.oci and <out-dir>/app.oci. With --rpms-i386 also <out-dir>/ext-i386.oci, the same codecs built for
+32-bit, which the stub app declares too (32-bit apps such as Steam mount it), and <out-dir>/openh264-i386.oci, Cisco's
+32-bit OpenH264, extra data like the others (openh264-i386.env).
 
 The extension (org.fedoraproject.Platform.Codecs.ExtraCodecs) holds no codec binaries: it is Flatpak "extra data", so Flatpak
 downloads the RPMs from RPM Fusion, checks their sha256 and runs files/bin/apply_extra (extra-codecs/apply_extra) to unpack
@@ -34,6 +36,8 @@ ROOT = HERE.parent
 
 APP_ID = "com.oculusdesktop.ExtraCodecs"
 EXT_ID = "org.fedoraproject.Platform.Codecs.ExtraCodecs"
+EXT32_ID = "com.oculusdesktop.Platform.Codecs.ExtraCodecs.i386"
+OPENH264_32_ID = "com.oculusdesktop.Platform.openh264.i386"
 
 
 def _load(path, name):
@@ -47,9 +51,9 @@ bl = _load(ROOT / "runtime" / "build-layered.py", "build_layered")
 mk = _load(ROOT / "nvidia-gl" / "make-extension.py", "make_extension")
 
 
-def load_config():
+def load_config(path=ROOT / "config.env"):
     cfg = {}
-    for line in (ROOT / "config.env").read_text().splitlines():
+    for line in path.read_text().splitlines():
         line = line.strip()
         if line and not line.startswith("#") and "=" in line:
             key, value = line.split("=", 1)
@@ -120,13 +124,13 @@ def write_image(tree, ref, metadata, extra_labels, out_dir, created_by):
     return m_digest
 
 
-def extension_metadata(cfg, sources):
+def extension_metadata(cfg, sources, ext_id=EXT_ID):
     # apply_extra runs in the runtime named here, so it must be one that is installed: Oculus machines have
     # com.oculusdesktop.Platform (every app needs it), never org.fedoraproject.Platform ("runtime/org.fedoraproject.Platform/
     # x86_64/f45 not installed" aborted the install)
     ref = f"com.oculusdesktop.Platform/{cfg['ARCH']}/{cfg['OS_VERSION']}"
     sdk = f"com.oculusdesktop.Sdk/{cfg['ARCH']}/{cfg['OS_VERSION']}"
-    lines = ["[Runtime]", f"name={EXT_ID}", f"runtime={ref}", f"sdk={sdk}", "", "[Extra Data]"]
+    lines = ["[Runtime]", f"name={ext_id}", f"runtime={ref}", f"sdk={sdk}", "", "[Extra Data]"]
     for i, s in enumerate(sources):
         suffix = "" if i == 0 else str(i)    # flatpak-builder numbers the entries after the first
         lines += [f"name{suffix}={s['file']}", f"checksum{suffix}={s['sha256']}", f"size{suffix}={s['size']}",
@@ -134,30 +138,45 @@ def extension_metadata(cfg, sources):
     return "\n".join(lines) + "\n"
 
 
-def build_extension(cfg, packages, out_dir, tmp):
+def build_extension(cfg, packages, out_dir, tmp, ext_id=EXT_ID):
     sources = [{"file": f"{p['name']}.rpm", "sha256": p["sha256"], "size": int(p["size"]), "url": p["url"]}
                for p in packages]
-    tree = pathlib.Path(tmp) / "ext-tree"
+    return build_extra_data(cfg, ext_id, f"f{cfg['FEDORA_RELEASE']}", sources, HERE / "apply_extra", out_dir, tmp,
+                            "oculus extra codecs extension")
+
+
+def build_openh264(cfg, source, out_dir, tmp):
+    return build_extra_data(cfg, OPENH264_32_ID, cfg["OS_VERSION"], [source], HERE / "apply_extra_openh264", out_dir,
+                            tmp, "oculus 32-bit openh264 extension")
+
+
+def build_extra_data(cfg, ext_id, branch, sources, apply_extra, out_dir, tmp, created_by, extension_of=None,
+                     appdata=None):
+    """An extension image holding only apply_extra: the user's machine downloads `sources` and apply_extra unpacks them."""
+    tree = pathlib.Path(tmp) / f"{ext_id}-tree"
     (tree / "bin").mkdir(parents=True)
-    shutil.copy(HERE / "apply_extra", tree / "bin" / "apply_extra")
+    shutil.copy(apply_extra, tree / "bin" / "apply_extra")
     (tree / "bin" / "apply_extra").chmod(0o755)
-    # Flatpak runs apply_extra in files/extra/ and nothing outside it can be written, while the extension point reads
-    # files/lib and files/share: link those to where the codecs are unpacked
-    for name in ("lib", "share"):
-        (tree / name).symlink_to(f"extra/{name}")
-    ref = f"runtime/{EXT_ID}/{cfg['ARCH']}/f{cfg['FEDORA_RELEASE']}"
-    metadata = extension_metadata(cfg, sources)
+    ref = f"runtime/{ext_id}/{cfg['ARCH']}/{branch}"
+    metadata = extension_metadata(cfg, sources, ext_id)
+    if extension_of:
+        metadata += f"\n[ExtensionOf]\nref={extension_of}\n"
 
     def labels(size, installed):
-        return {
+        out = {
             "org.flatpak.subject": f"Oculus {ref}",
             "org.flatpak.commit-metadata.xa.extra-data-sources": extra_data_label(sources),
         }
-    return write_image(tree, ref, metadata, labels, out_dir, "oculus extra codecs extension")
+        if appdata:
+            out["org.freedesktop.appstream.appdata"] = appdata
+        return out
+    return write_image(tree, ref, metadata, labels, out_dir, created_by)
 
 
-def app_metadata(cfg):
+def app_metadata(cfg, with_i386=False):
     arch, os_version = cfg["ARCH"], cfg["OS_VERSION"]
+    i386 = [f"[Extension {EXT32_ID}]", "directory=extra-codecs-i386", f"versions=f{cfg['FEDORA_RELEASE']}",
+            "autodelete=true", ""] if with_i386 else []
     return "\n".join([
         "[Application]",
         f"name={APP_ID}",
@@ -172,6 +191,7 @@ def app_metadata(cfg):
         f"versions=f{cfg['FEDORA_RELEASE']}",
         "autodelete=true",
         "",
+        *i386,
     ])
 
 
@@ -202,7 +222,7 @@ def data_uri(path):
     return "data:image/png;base64," + base64.b64encode(pathlib.Path(path).read_bytes()).decode()
 
 
-def build_app(cfg, out_dir, tmp, png_64=None, png_128=None):
+def build_app(cfg, out_dir, tmp, png_64=None, png_128=None, with_i386=False):
     tree = pathlib.Path(tmp) / "app-tree"
     share = tree / "share"
     (share / "metainfo").mkdir(parents=True)
@@ -220,7 +240,7 @@ def build_app(cfg, out_dir, tmp, png_64=None, png_128=None):
     else:
         shutil.copy(HERE / "app" / f"{APP_ID}-64.svg", small / f"{APP_ID}.svg")
     ref = f"app/{APP_ID}/{cfg['ARCH']}/stable"
-    metadata = app_metadata(cfg)
+    metadata = app_metadata(cfg, with_i386)
     has_png = bool(png_64 and png_128)
 
     def labels(size, installed):
@@ -243,6 +263,8 @@ def main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("rpms")
     ap.add_argument("out")
+    ap.add_argument("--rpms-i386")
+    ap.add_argument("--openh264-size", type=int, default=0, help="size of Cisco's download, with --rpms-i386")
     ap.add_argument("--png-64")
     ap.add_argument("--png-128")
     args = ap.parse_args(argv[1:])
@@ -256,8 +278,16 @@ def main(argv):
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         ext = build_extension(cfg, packages, out / "ext.oci", tmp)
-        app = build_app(cfg, out / "app.oci", tmp, args.png_64, args.png_128)
-    print(json.dumps({"extension": ext, "app": app}))
+        app = build_app(cfg, out / "app.oci", tmp, args.png_64, args.png_128, with_i386=bool(args.rpms_i386))
+        built = {"extension": ext, "app": app}
+        if args.rpms_i386:
+            built["extension-i386"] = build_extension(cfg, json.loads(pathlib.Path(args.rpms_i386).read_text()),
+                                                      out / "ext-i386.oci", tmp, EXT32_ID)
+            openh264 = load_config(HERE / "openh264-i386.env")
+            source = {"file": "libopenh264.so.bz2", "url": openh264["OPENH264_URL"],
+                      "sha256": openh264["OPENH264_SHA256"], "size": args.openh264_size}
+            built["openh264-i386"] = build_openh264(cfg, source, out / "openh264-i386.oci", tmp)
+    print(json.dumps(built))
     return 0
 
 

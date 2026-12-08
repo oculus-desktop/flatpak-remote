@@ -1,0 +1,5 @@
+# The 32-bit half of Extra Codecs, for 32-bit games and the Steam client (packages.txt has the notes). RPM Fusion has no
+# i686 libheif-freeworld. Dependencies from Fedora must be in the i386 extension (compat-i386/packages.txt).
+libavcodec-freeworld
+gstreamer1-plugins-ugly
+gstreamer1-plugins-bad-freeworld

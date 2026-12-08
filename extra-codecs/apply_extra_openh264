@@ -1,0 +1,9 @@
+#!/bin/sh
+# Runs when Flatpak installs com.oculusdesktop.Platform.openh264.i386, with Cisco's download (the extra data) in the
+# current directory, which becomes the extension's files/.
+set -e
+mkdir -p lib
+bunzip2 -c libopenh264.so.bz2 > lib/libopenh264.so.2.6.0
+chmod 755 lib/libopenh264.so.2.6.0
+ln -s libopenh264.so.2.6.0 lib/libopenh264.so.8
+rm -f libopenh264.so.bz2

@@ -114,6 +114,9 @@ libportal
 libportal-devel
 libportal-gtk4
 libportal-gtk4-devel
+# Python modules build tools use (Steam's library blocklist converter)
+python3-jsonschema
+python3-pyyaml
 # Extra GStreamer plugins Fedora itself ships (AC-3, MPEG-2 and DVD decoding, ASF, ...). RPM Fusion adds only H.264/HEVC/VC-1/VVC/aptX on top, which stay out (US patents still in force)
 gstreamer1-plugins-good-extras
 gstreamer1-plugins-bad-free-extras

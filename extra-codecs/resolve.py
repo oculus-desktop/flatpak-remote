@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Work out which RPM Fusion RPMs the Extra Codecs extension downloads, and check the rest is in the runtime.
 
-usage: resolve.py <packages.txt> <runtime-files,comma separated> [dnf args ...]
+usage: resolve.py <packages.txt> <runtime-files,comma separated> [--arch=i686] [dnf args ...]
 
 <runtime-files> are lists of package names that are in the runtime: state/runtime-versions.txt (the published SDK) and the
 Fedora package lists in runtime/ (what the next runtime build adds), so a library added to a list but not yet published counts.
@@ -9,6 +9,7 @@ Fedora package lists in runtime/ (what the next runtime build adds), so a librar
 Starts from the packages in packages.txt, follows their dependencies, and splits the result into
   - RPM Fusion packages  -> the extension's extra data (printed as JSON on stdout: name, version, repoid, location)
   - Fedora packages      -> must already be in the runtime (a name in runtime-versions.txt), or the build fails
+--arch=i686 resolves the 32-bit extension; <runtime-files> then name what the i386 extension has.
 The dnf args choose the repositories (for example --repofrompath=... --repo=...), so CI and tests can point it at mirrors.
 """
 import json
@@ -36,13 +37,17 @@ def main(argv):
     for path in argv[2].split(","):
         runtime |= {l.split()[0] for l in open(path) if l.strip() and not l.lstrip().startswith(("#", "!"))}
     extra = argv[3:]
+    arch = "x86_64"
+    if extra and extra[0].startswith("--arch="):
+        arch, extra = extra[0].split("=", 1)[1], extra[1:]
+    arches = f"--arch={arch},noarch"
     row_qf = ["--qf", "%{name}|%{repoid}|%{version}-%{release}|%{location}\n"]
     provider_cache = {}
 
     def providers(cap):
         """[(name, repoid)] of the packages that provide a requirement."""
         if cap not in provider_cache:
-            rows = dnf(["--whatprovides", cap, "--latest-limit=1", "--arch=x86_64,noarch", "--qf", "%{name}|%{repoid}\n"], extra)
+            rows = dnf(["--whatprovides", cap, "--latest-limit=1", arches, "--qf", "%{name}|%{repoid}\n"], extra)
             provider_cache[cap] = [tuple(r.split("|", 1)) for r in rows]
         return provider_cache[cap]
 
@@ -51,14 +56,14 @@ def main(argv):
         name = queue.pop()
         if name in fusion:
             continue
-        rows = dnf(["--latest-limit=1", "--arch=x86_64,noarch", name] + row_qf, extra)
+        rows = dnf(["--latest-limit=1", arches, name] + row_qf, extra)
         if not rows:
             raise SystemExit(f"{name} is not in the configured repositories")
         n, repo, ver, loc = rows[0].split("|", 3)
         if not repo.startswith(FUSION_PREFIX):
             raise SystemExit(f"{name} is not an RPM Fusion package ({repo})")
         fusion[n] = {"name": n, "version": ver, "repoid": repo, "location": loc}
-        for cap in dnf(["--requires", "--latest-limit=1", "--arch=x86_64,noarch", n], extra):
+        for cap in dnf(["--requires", "--latest-limit=1", arches, n], extra):
             cap = cap.strip()
             if not cap or cap.startswith("rpmlib("):
                 continue

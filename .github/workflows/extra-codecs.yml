@@ -16,7 +16,7 @@ on:
         default: false
   push:
     branches: [main]
-    paths: [extra-codecs/**, runtime/build-layered.py, nvidia-gl/make-extension.py, config.env]
+    paths: [extra-codecs/**, compat-i386/packages.txt, runtime/build-layered.py, nvidia-gl/make-extension.py, config.env]
 
 permissions:
   contents: write
@@ -58,6 +58,8 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y skopeo
           scripts/publish-oci.sh out/ext.oci extra-codecs-ext
+          scripts/publish-oci.sh out/ext-i386.oci extra-codecs-i386-ext
+          scripts/publish-oci.sh out/openh264-i386.oci openh264-i386-ext
           scripts/publish-oci.sh out/app.oci com.oculusdesktop.ExtraCodecs
       - name: Record the build
         id: state
