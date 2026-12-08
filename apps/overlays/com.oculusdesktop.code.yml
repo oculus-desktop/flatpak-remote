@@ -5,7 +5,8 @@ add-modules:
     buildsystem: simple
     build-commands:
       - install -Dm755 oculus-host-exec /app/libexec/oculus-host-exec
-      - ln -s ../libexec/oculus-host-exec /app/bin/oculus-host-shell
+      # This module is built before Code's own, so nothing has made /app/bin yet
+      - mkdir -p /app/bin && ln -s ../libexec/oculus-host-exec /app/bin/oculus-host-shell
     sources:
       - type: file
         path: oculus-host-exec
