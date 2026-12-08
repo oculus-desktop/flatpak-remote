@@ -7,6 +7,12 @@ on:
         description: distinguishes the Pages artifact when several callers run in one workflow run
         type: string
         default: index
+  # By hand, for a change that builds nothing, such as dropping an app from state/versions.json
+  workflow_dispatch:
+    inputs:
+      name:
+        type: string
+        default: manual
 
 permissions:
   contents: read
