@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="console-application">
+  <id>org.flatpak.Builder</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LGPL-2.1-or-later</project_license>
+  <name>Flatpak Builder</name>
+  <summary>Build and package apps as Flatpaks</summary>
+  <developer id="org.flatpak">
+    <name>Flatpak Developers</name>
+  </developer>
+  <description>
+    <p>The tool for building Flatpak apps from a manifest. Run it from a terminal with flatpak run org.flatpak.Builder.</p>
+  </description>
+  <url type="homepage">https://github.com/flatpak/flatpak-builder</url>
+  <provides>
+    <binary>flatpak-builder</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+</component>

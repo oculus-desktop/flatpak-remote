@@ -1,0 +1,4 @@
+# Flatpak Builder compiles and checks apps with the SDK's tools (compilers, appstreamcli, debugedit), so unlike
+# other apps it runs on the SDK, not the Platform. See apps/recipes/org.flatpak.Builder/.
+set:
+  runtime: com.oculusdesktop.Sdk
