@@ -58,8 +58,25 @@ def read_json(path):
         return json.load(f)
 
 
+def unversioned_extensions(text):
+    """Headers of Fedora's extension points that name no version: Flatpak then uses the runtime's own branch."""
+    sections = {}
+    section = None
+    for line in text.splitlines():
+        if line.startswith("["):
+            section = line
+            sections.setdefault(section, False)
+        elif line.startswith(("version=", "versions=")):
+            sections[section] = True
+    return {s for s, versioned in sections.items() if s.startswith("[Extension org.fedoraproject.") and not versioned}
+
+
 def retarget_metadata(text, name, version, arch="x86_64"):
-    """Rewrite the [Runtime] section's name, runtime and sdk lines for the Oculus runtime."""
+    """Rewrite the [Runtime] section's name, runtime and sdk lines for the Oculus runtime, and give Fedora's unversioned
+    extension points Fedora's branch (f45): ours is the Oculus version, which no Fedora extension is published as."""
+    unversioned = unversioned_extensions(text)
+    fedora = next((line.rsplit("/", 1)[1] for line in text.splitlines()
+                   if line.startswith("runtime=org.fedoraproject.Platform/")), None)
     out = []
     section = None
     for line in text.splitlines():
@@ -72,6 +89,8 @@ def retarget_metadata(text, name, version, arch="x86_64"):
         elif section == "[Runtime]" and line.startswith("sdk="):
             line = f"sdk=com.oculusdesktop.Sdk/{arch}/{version}"
         out.append(line)
+        if fedora and line in unversioned:
+            out.append(f"versions={fedora}")
     return "\n".join(out) + "\n"
 
 
