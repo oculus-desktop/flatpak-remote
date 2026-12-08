@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs in the sandbox when Flatpak installs the extension, with the RPMs it downloaded (the extra data) in the current
-# directory, which becomes the extension's files/. Unpacks the libraries where the runtime's extension point expects them
+# directory, the extension's files/extra/ (the image links files/lib and files/share there). Unpacks the libraries where the runtime's extension point expects them
 # (org.fedoraproject.Platform.Codecs: add-ld-path=lib, merge-dirs=bin;lib/dri;lib/gstreamer-1.0;lib/libheif;share/gstreamer-1.0/presets).
 set -e
 mkdir stage

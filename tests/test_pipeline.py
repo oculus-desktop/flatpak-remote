@@ -162,6 +162,15 @@ class ExtraCodecsTest(unittest.TestCase):
         manifest = json.loads(bl.blob_path(self.out / name, idx["manifests"][0]["digest"]).read_text())
         return json.loads(bl.blob_path(self.out / name, manifest["config"]["digest"]).read_text())["config"]["Labels"]
 
+    def test_files_unpacked_into_extra_are_linked_where_flatpak_looks(self):
+        import tarfile
+        bl = self.mod.bl
+        idx = json.loads((self.out / "ext.oci" / "index.json").read_text())
+        manifest = json.loads(bl.blob_path(self.out / "ext.oci", idx["manifests"][0]["digest"]).read_text())
+        with tarfile.open(bl.blob_path(self.out / "ext.oci", manifest["layers"][0]["digest"])) as tar:
+            links = {m.name: m.linkname for m in tar.getmembers() if m.issym()}
+        self.assertEqual(links, {"files/lib": "extra/lib", "files/share": "extra/share"})
+
     def test_extra_data_label_round_trips(self):
         import base64
         from gi.repository import GLib
@@ -355,6 +364,16 @@ class LayeredImageTest(unittest.TestCase):
         self.assertIn("runtime=com.oculusdesktop.Platform/x86_64/27.0", text)
         self.assertIn("sdk=com.oculusdesktop.Sdk/x86_64/27.0", text)
         self.assertIn("[Extension org.fedoraproject.Platform.GL]\nversions=f45;1.4", text)
+
+    def test_unversioned_fedora_extensions_keep_fedoras_branch(self):
+        base = ("[Runtime]\nname=org.fedoraproject.Platform\nruntime=org.fedoraproject.Platform/x86_64/f45\n\n"
+                "[Extension org.fedoraproject.Platform.Codecs]\ndirectory=lib64/codecs\n\n"
+                "[Extension org.fedoraproject.Platform.GL]\nversions=f45;1.4\n\n"
+                "[Extension org.freedesktop.Platform.Other]\ndirectory=x\n")
+        text = build_layered.retarget_metadata(base, "com.oculusdesktop.Platform", "27.0")
+        self.assertIn("[Extension org.fedoraproject.Platform.Codecs]\nversions=f45\ndirectory=lib64/codecs", text)
+        self.assertIn("[Extension org.fedoraproject.Platform.GL]\nversions=f45;1.4", text)
+        self.assertEqual(text.count("versions="), 2)
 
 
 class TreeDeltaTest(unittest.TestCase):

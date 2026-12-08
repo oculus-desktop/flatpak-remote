@@ -141,6 +141,10 @@ def build_extension(cfg, packages, out_dir, tmp):
     (tree / "bin").mkdir(parents=True)
     shutil.copy(HERE / "apply_extra", tree / "bin" / "apply_extra")
     (tree / "bin" / "apply_extra").chmod(0o755)
+    # Flatpak runs apply_extra in files/extra/ and nothing outside it can be written, while the extension point reads
+    # files/lib and files/share: link those to where the codecs are unpacked
+    for name in ("lib", "share"):
+        (tree / name).symlink_to(f"extra/{name}")
     ref = f"runtime/{EXT_ID}/{cfg['ARCH']}/f{cfg['FEDORA_RELEASE']}"
     metadata = extension_metadata(cfg, sources)
 

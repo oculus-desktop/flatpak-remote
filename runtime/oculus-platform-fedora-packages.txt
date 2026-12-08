@@ -59,3 +59,5 @@ gstreamer1-plugins-bad-free-extras
 gstreamer1-plugins-ugly-free
 # GStreamer wrapper for OpenH264 (it comes from Fedora's main repo; the Cisco binary itself arrives through the mirrored org.fedoraproject.Platform.Codecs.openh264 extension, downloaded on the user's machine)
 gstreamer1-plugin-openh264
+# libnuma: RPM Fusion's x265, and so its libavcodec, link to it (the Extra Codecs extension)
+numactl-libs
