@@ -1,0 +1,15 @@
+Keep the result's own name. nominatim.gnome.org sends "name" ("Lisbon") and an address holding only the country, and
+the first address part used to replace the name, so search results were titled "Portugal, Portugal".
+Remove once geocode-glib keeps a name the server sent.
+
+--- a/geocode-glib/geocode-nominatim.c
++++ b/geocode-glib/geocode-nominatim.c
+@@ -1169,7 +1169,7 @@
+ 		if (value != NULL) {
+ 			g_hash_table_insert (ht, g_strdup (members[i]), value);
+ 
+-			if (i == 0 && is_address) {
++			if (i == 0 && is_address && !g_hash_table_contains (ht, "name")) {
+ 				if (g_strcmp0 (members[i], "house_number") != 0)
+ 					/* Since Nominatim doesn't give us a short name,
+ 					 * we use the first component of address as name.

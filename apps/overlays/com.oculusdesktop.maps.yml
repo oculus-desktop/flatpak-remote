@@ -1,0 +1,5 @@
+# Search results need a patched geocode-glib (see the patch), so build the bundled one instead of using the runtime's
+keep-bundled: [geocode-glib-2.0]
+modules:
+  geocode-glib-2.0:
+    patches: [keep-result-name.patch]
