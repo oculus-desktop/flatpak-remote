@@ -1,0 +1,11 @@
+# Code's terminal runs the host's shell through the shared helper, which gives it a terminal that exists on the host
+# (job control, `tty`, resizing). The portal permission is already in Code's own manifest.
+add-modules:
+  - name: oculus-host-exec
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 oculus-host-exec /app/libexec/oculus-host-exec
+      - ln -s ../libexec/oculus-host-exec /app/bin/oculus-host-shell
+    sources:
+      - type: file
+        path: oculus-host-exec

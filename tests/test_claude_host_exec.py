@@ -29,7 +29,7 @@ class HostExecTest(unittest.TestCase):
         spawn = self.bin / "flatpak-spawn"
         spawn.write_text(FAKE_SPAWN)
         spawn.chmod(0o755)
-        for name in ("oculus-host-bash", "oculus-host-zsh", "git", "oculus-host", "oculus-host-exec"):
+        for name in ("oculus-host-bash", "oculus-host-zsh", "git", "oculus-host", "oculus-host-shell", "oculus-host-exec"):
             (self.bin / name).symlink_to(HELPER)
         self.log = self.tmp / "spawn.log"
         self.info = self.tmp / "flatpak-info"
@@ -85,6 +85,10 @@ class HostExecTest(unittest.TestCase):
         script_start = lines.index("sh")
         self.assertEqual(lines[script_start + 1], "-c")
         self.assertIn('exec "$sh" "$@"', "\n".join(lines[script_start + 2:-5]))
+
+    def test_code_terminal_gets_the_login_shell_whatever_it_is(self):
+        self.run_helper("oculus-host-shell", env={"FAKE_LOGIN_SHELL": "/usr/bin/fish"})
+        self.assertEqual(self.spawned()[-2:], ["/usr/bin/fish", ""])
 
     def test_zsh_name_asks_for_the_hosts_zsh(self):
         self.run_helper("oculus-host-zsh", "-c", "true")

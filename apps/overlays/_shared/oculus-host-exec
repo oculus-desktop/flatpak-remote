@@ -9,6 +9,7 @@
 #   oculus-host-bash   the Code tab's Bash tool and terminal, when the user's login shell is not zsh
 #   oculus-host-zsh    the same, when it is zsh (the Code tab builds its shell snapshot in the dialect the
 #                      shell's name announces, so the name has to match the real shell)
+#   oculus-host-shell  the user's login shell, whatever it is, for an app's own terminal (Oculus Code)
 #   git                the app's own git calls (diffs, status); the Platform has no git
 #   oculus-host        `oculus-host <program> [args...]`: run any program on the host, in the current directory
 # and once, at launch, as `oculus-host-exec setup [app]` (see claude-desktop-wrapper). `setup` alone is Claude's;
@@ -140,9 +141,14 @@ host_shell() {
     exec_on_host "$@"
 }
 
-# The user's login shell on the host, reduced to the two dialects Claude supports
+# The user's login shell on the host
+login_shell() {
+    flatpak-spawn --host sh -c 'getent passwd "$(id -un)" | cut -d: -f7' 2>/dev/null
+}
+
+# The same, reduced to the two dialects Claude supports
 login_shell_kind() {
-    shell=$(flatpak-spawn --host sh -c 'getent passwd "$(id -un)" | cut -d: -f7' 2>/dev/null) || shell=
+    shell=$(login_shell) || shell=
     case ${shell##*/} in
         zsh) echo zsh ;;
         *) echo bash ;;
@@ -181,6 +187,11 @@ case $(basename "$0") in
         runs_sandbox_program "$@" && exec /usr/bin/bash "$@"
         host_shell zsh "$@"
         ;;
+    oculus-host-shell)
+        host_exec_enabled || exec /usr/bin/bash "$@"
+        shell=$(login_shell) || shell=
+        host_shell "${shell:-bash}" "$@"
+        ;;
     git)
         host_exec_enabled || fail_sandboxed git
         exec_on_host git "$@"
@@ -203,7 +214,7 @@ case $(basename "$0") in
                 esac
                 ;;
             *)
-                echo "usage: oculus-host-exec setup [claude|antigravity] (other names are symlinks: oculus-host-bash, oculus-host-zsh, git, oculus-host)" >&2
+                echo "usage: oculus-host-exec setup [claude|antigravity] (other names are symlinks: oculus-host-bash, oculus-host-zsh, oculus-host-shell, git, oculus-host)" >&2
                 exit 2
                 ;;
         esac

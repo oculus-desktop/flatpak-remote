@@ -31,6 +31,7 @@ the app's own directory is looked up here, and a change to a shared file a overl
 | Link in `/app/bin` | Use |
 |---|---|
 | `oculus-host-bash`, `oculus-host-zsh` | the app's shell (Claude's Code tab) |
+| `oculus-host-shell` | the user's login shell in the app's own terminal (Oculus Code) |
 | `git` | the app's own git calls (the Platform has no git) |
 | `oculus-host` | `oculus-host <program> [args]`: any program, in the current directory |
 
@@ -50,4 +51,4 @@ set:
 ```
 
 Users switch it off with `OCULUS_HOST_EXEC=0` (or by removing the portal permission); the app then runs in its sandbox.
-Oculus Code does the same in-process (`HostExec.vala`) rather than through this script.
+Oculus Code runs git and tools in-process (`HostExec.vala`), and uses `oculus-host-shell` for its terminal.
