@@ -124,3 +124,5 @@ libavutil-free
 -glibc-all-langpacks
 # libcurl is listed above; its minimal build owns the same files
 -libcurl-minimal
+# libnuma: RPM Fusion's x265 and libavcodec link to it (the 32-bit Extra Codecs)
+numactl-libs

@@ -3,12 +3,13 @@
 
 usage: resolve.py <packages.txt> <runtime-files,comma separated> [--arch=i686] [dnf args ...]
 
-<runtime-files> are lists of package names that are in the runtime: state/runtime-versions.txt (the published SDK) and the
+<runtime-files> are lists of package names that are in the runtime: state/platform-versions.txt (the published Platform,
+not the SDK, which has libraries that apps do not get) and the
 Fedora package lists in runtime/ (what the next runtime build adds), so a library added to a list but not yet published counts.
 
 Starts from the packages in packages.txt, follows their dependencies, and splits the result into
   - RPM Fusion packages  -> the extension's extra data (printed as JSON on stdout: name, version, repoid, location)
-  - Fedora packages      -> must already be in the runtime (a name in runtime-versions.txt), or the build fails
+  - Fedora packages      -> must already be in the runtime (a name in those lists), or the build fails
 --arch=i686 resolves the 32-bit extension; <runtime-files> then name what the i386 extension has.
 The dnf args choose the repositories (for example --repofrompath=... --repo=...), so CI and tests can point it at mirrors.
 """

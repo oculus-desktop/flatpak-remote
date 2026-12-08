@@ -24,7 +24,7 @@ repos=(--releasever="$FEDORA_RELEASE" --disablerepo='*' --enablerepo=fedora --en
        --enablerepo=rpmfusion-free --enablerepo=rpmfusion-free-updates)
 
 # The runtime's own package lists: what is (or is about to be) in the Platform
-runtime_files="$root/state/runtime-versions.txt,$root/runtime/oculus-platform-fedora-packages.txt"
+runtime_files="$root/state/platform-versions.txt,$root/runtime/oculus-platform-fedora-packages.txt"
 python3 "$here/resolve.py" "$here/packages.txt" "$runtime_files" "${repos[@]}" > "$work/resolved.json"
 # The 32-bit half resolves against what the i386 extension holds
 python3 "$root/scripts/resolve-rpm-bundle.py" resolve "$root/compat-i386/packages.txt" --arch i686 -- "${repos[0]}" \

@@ -1,5 +1,5 @@
 # RPM Fusion free packages that make up the Extra Codecs extension (one per line). Their RPM Fusion-only dependencies are
-# resolved by resolve.py; dependencies from Fedora must already be in the Oculus runtime (state/runtime-versions.txt).
+# resolved by resolve.py; dependencies from Fedora must already be in the Oculus runtime (state/platform-versions.txt).
 # These are the packages that Fedora leaves out of its own builds because of patents (H.264, HEVC, VC-1, VVC).
 libavcodec-freeworld
 gstreamer1-plugins-ugly
