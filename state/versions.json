@@ -1,6 +1,6 @@
 {
  "apps": {
-  "com.anthropic.ClaudeDesktop": "4e01d708071ce518fafafbe5d3d2c6429bbc088f:e27a9f694019",
+  "com.anthropic.ClaudeDesktop": "4e01d708071ce518fafafbe5d3d2c6429bbc088f:9109e5b11ccb",
   "com.github.akiraux.akira": "c26a02cb649a7f8de342e57ffdef9b7a60fb128a:46fb31b7605a",
   "com.github.alecaddd.sequeler": "a0ff2796a915c24da3073d71318b29febdf66d1a:414aac005e78",
   "com.github.alecaddd.taxi": "dfcbc62e4d7cb8091106fcc7d5d70a8a26321492:74d8ec0f95a2",
@@ -105,7 +105,7 @@
   "com.github.watsonprojects.easydocs": "23462d7ad0716606a757300ffd9381c996165788:9fbda085f91f",
   "com.github.zelikos.rannum": "00b0c36625217e7ce32e634a71c0848c565c37df:74d8ec0f95a2",
   "com.github.ztefn.haguichi": "7ec5321516525b6b7db5fb9adf157d7c9045ffcb:74d8ec0f95a2",
-  "com.google.AntigravityIDE": "4e01d708071ce518fafafbe5d3d2c6429bbc088f:9ef7dcee8066",
+  "com.google.AntigravityIDE": "4e01d708071ce518fafafbe5d3d2c6429bbc088f:68296f6ba41f",
   "com.manexim.codecard": "01518f10faf634f2d8dd7878f1604e6a314c5577:74d8ec0f95a2",
   "com.manexim.home": "3342e88301109815bd0714b7150490afeac29e89:74d8ec0f95a2",
   "com.oculusdesktop.calculator": "08c2caa38508fda046530e69eb5e6b11e2292393:74d8ec0f95a2",
@@ -113,8 +113,8 @@
   "com.oculusdesktop.camera": "0f92c02238d75584094f7e6b319719c93f676da2:079772426747",
   "com.oculusdesktop.capnet-assist": "75117f3a6ba52a137e42e137a45038885ee11151:74d8ec0f95a2",
   "com.oculusdesktop.code": "52e057ad44016ec8005edccbc782dc6838b96dc3:74d8ec0f95a2",
-  "com.oculusdesktop.mail": "acdf25d5c21345e81f3379e51482fb060b76e31c:cae2a08d632e",
-  "com.oculusdesktop.maps": "30e12aa067d32a018a4c3f7c027084a2ff89073c:74d8ec0f95a2",
+  "com.oculusdesktop.mail": "714236ff2d60c973cffe74f6af63b5e045bafbc3:cae2a08d632e",
+  "com.oculusdesktop.maps": "30e12aa067d32a018a4c3f7c027084a2ff89073c:1f649e0bdbe8",
   "com.oculusdesktop.music": "4872ce74afc183305e8bd232691e720f26dcad61:d7aaa510f3cd",
   "com.oculusdesktop.photos": "82607e02d19b14dd7c4cbbd7696651ee4310d365:d7aaa510f3cd",
   "com.oculusdesktop.quill": "f5441432a28dd44ffae5b94cc5144f8b8e2d2154:8f96ff333bc4",
@@ -166,8 +166,12 @@
   "com.github.hezral.inspektor": {
    "fp": "d145381e6f05785cb5a139f657ce154547f86a2acdb676c813c921637344cbe5",
    "key": "08eb92982b4477d05a48fe04763ebb2b9f246c32:cae57b401b45"
+  },
+  "com.oculusdesktop.code": {
+   "fp": "d145381e6f05785cb5a139f657ce154547f86a2acdb676c813c921637344cbe5",
+   "key": "fcd2ad3af925283040c1cb83dee88a324f0cf83b:5347b4076d73"
   }
  },
- "runtime": "4480711d8b88599c74f365b9d3130eeb2b173a5fecf87f86afe92724b7b0c362",
+ "runtime": "5a9f98832ba8e4f04e13759358d93098743c705064845b67cc1f79520a8b9a98",
  "runtime_content": "d145381e6f05785cb5a139f657ce154547f86a2acdb676c813c921637344cbe5"
 }
