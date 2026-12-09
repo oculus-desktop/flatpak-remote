@@ -1307,7 +1307,7 @@ libndr-samba4-private-samba.so
 libndr-standard.so.0
 libndr-standard.so.0.0.1
 libndr.so.6
-libndr.so.6.1.0
+libndr.so.6.2.0
 libnetif-private-samba.so
 libnettle.so.8
 libnettle.so.8.10
@@ -1651,7 +1651,7 @@ libtesseract.so.5.5.5
 libtevent-util.so.0
 libtevent-util.so.0.0.1
 libtevent.so.0
-libtevent.so.0.17.2
+libtevent.so.0.17.4
 libthai.so.0
 libthai.so.0.3.2
 libtheora.so.0

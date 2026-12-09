@@ -105,7 +105,7 @@
   "com.github.watsonprojects.easydocs": "23462d7ad0716606a757300ffd9381c996165788:9fbda085f91f",
   "com.github.zelikos.rannum": "00b0c36625217e7ce32e634a71c0848c565c37df:74d8ec0f95a2",
   "com.github.ztefn.haguichi": "7ec5321516525b6b7db5fb9adf157d7c9045ffcb:74d8ec0f95a2",
-  "com.google.AntigravityIDE": "4e01d708071ce518fafafbe5d3d2c6429bbc088f:68296f6ba41f",
+  "com.google.AntigravityIDE": "987bec28c634eaae31967c5644f777b9a0349eac:68296f6ba41f",
   "com.manexim.codecard": "01518f10faf634f2d8dd7878f1604e6a314c5577:74d8ec0f95a2",
   "com.manexim.home": "3342e88301109815bd0714b7150490afeac29e89:74d8ec0f95a2",
   "com.oculusdesktop.calculator": "08c2caa38508fda046530e69eb5e6b11e2292393:74d8ec0f95a2",
@@ -159,8 +159,17 @@
   "org.gnome.font-viewer": "72155438a174a2f55f71b7eb9cbdf98418166188:d7aaa510f3cd",
   "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2"
  },
- "compat_i386": "4af5219c237286d8",
- "failed": {},
- "runtime": "5f18112265d4eb8f3592a40f34fa5ad00e1c8e7be4237a306e3ae0d3e0b19f54",
- "runtime_content": "71aea656fc8c3ae6ce95e8a8447e58f73d7073920c12af2b389ecfb1f43e23ad"
+ "compat_i386": "709c5693bd882f34",
+ "failed": {
+  "com.github.hezral.inspektor": {
+   "fp": "25e12a172f4e059aa1081b76a7ca488effc4f9185d10786c008be43e3a5a74aa",
+   "key": "08eb92982b4477d05a48fe04763ebb2b9f246c32:cae57b401b45"
+  },
+  "io.github.phase1geo.textshine": {
+   "fp": "25e12a172f4e059aa1081b76a7ca488effc4f9185d10786c008be43e3a5a74aa",
+   "key": "6e95545b14fb2a616bf32815920739f0ff733de4:2aecfbf89788"
+  }
+ },
+ "runtime": "b7a93089150e1d1afde2e3beb70298d2d85c77c3f6020ff4af1639c7e78c5b9e",
+ "runtime_content": "25e12a172f4e059aa1081b76a7ca488effc4f9185d10786c008be43e3a5a74aa"
 }
