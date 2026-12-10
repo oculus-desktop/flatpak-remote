@@ -121,7 +121,7 @@
   "com.oculusdesktop.screenshot": "dd38d033988ad473c67b5a1840268017b666de20:74d8ec0f95a2",
   "com.oculusdesktop.tasks": "3c892ca846dba56d00d9febe07f4e78a2e66282f:5165c2f08dd5",
   "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:e6ba8132b27e",
-  "com.valvesoftware.Steam": "6e7846ff7743da4ae2ea28fbfc7ba117182610e8:d938edd8e8a4:967923c36fcc5017",
+  "com.valvesoftware.Steam": "6e7846ff7743da4ae2ea28fbfc7ba117182610e8:e239e3524c19:967923c36fcc5017",
   "dev.mysh.valapad": "3503a075b343fda4cc04313666fd8f0849d3997c:74d8ec0f95a2",
   "hr.from.josipantolis.life": "bff09fff3c58ded5dca3f4d1e70270f42aee6df8:74d8ec0f95a2",
   "hr.from.josipantolis.sage": "c38afe025c3cdc485d6c90ecd462b1aede96d3c0:74d8ec0f95a2",
@@ -153,6 +153,7 @@
   "io.github.wpkelso.slate": "3ec9c75d1e47cf5e000cdb12475aa01cf2bdb71f:74d8ec0f95a2",
   "io.github.xchan14.larawan": "948d415b68fd6c05ca03884ed726804aa11b6350:f66e9a2b688f",
   "io.github.z0o0p.alohomora": "59d8017d1c45b5b68bd139addae587d9ac00829e:74d8ec0f95a2",
+  "net.lutris.Lutris": "2f1c1e211f52bea4bb467c02c8fadfb16fb35cf6:27e44907eb47:a1f03792b202fef2",
   "org.flatpak.Builder": "810aab0544ffc0fae806061be63274f8dac7673e:79af5ecb0448:f004728227ae6c23",
   "org.gnome.Epiphany": "48b419168ffa91aba321ba013ca9a8e66fd720c1:74d8ec0f95a2",
   "org.gnome.FileRoller": "4899c85caa77b20d65d4a4baa968c740d5fa61d8:04d68af86762",
@@ -178,6 +179,6 @@
   }
  },
  "pending": [],
- "runtime": "b7a93089150e1d1afde2e3beb70298d2d85c77c3f6020ff4af1639c7e78c5b9e",
+ "runtime": "7ff2e1eb9368010024ef859f2e2e9e3e1ac099982e2ebbb0339bd7be27c5834b",
  "runtime_content": "25e12a172f4e059aa1081b76a7ca488effc4f9185d10786c008be43e3a5a74aa"
 }
