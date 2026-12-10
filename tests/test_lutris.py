@@ -137,13 +137,13 @@ class RetargetTest(unittest.TestCase):
 
     def test_modules_that_need_what_is_not_here_are_gone(self):
         for name in ("java17", "mono", "kitty", "gamemode", "gamemode-32bit", "qt5-15", "glu-32bit", "libpcap-32bit", "sdl12-compat-32bit", "ncurses-32bits", "libcapi20", "libcapi20-32bit", "sndio11-32bit", "sndio15-32bit", "python-dbus",
-                     "glu", "OpenCL", "libxmu", "libspeechd", "v4l2-utils", "libcaca", "fluidsynth", "mesa-demos", "hwdata", "pciutils", "usbutils", "xrandr", "setxkbmap", "psmisc", "zenity", "vulkan-tools", "libpcap", "libgphoto2", "librsync", "libayatana-appindicator", "dbus-glib", "gconf", "sdl12-compat", "ncurses"):
+                     "glu", "OpenCL", "libxmu", "libspeechd", "v4l2-utils", "libcaca", "fluidsynth", "mesa-demos", "hwdata", "pciutils", "usbutils", "xrandr", "setxkbmap", "psmisc", "zenity", "vulkan-tools", "libpcap", "libgphoto2", "librsync", "libayatana-appindicator", "dbus-glib", "gconf", "sdl12-compat", "ncurses", "perl", "dosbox-staging"):
             self.assertNotIn(name, self.names)
         self.assertFalse([c for c in self.manifest["cleanup-commands"] if "Adwaita-dark" in c or "extensions/vulkan" in c])
 
     def test_what_does_not_match_the_platform_is_still_built(self):
         """libbz2 and libjpeg have a different soname from the Platform's, so Flathub's builds stay"""
-        for name in ("libbz2", "libjpeg", "perl", "libvlc", "dosbox-staging"):
+        for name in ("libbz2", "libjpeg", "libvlc"):
             self.assertIn(name, self.names)
 
     def test_the_tools_that_replace_removed_modules_are_in_the_rpm_bundle(self):

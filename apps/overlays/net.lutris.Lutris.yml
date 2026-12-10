@@ -173,10 +173,17 @@ modules:
   mesa-demos: {remove: true}  # glxinfo is in the Platform
   hwdata: {remove: true}      # /usr/share/hwdata/pci.ids and usb.ids are in the Platform
 
+  # perl: nothing uses it at run time (Lutris's Python never calls it; the only perl scripts in /app are perl's own, and the build-time
+  # user, intltool, has the Sdk's perl). Users lose the perl command inside the sandbox, for a runner or installer script that needs one
+  # dosbox-staging: Lutris's dosbox runner uses its own downloaded runner or the io.github.dosbox-staging Flatpak (through the
+  # bridge), never /app/bin/dosbox. Users who pointed the runner at the built-in one lose it. Takes its SDL2_net, iir1, libslirp
+  # and munt with it
+  perl: {remove: true}
+  dosbox-staging: {remove: true}
+
   # Fedora's packages (apps/rpm-bundles) replace these modules: the tools and libraries Lutris and its runners call, which the
   # Platform lacks and Fedora builds. Users get Fedora's versions (pciutils 3.x, ...) in place of Flathub's pinned ones. Not moved
-  # because they would not work from /app: perl, libvlc and dosbox-staging (their library and data paths are fixed to /usr when
-  # Fedora builds them)
+  # because they would not work from /app: libvlc (its plugin path is fixed to /usr when Fedora builds it)
   pciutils: {remove: true}
   usbutils: {remove: true}
   xrandr: {remove: true}

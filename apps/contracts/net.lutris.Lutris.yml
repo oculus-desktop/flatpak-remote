@@ -54,6 +54,8 @@ watch-modules:
 - gconf
 - sdl12-compat
 - ncurses
+- perl
+- dosbox-staging
 expect:
   permissions:
   - --allow=devel
@@ -249,11 +251,13 @@ expect:
     dbus-glib: e085117f7bf7e32a
     gconf: 430fd0f8467c382e
     libspeechd: 2eb1b67ca5f6f151
+    perl: dcdb3a5d9de321a8
     librsync: 147f8ffb2ba8b85e
     kitty: c60ff3ddce58abef
     sdl12-compat: 147f8ffb2ba8b85e
     sdl12-compat-32bit: d00fa77d6119e887
     java17: 59f56360952fe62e
+    dosbox-staging: dfbff7f55c7c140b
     mono: 62d722252c2802ac
     ncurses: 06477b66982b2647
     ncurses-32bits: 2f945e2a6980f384
