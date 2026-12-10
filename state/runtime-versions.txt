@@ -1123,6 +1123,9 @@ libgdither 0.6
 libgee 0.20.8
 libgee-devel 0.20.8
 libgfortran 16.2.1
+libghostty-gtk 0.1.0
+libghostty-gtk-devel 0.1.0
+libghostty-vt 1.0.2
 libgit2-glib 1.2.1
 libgit2-glib-devel 1.2.1
 libgit2_1.9 1.9.7
@@ -1286,6 +1289,8 @@ libsoup 2.74.3
 libsoup-devel 2.74.3
 libsoup3 3.8.1
 libsoup3-devel 3.8.1
+libspelling 0.4.10
+libspelling-devel 0.4.10
 libsrtp 2.8.0
 libsrtp-devel 2.8.0
 libss 1.47.4

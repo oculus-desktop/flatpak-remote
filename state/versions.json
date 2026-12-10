@@ -111,13 +111,13 @@
   "com.oculusdesktop.calendar": "29f640696de60bd46178d49163a255deaffb9fd6:4de15b9f3386",
   "com.oculusdesktop.camera": "0f92c02238d75584094f7e6b319719c93f676da2:079772426747",
   "com.oculusdesktop.capnet-assist": "75117f3a6ba52a137e42e137a45038885ee11151:74d8ec0f95a2",
-  "com.oculusdesktop.cellmere": "8db17043b56f44b6f59dfdb675a639ba7935780d:8f96ff333bc4",
+  "com.oculusdesktop.cellmere": "f542816a75ef3bc052ba8505113cbfa1cf4c5013:8f96ff333bc4",
   "com.oculusdesktop.code": "fcd2ad3af925283040c1cb83dee88a324f0cf83b:1af3f66c37a3",
   "com.oculusdesktop.mail": "7206303f3863c0a1085b2b8c85ed59c3e3728db6:cae2a08d632e",
   "com.oculusdesktop.maps": "30e12aa067d32a018a4c3f7c027084a2ff89073c:27699ed3f041",
   "com.oculusdesktop.music": "4872ce74afc183305e8bd232691e720f26dcad61:d7aaa510f3cd",
   "com.oculusdesktop.photos": "82607e02d19b14dd7c4cbbd7696651ee4310d365:d7aaa510f3cd",
-  "com.oculusdesktop.quill": "f5441432a28dd44ffae5b94cc5144f8b8e2d2154:8f96ff333bc4",
+  "com.oculusdesktop.quill": "40a4f8181ed3076a447a706986c98cc5cb85fa72:8f96ff333bc4",
   "com.oculusdesktop.screenshot": "dd38d033988ad473c67b5a1840268017b666de20:74d8ec0f95a2",
   "com.oculusdesktop.tasks": "3c892ca846dba56d00d9febe07f4e78a2e66282f:5165c2f08dd5",
   "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:e6ba8132b27e",
@@ -169,16 +169,16 @@
  },
  "compat_i386": "709c5693bd882f34",
  "failed": {
-  "com.github.hezral.inspektor": {
-   "fp": "25e12a172f4e059aa1081b76a7ca488effc4f9185d10786c008be43e3a5a74aa",
-   "key": "08eb92982b4477d05a48fe04763ebb2b9f246c32:cae57b401b45"
+  "com.github.subhadeepjasu.ensembles": {
+   "fp": "45bf37298702c2dfe000056a7a145be05bc5d59eac676ae83ca2945337cd1d6c",
+   "key": "56517f1e3f0f50d37377ecbbb02084fa7b077cb9:a002f599289f"
   },
-  "io.github.phase1geo.textshine": {
-   "fp": "25e12a172f4e059aa1081b76a7ca488effc4f9185d10786c008be43e3a5a74aa",
-   "key": "6e95545b14fb2a616bf32815920739f0ff733de4:2aecfbf89788"
+  "com.oculusdesktop.code": {
+   "fp": "45bf37298702c2dfe000056a7a145be05bc5d59eac676ae83ca2945337cd1d6c",
+   "key": "3724ccc1ede061f2550825c35bec42d0f87fe484:1af3f66c37a3"
   }
  },
  "pending": [],
- "runtime": "7ff2e1eb9368010024ef859f2e2e9e3e1ac099982e2ebbb0339bd7be27c5834b",
- "runtime_content": "25e12a172f4e059aa1081b76a7ca488effc4f9185d10786c008be43e3a5a74aa"
+ "runtime": "ac2e70a6422a6821fdcd025833ef2e99c654676b4adff87faa1f48753e6f301d",
+ "runtime_content": "45bf37298702c2dfe000056a7a145be05bc5d59eac676ae83ca2945337cd1d6c"
 }
