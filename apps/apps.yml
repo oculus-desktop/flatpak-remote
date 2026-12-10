@@ -21,9 +21,10 @@ apps:
   - {id: com.oculusdesktop.calendar,   repo: elementary/calendar,   manifest: com.oculusdesktop.calendar.yml,   ref: release, default: true, file_exec: true}
   - {id: com.oculusdesktop.camera,     repo: elementary/camera,     manifest: com.oculusdesktop.camera.yml,     ref: release, default: true}
   - {id: com.oculusdesktop.capnet-assist, repo: elementary/capnet-assist, manifest: com.oculusdesktop.capnet-assist.yml, ref: release, default: true}
-  # Oculus's own fork of elementary Code (GTK3 8.4.0 base) with developer integration; never built from upstream.
-  - {id: com.oculusdesktop.code,       repo: oculus-desktop/oculus-code, manifest: com.oculusdesktop.code.yml, ref: release, default: true,
-     notes: "Oculus fork of elementary Code (host git/terminal, LSP, project tasks)"}
+  # Oculus's own fork of elementary Code (GTK 4 port of the 8.4.0 base) with developer integration; never built from upstream.
+  # Tracks main: every merge to oculus-code main dispatches `app-updated` (its ci.yml) and rebuilds this app.
+  - {id: com.oculusdesktop.code,       repo: oculus-desktop/oculus-code, manifest: com.oculusdesktop.code.yml, ref: main, default: true,
+     notes: "Oculus fork of elementary Code (host git/terminal, LSP, project tasks); tracks main"}
   - {id: com.oculusdesktop.mail,      repo: elementary/mail,       manifest: com.oculusdesktop.mail.json,      ref: release, default: true}
   - {id: com.oculusdesktop.maps,      repo: elementary/maps,       manifest: com.oculusdesktop.maps.yml,       ref: release, default: true}
   - {id: com.oculusdesktop.music,      repo: elementary/music,      manifest: com.oculusdesktop.music.yml,      ref: release, default: true, file_exec: true}
@@ -56,17 +57,17 @@ apps:
      notes: "proprietary extra-data; terminal and git run on the host via flatpak-spawn"}
   # Oculus-native virtual machine manager (QEMU/KVM, Windows 11 appliance). QEMU, swtpm and virtiofsd run on the host
   # through oculus-machines-run (os-image), so this Flatpak only works on Oculus.
-  - {id: com.oculusdesktop.machines, repo: oculus-desktop/oculus-machines, manifest: com.oculusdesktop.machines.yml, ref: release, default: false, native: true,
-     notes: "Oculus-native VM manager; host QEMU via flatpak-spawn --host"}
+  - {id: com.oculusdesktop.machines, repo: oculus-desktop/oculus-machines, manifest: com.oculusdesktop.machines.yml, ref: main, default: false, native: true,
+     notes: "Oculus-native VM manager; host QEMU via flatpak-spawn --host; tracks main"}
   # Quill: native Granite word processor over the WordCraft (MIT OR Apache-2.0) Rust engine via a C-ABI shim.
-  # Opens, edits, saves and exports documents. Early software, so not preinstalled. Needs a GitHub release (ref: release)
-  # of oculus-desktop/oculus-quill; the engine builds offline from the repo's cargo-sources.json.
-  - {id: com.oculusdesktop.quill, repo: oculus-desktop/oculus-quill, manifest: com.oculusdesktop.quill.yml, ref: release, default: false, native: true,
+  # Opens, edits, saves and exports documents. Early software, so not preinstalled. Tracks main: a merge dispatches
+  # `app-updated` (flatpak-dispatch.yml in oculus-quill) and rebuilds it; the engine builds offline from the repo's cargo-sources.json.
+  - {id: com.oculusdesktop.quill, repo: oculus-desktop/oculus-quill, manifest: com.oculusdesktop.quill.yml, ref: main, default: false, native: true,
      notes: "Oculus-native word processor; Rust engine built with cargo from the SDK"}
   # Cellmere: native Granite spreadsheet over the GridCraft (MIT OR Apache-2.0) Rust engine, with VBA macros from
-  # tiny-vba. Opens and saves Excel files. Early software, so not preinstalled. Needs a GitHub release (ref: release)
-  # of oculus-desktop/oculus-cellmere; the engine builds offline from the repo's cargo-sources.json.
-  - {id: com.oculusdesktop.cellmere, repo: oculus-desktop/oculus-cellmere, manifest: com.oculusdesktop.cellmere.yml, ref: release, default: false, native: true,
+  # tiny-vba. Opens and saves Excel files. Early software, so not preinstalled. Tracks main: a merge dispatches
+  # `app-updated` (flatpak-dispatch.yml in oculus-cellmere) and rebuilds it; the engine builds offline from the repo's cargo-sources.json.
+  - {id: com.oculusdesktop.cellmere, repo: oculus-desktop/oculus-cellmere, manifest: com.oculusdesktop.cellmere.yml, ref: main, default: false, native: true,
      notes: "Oculus-native spreadsheet; Rust engine built with cargo from the SDK"}
   # Steam (Valve), taken from Flathub's package and rebuilt on the Oculus runtime; tracks Flathub's stable branch
   # (see apps/overlays/com.valvesoftware.Steam.yml and docs/adr/0014). Valve's files are extra-data.

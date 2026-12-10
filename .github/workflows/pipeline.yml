@@ -3,6 +3,9 @@ name: Oculus Flatpak remote
 on:
   schedule:
     - cron: "17 5 * * *"
+  # Sent by a fork's CI after a green merge to main (docs/release-pipeline.md): rebuilds the apps whose source moved
+  repository_dispatch:
+    types: [app-updated]
   workflow_dispatch:
     inputs:
       force:
