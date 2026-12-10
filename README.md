@@ -89,6 +89,23 @@ a Fedora package built into it changes. Not preinstalled. Valve's launcher and s
 - `apps/checks/com.valvesoftware.Steam.sh`: every 32-bit binary must find its libraries.
 - 32-bit support is the `Compat.i386` extension, mounted at `/app/lib/i386-linux-gnu`; the runtime has links to it (`runtime/i386-links.txt`).
 
+## Lutris
+`net.lutris.Lutris` is Flathub's package built on the Oculus Platform, with a **tighter sandbox** than Flathub's (docs ADR 0015). Not
+preinstalled. Built like Steam: strict overlay, contract, Fedora packages built in, 32-bit userspace from `Compat.i386`.
+
+- `apps/overlays/net.lutris.Lutris.yml`: drops `org.freedesktop.Flatpak`, the screen saver name and `--filesystem=home`; adds `~/Games`,
+  `/run/media`, `/media`, read-only Downloads, `xdg-data/{applications,icons}:create` and only Steam's `steamapps` (read-only); declares
+  the Wine, Java and Mono extensions. The overlay key `remove-items` (see `scripts/retarget-manifest.py`) removes exact list entries.
+- `apps/contracts/net.lutris.Lutris.yml` also records every upstream permission (`watch-finish-args`), so a permission Flathub adds fails
+  the build until reviewed. `tests/test_lutris.py` asserts the narrowed result.
+- Two bridges replace host access (ADR 0016), reached through shims in `apps/overlays/net.lutris.Lutris/oculus-bridge-shim`:
+  `pantheon-terminal` (`com.oculusdesktop.terminal.Launcher`, Lutris's "Run in terminal") and `oculus-flatpak`
+  (`com.oculusdesktop.AppBridge`, Lutris's Flatpak runner and the Steam account). Without the services the shims exit 127.
+- `apps/patches/net.lutris.Lutris/lutris/`: patches to Lutris's own source (applied to the `lutris` module): the Flatpak shim, the Steam
+  account, Granite light/dark, an AppStream paragraph. Check they still apply with `LUTRIS_SOURCE=<checkout at the pinned commit>`.
+- `apps/overlays/net.lutris.Lutris/oculus-lutris` starts Lutris with the loader audit library (`apps/overlays/_shared/multiarch-audit.c`,
+  shared with Steam); Proton needs it.
+
 ## Maintenance
 - New Fedora release: change `FEDORA_RELEASE`. Fedora point updates need nothing; the daily run picks up the new base image.
 - New Oculus release: bump `OS_VERSION` (must match `VERSION_ID` in `/etc/os-release`).

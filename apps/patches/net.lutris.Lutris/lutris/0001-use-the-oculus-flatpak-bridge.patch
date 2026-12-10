@@ -1,0 +1,41 @@
+diff --git a/lutris/runners/flatpak.py b/lutris/runners/flatpak.py
+index fa1b69cc2..6639b09b2 100644
+--- a/lutris/runners/flatpak.py
++++ b/lutris/runners/flatpak.py
+@@ -108,7 +108,7 @@ class flatpak(Runner):
+ 
+     @property
+     def game_path(self):
+-        if shutil.which("flatpak-spawn"):
++        if shutil.which("flatpak-spawn") or shutil.which("oculus-flatpak"):
+             return "/"
+         install_type, application, arch, fcommand, branch = (
+             self.game_config.get(key, "") for key in ("install_type", "appid", "arch", "fcommand", "branch")
+diff --git a/lutris/util/flatpak.py b/lutris/util/flatpak.py
+index 057979e98..c35d85037 100644
+--- a/lutris/util/flatpak.py
++++ b/lutris/util/flatpak.py
+@@ -1,3 +1,4 @@
++import os
+ import shutil
+ from gettext import gettext as _
+ 
+@@ -13,7 +14,8 @@ def get_executable() -> str | None:
+ 
+     In the case where Lutris is a Flatpak, we use flatpak-spawn.
+     """
+-    return shutil.which("flatpak-spawn") or shutil.which("flatpak")
++    # Oculus Desktop: the sandbox bridge (com.oculusdesktop.AppBridge) instead of flatpak-spawn --host
++    return shutil.which("oculus-flatpak") or shutil.which("flatpak-spawn") or shutil.which("flatpak")
+ 
+ 
+ def is_installed() -> bool:
+@@ -26,6 +28,8 @@ def get_command() -> list[str]:
+     exe = get_executable()
+     if not exe:
+         raise UnavailableRunnerError(_("Flatpak is not installed"))
++    if os.path.basename(exe) == "oculus-flatpak":
++        return [exe]
+     if "flatpak-spawn" in exe:
+         return [exe, "--host", "flatpak"]
+     return [exe]

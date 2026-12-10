@@ -8,6 +8,7 @@ usage: resolve-rpm-bundle.py resolve <list> --arch <arch> [--have <arch>=<file> 
     name            a package of --arch
     name.arch       a package of another architecture
     -name           never include this package (nor follow its dependencies); may be a shell pattern
+    @noarch         also take architecture-independent packages (names and dependencies); without it they are skipped
 `--have` names, per architecture, a file of "<name> [version]" lines (or a lock) of packages that are already there
 (the runtime's, the i386 extension's): they are left out.
 Dependencies are only followed within the architecture of the package that needs them.
@@ -26,10 +27,14 @@ ARCHES = ("i686", "x86_64")
 
 
 def read_list(path, default_arch):
-    wanted, excluded = {}, set()
+    """(wanted by arch, excluded patterns, whether noarch packages count)."""
+    wanted, excluded, noarch = {}, set(), False
     for line in pathlib.Path(path).read_text().splitlines():
         line = line.split("#", 1)[0].strip()
         if not line:
+            continue
+        if line == "@noarch":
+            noarch = True
             continue
         if line.startswith("-"):
             excluded.add(line[1:])
@@ -38,7 +43,7 @@ def read_list(path, default_arch):
         if not dot or arch not in ARCHES:
             name, arch = line, default_arch
         wanted.setdefault(arch, []).append(name)
-    return wanted, excluded
+    return wanted, excluded, noarch
 
 
 def read_have(path):
@@ -63,11 +68,12 @@ def repoquery(args, dnf_args=()):
     return rows
 
 
-def closure(wanted, excluded, have, query):
+def closure(wanted, excluded, have, query, noarch=False):
     """{(name, arch): row} of the wanted packages and what they need. `query(args)` returns {name: row}."""
     result = {}
     for arch, names in sorted(wanted.items()):
-        found = query([f"--arch={arch}", *names])
+        arches = f"--arch={arch},noarch" if noarch else f"--arch={arch}"
+        found = query([arches, *names])
         missing = sorted(set(names) - set(found))
         if missing:
             raise SystemExit(f"not in the repositories for {arch}: {' '.join(missing)}")
@@ -75,7 +81,7 @@ def closure(wanted, excluded, have, query):
         while queue:
             for name, row in queue.items():
                 result[(name, row["arch"])] = row
-            deps = query([f"--arch={arch}", "--providers-of=requires", *sorted(queue)])
+            deps = query([arches, "--providers-of=requires", *sorted(queue)])
             queue = {name: row for name, row in deps.items()
                      if (name, row["arch"]) not in result and name not in have.get(arch, ())
                      and not any(fnmatch.fnmatchcase(name, pattern) for pattern in excluded)}
@@ -99,8 +105,8 @@ def resolve(argv):
         elif flag == "--have":
             have_arch, _, path = value.partition("=")
             have[have_arch] = read_have(path)
-    wanted, excluded = read_list(argv[0], arch)
-    found = closure(wanted, excluded, have, lambda a: repoquery(a, dnf_args))
+    wanted, excluded, noarch = read_list(argv[0], arch)
+    found = closure(wanted, excluded, have, lambda a: repoquery(a, dnf_args), noarch)
     json.dump([found[k] for k in sorted(found)], sys.stdout, indent=1)
     sys.stdout.write("\n")
 

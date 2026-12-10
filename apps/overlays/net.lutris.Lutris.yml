@@ -1,0 +1,263 @@
+# Flathub's Lutris rebuilt on the Oculus runtime, with a tighter sandbox (docs/adr/0015). Built like Steam
+# (apps/overlays/com.valvesoftware.Steam.yml): 32-bit userspace and drivers from the Oculus i386 extensions, overlay tools
+# from Fedora's packages (apps/rpm-bundles/net.lutris.Lutris.*). What Flathub meets with a hole in the sandbox is met here
+# by an extension (Wine, Java, Mono) or by a narrow bridge service (apps/overlays/net.lutris.Lutris/oculus-bridge-shim).
+strict: true
+
+# Permissions. Flathub gives Lutris the whole home folder, the Flatpak portal (the right to run anything on the host) and
+# the screen saver bus name. Removed here; `set` below adds the narrow versions.
+remove-items:
+  finish-args:
+    - --talk-name=org.freedesktop.Flatpak
+    - --talk-name=org.freedesktop.ScreenSaver
+    - --filesystem=home
+    - --filesystem=~/.var/app/com.valvesoftware.Steam:ro
+    # Fedora's gamescope and MangoHud are in the app; there are no freedesktop Vulkan layer extensions
+    - --env=LD_LIBRARY_PATH=/usr/lib/extensions/vulkan/gamescope/lib
+    # Replaced below (freedesktop's multiarch directories, the layer extensions)
+    - --env=PATH=/app/bin:/usr/bin:/app/utils/bin:/usr/lib/extensions/vulkan/MangoHud/bin/:/app/jre/bin/:/usr/lib/extensions/vulkan/gamescope/bin
+    - --env=GST_PLUGIN_SYSTEM_PATH=/app/lib/gstreamer-1.0:/app/lib32/gstreamer-1.0:/app/lib/i386-linux-gnu/codecs-extra/lib/gstreamer-1.0:/app/lib/i386-linux-gnu/gstreamer-1.0:/usr/lib/extensions/gstreamer-1.0:/usr/lib/x86_64-linux-gnu/codecs-extra/lib/gstreamer-1.0:/usr/lib/i386-linux-gnu/codecs-extra/lib/gstreamer-1.0:/usr/lib/x86_64-linux-gnu/gstreamer-1.0:/usr/lib/i386-linux-gnu/gstreamer-1.0
+    - --env=XDG_DATA_DIRS=/app/share:/usr/lib/extensions/vulkan/share:/usr/share:/usr/share/runtime/share:/run/host/user-share:/run/host/share:/usr/lib/pressure-vessel/overrides/share
+  cleanup-commands:
+    # Mount points of extensions that are not used here
+    - mkdir -p /app/lib/extensions/vulkan/gamescope
+    - mkdir -p /app/lib/extensions/vulkan/MangoHud
+    - mkdir -p /app/share/themes/Adwaita-dark
+
+set:
+  command: oculus-lutris
+  # Mount points of the Wine, Java and Mono extensions. Made after cleanup, which removes empty directories; without them the
+  # sandbox cannot be set up (the app is read-only at run time)
+  cleanup-commands:
+    - mkdir -p /app/extensions/wine /app/extensions/java /app/extensions/mono
+  build-options:
+    libdir: /app/lib
+  finish-args:
+    # Not the home folder: games live in ~/Games or on removable drives; anything else is shared through the file chooser
+    # portal. Downloads is read-only (installers); menu entries and icons are the only places Lutris may write outside.
+    - --filesystem=xdg-download:ro
+    - --filesystem=xdg-data/applications:create
+    - --filesystem=xdg-data/icons:create
+    # The games of Oculus's Steam, and nothing else of Steam's data (its login state is in config/ and userdata/)
+    - --filesystem=~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps:ro
+    # The two bridges (docs/adr/0016): terminal tabs inside this app's sandbox, and starting other Flatpak apps. Each is a
+    # service of its own that identifies the caller and offers a few fixed methods; neither is an app's own bus name.
+    - --talk-name=com.oculusdesktop.terminal.Launcher
+    - --talk-name=com.oculusdesktop.AppBridge
+    # Later --env entries win over upstream's, which name freedesktop's multiarch directories
+    - --env=PATH=/app/bin:/usr/bin:/app/utils/bin:/app/extensions/wine/bin:/app/extensions/mono/bin:/app/extensions/java/lib/jvm/temurin-21/bin
+    - --env=JAVA_HOME=/app/extensions/java/lib/jvm/temurin-21
+    - --env=MONO_GAC_PREFIX=/app/extensions/mono
+    - --env=MONO_CFG_DIR=/app/extensions/mono/etc
+    # Python modules installed under /app, whatever the runtime's Python version is (as in the Steam overlay)
+    - --env=PYTHONPATH=/app/lib/python-site
+    - --env=XDG_CONFIG_DIRS=/etc/xdg
+    # Fedora's Qt5 (apps/rpm-bundles) is under /app/lib; Qt would look in /usr/lib64/qt5
+    - --env=QT_PLUGIN_PATH=/app/lib/qt5/plugins
+    - --env=QML2_IMPORT_PATH=/app/lib/qt5/qml
+    - --env=XDG_DATA_DIRS=/app/share:/app/utils/share:/app/lib/i386-linux-gnu/share:/usr/share:/usr/share/runtime/share:/run/host/user-share:/run/host/share:/usr/lib/pressure-vessel/overrides/share
+    - --env=GST_PLUGIN_SYSTEM_PATH=/app/lib/gstreamer-1.0:/app/lib32/gstreamer-1.0:/usr/lib64/codecs/lib/gstreamer-1.0:/app/lib/i386-linux-gnu/codecs-extra/lib/gstreamer-1.0:/usr/lib64/gstreamer-1.0:/app/lib/i386-linux-gnu/gstreamer-1.0
+    - --env=LIBVA_DRIVERS_PATH=/usr/lib64/codecs/lib/dri:/usr/lib64/dri-intel-vaapi:/usr/lib64/dri-nvidia-vaapi:/usr/lib64/GL/lib/dri:/usr/lib64/dri:/app/lib/i386-linux-gnu/codecs-extra/lib/dri:/usr/lib/dri
+    - --env=GBM_BACKENDS_PATH=/usr/lib64/GL/lib/gbm:/usr/lib64/gbm:/app/lib/i386-linux-gnu/GL/lib/gbm:/usr/lib/gbm
+  add-extensions:
+    com.oculusdesktop.Platform.Compat.i386:
+      directory: lib/i386-linux-gnu
+      version: "@OS_VERSION@"
+    org.fedoraproject.Platform.GL32:
+      directory: lib/i386-linux-gnu/GL
+      version: f@FEDORA_RELEASE@
+      subdirectories: true
+      no-autodownload: true
+      autodelete: false
+      add-ld-path: lib
+      merge-dirs: lib/gbm;vdpau
+      download-if: active-gl-driver
+      enable-if: active-gl-driver
+      autoprune-unless: active-gl-driver
+    com.oculusdesktop.Platform.openh264.i386:
+      directory: lib/i386-linux-gnu/openh264
+      version: "@OS_VERSION@"
+      add-ld-path: lib
+      autodelete: false
+    # Opt-in, installed by the Extra Codecs app
+    com.oculusdesktop.Platform.Codecs.ExtraCodecs.i386:
+      directory: lib/i386-linux-gnu/codecs-extra
+      version: f@FEDORA_RELEASE@
+      add-ld-path: lib
+      no-autodownload: true
+      autodelete: false
+    # General Oculus extensions, pulled in with the app: any Wine launcher declares them the same way. Replace Flathub's
+    # org.winehq.Wine base app and the freedesktop SDK's java and mono. Mounted where the env above looks for them.
+    com.oculusdesktop.Platform.Wine:
+      directory: extensions/wine
+      version: "@OS_VERSION@"
+      autodownload: true
+      autodelete: false
+    com.oculusdesktop.Platform.Java:
+      directory: extensions/java
+      version: "@OS_VERSION@"
+      autodownload: true
+      autodelete: false
+    com.oculusdesktop.Platform.Mono:
+      directory: extensions/mono
+      version: "@OS_VERSION@"
+      autodownload: true
+      autodelete: false
+
+remove-keys:
+  # Wine and its Gecko and Mono come from our Wine extension
+  - inherit-extensions
+  - add-extensions/org.freedesktop.Platform.Compat.i386
+  - add-extensions/org.freedesktop.Platform.Compat.i386.Debug
+  - add-extensions/org.freedesktop.Platform.GL32
+  - add-extensions/org.freedesktop.Platform.GL32.Debug
+  - add-extensions/org.freedesktop.Platform.VAAPI.Intel.i386
+  - add-extensions/org.freedesktop.Platform.VAAPI.nvidia.i386
+  - add-extensions/org.freedesktop.Platform.codecs_extra.i386
+  # The theme comes from the system (the Platform ships the elementary stylesheet in every accent); a foreign dark theme
+  # would only be a second source of truth
+  - add-extensions/org.gtk.Gtk3theme.Adwaita-dark
+  - add-extensions/org.freedesktop.Platform.VulkanLayer.gamescope
+  - add-extensions/org.freedesktop.Platform.VulkanLayer.MangoHud
+
+modules:
+  # Fedora's MangoHud, vkBasalt, gamescope and GameMode (apps/rpm-bundles) replace these. GameMode's daemon runs on the host
+  gamemode: {remove: true}
+  gamemode-32bit: {remove: true}
+  # Their install scripts live in freedesktop SDK extensions that are not here: Java and Mono are Oculus extensions
+  java17: {remove: true}
+  mono: {remove: true}
+  # Run Oculus Terminal tabs through the terminal bridge (the pantheon-terminal shim) instead of bundling kitty
+  kitty: {remove: true}
+
+  # Qt 5.15 (bundled for native Qt5 programs) cannot build against Fedora 45's OpenSSL 4: its certificate code uses structs
+  # (ASN1_INTEGER, ...) that OpenSSL made opaque. Fedora's own Qt5 packages (apps/rpm-bundles) replace the whole module, with
+  # TLS. Users lose nothing; Flathub's 5.15.17 becomes Fedora's 5.15.18. The runtime has no Qt5 of its own.
+  qt5-15: {remove: true}
+
+  # The Sdk has no 32-bit -devel packages (GL, X11, ...), so 32-bit libraries that link against others cannot be built from source
+  # here. Fedora's own i686 libraries (apps/rpm-bundles) replace these modules, except libpcap, v4l2-utils and libgphoto2, which
+  # only 32-bit Wine used (users of an old multilib Wine runner lose 32-bit packet capture, webcams and scanners); the 64-bit ones
+  # are untouched.
+  glu-32bit: {remove: true}
+  libpcap-32bit: {remove: true}
+  v4l2-utils-32bit: {remove: true}
+  libgphoto2-32bit: {remove: true}
+  libbsd-32bit: {remove: true}
+  libcaca-32bit: {remove: true}
+  libxmu-32bit: {remove: true}
+  sdl12-compat-32bit: {remove: true}
+  ncurses-32bits: {remove: true}
+  # libbsd 0.10's symbol-versioning assembler does not survive the SDK's default link-time optimisation
+  libbsd:
+    set:
+      build-options:
+        cflags: -fno-lto
+        ldflags: -fno-lto
+
+  # 32-bit sndio (OpenBSD's audio API) links 32-bit libasound and libbsd, which the Sdk has no -devel for, and Fedora has no sndio.
+  # Users lose audio in the few old native 32-bit games that link libsndio; the 64-bit sndio is kept.
+  sndio11-32bit: {remove: true}
+  sndio15-32bit: {remove: true}
+
+  # pciutils 3.7's make-args set OPT, which replaces the SDK's flags; Fedora's linker specs then build a PIE from non-PIE objects
+  pciutils:
+    replace:
+      make-args:
+        - SHAREDIR=/app/share/hwdata
+        - OPT=-O2 -g -fPIE
+
+  # dbus-python 1.3.2 does not compile against Python 3.15 (PyWeakref_GetObject is gone). Fedora's python3-dbus (apps/rpm-bundles)
+  # replaces it; users lose nothing.
+  python-dbus: {remove: true}
+
+  # ISDN CAPI for Wine's capi2032: its configure needs linux/capi.h, which Fedora 45's kernel headers no longer have. Users lose
+  # ISDN card support in Wine.
+  libcapi20: {remove: true}
+  libcapi20-32bit: {remove: true}
+
+  # Fedora's gcc builds 32-bit with -m32 in place of freedesktop's toolchain-i386 (as the Steam overlay does). The SDK's
+  # default flags say -m64, so they are replaced rather than added to.
+  libjpeg-32bit: &m32-module
+    replace:
+      build-options: &m32
+        libdir: /app/lib32
+        cflags: -O2 -m32
+        cflags-override: true
+        cxxflags: -O2 -m32
+        cxxflags-override: true
+        ldflags: -m32 -L/app/lib32
+        ldflags-override: true
+        prepend-pkg-config-path: /app/lib32/pkgconfig:/usr/lib/pkgconfig
+        env:
+          CC: gcc -m32
+          CXX: g++ -m32
+  # Fedora's libcurl, not freedesktop's multiarch paths
+  libcurl-gnutls-hack:
+    replace:
+      build-commands:
+        - install -d /app/lib
+        - ln -s /usr/lib64/libcurl.so.4 /app/lib/libcurl-gnutls.so.4
+  libcurl-gnutls-hack-32bit:
+    replace:
+      build-commands:
+        - install -d /app/lib32
+        - ln -s /app/lib/i386-linux-gnu/libcurl.so.4 /app/lib32/libcurl-gnutls.so.4
+
+  # The launcher starts through oculus-lutris (the audit library, below), also from the menu entry
+  lutris:
+    set:
+      post-install:
+        - desktop-file-edit --set-key=Exec --set-value="oculus-lutris %U" /app/share/applications/net.lutris.Lutris.desktop
+    # Downstream patches to Lutris itself (apps/patches/net.lutris.Lutris/lutris/), applied by flatpak-builder to its source.
+    # Not in the app repository's patches directory: that one is applied to Flathub's manifest repository.
+    patches:
+      - ../../patches/net.lutris.Lutris/lutris/0001-use-the-oculus-flatpak-bridge.patch
+      - ../../patches/net.lutris.Lutris/lutris/0002-steam-account-from-the-oculus-app-bridge.patch
+      - ../../patches/net.lutris.Lutris/lutris/0003-follow-granite-color-scheme.patch
+      - ../../patches/net.lutris.Lutris/lutris/0004-describe-the-oculus-build-in-appstream.patch
+
+add-modules:
+  # The shims Lutris runs in place of host programs, the oculus-lutris launcher, and the links the overlay tools load
+  # their libraries through (Fedora's loader expands $LIB to lib64 or lib; the Steam Linux Runtime's to lib/<triplet>)
+  - name: oculus-integration
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 oculus-bridge-shim /app/libexec/oculus-bridge-shim
+      - mkdir -p /app/bin
+      - ln -sf ../libexec/oculus-bridge-shim /app/bin/oculus-flatpak
+      - ln -sf ../libexec/oculus-bridge-shim /app/bin/pantheon-terminal
+      - install -Dm755 oculus-lutris /app/bin/oculus-lutris
+      - ln -s "$(python3 -c 'import sys; print("python%d.%d" % sys.version_info[:2])')/site-packages" /app/lib/python-site
+      - mkdir -p /app/lib32 /app/lib/i386-linux-gnu /app/links/lib /app/extensions
+      - ln -s ../lib /app/links/lib64
+      - ln -s ../../lib /app/links/lib/x86_64-linux-gnu
+      - ln -s ../../lib32 /app/links/lib/i386-linux-gnu
+      - for name in liboculus-multiarch.so mangohud vkbasalt; do ln -s "../../lib32/$name" "/app/links/lib/$name"; done
+    sources:
+      - type: file
+        path: oculus-bridge-shim
+      - type: file
+        path: oculus-lutris
+
+  # Without it no Proton game starts once a game's container has run (see the source). Loaded by oculus-lutris.
+  - name: multiarch-audit
+    buildsystem: simple
+    build-commands:
+      - gcc $CFLAGS $LDFLAGS -Wall -Werror -fPIC -shared -o liboculus-multiarch.so multiarch-audit.c
+      - install -Dm755 liboculus-multiarch.so /app/lib/liboculus-multiarch.so
+    sources: &audit-source
+      - type: file
+        path: multiarch-audit.c
+  - name: multiarch-audit-32bit
+    buildsystem: simple
+    build-options:
+      libdir: /app/lib32
+      cflags: -O2 -m32
+      cflags-override: true
+      ldflags: -m32
+      ldflags-override: true
+    build-commands:
+      - gcc $CFLAGS $LDFLAGS -Wall -Werror -fPIC -shared -o liboculus-multiarch.so multiarch-audit.c
+      - install -Dm755 liboculus-multiarch.so /app/lib32/liboculus-multiarch.so
+    sources: *audit-source

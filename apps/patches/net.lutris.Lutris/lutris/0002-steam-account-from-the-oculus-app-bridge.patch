@@ -1,0 +1,46 @@
+diff --git a/lutris/util/steam/config.py b/lutris/util/steam/config.py
+index 9e50503e3..ce4ada908 100644
+--- a/lutris/util/steam/config.py
++++ b/lutris/util/steam/config.py
+@@ -109,12 +109,40 @@ def _account_recency(account: dict[str, Any]) -> tuple[int, int]:
+     return int(most_recent), timestamp
+ 
+ 
++def _get_bridge_steam_user() -> list[dict[str, Any]]:
++    """Oculus Desktop: the sandbox has no access to Steam's config/ directory, so the active
++    account comes from the app bridge (com.oculusdesktop.AppBridge.SteamAccount), which
++    answers with the public SteamID64 and persona name only."""
++    if not os.path.exists("/.flatpak-info"):
++        return []
++    try:
++        from gi.repository import Gio, GLib  # pylint: disable=import-outside-toplevel
++
++        proxy = Gio.DBusProxy.new_for_bus_sync(
++            Gio.BusType.SESSION,
++            Gio.DBusProxyFlags.DO_NOT_LOAD_PROPERTIES | Gio.DBusProxyFlags.DO_NOT_CONNECT_SIGNALS,
++            None,
++            "com.oculusdesktop.AppBridge",
++            "/com/oculusdesktop/AppBridge",
++            "com.oculusdesktop.AppBridge",
++            None,
++        )
++        result = proxy.call_sync("SteamAccount", None, Gio.DBusCallFlags.NONE, 5000, None)
++        steamid64, persona = result.unpack()
++    except Exception as ex:  # pylint: disable=broad-except
++        logger.debug("No Steam account from the Oculus app bridge: %s", ex)
++        return []
++    if not steamid64:
++        return []
++    return [{"steamid64": str(steamid64), "PersonaName": persona}]
++
++
+ def get_steam_users() -> list[dict[str, Any]]:
+     """Return a list of available Steam users.
+     Most recently used account is 1st in the list."""
+     user_config = read_user_config()
+     if not user_config or "users" not in user_config:
+-        return []
++        return _get_bridge_steam_user()
+     steam_users = []
+     for steam_id, account in user_config["users"].items():
+         account["steamid64"] = steam_id

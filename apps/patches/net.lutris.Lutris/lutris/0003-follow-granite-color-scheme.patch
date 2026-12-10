@@ -1,0 +1,61 @@
+diff --git a/lutris/style_manager.py b/lutris/style_manager.py
+index a87f83bcd..f36f58d6b 100644
+--- a/lutris/style_manager.py
++++ b/lutris/style_manager.py
+@@ -23,11 +23,13 @@ class StyleManager(GObject.Object):
+     _preferred_theme = "default"
+     _system_theme = None
+     _is_dark = False
++    _granite_settings = None
+ 
+     def __init__(self):
+         super().__init__()
+ 
+         self.gtksettings = Gtk.Settings.get_default()
++        self._follow_granite()
+         self.preferred_theme = settings.read_setting("preferred_theme") or "default"
+ 
+         Gio.DBusProxy.new_for_bus(
+@@ -41,8 +43,32 @@ class StyleManager(GObject.Object):
+             self._new_for_bus_cb,
+         )
+ 
++    def _follow_granite(self) -> None:
++        """Oculus Desktop: follow Granite's color-scheme setting (the system's Light/Dark switch);
++        with no preference the system is light. Does nothing when Granite 1.0 cannot be imported."""
++        try:
++            import gi  # pylint: disable=import-outside-toplevel
++
++            gi.require_version("Granite", "1.0")
++            from gi.repository import Granite  # pylint: disable=import-outside-toplevel
++
++            granite_settings = Granite.Settings.get_default()
++        except (ImportError, ValueError):
++            return
++        except Exception as ex:  # pylint: disable=broad-except
++            logger.debug("Granite color-scheme is not available: %s", ex)
++            return
++
++        def update(*_args) -> None:
++            is_dark = granite_settings.props.prefers_color_scheme == Granite.SettingsColorScheme.DARK
++            self.system_theme = "dark" if is_dark else "light"
++
++        self._granite_settings = granite_settings
++        granite_settings.connect("notify::prefers-color-scheme", update)
++        update()
++
+     def _read_portal_setting(self) -> None:
+-        if not self._dbus_proxy:
++        if not self._dbus_proxy or self._granite_settings:
+             return
+         variant = GLib.Variant.new_tuple(
+             GLib.Variant.new_string("org.freedesktop.appearance"),
+@@ -81,7 +107,7 @@ class StyleManager(GObject.Object):
+             logger.exception("Error reading color-scheme: %s", ex)
+ 
+     def _on_settings_changed(self, _proxy, _sender_name, signal_name, params):
+-        if signal_name != "SettingChanged":
++        if signal_name != "SettingChanged" or self._granite_settings:
+             return
+ 
+         namespace, name, value = params

@@ -12,6 +12,8 @@ Overlays live in apps/overlays/: `_default.yml` applies to every app, `<app-id>.
   skip: "reason"                 don't build this app (every skip needs the maintainer's approval; nothing is skipped automatically)
   set: {key: value}              deep-merge into the top-level manifest (build-options, finish-args are extended)
   remove-keys: [key, ...]        delete top-level keys; "add-extensions/<name>" deletes one entry of a mapping
+  remove-items: {key: [item, ...]}   drop exact entries from top-level lists (finish-args, cleanup-commands, ...): how an
+                                 overlay tightens permissions it cannot override; `set` only ever adds
   strict: true                   fail when a module or key the overlay names is not in the upstream manifest
   extra-data:                    have the user's machine download a module's source instead of shipping it: adds an
     <module name>:               extra-data source with the url and sha256 of the module's first url source
@@ -172,6 +174,10 @@ def edit_modules(modules, edits, patch_dir):
 
 def apply_overlay(manifest, overlay, patch_dir):
     manifest = dict(manifest)
+    # Before `set`, so that an entry removed and added again in one overlay ends up added
+    for key, items in (overlay.get("remove-items") or {}).items():
+        if isinstance(manifest.get(key), list):
+            manifest[key] = [x for x in manifest[key] if x not in items]
     if "set" in overlay:
         manifest = deep_merge(manifest, overlay["set"])
     for key in overlay.get("remove-keys", []):
@@ -199,6 +205,8 @@ def check_strict(manifest, overlay):
         parent, slash, child = key.partition("/")
         if slash and child not in (manifest.get(parent) or {}):
             missing.append(key)
+    for key, items in (overlay.get("remove-items") or {}).items():
+        missing += [f"{key} entry {item}" for item in items if item not in (manifest.get(key) or [])]
     if missing:
         raise SystemExit("the overlay names things upstream no longer has: " + ", ".join(missing))
 
@@ -319,6 +327,9 @@ def absolutize_sources(module, base):
             if not path.exists() and (SHARED / src["path"]).exists():
                 path = SHARED / src["path"]
             src["path"] = str(path.resolve())
+        # a patch source can list several files (`paths`), e.g. shared-modules/libayatana-appindicator
+        if isinstance(src, dict) and src.get("type") == "patch" and isinstance(src.get("paths"), list):
+            src["paths"] = [p if os.path.isabs(p) else str((base / p).resolve()) for p in src["paths"]]
     for sub in module.get("modules", []):
         if isinstance(sub, dict):
             absolutize_sources(sub, base)
