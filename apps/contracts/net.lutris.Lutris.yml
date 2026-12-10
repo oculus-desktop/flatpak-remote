@@ -31,6 +31,31 @@ watch-modules:
 - java17
 - mono
 - kitty
+- glu
+- OpenCL
+- libxmu
+- libspeechd
+- v4l2-utils
+- libcaca
+- fluidsynth
+- mesa-demos
+- hwdata
+- usbutils
+- xrandr
+- setxkbmap
+- psmisc
+- zenity
+- vulkan-tools
+- libpcap
+- libgphoto2
+- librsync
+- libayatana-appindicator
+- dbus-glib
+- gconf
+- sdl12-compat
+- ncurses
+- perl
+- dosbox-staging
 expect:
   permissions:
   - --allow=devel
@@ -189,9 +214,15 @@ expect:
     XDG_DATA_DIRS: /app/share:/usr/lib/extensions/vulkan/share:/usr/share:/usr/share/runtime/share:/run/host/user-share:/run/host/share:/usr/lib/pressure-vessel/overrides/share
   module-hashes:
     qt5-15: 4e2ac3e945de733c
+    vulkan-tools: 7eae356e28de577b
+    glu: dfbff7f55c7c140b
     glu-32bit: 269795d19b3bee88
+    OpenCL: e5466fa8f5f8c1fb
+    libpcap: 0b04c4ec6a0ee4f9
     libpcap-32bit: c826742a39249a5f
+    v4l2-utils: 647e0bcf40d6a883
     v4l2-utils-32bit: 074733ec2e565eac
+    libgphoto2: 36f2675e29247ecc
     libgphoto2-32bit: 1f7eb13801a3f165
     libcapi20-32bit: bc2581b5c44ccea7
     libbsd: 4e2ac3e945de733c
@@ -200,15 +231,34 @@ expect:
     sndio15-32bit: dfc100f0f0bc914f
     gamemode: 48da835fc9ead283
     gamemode-32bit: b084ba1cdc108d5c
+    libcaca: a33a4a305943171c
     libcaca-32bit: aead5ed1df3f9fae
+    libxmu: bbceb90045545b82
     libxmu-32bit: edb5da4bc84df3cb
     libjpeg-32bit: b8b591d89fae652f
     libcurl-gnutls-hack: 2a9e2bbbb0976928
     libcurl-gnutls-hack-32bit: 1b790d4ef3276ab7
+    hwdata: 8eef98ea9c72daf2
     pciutils: 4e2ac3e945de733c
+    usbutils: 24c196332512678c
+    xrandr: 4e2ac3e945de733c
+    setxkbmap: 4e2ac3e945de733c
+    mesa-demos: bee508d1fb649cfb
+    psmisc: 4e2ac3e945de733c
+    zenity: dfbff7f55c7c140b
+    libayatana-appindicator: cac861fa2a13301e
+    fluidsynth: 789a8f6bc1d9017c
+    dbus-glib: e085117f7bf7e32a
+    gconf: 430fd0f8467c382e
+    libspeechd: 2eb1b67ca5f6f151
+    perl: dcdb3a5d9de321a8
+    librsync: 147f8ffb2ba8b85e
     kitty: c60ff3ddce58abef
+    sdl12-compat: 147f8ffb2ba8b85e
     sdl12-compat-32bit: d00fa77d6119e887
     java17: 59f56360952fe62e
+    dosbox-staging: dfbff7f55c7c140b
     mono: 62d722252c2802ac
+    ncurses: 06477b66982b2647
     ncurses-32bits: 2f945e2a6980f384
     lutris: dfbff7f55c7c140b

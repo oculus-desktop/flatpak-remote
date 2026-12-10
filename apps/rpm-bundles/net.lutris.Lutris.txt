@@ -20,6 +20,23 @@ qt5-qt3d
 # Python modules Flathub builds that do not compile against the runtime's Python
 python3-dbus
 
+# Tools and libraries Flathub builds from source that the Platform lacks (the overlay removes those modules)
+pciutils
+usbutils
+xrandr
+setxkbmap
+psmisc
+zenity
+vulkan-tools
+libpcap
+libgphoto2
+librsync
+libayatana-appindicator-gtk3
+dbus-glib
+GConf2
+sdl12-compat
+ncurses-compat-libs
+
 # 32-bit libraries Flathub builds from source (the *-32bit modules), which the Sdk cannot build (no 32-bit -devel packages).
 # Those only Wine used (libpcap, libv4l, libgphoto2: network capture, webcams, scanners) are left out: a WoW64 Wine uses the
 # 64-bit ones. What native 32-bit games load is here.
