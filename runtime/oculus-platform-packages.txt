@@ -7,3 +7,4 @@ oculus-granite6
 oculus-granite9
 # GTK 4 terminal widget on libghostty-vt (Oculus Terminal, Oculus Code)
 libghostty-gtk
+libghostty-vt

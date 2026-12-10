@@ -9,4 +9,5 @@ oculus-granite6-devel
 oculus-granite9
 oculus-granite9-devel
 libghostty-gtk
+libghostty-vt
 libghostty-gtk-devel
