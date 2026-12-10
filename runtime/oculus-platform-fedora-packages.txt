@@ -53,6 +53,10 @@ poppler-glib
 poppler-data
 libportal
 libportal-gtk4
+# Display widget for Oculus Machines (QEMU D-Bus display)
+libmks
+# Builds the autounattend media for the Windows 11 appliance
+xorriso
 # Extra GStreamer plugins Fedora itself ships (AC-3, MPEG-2 and DVD decoding, ASF, ...). RPM Fusion adds only H.264/HEVC/VC-1/VVC/aptX on top, which stay out (US patents still in force)
 gstreamer1-plugins-good-extras
 gstreamer1-plugins-bad-free-extras
@@ -61,3 +65,6 @@ gstreamer1-plugins-ugly-free
 gstreamer1-plugin-openh264
 # libnuma: RPM Fusion's x265, and so its libavcodec, link to it (the Extra Codecs extension)
 numactl-libs
+# GTK 4 editor widget and spell checker for Oculus Code
+gtksourceview5
+libspelling

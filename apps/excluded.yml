@@ -3,4 +3,6 @@
 # (github.com/elementary/appcenter-reviews), pinned to the reviewed commit.
 include_reviewed: true
 # Paid apps without an open-source license are also skipped at build time (scripts/package-app.sh).
-excluded: []
+excluded:
+  # Installs .deb packages; makes no sense on an immutable bootc image
+  - com.github.donadigo.eddy
