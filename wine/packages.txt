@@ -1,0 +1,52 @@
+# Fedora packages that make up com.oculusdesktop.Platform.Wine (x86_64; the i686 half is wine/packages-i386.txt).
+# Their dependencies are added by scripts/resolve-rpm-bundle.py, minus what the Platform already holds.
+@noarch
+
+# Wine itself. Not the `wine` meta package: it also wants wine-desktop (menu entries, systemd binfmt), OpenCL, TWAIN and
+# smart card support, which a game runner does not use.
+wine-core
+wine-common
+wine-cms
+wine-ldap
+wine-pulseaudio
+wine-winefonts
+
+# Windows-side runtimes Wine installs into a prefix; Fedora packages both Gecko builds
+wine-mono
+mingw32-wine-gecko
+mingw64-wine-gecko
+
+# Prefix tools
+winetricks
+cabextract
+unzip
+
+# Not wanted in an extension
+-wine-desktop
+-wine-systemd
+-coreutils*
+-libcurl-minimal
+-mingw-binutils-generic
+-nss-mdns
+-systemd
+-systemd-*
+# winetricks asks for a dialog tool (zenity or kdialog) and wget; Lutris drives it without a dialog, and the Platform has curl
+-kdialog
+-zenity
+-wget1*
+-samba*
+-mesa-*
+-libglvnd*
+-perl*
+-python3*
+-gcc
+-cpp
+-binutils
+-gdb*
+-make
+-rpm*
+-redhat-rpm-config
+-selinux-policy*
+-policycoreutils*
+-*-srpm-macros
+-*-rpm-macros

@@ -195,6 +195,23 @@ def compat_fingerprint(lock_hash):
     return h.hexdigest()[:16]
 
 
+EXTENSIONS = ("wine", "java", "mono")
+
+
+def extension_fingerprint(name, lock_hash):
+    """Everything a Fedora-package extension (wine/, java/, mono/) is made of: which packages (the hash of its locks) and how they
+    are resolved and packed. Not the READMEs and tests: a change to those needs no rebuild."""
+    h = hashlib.sha256(f"{name} {lock_hash}".encode())
+    shared = [ROOT / "config.env", ROOT / "nvidia-gl" / "make-extension.py", ROOT / "runtime" / "build-layered.py",
+              ROOT / "scripts" / "extension-lib.sh", ROOT / "scripts" / "resolve-extension.sh",
+              ROOT / "scripts" / "resolve-rpm-bundle.py"]
+    own = [p for p in sorted((ROOT / name).glob("*")) if p.is_file() and p.suffix != ".md"]
+    for p in [*shared, *own]:
+        h.update(p.relative_to(ROOT).as_posix().encode())
+        h.update(p.read_bytes())
+    return h.hexdigest()[:16]
+
+
 def decide(apps, state, resolver, content, force=False, overlay=overlay_hash, bundles=None):
     """An app is rebuilt when its upstream commit or our overlays/patches changed, or the runtime *content* it is built
     against changed (a hash of Fedora's base layers plus our layer, so unrelated RPM rebuilds don't count).
@@ -284,6 +301,8 @@ def main(argv):
                                     just built; unset when the runtime wasn't rebuilt, then the recorded one is used;
                                     RPM_BUNDLE_HASHES = {app id: lock hash} for apps with rpm_bundle)
     check-upstream.py compat <lock hash>  -> {"compat": bool, "fingerprint": ...}   (rebuild the i386 extension?)
+    check-upstream.py extension <wine|java|mono> <lock hash>  -> {"changed": bool, "fingerprint": ...}   (rebuild that
+                                    extension? compared with state/extension-<name>.json)
     check-upstream.py record <apps-plan.json> <results dir>   -> updates state/versions.json from the
                                     built-<id> and failed-<id> marker files in the results directory"""
     stage = argv[1] if len(argv) > 1 else ""
@@ -300,6 +319,11 @@ def main(argv):
     elif stage == "compat" and len(argv) == 3:
         fingerprint = compat_fingerprint(argv[2])
         out = {"compat": force or state.get("compat_i386") != fingerprint, "fingerprint": fingerprint}
+    elif stage == "extension" and len(argv) == 4 and argv[2] in EXTENSIONS:
+        fingerprint = extension_fingerprint(argv[2], argv[3])
+        recorded = ROOT / "state" / f"extension-{argv[2]}.json"
+        old = json.loads(recorded.read_text()).get("fingerprint") if recorded.exists() else None
+        out = {"changed": force or old != fingerprint, "fingerprint": fingerprint}
     elif stage == "record" and len(argv) == 4:
         plan, results = json.loads(pathlib.Path(argv[2]).read_text()), pathlib.Path(argv[3])
         ids = {kind: {p.name[len(kind) + 1:] for p in results.glob(f"{kind}-*")} for kind in ("built", "failed")}

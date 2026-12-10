@@ -61,6 +61,8 @@ def image_names(cfg):
             names += [nvidia_gl_image(version), nvidia_gl_image(version, bits=32)]
     # Opt-in Extra Codecs: the stub app Oculus Software lists and its extra-data extension (extra-codecs/, published when built)
     names += ["com.oculusdesktop.ExtraCodecs", "extra-codecs-ext", "extra-codecs-i386-ext", "openh264-i386-ext"]
+    # The Wine, Java and Mono extensions that apps declare under add-extensions (wine/, java/, mono/; published when built)
+    names += ["com.oculusdesktop.Platform.Wine", "com.oculusdesktop.Platform.Java", "com.oculusdesktop.Platform.Mono"]
     # The optional Proton-GE add-on for Steam (proton-ge/, published when built)
     names.append("proton-ge-ext")
     # Apps in excluded.yml are delisted even though their images are still in the registry

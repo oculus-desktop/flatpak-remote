@@ -1,0 +1,5 @@
+# The 32-bit half of com.oculusdesktop.Platform.Mono (i686). Resolved minus what Compat.i386 holds.
+mono-core
+
+-python3*
+-perl*
