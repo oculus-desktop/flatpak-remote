@@ -1,0 +1,181 @@
+#!/usr/bin/python3
+"""Command-line stand-ins for programs Lutris would run on the host, speaking to Oculus Desktop's sandbox bridges.
+
+Installed twice, under the names Lutris looks for:
+  oculus-flatpak     a few `flatpak` commands (list, run, install) for com.oculusdesktop.AppBridge
+  pantheon-terminal  `pantheon-terminal -e <script>`: runs the script in a new Oculus Terminal tab, inside this
+                     app's own sandbox (com.oculusdesktop.terminal.Launcher)
+
+Both wait for the service's Exited signal and exit with that status, so Lutris's process tracking works. Nothing here
+can name another app or program on the host: the services decide what runs (docs/adr/0016-sandbox-bridges.md).
+"""
+import os
+import platform
+import sys
+
+import gi
+
+gi.require_version("Gio", "2.0")
+from gi.repository import Gio, GLib  # noqa: E402
+
+NOT_AVAILABLE = 127  # the shell's "command not found": Lutris hides the option
+TERMINAL = ("com.oculusdesktop.terminal.Launcher", "/com/oculusdesktop/terminal/Launcher", "com.oculusdesktop.terminal.Launcher")
+BRIDGE = ("com.oculusdesktop.AppBridge", "/com/oculusdesktop/AppBridge", "com.oculusdesktop.AppBridge")
+
+# `flatpak run` options that would give the target more access than this app has, or change what runs. The bridge refuses
+# them too (confused deputy), so they are not forwarded; permissions are dropped with a warning, --command is an error.
+PERMISSION_OPTIONS = ("--filesystem", "--nofilesystem", "--device", "--nodevice", "--talk-name", "--no-talk-name",
+                      "--own-name", "--system-talk-name", "--system-own-name", "--env", "--env-fd", "--unset-env",
+                      "--socket", "--nosocket", "--share", "--unshare", "--allow", "--disallow", "--persist",
+                      "--cwd", "--bind-mount", "--usr-mount", "--ro-bind-mount", "--add-policy", "--remove-policy",
+                      "--sandbox", "--no-session-bus", "--no-a11y-bus", "--die-with-parent", "--no-documents-portal",
+                      "--file-forwarding", "--verbose", "--log-session-bus", "--log-system-bus")
+LIST_COLUMNS = ("name", "application", "version", "branch", "arch", "origin", "installation")
+
+
+def warn(text):
+    print(f"{os.path.basename(sys.argv[0])}: {text}", file=sys.stderr)
+
+
+class Service:
+    """One of the bridges: a method call that returns a handle, then an Exited(handle, status) signal."""
+
+    def __init__(self, target):
+        self.name, self.path, self.interface = target
+        try:
+            self.bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        except GLib.Error as e:
+            warn(f"no session bus: {e.message}")
+            sys.exit(NOT_AVAILABLE)
+        self.exited = {}
+        self.handle = None
+        self.loop = GLib.MainLoop()
+        # Subscribed before the call: a short command can exit before the reply with its handle arrives
+        self.bus.signal_subscribe(self.name, self.interface, "Exited", self.path, None, Gio.DBusSignalFlags.NONE,
+                                  self._on_exited)
+
+    def call(self, method, parameters, reply_type):
+        try:
+            return self.bus.call_sync(self.name, self.path, self.interface, method, parameters,
+                                      GLib.VariantType(reply_type) if reply_type else None, Gio.DBusCallFlags.NONE,
+                                      -1, None).unpack()
+        except GLib.Error as e:
+            if Gio.DBusError.is_remote_error(e):
+                Gio.DBusError.strip_remote_error(e)
+            if e.matches(Gio.DBusError.quark(), Gio.DBusError.SERVICE_UNKNOWN) or e.matches(
+                    Gio.DBusError.quark(), Gio.DBusError.NAME_HAS_NO_OWNER):
+                warn(f"{self.name} is not available")
+                sys.exit(NOT_AVAILABLE)
+            warn(e.message)
+            sys.exit(1)
+
+    def _on_exited(self, _bus, _sender, _path, _interface, _signal, params):
+        handle, status = params.unpack()
+        self.exited[handle] = status
+        if handle == self.handle:
+            self.loop.quit()
+
+    def run(self, method, parameters):
+        """Call a method that starts something, wait for its Exited signal and return the status."""
+        (self.handle,) = self.call(method, parameters, "(u)")
+        if self.handle not in self.exited:
+            self.loop.run()
+        return self.exited[self.handle]
+
+
+def terminal_main(args):
+    # Lutris runs `<terminal> -e <script>`; other terminals' options are not ours to interpret
+    for i, arg in enumerate(args):
+        if arg in ("-e", "-x", "--execute", "--command"):
+            argv = args[i + 1:]
+            break
+    else:
+        argv = args
+    if not argv:
+        warn("nothing to run")
+        return 2
+    return Service(TERMINAL).run("RunInApp", GLib.Variant("(as)", (argv,)))
+
+
+def flatpak_list(args):
+    columns = list(LIST_COLUMNS[:4])
+    for arg in args:
+        if arg.startswith("--columns="):
+            columns = [c.split(":")[0] for c in arg.split("=", 1)[1].split(",")]
+    rows = Service(BRIDGE).call("ListApps", None, "(a(sssss))")[0]
+    for app_id, name, version, branch, installation in rows:
+        # The bridge does not tell the architecture or the remote; this is a 64-bit sandbox for the host's own arch
+        fields = {"name": name, "application": app_id, "version": version, "branch": branch,
+                  "arch": platform.machine(), "origin": "", "installation": installation}
+        print("\t".join(fields.get(c, "") for c in columns))
+    return 0
+
+
+def flatpak_run(args):
+    options = {}
+    app_id = None
+    rest = []
+    it = iter(args)
+    for arg in it:
+        if app_id is not None:
+            rest.append(arg)
+        elif arg == "--user":
+            options["installation"] = "user"
+        elif arg == "--system":
+            options["installation"] = "system"
+        elif arg.startswith(("--arch=", "--branch=", "--installation=")):
+            key, _, value = arg[2:].partition("=")
+            options[key] = value
+        elif arg in ("--arch", "--branch", "--installation"):
+            options[arg[2:]] = next(it, "")
+        elif arg == "--command" or arg.startswith("--command="):
+            warn("--command is not available through the Oculus app bridge")
+            return 2
+        elif arg.split("=")[0] in PERMISSION_OPTIONS:
+            warn(f"ignoring {arg.split('=')[0]}: the bridge does not pass permissions on")
+            if "=" not in arg and arg not in ("--sandbox", "--no-session-bus", "--no-a11y-bus", "--die-with-parent",
+                                              "--no-documents-portal", "--verbose", "--log-session-bus",
+                                              "--log-system-bus"):
+                next(it, None)
+        elif arg.startswith("-"):
+            warn(f"unsupported option {arg}")
+            return 2
+        else:
+            app_id = arg
+    if app_id is None:
+        warn("no application given")
+        return 2
+    variant = GLib.Variant("(sa{sv}as)", (app_id, {k: GLib.Variant("s", v) for k, v in options.items()}, rest))
+    return Service(BRIDGE).run("Run", variant)
+
+
+def flatpak_install(args):
+    ids = [a for a in args if not a.startswith("-")]
+    app_id = ids[-1] if ids else None
+    if not app_id:
+        warn("no application given")
+        return 2
+    Service(BRIDGE).call("Install", GLib.Variant("(s)", (app_id,)), None)
+    return 0
+
+
+def flatpak_main(args):
+    commands = {"list": flatpak_list, "run": flatpak_run, "install": flatpak_install}
+    if args[:1] == ["--version"]:
+        print("Flatpak (Oculus Desktop app bridge)")
+        return 0
+    if not args or args[0] not in commands:
+        warn(f"{args[0] if args else ''}: not available through the Oculus app bridge (list, run and install are)")
+        return 2
+    return commands[args[0]](args[1:])
+
+
+def main():
+    name = os.path.basename(sys.argv[0])
+    if name == "pantheon-terminal":
+        return terminal_main(sys.argv[1:])
+    return flatpak_main(sys.argv[1:])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

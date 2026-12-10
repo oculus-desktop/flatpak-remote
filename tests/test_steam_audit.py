@@ -8,7 +8,7 @@ import unittest
 
 from test_pipeline import ROOT
 
-SOURCE = ROOT / "apps" / "overlays" / "com.valvesoftware.Steam" / "multiarch-audit.c"
+SOURCE = ROOT / "apps" / "overlays" / "_shared" / "multiarch-audit.c"
 
 
 @unittest.skipUnless(shutil.which("gcc"), "needs a C compiler")

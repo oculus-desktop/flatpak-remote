@@ -15,6 +15,12 @@ See the docstring in `scripts/retarget-manifest.py` for every key.
 `source-ref: <branch>` builds the app from that branch's head instead of the commit its review pinned (for when the pinned
 commit no longer exists upstream). Like every deviation from the reviewed source, it needs the maintainer's approval.
 
+## remove-items
+
+`remove-items: {finish-args: [...], cleanup-commands: [...]}` drops exact entries from top-level lists of the upstream manifest. `set`
+can only add to a list, so this is how an overlay narrows permissions (Lutris drops `--filesystem=home`). With `strict: true` an
+entry upstream no longer has fails the build.
+
 ## metainfo
 
 `metainfo: {description: [{match: "text", with: "<p>..</p>"}]}` rewrites blocks of the upstream AppStream description
@@ -23,6 +29,8 @@ commit no longer exists upstream). Like every deviation from the reviewed source
 Antigravity IDE, whose upstream text describes FlatPark's sandbox, not the Oculus build.
 
 ## `_shared/`: files several overlays use
+
+`_shared/multiarch-audit.c` is the loader audit library Steam and Lutris load (ADR 0014); an overlay builds it with a `file` source of that name.
 
 `_shared/oculus-host-exec` runs an app's shell, terminal, git, or any program on the host through `flatpak-spawn --host`
 (ADR 0009/0010). An overlay installs it as a module and links the names it needs; a relative `file` source that is not in

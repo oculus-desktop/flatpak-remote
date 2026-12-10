@@ -73,6 +73,12 @@ apps:
   - {id: com.valvesoftware.Steam, repo: flathub/com.valvesoftware.Steam, manifest: com.valvesoftware.Steam.yml,
      ref: master, default: false, rpm_bundle: true,
      notes: "proprietary extra-data; 32-bit userspace from the Oculus i386 extension"}
+  # Lutris, taken from Flathub's package and rebuilt on the Oculus runtime with a tighter sandbox: no home folder, no
+  # Flatpak portal; terminals and other Flatpak apps go through narrow bridge services (apps/overlays/net.lutris.Lutris.yml and
+  # docs/adr/0015). Wine, Java and Mono come from Oculus extensions. Not preinstalled.
+  - {id: net.lutris.Lutris, repo: flathub/net.lutris.Lutris, manifest: net.lutris.Lutris.yml,
+     ref: master, default: false, rpm_bundle: true,
+     notes: "game launcher; sandbox narrowed, 32-bit userspace and Wine/Java/Mono from Oculus extensions"}
   # Flatpak Builder, for people writing apps (the developer guides on oculusdesktop.com). Our own recipe in this
   # repository over Fedora's packages.
   - {id: org.flatpak.Builder, repo: oculus-desktop/flatpak-remote, manifest: apps/recipes/org.flatpak.Builder/org.flatpak.Builder.yml,

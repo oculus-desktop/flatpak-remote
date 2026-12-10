@@ -1,0 +1,11 @@
+#!/bin/sh
+# Starts Lutris. Loads the multiarch audit library (apps/overlays/_shared/multiarch-audit.c) for Lutris and everything it
+# starts: without it, no Proton game starts after the first pressure-vessel container has run (see docs/adr/0014).
+# Set here, not in the app's permissions, so a second instance of the sandbox (the terminal bridge's) is untouched.
+# OCULUS_MULTIARCH_AUDIT=0 turns it off.
+if [ "${OCULUS_MULTIARCH_AUDIT:-1}" != 0 ]; then
+    # $LIB is the dynamic loader's, not the shell's
+    LD_AUDIT='/app/links/$LIB/liboculus-multiarch.so'"${LD_AUDIT:+:$LD_AUDIT}"
+    export LD_AUDIT
+fi
+exec lutris "$@"

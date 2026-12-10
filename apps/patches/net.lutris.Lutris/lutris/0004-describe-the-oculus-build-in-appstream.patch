@@ -1,0 +1,14 @@
+diff --git a/share/metainfo/net.lutris.Lutris.metainfo.xml b/share/metainfo/net.lutris.Lutris.metainfo.xml
+index 7ec1319b4..49cad8cc0 100644
+--- a/share/metainfo/net.lutris.Lutris.metainfo.xml
++++ b/share/metainfo/net.lutris.Lutris.metainfo.xml
+@@ -18,7 +18,8 @@
+       <image>https://lutris.net/static/images/lutris-window-2023.png</image>
+     </screenshot>
+   </screenshots>
+-  <description><p>Lutris helps you install and play video games from all eras and from most gaming systems. By leveraging and combining existing emulators, engine re-implementations and compatibility layers, it gives you a central interface to launch all your games.</p></description>
++  <description><p>Lutris helps you install and play video games from all eras and from most gaming systems. By leveraging and combining existing emulators, engine re-implementations and compatibility layers, it gives you a central interface to launch all your games.</p>
++    <p>On Oculus Desktop this build is sandboxed more tightly than Lutris's Flathub build: it has no access to your whole home folder (only Games, removable drives, Downloads, read-only Steam games and the menu and icon folders), it cannot run commands on your system, and it starts other Flatpak apps, opens terminals and reads your Steam account name through small Oculus services. Wine, Java and Mono come from Oculus Desktop's own runtime extensions.</p></description>
+   <url type="homepage">https://lutris.net</url>
+   <url type="donation">https://lutris.net/donate</url>
+   <url type="help">https://forums.lutris.net</url>

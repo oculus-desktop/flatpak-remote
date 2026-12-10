@@ -1,0 +1,44 @@
+# Fedora packages built into Lutris: the overlay tools Flathub offers as freedesktop Vulkan-layer extensions, and GameMode's
+# client side (Flathub builds it from source). Installed by net.lutris.Lutris.sh; their dependencies that the runtime
+# (x86_64) or the i386 extension (i686) lack come along (scripts/resolve-rpm-bundle.py).
+mangohud
+mangohud.i686
+vkBasalt
+vkBasalt.i686
+gamemode
+gamemode.i686
+gamescope
+xorg-x11-server-Xwayland
+# Qt 5: Flathub builds it from source (module qt5-15), which fails against Fedora 45's OpenSSL 4
+qt5-qtbase
+qt5-qtbase-gui
+qt5-qtwayland
+qt5-qtx11extras
+qt5-qtquickcontrols
+qt5-qttools
+qt5-qt3d
+# Python modules Flathub builds that do not compile against the runtime's Python
+python3-dbus
+
+# 32-bit libraries Flathub builds from source (the *-32bit modules), which the Sdk cannot build (no 32-bit -devel packages).
+# Those only Wine used (libpcap, libv4l, libgphoto2: network capture, webcams, scanners) are left out: a WoW64 Wine uses the
+# 64-bit ones. What native 32-bit games load is here.
+mesa-libGLU.i686
+libbsd.i686
+libXmu.i686
+libcaca.i686
+sdl12-compat.i686
+ncurses-compat-libs.i686
+# Recorded as present in the platform but missing its files, as some of Fedora's base packages are
+libfontenc
+
+# Their packaging also pulls in the host side (daemons, plotting scripts); only the in-sandbox parts are used
+-bash
+-coreutils
+-coreutils-single
+-filesystem
+-systemd
+-polkit
+-python3*
+-shadow-utils
+-hicolor-icon-theme
