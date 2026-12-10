@@ -1,6 +1,6 @@
 {
  "apps": {
-  "com.anthropic.ClaudeDesktop": "4e01d708071ce518fafafbe5d3d2c6429bbc088f:9109e5b11ccb",
+  "com.anthropic.ClaudeDesktop": "51fdba4a62679650d7b18f5ea63c68c91a935d41:9109e5b11ccb",
   "com.github.akiraux.akira": "c26a02cb649a7f8de342e57ffdef9b7a60fb128a:46fb31b7605a",
   "com.github.alecaddd.sequeler": "a0ff2796a915c24da3073d71318b29febdf66d1a:414aac005e78",
   "com.github.alecaddd.taxi": "dfcbc62e4d7cb8091106fcc7d5d70a8a26321492:74d8ec0f95a2",
@@ -153,11 +153,18 @@
   "io.github.wpkelso.slate": "3ec9c75d1e47cf5e000cdb12475aa01cf2bdb71f:74d8ec0f95a2",
   "io.github.xchan14.larawan": "948d415b68fd6c05ca03884ed726804aa11b6350:f66e9a2b688f",
   "io.github.z0o0p.alohomora": "59d8017d1c45b5b68bd139addae587d9ac00829e:74d8ec0f95a2",
+  "org.flatpak.Builder": "810aab0544ffc0fae806061be63274f8dac7673e:79af5ecb0448:f004728227ae6c23",
   "org.gnome.Epiphany": "48b419168ffa91aba321ba013ca9a8e66fd720c1:74d8ec0f95a2",
   "org.gnome.FileRoller": "4899c85caa77b20d65d4a4baa968c740d5fa61d8:04d68af86762",
   "org.gnome.Papers": "2d1517d351038563ffd9f6ccc79f7324367054cd:2a55815a86ca",
   "org.gnome.font-viewer": "72155438a174a2f55f71b7eb9cbdf98418166188:d7aaa510f3cd",
-  "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2"
+  "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2",
+  "page.codeberg.elly_code.cherrypick": "604d9182dbf5ef0b1d2fd2ec5a01bdf30d1c18cd:74d8ec0f95a2",
+  "page.codeberg.elly_code.inscriptions": "6f5016cfb5f304df13bc5318111525da407179ba:74d8ec0f95a2",
+  "page.codeberg.elly_code.jorts": "fd89fdc2949d33377390de5e4808d3ad7ae67d98:74d8ec0f95a2",
+  "page.codeberg.elly_code.reminduck": "66c23ee3960abc5c561f13b2a8a9a0500c8b3685:74d8ec0f95a2",
+  "page.codeberg.elly_code.rollit": "2116c8aac3413b5a30d07d6ba672ed6077e9f58d:74d8ec0f95a2",
+  "page.codeberg.elly_code.unboxing": "a9812524b2893eb8b538ded31b6d7fcdfccd89cd:74d8ec0f95a2"
  },
  "compat_i386": "709c5693bd882f34",
  "failed": {
@@ -170,6 +177,7 @@
    "key": "6e95545b14fb2a616bf32815920739f0ff733de4:2aecfbf89788"
   }
  },
+ "pending": [],
  "runtime": "b7a93089150e1d1afde2e3beb70298d2d85c77c3f6020ff4af1639c7e78c5b9e",
  "runtime_content": "25e12a172f4e059aa1081b76a7ca488effc4f9185d10786c008be43e3a5a74aa"
 }
