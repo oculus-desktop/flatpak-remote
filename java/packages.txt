@@ -1,0 +1,7 @@
+# Temurin JREs (from Adoptium's repository, see java/adoptium.env) that make up com.oculusdesktop.Platform.Java. Fedora 45
+# has only Java 25 and 27 of its own; games need 8, 17 or 21 (Minecraft by version) and 25 for the newest.
+# -jre, not -jdk or -jre-headless: games use AWT/Swing and the launchers draw windows.
+temurin-8-jre
+temurin-17-jre
+temurin-21-jre
+temurin-25-jre

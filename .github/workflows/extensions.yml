@@ -1,0 +1,111 @@
+name: Wine, Java and Mono extensions
+
+# com.oculusdesktop.Platform.Wine, .Java and .Mono: general extensions that apps (Lutris first) declare under add-extensions,
+# as Steam declares Compat.i386. Built from Fedora's RPMs (Java: Adoptium's Temurin RPMs, signature checked against a key
+# pinned by fingerprint in java/adoptium.env), published as OCI images like Compat.i386 and listed in the index.
+# Each follows its packages: it is rebuilt when the resolved package set or how it is packed changed (state/extension-<name>.json).
+
+on:
+  schedule:
+    - cron: "37 4 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild and publish even if nothing changed
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: [wine/**, java/**, mono/**, scripts/extension-lib.sh, scripts/resolve-extension.sh, scripts/resolve-rpm-bundle.py,
+            compat-i386/packages.txt, runtime/build-layered.py, nvidia-gl/make-extension.py, config.env,
+            .github/workflows/extensions.yml]
+
+permissions:
+  contents: write
+  packages: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: extensions
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    environment: publish
+    strategy:
+      fail-fast: false
+      matrix:
+        ext: [wine, java, mono]
+    env:
+      FORCE_REBUILD: ${{ inputs.force }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve the packages
+        id: plan
+        run: |
+          set -a; . ./config.env; set +a
+          mkdir -p out
+          podman run --rm -v "$PWD:/work:Z" -w /work "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c \
+            'dnf -y install python3 curl gnupg2 >/dev/null && scripts/resolve-extension.sh ${{ matrix.ext }} out/lock'
+          python3 scripts/check-upstream.py extension "${{ matrix.ext }}" "$(cat out/lock/hash)" > out/plan.json
+          cat out/plan.json
+          echo "changed=$(jq -c .changed out/plan.json)" >> "$GITHUB_OUTPUT"
+          echo "fingerprint=$(jq -r .fingerprint out/plan.json)" >> "$GITHUB_OUTPUT"
+      - name: Build
+        if: steps.plan.outputs.changed == 'true'
+        run: |
+          set -a; . ./config.env; set +a
+          podman run --rm -v "$PWD:/work:Z" -w /work "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c \
+            'dnf -y install python3 cpio binutils curl gnupg2 >/dev/null && ${{ matrix.ext }}/build.sh out/lock out/ext.oci'
+      - name: Publish
+        if: steps.plan.outputs.changed == 'true'
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OCULUS_SIGNING_KEY: ${{ secrets.OCULUS_SIGNING_KEY }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y skopeo
+          name=$(echo "${{ matrix.ext }}" | sed 's/^./\U&/')
+          scripts/publish-oci.sh out/ext.oci "com.oculusdesktop.Platform.$name"
+      - name: Record the signature and the build
+        if: steps.plan.outputs.changed == 'true'
+        run: |
+          scripts/commit-signatures.sh
+          echo '{"fingerprint": "${{ steps.plan.outputs.fingerprint }}"}' > "state/extension-${{ matrix.ext }}.json"
+          git config user.name "oculus-flatpak-bot"
+          git config user.email "noreply@oculus-desktop.invalid"
+          git add "state/extension-${{ matrix.ext }}.json"
+          git commit -m "Record published ${{ matrix.ext }} extension"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase --autostash -X theirs origin main && git push && break
+            [ "$attempt" = 5 ] && exit 1
+            sleep $((attempt * 5))
+          done
+          touch changed
+      - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.changed == 'true'
+        with: {name: "changed-${{ matrix.ext }}", path: changed}
+
+  # One index for the extensions that were published
+  decide:
+    needs: build
+    if: always() && needs.build.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    outputs:
+      changed: ${{ steps.any.outputs.changed }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {pattern: "changed-*", path: markers}
+        continue-on-error: true
+      - id: any
+        run: |
+          if ls markers/changed-*/changed >/dev/null 2>&1; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+
+  index:
+    needs: decide
+    if: needs.decide.outputs.changed == 'true'
+    uses: ./.github/workflows/pages.yml
+    with: {name: extensions}
+    secrets: inherit

@@ -1,0 +1,15 @@
+# The 32-bit half of com.oculusdesktop.Platform.Wine (i686). Resolved minus what Compat.i386 holds.
+wine-core
+wine-cms
+wine-ldap
+wine-pulseaudio
+
+-libcurl-minimal
+-nss-mdns
+-systemd
+-systemd-*
+-samba*
+-mesa-*
+-libglvnd*
+-perl*
+-python3*
