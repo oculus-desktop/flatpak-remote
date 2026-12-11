@@ -23,8 +23,8 @@ contract_check = load("check_contract", "check-contract.py")
 
 # The only places Lutris may read or write outside its own data; anything else goes through the file chooser portal
 FILESYSTEMS = {
-    "~/Games", "/run/media", "/media", "xdg-download:ro", "xdg-data/applications:create", "xdg-data/icons:create",
-    "~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps:ro", "xdg-data/umu:create",
+    "~/Games:create", "/run/media", "/media", "xdg-download:ro", "xdg-data/applications:create", "xdg-data/icons:create",
+    "~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps:ro",
     "xdg-run/gamescope-0:ro", "~/.config/MangoHud:ro", "~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps:ro",
     "xdg-run/app/com.discordapp.Discord:create", "xdg-run/app/com.discordapp.DiscordCanary:create",
 }
@@ -79,9 +79,19 @@ class SandboxTest(unittest.TestCase):
             self.assertNotIn(wide, filesystems)
         self.assertEqual(filesystems - FILESYSTEMS, set())
 
+    def test_games_folder_is_made_when_missing(self):
+        """a path that does not exist is not shared: the first installation would go to a temporary file system"""
+        filesystems = finish_args(self.manifest, "--filesystem=")
+        self.assertIn("~/Games:create", filesystems)
+        self.assertNotIn("~/Games", filesystems)
+
+    def test_umus_folders_are_the_apps_own(self):
+        """Umu's folders in the host's ~/.local/share (xdg-data/umu) would put the Proton build where its container cannot see it"""
+        self.assertFalse([f for f in finish_args(self.manifest, "--filesystem=") if "umu" in f or "Steam/compat" in f])
+
     def test_the_narrowed_filesystems_are_there(self):
         filesystems = set(finish_args(self.manifest, "--filesystem="))
-        self.assertTrue({"~/Games", "/run/media", "/media", "xdg-download:ro", "xdg-data/applications:create",
+        self.assertTrue({"~/Games:create", "/run/media", "/media", "xdg-download:ro", "xdg-data/applications:create",
                          "xdg-data/icons:create"} <= filesystems)
 
     def test_only_the_steam_games_of_steams_data(self):
@@ -151,6 +161,14 @@ class RetargetTest(unittest.TestCase):
         for rpm in ("pciutils", "usbutils", "xrandr", "setxkbmap", "psmisc", "zenity", "vulkan-tools", "libpcap", "libgphoto2",
                     "librsync", "libayatana-appindicator-gtk3", "dbus-glib", "GConf2", "sdl12-compat", "ncurses-compat-libs"):
             self.assertIn(rpm, bundle)
+
+    def test_7za_is_in_the_bundle_and_answers_to_7z(self):
+        """Lutris's runtime updater needs 7za before its own p7zip is downloaded, and looks for 7z first; Fedora's 7z loads its
+        codecs from /usr/libexec/7zip, so only the standalone 7za is bundled"""
+        bundle = {l.strip() for l in (ROOT / "apps" / "rpm-bundles" / f"{APP}.txt").read_text().splitlines()}
+        self.assertIn("7zip-standalone", bundle)
+        self.assertNotIn("7zip", bundle)
+        self.assertIn("ln -sf 7za /app/bin/7z", (ROOT / "apps" / "rpm-bundles" / f"{APP}.sh").read_text())
 
     def test_the_bundle_script_extracts_without_owners_or_setid_bits(self):
         """as root, bsdtar restores them, and fails on lockdev's setgid bit when it cannot set the group"""
@@ -399,6 +417,28 @@ class OverlayFilesTest(unittest.TestCase):
         text = (ROOT / "apps" / "overlays" / APP / "oculus-lutris").read_text()
         self.assertIn("liboculus-multiarch.so", text)
         self.assertIn("OCULUS_MULTIARCH_AUDIT", text)
+
+    def test_launcher_points_umu_at_the_apps_data_folder(self):
+        """with the real path of the data folder, as the container Umu starts looks it up; one already set is kept"""
+        script = ROOT / "apps" / "overlays" / APP / "oculus-lutris"
+        with tempfile.TemporaryDirectory() as tmp:
+            real = pathlib.Path(tmp, "real", "data")
+            real.mkdir(parents=True)
+            link = pathlib.Path(tmp, "link")
+            link.symlink_to(real)
+            lutris = pathlib.Path(tmp, "bin", "lutris")
+            lutris.parent.mkdir()
+            lutris.write_text('#!/bin/sh\necho "${UMU_FOLDERS_PATH-unset}"\n')
+            lutris.chmod(0o755)
+            env = {"PATH": f"{lutris.parent}:/usr/bin:/bin", "OCULUS_MULTIARCH_AUDIT": "0"}
+
+            def run(**extra):
+                done = subprocess.run(["sh", str(script)], env={**env, **extra}, capture_output=True, text=True, check=True)
+                return done.stdout.strip()
+
+            self.assertEqual(run(XDG_DATA_HOME=str(link)), str(real))
+            self.assertEqual(run(XDG_DATA_HOME=str(link), UMU_FOLDERS_PATH="/elsewhere"), "/elsewhere")
+            self.assertEqual(run(), "unset")
 
     def test_the_audit_source_moved_to_shared(self):
         self.assertTrue((ROOT / "apps" / "overlays" / "_shared" / "multiarch-audit.c").is_file())

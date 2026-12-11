@@ -8,4 +8,11 @@ if [ "${OCULUS_MULTIARCH_AUDIT:-1}" != 0 ]; then
     LD_AUDIT='/app/links/$LIB/liboculus-multiarch.so'"${LD_AUDIT:+:$LD_AUDIT}"
     export LD_AUDIT
 fi
+# Umu keeps its runtime and the Proton builds it downloads under $UMU_FOLDERS_PATH (umu/ and Steam/compatibilitytools.d/). Left
+# alone it uses the host's ~/.local/share, where the sandbox shares only umu/: the Proton build would land on a temporary home that
+# the container Umu starts cannot see ("proton: not found", exit code 127). The app's own data folder is shared with that container
+# and is the same path in both (the real one, as the container's host side looks it up), and nothing of the host's is exposed.
+if [ -z "${UMU_FOLDERS_PATH:-}" ] && [ -n "${XDG_DATA_HOME:-}" ]; then
+    UMU_FOLDERS_PATH=$(readlink -f "$XDG_DATA_HOME") && export UMU_FOLDERS_PATH
+fi
 exec lutris "$@"

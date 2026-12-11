@@ -27,6 +27,10 @@ xrandr
 setxkbmap
 psmisc
 zenity
+# 7za, for Lutris's archive handling and its runtime updater (which needs it before its own p7zip is downloaded: without it the
+# first update of the runtime fails and the Umu game list is never unpacked). Fedora's 7zip (the 7z command) loads its codecs
+# from /usr/libexec/7zip, which is not in /app, so the script links 7z to 7za
+7zip-standalone
 vulkan-tools
 libpcap
 libgphoto2

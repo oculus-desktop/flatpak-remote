@@ -12,6 +12,10 @@ remove-items:
     - --talk-name=org.freedesktop.ScreenSaver
     - --filesystem=home
     - --filesystem=~/.var/app/com.valvesoftware.Steam:ro
+    # Replaced below: ~/Games is made when it is missing (a path that does not exist is not shared at all, so a first
+    # installation would put the game on a temporary file system), and Umu's folders are the app's own (oculus-lutris)
+    - --filesystem=~/Games
+    - --filesystem=xdg-data/umu:create
     # Fedora's gamescope and MangoHud are in the app; there are no freedesktop Vulkan layer extensions
     - --env=LD_LIBRARY_PATH=/usr/lib/extensions/vulkan/gamescope/lib
     # Replaced below (freedesktop's multiarch directories, the layer extensions)
@@ -35,6 +39,7 @@ set:
   finish-args:
     # Not the home folder: games live in ~/Games or on removable drives; anything else is shared through the file chooser
     # portal. Downloads is read-only (installers); menu entries and icons are the only places Lutris may write outside.
+    - --filesystem=~/Games:create
     - --filesystem=xdg-download:ro
     - --filesystem=xdg-data/applications:create
     - --filesystem=xdg-data/icons:create

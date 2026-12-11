@@ -34,6 +34,8 @@ for entry in i686/usr/lib/*; do
 done
 for entry in x86_64/usr/lib64/*; do cp -a "$entry" /app/lib/; done
 cp -a x86_64/usr/bin/. /app/bin/
+# Lutris looks for 7z first, and warns when it is missing; Fedora's 7zip package (7z) needs /usr/libexec/7zip, so 7za stands in
+ln -sf 7za /app/bin/7z
 # The GameMode daemon runs on the host; only the client side belongs here
 rm -f /app/bin/gamemoded /app/bin/gamemode-simulate-game
 
