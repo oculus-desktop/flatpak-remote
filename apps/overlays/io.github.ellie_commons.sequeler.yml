@@ -1,7 +1,16 @@
-# The bundled libgda uses `bool` as an identifier (browser-canvas-text.c), an error since GCC 15 made C23 the default,
-# so only this module compiles as C17.
+# libgda, with the database providers it needs, comes from Fedora's packages (apps/rpm-bundles/io.github.ellie_commons.sequeler.*)
+# instead of being built from source. Sequeler's manifest builds libgda 5.2.9 together with PostgreSQL, MariaDB, jemalloc, libaio
+# and intltool (slow, and it has broken on a dead download link and on GCC 15's C23 default). Fedora's 5.2.10 is the same release
+# series. libssh2 and gtksourceview are already replaced by the runtime's (apps/fedora-modules.yml).
 modules:
-  libgda:
-    set:
-      build-options:
-        cflags: "-std=gnu17 -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration"
+  libgda: {remove: true}
+  sequeler:
+    patches:
+      - 0001-add-aws-ssm-tunnels-through-the-oculus-tunnel-bridge.patch
+
+# AWS SSM tunnels next to SSH tunnels, through Oculus Desktop's tunnel bridge (docs/adr/0017-tunnel-bridge.md): a host service that
+# runs `aws ssm start-session` with the user's AWS profiles, so the app gets no ~/.aws and no Flatpak portal. The patch is
+# downstream only (apps/overlays/io.github.ellie_commons.sequeler/).
+set:
+  finish-args:
+    - --talk-name=com.oculusdesktop.TunnelBridge

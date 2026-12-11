@@ -1,0 +1,424 @@
+diff --git a/src/Services/ConnectionManager.vala b/src/Services/ConnectionManager.vala
+index 365c20d..bca6f00 100644
+--- a/src/Services/ConnectionManager.vala
++++ b/src/Services/ConnectionManager.vala
+@@ -40,6 +40,8 @@ public class Sequeler.Services.ConnectionManager : Object {
+     int listensock;
+     int forwardsock;
+     bool ssh_tunnel_alive = false;
++    // The tunnel bridge's handle for an AWS SSM tunnel (see Services/TunnelBridge.vala); 0 when there is none
++    uint ssm_handle = 0;
+ 
+     [Flags]
+     enum Auth {
+@@ -143,15 +145,71 @@ public class Sequeler.Services.ConnectionManager : Object {
+         debug ("open ends");
+     }
+ 
++    ~ConnectionManager () {
++        // A tunnel opened for a connection test is not closed by anything else
++        if (ssm_handle != 0) {
++            Sequeler.Services.TunnelBridge.close (ssm_handle);
++            ssm_handle = 0;
++        }
++    }
++
+     public void ssh_tunnel_init (bool is_real) throws Error {
+         try {
+-            ssh_tunnel_open (is_real);
++            if (data["ssh_type"] == "ssm") {
++                ssm_tunnel_open ();
++            } else {
++                ssh_tunnel_open (is_real);
++            }
+         } catch (Error e) {
+             debug (e.message);
+             throw e;
+         }
+     }
+ 
++    /**
++     * An AWS SSM tunnel through the Oculus Desktop tunnel bridge, with the user's AWS profile on the host. Unlike an SSH tunnel
++     * it needs no thread of ours to forward the data: this returns once the local port is open, and the bridge keeps the
++     * tunnel until ssh_tunnel_close () (or until this app goes away).
++     */
++    private void ssm_tunnel_open () throws Error {
++        Quark q = Quark.from_string ("ssh-error-str");
++
++        var profile = data["aws_profile"] ?? "";
++        var target = data["ssm_target"] ?? "";
++        if (profile == "") {
++            throw new Error.literal (q, 1, _("Choose an AWS profile for the tunnel."));
++        }
++
++        if (target == "") {
++            throw new Error.literal (q, 1, _("Enter the ID of the instance (i-\u2026) that reaches the database."));
++        }
++
++        // The database's address as that instance sees it
++        var remote_host = data["host"] != "" ? data["host"] : "127.0.0.1";
++        var default_port = data["type"] == "PostgreSQL" ? 5432 : 3306;
++        var remote_port = data["port"] != "" ? int.parse (data["port"]) : default_port;
++        if (remote_port <= 0 || remote_port > 65535) {
++            throw new Error.literal (q, 1, _("The database port is not valid."));
++        }
++
++        debug ("Opening AWS SSM tunnel %p", Thread.self<bool> ());
++
++        uint handle, local_port;
++        try {
++            Sequeler.Services.TunnelBridge.open_ssm (
++                profile, data["aws_region"] ?? "", target, remote_host, (uint) remote_port, out handle, out local_port
++            );
++        } catch (Error e) {
++            throw new Error.literal (q, 1, e.message);
++        }
++
++        ssm_handle = handle;
++        ssh_tunnel_alive = true;
++        // Where the database types connect to
++        data["ssh_local_port"] = local_port.to_string ();
++        ssh_tunnel_ready ();
++    }
++
+     private void ssh_tunnel_open (bool is_real) throws Error {
+         debug ("Opening tunnel %p", Thread.self<bool> ());
+ 
+@@ -409,6 +467,17 @@ public class Sequeler.Services.ConnectionManager : Object {
+ 
+     public void ssh_tunnel_close (string from = "Unknown") {
+         debug ("closing ssh tunnel from: %s %p", from, Thread.self<bool> ());
++
++        if (data["ssh_type"] == "ssm") {
++            ssh_tunnel_alive = false;
++            if (ssm_handle != 0) {
++                Sequeler.Services.TunnelBridge.close (ssm_handle);
++                ssm_handle = 0;
++            }
++
++            data.unset ("ssh_local_port");
++            return;
++        }
+         ssh_tunnel_alive = false;
+ 
+         //  debug ("closing listensock: %d", listensock);
+diff --git a/src/Services/TunnelBridge.vala b/src/Services/TunnelBridge.vala
+new file mode 100644
+index 0000000..2189577
+--- /dev/null
++++ b/src/Services/TunnelBridge.vala
+@@ -0,0 +1,88 @@
++/*
++* Copyright (c) 2026 Oculus Desktop Project
++*
++* This program is free software; you can redistribute it and/or
++* modify it under the terms of the GNU General Public
++* License as published by the Free Software Foundation; either
++* version 2 of the License, or (at your option) any later version.
++*
++* This program is distributed in the hope that it will be useful,
++* but WITHOUT ANY WARRANTY; without even the implied warranty of
++* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++* General Public License for more details.
++*
++* You should have received a copy of the GNU General Public
++* License along with this program; if not, write to the
++* Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
++* Boston, MA 02110-1301 USA
++*/
++
++/**
++ * AWS SSM tunnels through Oculus Desktop's tunnel bridge (com.oculusdesktop.TunnelBridge): a host service that runs
++ * `aws ssm start-session` with the user's own AWS profiles. This app never sees ~/.aws or the aws command; it names a profile, an
++ * instance and the database's address, and gets a port on 127.0.0.1 back.
++ */
++public class Sequeler.Services.TunnelBridge : Object {
++    private const string BUS_NAME = "com.oculusdesktop.TunnelBridge";
++    private const string OBJECT_PATH = "/com/oculusdesktop/TunnelBridge";
++    // `aws ssm start-session` may wait for the Session Manager plugin for a while
++    private const int OPEN_TIMEOUT_MS = 60000;
++    private const int LIST_TIMEOUT_MS = 2000;
++
++    private static string describe (Error e) {
++        if (e is DBusError.SERVICE_UNKNOWN || e is DBusError.NAME_HAS_NO_OWNER) {
++            return _("AWS tunnels need the Oculus Desktop tunnel service, which is not running.");
++        }
++
++        if (e is DBusError.ACCESS_DENIED && !e.message.contains ("not allowed")) {
++            return _("AWS tunnels need the Oculus Desktop tunnel service.");
++        }
++
++        DBusError.strip_remote_error (e);
++        return e.message;
++    }
++
++    private static Variant call_bridge (string method, Variant? parameters, string reply_type, int timeout) throws Error {
++        try {
++            var bus = Bus.get_sync (BusType.SESSION);
++            return bus.call_sync (
++                BUS_NAME, OBJECT_PATH, BUS_NAME, method, parameters, new VariantType (reply_type),
++                DBusCallFlags.NONE, timeout
++            );
++        } catch (Error e) {
++            throw new Error.literal (e.domain, e.code, describe (e));
++        }
++    }
++
++    /** The AWS profile names of the user's host account, or an error when the tunnel service is not there. */
++    public static string[] list_profiles () throws Error {
++        var reply = call_bridge ("ListAwsProfiles", null, "(as)", LIST_TIMEOUT_MS);
++        return reply.get_child_value (0).dup_strv ();
++    }
++
++    /**
++     * Opens the tunnel and waits until its local port is open. Blocks: call it from a thread.
++     *
++     * @param handle what close () takes
++     * @param local_port the port to connect to on 127.0.0.1
++     */
++    public static void open_ssm (
++        string profile, string region, string target, string remote_host, uint remote_port, out uint handle, out uint local_port
++    ) throws Error {
++        var reply = call_bridge (
++            "OpenSsmTunnel", new Variant ("(ssssu)", profile, region, target, remote_host, remote_port), "((uu))", OPEN_TIMEOUT_MS
++        );
++        var info = reply.get_child_value (0);
++        handle = info.get_child_value (0).get_uint32 ();
++        local_port = info.get_child_value (1).get_uint32 ();
++    }
++
++    /** Ends the tunnel. The service also ends it when this app goes away. */
++    public static void close (uint handle) {
++        try {
++            call_bridge ("Close", new Variant ("(u)", handle), "()", LIST_TIMEOUT_MS);
++        } catch (Error e) {
++            debug ("Could not close the AWS tunnel: %s", e.message);
++        }
++    }
++}
+diff --git a/src/Services/Types/MySQL.vala b/src/Services/Types/MySQL.vala
+index 97fb88d..f222e29 100644
+--- a/src/Services/Types/MySQL.vala
++++ b/src/Services/Types/MySQL.vala
+@@ -29,7 +29,8 @@ public class Sequeler.Services.Types.MySQL : Object, DataBaseType {
+         var use_ssl = Gda.rfc1738_encode (data["use_ssl"] ?? "false");
+         var name = Gda.rfc1738_encode (data["name"]);
+         if (data["has_ssh"] == "true") {
+-            port = "9000";
++            // The local end of the tunnel: an SSM tunnel is given its port, an SSH tunnel listens on 9000
++            port = data["ssh_local_port"] ?? "9000";
+             host = "127.0.0.1";
+         } else {
+             port = data["port"] != "" ? data["port"] : port;
+diff --git a/src/Services/Types/PostgreSQL.vala b/src/Services/Types/PostgreSQL.vala
+index d51270e..c9cc252 100644
+--- a/src/Services/Types/PostgreSQL.vala
++++ b/src/Services/Types/PostgreSQL.vala
+@@ -30,7 +30,8 @@ public class Sequeler.Services.Types.PostgreSQL : Object, DataBaseType {
+         var name = Gda.rfc1738_encode (data["name"]);
+         host = data["host"] != "" ? Gda.rfc1738_encode (data["host"]) : host;
+         if (data["has_ssh"] == "true") {
+-            port = "9000";
++            // The local end of the tunnel: an SSM tunnel is given its port, an SSH tunnel listens on 9000
++            port = data["ssh_local_port"] ?? "9000";
+         } else {
+             port = data["port"] != "" ? data["port"] : port;
+         }
+diff --git a/src/Widgets/ConnectionDialog.vala b/src/Widgets/ConnectionDialog.vala
+index a561044..ff9aa37 100644
+--- a/src/Widgets/ConnectionDialog.vala
++++ b/src/Widgets/ConnectionDialog.vala
+@@ -61,6 +61,14 @@ public class Sequeler.Widgets.ConnectionDialog : Gtk.Dialog {
+     private Sequeler.Partials.LabelForm ssh_switch_label;
+     private Gtk.Grid ssh_switch_container;
+     private Gtk.Switch ssh_switch;
++    private Sequeler.Partials.LabelForm ssh_type_label;
++    private Gtk.ComboBoxText ssh_type_combo;
++    private Sequeler.Partials.LabelForm aws_profile_label;
++    private Gtk.ComboBoxText aws_profile_combo;
++    private Sequeler.Partials.LabelForm aws_region_label;
++    private Sequeler.Partials.Entry aws_region_entry;
++    private Sequeler.Partials.LabelForm ssm_target_label;
++    private Sequeler.Partials.Entry ssm_target_entry;
+     private Sequeler.Partials.LabelForm ssh_host_label;
+     private Sequeler.Partials.Entry ssh_host_entry;
+     private Sequeler.Partials.LabelForm ssh_username_label;
+@@ -274,7 +282,7 @@ public class Sequeler.Widgets.ConnectionDialog : Gtk.Dialog {
+         ssh_switch = new Gtk.Switch ();
+         ssh_switch_container = new Gtk.Grid ();
+         ssh_switch_container.add (ssh_switch);
+-        ssh_switch_label = new Sequeler.Partials.LabelForm (_("Connect via SSH Tunnel:"));
++        ssh_switch_label = new Sequeler.Partials.LabelForm (_("Connect via Tunnel:"));
+ 
+         ssh_switch.notify["active"].connect (() => {
+             toggle_ssh_fields (ssh_switch.get_active ());
+@@ -284,6 +292,35 @@ public class Sequeler.Widgets.ConnectionDialog : Gtk.Dialog {
+         ssh_switch_grid.attach (ssh_switch_container, 1, 0, 1, 1);
+         ssh_grid.attach (ssh_switch_grid, 0, 0, 2, 1);
+ 
++        // How the tunnel is made: through an SSH server, or through AWS Systems Manager (Oculus Desktop's tunnel service uses the
++        // AWS profiles of the host account)
++        ssh_type_label = new Sequeler.Partials.LabelForm (_("Tunnel Type:"));
++        ssh_type_combo = new Gtk.ComboBoxText ();
++        ssh_type_combo.append_text (_("SSH Server"));
++        ssh_type_combo.append_text (_("AWS Systems Manager"));
++        ssh_type_combo.active = 0;
++        ssh_type_combo.changed.connect (() => {
++            toggle_ssh_fields (ssh_switch.get_active ());
++        });
++        ssh_grid.attach (ssh_type_label, 0, 1, 1, 1);
++        ssh_grid.attach (ssh_type_combo, 1, 1, 1, 1);
++
++        aws_profile_label = new Sequeler.Partials.LabelForm (_("AWS Profile:"));
++        aws_profile_combo = new Gtk.ComboBoxText ();
++        load_aws_profiles ();
++        ssh_grid.attach (aws_profile_label, 0, 9, 1, 1);
++        ssh_grid.attach (aws_profile_combo, 1, 9, 1, 1);
++
++        aws_region_label = new Sequeler.Partials.LabelForm (_("AWS Region:"));
++        aws_region_entry = new Sequeler.Partials.Entry (_("Optional"), null);
++        ssh_grid.attach (aws_region_label, 0, 10, 1, 1);
++        ssh_grid.attach (aws_region_entry, 1, 10, 1, 1);
++
++        ssm_target_label = new Sequeler.Partials.LabelForm (_("Instance ID:"));
++        ssm_target_entry = new Sequeler.Partials.Entry ("i-0123456789abcdef0", null);
++        ssh_grid.attach (ssm_target_label, 0, 11, 1, 1);
++        ssh_grid.attach (ssm_target_entry, 1, 11, 1, 1);
++
+         ssh_host_label = new Sequeler.Partials.LabelForm (_("SSH Host:"));
+         ssh_host_entry = new Sequeler.Partials.Entry ("", null);
+         ssh_grid.attach (ssh_host_label, 0, 2, 1, 1);
+@@ -379,7 +416,7 @@ public class Sequeler.Widgets.ConnectionDialog : Gtk.Dialog {
+         stackswitcher.stack = stack;
+ 
+         stack.add_titled (form_grid, "connection", _("Connection"));
+-        stack.add_titled (ssh_grid, "ssh", _("SSH Tunnel"));
++        stack.add_titled (ssh_grid, "ssh", _("Tunnel"));
+         stack_grid.attach (stack, 0, 1, 1, 1);
+ 
+         body.add (stack_grid);
+@@ -419,14 +456,79 @@ public class Sequeler.Widgets.ConnectionDialog : Gtk.Dialog {
+         }
+     }
+ 
++    private bool ssm_selected () {
++        return ssh_type_combo.active == 1;
++    }
++
++    /** The AWS profiles of the host account, from the Oculus Desktop tunnel service; without it the list stays empty. */
++    private void load_aws_profiles (string? select = null) {
++        aws_profile_combo.remove_all ();
++
++        try {
++            foreach (var profile in Sequeler.Services.TunnelBridge.list_profiles ()) {
++                aws_profile_combo.append_text (profile);
++            }
++        } catch (Error e) {
++            debug ("No AWS profiles: %s", e.message);
++            aws_profile_combo.tooltip_text = e.message;
++        }
++
++        if (select != null && select != "") {
++            // A saved profile that is not (or no longer) in the list stays selectable
++            int index = -1, i = 0;
++            aws_profile_combo.model.foreach ((model, path, iter) => {
++                string name;
++                model.get (iter, 0, out name);
++                if (name == select) {
++                    index = i;
++                    return true;
++                }
++                i++;
++                return false;
++            });
++            if (index < 0) {
++                aws_profile_combo.append_text (select);
++                index = i;
++            }
++            aws_profile_combo.active = index;
++        } else if (aws_profile_combo.model.iter_n_children (null) > 0) {
++            aws_profile_combo.active = 0;
++        }
++    }
++
+     private void toggle_ssh_fields (bool toggle) {
+-        if (toggle) {
++        var ssm = ssm_selected ();
++        var show_ssh = toggle && !ssm;
++        var show_ssm = toggle && ssm;
++
++        if (show_ssh) {
+             this.verify_ssh_file_entry ();
+         }
+         else {
+             infobar.revealed = false;
+         }
+ 
++        ssh_type_label.visible = toggle;
++        ssh_type_label.no_show_all = !toggle;
++        ssh_type_combo.visible = toggle;
++        ssh_type_combo.no_show_all = !toggle;
++
++        aws_profile_label.visible = show_ssm;
++        aws_profile_label.no_show_all = !show_ssm;
++        aws_profile_combo.visible = show_ssm;
++        aws_profile_combo.no_show_all = !show_ssm;
++        aws_region_label.visible = show_ssm;
++        aws_region_label.no_show_all = !show_ssm;
++        aws_region_entry.visible = show_ssm;
++        aws_region_entry.no_show_all = !show_ssm;
++        ssm_target_label.visible = show_ssm;
++        ssm_target_label.no_show_all = !show_ssm;
++        ssm_target_entry.visible = show_ssm;
++        ssm_target_entry.no_show_all = !show_ssm;
++
++        // The SSH fields below are for an SSH server only
++        toggle = show_ssh;
++
+         ssh_host_label.visible = toggle;
+         ssh_host_label.no_show_all = !toggle;
+         ssh_host_entry.visible = toggle;
+@@ -531,6 +633,11 @@ public class Sequeler.Widgets.ConnectionDialog : Gtk.Dialog {
+ 
+             ssh_switch.active = bool.parse (update_data["has_ssh"]);
+ 
++            ssh_type_combo.active = update_data["ssh_type"] == "ssm" ? 1 : 0;
++            load_aws_profiles (update_data["aws_profile"]);
++            aws_region_entry.text = update_data["aws_region"] ?? "";
++            ssm_target_entry.text = update_data["ssm_target"] ?? "";
++
+             ssh_host_entry.text = (update_data["ssh_host"] != null) ? update_data["ssh_host"] : "";
+             ssh_username_entry.text = (update_data["ssh_username"] != null) ? update_data["ssh_username"] : "";
+             ssh_password_entry.text = (old_ssh_password != null) ? old_ssh_password : "";
+@@ -669,7 +776,7 @@ public class Sequeler.Widgets.ConnectionDialog : Gtk.Dialog {
+ 
+     public async void open_ssh_connection (bool is_real) throws ThreadError {
+         yield toggle_spinner (true);
+-        write_response (_("Opening SSH Tunnel\u2026"));
++        write_response (ssm_selected () ? _("Opening AWS Tunnel\u2026") : _("Opening SSH Tunnel\u2026"));
+ 
+         var data = package_data ();
+         connection_manager = new Sequeler.Services.ConnectionManager (window, data);
+@@ -796,6 +903,10 @@ public class Sequeler.Widgets.ConnectionDialog : Gtk.Dialog {
+         packaged_data.set ("port", db_port_entry.text);
+ 
+         packaged_data.set ("has_ssh", ssh_switch.active.to_string ());
++        packaged_data.set ("ssh_type", ssh_switch.active && ssm_selected () ? "ssm" : "ssh");
++        packaged_data.set ("aws_profile", ssh_switch.active && ssm_selected () ? (aws_profile_combo.get_active_text () ?? "") : "");
++        packaged_data.set ("aws_region", ssh_switch.active && ssm_selected () ? aws_region_entry.text.strip () : "");
++        packaged_data.set ("ssm_target", ssh_switch.active && ssm_selected () ? ssm_target_entry.text.strip () : "");
+         packaged_data.set ("ssh_host", ssh_switch.active ? ssh_host_entry.text : "");
+         packaged_data.set ("ssh_username", ssh_switch.active ? ssh_username_entry.text : "");
+         packaged_data.set ("ssh_password", ssh_switch.active ? ssh_password_entry.text : "");
+diff --git a/src/meson.build b/src/meson.build
+index 73d8fa5..3e23400 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -41,6 +41,7 @@ executable(
+     'Services/ActionManager.vala',
+     'Services/DataManager.vala',
+     'Services/ConnectionManager.vala',
++    'Services/TunnelBridge.vala',
+     'Services/PasswordManager.vala',
+     'Services/UpgradeManager.vala',
+ 

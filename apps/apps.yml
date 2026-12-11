@@ -80,6 +80,12 @@ apps:
   - {id: net.lutris.Lutris, repo: flathub/net.lutris.Lutris, manifest: net.lutris.Lutris.yml,
      ref: master, default: false, rpm_bundle: true,
      notes: "game launcher; sandbox narrowed, 32-bit userspace and Wine/Java/Mono from Oculus extensions"}
+  # Sequeler (SQL client), otherwise built as an elementary-reviewed app pinned to a reviewed commit. Listed here so that libgda comes
+  # from Fedora's packages (apps/rpm-bundles/io.github.ellie_commons.sequeler.*) instead of being built with PostgreSQL and MariaDB
+  # from source, and so it can carry downstream patches (AWS SSM tunnels, apps/patches/io.github.ellie_commons.sequeler/).
+  - {id: io.github.ellie_commons.sequeler, repo: ellie-commons/sequeler, manifest: io.github.ellie_commons.sequeler.yml,
+     ref: release, default: false, rpm_bundle: true,
+     notes: "SQL client; libgda and its providers from Fedora's packages; AWS SSM tunnels through the Oculus tunnel bridge"}
   # Flatpak Builder, for people writing apps (the developer guides on oculusdesktop.com). Our own recipe in this
   # repository over Fedora's packages.
   - {id: org.flatpak.Builder, repo: oculus-desktop/flatpak-remote, manifest: apps/recipes/org.flatpak.Builder/org.flatpak.Builder.yml,

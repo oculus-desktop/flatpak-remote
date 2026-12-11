@@ -1,0 +1,25 @@
+# Fedora packages built into Sequeler: libgda with its database providers, which Sequeler's manifest builds from source along with
+# PostgreSQL, MariaDB, jemalloc and libaio. Installed by io.github.ellie_commons.sequeler.sh; their dependencies that the runtime
+# lacks (libpq, MariaDB's client library, ...) come along (scripts/resolve-rpm-bundle.py).
+libgda5
+libgda5-sqlite
+libgda5-postgres
+libgda5-mysql
+# Headers, pkg-config files and the Vala bindings for the build; the manifest's cleanup removes them from the finished app
+libgda5-devel
+
+# What -devel needs is in the SDK already (the app builds against it), and the app needs none of it at run time
+-*-devel
+-*-static
+# The host side of the packages above
+-bash
+-coreutils
+-coreutils-single
+-filesystem
+-systemd*
+-python3*
+-perl*
+-selinux-policy*
+-mariadb-connector-c-config
+# The runtime has the full libcurl
+-libcurl-minimal
