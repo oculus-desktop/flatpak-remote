@@ -4,17 +4,24 @@
 # rewritten to match. Keep in step with com.valvesoftware.Steam.sh.
 set -euo pipefail
 
+# Run as root (as CI does), bsdtar restores each file's owner and mode, and fails on setgid files such as lockdev (pulled in by
+# libgphoto2) when it cannot set the group. Neither belongs in /app: files are owned by whoever builds, and setuid or setgid
+# bits are dropped
+TAR_FLAGS=(--no-same-owner --no-same-permissions)
+
 mkdir -p x86_64 i686
 for arch in x86_64 i686; do
     for rpm in *."$arch".rpm; do
         [ -e "$rpm" ] || continue
-        bsdtar -xf "$rpm" -C "$arch"
+        bsdtar "${TAR_FLAGS[@]}" -xf "$rpm" -C "$arch"
     done
 done
 for rpm in *.noarch.rpm; do
     [ -e "$rpm" ] || continue
-    bsdtar -xf "$rpm" -C x86_64
+    bsdtar "${TAR_FLAGS[@]}" -xf "$rpm" -C x86_64
 done
+
+find x86_64 i686 -perm /6000 -exec chmod ug-s {} +
 
 mkdir -p /app/bin /app/lib /app/lib32 /app/share/vulkan/implicit_layer.d
 

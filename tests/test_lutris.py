@@ -152,6 +152,17 @@ class RetargetTest(unittest.TestCase):
                     "librsync", "libayatana-appindicator-gtk3", "dbus-glib", "GConf2", "sdl12-compat", "ncurses-compat-libs"):
             self.assertIn(rpm, bundle)
 
+    def test_the_bundle_script_extracts_without_owners_or_setid_bits(self):
+        """as root, bsdtar restores them, and fails on lockdev's setgid bit when it cannot set the group"""
+        script = (ROOT / "apps" / "rpm-bundles" / f"{APP}.sh").read_text()
+        self.assertRegex(script, r"TAR_FLAGS=\([^)]*--no-same-owner[^)]*\)")
+        self.assertRegex(script, r"TAR_FLAGS=\([^)]*--no-same-permissions[^)]*\)")
+        extractions = [l for l in script.splitlines() if "bsdtar" in l and "-xf" in l]
+        self.assertEqual(len(extractions), 2)
+        for line in extractions:
+            self.assertIn('"${TAR_FLAGS[@]}"', line)
+        self.assertIn("-perm /6000", script)
+
     def test_the_audit_library_is_built_from_the_shared_source(self):
         sources = [s["path"] for m in retarget.walk_modules(self.manifest["modules"])
                    if m["name"].startswith("multiarch-audit") for s in m["sources"]]
