@@ -163,6 +163,17 @@ class RetargetTest(unittest.TestCase):
             self.assertIn('"${TAR_FLAGS[@]}"', line)
         self.assertIn("-perm /6000", script)
 
+    def test_every_bundle_script_extracts_without_owners_or_setid_bits(self):
+        for script_path in sorted((ROOT / "apps" / "rpm-bundles").glob("*.sh")):
+            with self.subTest(script=script_path.name):
+                script = script_path.read_text()
+                self.assertRegex(script, r"TAR_FLAGS=\([^)]*--no-same-owner[^)]*--no-same-permissions[^)]*\)")
+                extractions = [l for l in script.splitlines() if "bsdtar" in l and "-xf" in l]
+                self.assertTrue(extractions)
+                for line in extractions:
+                    self.assertIn('"${TAR_FLAGS[@]}"', line)
+                self.assertIn("-perm /6000", script)
+
     def test_the_audit_library_is_built_from_the_shared_source(self):
         sources = [s["path"] for m in retarget.walk_modules(self.manifest["modules"])
                    if m["name"].startswith("multiarch-audit") for s in m["sources"]]
