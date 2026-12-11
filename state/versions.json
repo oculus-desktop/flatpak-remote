@@ -153,8 +153,8 @@
   "io.github.wpkelso.slate": "3ec9c75d1e47cf5e000cdb12475aa01cf2bdb71f:74d8ec0f95a2",
   "io.github.xchan14.larawan": "948d415b68fd6c05ca03884ed726804aa11b6350:f66e9a2b688f",
   "io.github.z0o0p.alohomora": "59d8017d1c45b5b68bd139addae587d9ac00829e:74d8ec0f95a2",
-  "net.lutris.Lutris": "2f1c1e211f52bea4bb467c02c8fadfb16fb35cf6:3a187dd676e0:57d7bb3ed995a8bc",
-  "org.flatpak.Builder": "810aab0544ffc0fae806061be63274f8dac7673e:87b43750ebdd:f004728227ae6c23",
+  "net.lutris.Lutris": "2f1c1e211f52bea4bb467c02c8fadfb16fb35cf6:98da8d81f765:a61c1b3b0043aaef",
+  "org.flatpak.Builder": "810aab0544ffc0fae806061be63274f8dac7673e:87b43750ebdd:d57b27eb86761a89",
   "org.gnome.Epiphany": "48b419168ffa91aba321ba013ca9a8e66fd720c1:74d8ec0f95a2",
   "org.gnome.FileRoller": "4899c85caa77b20d65d4a4baa968c740d5fa61d8:04d68af86762",
   "org.gnome.Papers": "2d1517d351038563ffd9f6ccc79f7324367054cd:2a55815a86ca",
@@ -167,9 +167,22 @@
   "page.codeberg.elly_code.rollit": "2116c8aac3413b5a30d07d6ba672ed6077e9f58d:74d8ec0f95a2",
   "page.codeberg.elly_code.unboxing": "a9812524b2893eb8b538ded31b6d7fcdfccd89cd:74d8ec0f95a2"
  },
- "compat_i386": "709c5693bd882f34",
- "failed": {},
+ "compat_i386": "acb27c7a71e73c61",
+ "failed": {
+  "com.anthropic.ClaudeDesktop": {
+   "fp": "f63302e14f7a747486f6cc43cf26e736be122f57d369f5e344f9ac9186087ec9",
+   "key": "e3942bf944207e659c72da51a5270fe9b4ef4d66:9109e5b11ccb"
+  },
+  "com.github.hezral.inspektor": {
+   "fp": "f63302e14f7a747486f6cc43cf26e736be122f57d369f5e344f9ac9186087ec9",
+   "key": "08eb92982b4477d05a48fe04763ebb2b9f246c32:cae57b401b45"
+  },
+  "com.google.AntigravityIDE": {
+   "fp": "f63302e14f7a747486f6cc43cf26e736be122f57d369f5e344f9ac9186087ec9",
+   "key": "e3942bf944207e659c72da51a5270fe9b4ef4d66:68296f6ba41f"
+  }
+ },
  "pending": [],
- "runtime": "3f5d0605a28bd5f26760c0acf7c45b80a56aedd25768b5ec453147c1d869516e",
- "runtime_content": "db66bb0cecc009e61832d7b071fe3fdba72652d8320e0b730e4be2eec05a0cf6"
+ "runtime": "015c7b19c774e71c872d1ce13422bc9d2ff9209afcf8dfd937d4f5461cc06039",
+ "runtime_content": "f63302e14f7a747486f6cc43cf26e736be122f57d369f5e344f9ac9186087ec9"
 }
