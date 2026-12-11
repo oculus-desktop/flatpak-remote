@@ -1,13 +1,11 @@
 diff --git a/registry/com.google.AntigravityIDE/antigravity-wrapper b/registry/com.google.AntigravityIDE/antigravity-wrapper
+index d567791f..5611380e 100755
 --- a/registry/com.google.AntigravityIDE/antigravity-wrapper
 +++ b/registry/com.google.AntigravityIDE/antigravity-wrapper
-@@ -10,5 +10,9 @@
- 
+@@ -11,2 +11,6 @@ set -eu
  unset ELECTRON_RUN_AS_NODE
 +# Oculus: run the integrated terminal and git on the host instead of in this sandbox. Prints nothing (so the app keeps
 +# its own sandboxed shell) when the portal permission is missing or OCULUS_HOST_EXEC=0.
 +eval "$(/app/libexec/oculus-host-exec setup antigravity)"
 +
  if [ -x /app/extra/antigravity/antigravity-ide ]; then
-     exec zypak-wrapper /app/extra/antigravity/antigravity-ide --ozone-platform-hint=auto --disable-updates "$@"
- else
