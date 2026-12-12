@@ -3,7 +3,7 @@ name: NVIDIA GL extension
 # Flatpak apps need NVIDIA's userspace libraries inside the sandbox at exactly the host driver's version. Fedora's
 # runtime has the extension point (org.fedoraproject.Platform.GL, download-if=active-gl-driver) but nobody publishes
 # the matching org.fedoraproject.Platform.GL.nvidia-<version> extension, so this workflow builds one for every driver
-# version the published os-image ships, from NVIDIA's official RPMs (nvidia-gl/build.sh). Flatpak then installs it
+# version the published os-image ships, from the negativo17 RPMs (the ones Universal Blue's akmods image carries, as in os-image) (nvidia-gl/build.sh). Flatpak then installs it
 # automatically on NVIDIA machines.
 
 on:

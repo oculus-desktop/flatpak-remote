@@ -28,7 +28,7 @@ Users add it with `oculus.flatpakrepo` (generated into the Pages site; the image
 The image ships NVIDIA's driver (os-image, ADR 0006). Flatpak apps run in a sandbox and need NVIDIA's userspace libraries at
 *exactly* the host driver's version. Fedora's runtime has the extension point (`[Extension org.fedoraproject.Platform.GL]`,
 `subdirectories=true`, `download-if=active-gl-driver`) but Fedora publishes no NVIDIA extension, so `nvidia-gl.yml` builds one
-per driver version (`org.fedoraproject.Platform.GL.nvidia-620-70-10`, branch `f<FEDORA_RELEASE>`) from NVIDIA's official RPMs
+per driver version (`org.fedoraproject.Platform.GL.nvidia-620-70-10`, branch `f<FEDORA_RELEASE>`) from the negativo17 RPMs (the ones Universal Blue's akmods image carries, as in os-image)
 and publishes it as `nvidia-gl-<version>`. It reads the driver version from the `org.oculus.nvidia.version` label of
 `os-image:latest` every 3 hours and keeps the newest 3 versions (systems that haven't updated yet still run an older driver).
 Flatpak then downloads the matching extension on NVIDIA machines when apps are installed or updated.
