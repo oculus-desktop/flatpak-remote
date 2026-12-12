@@ -26,18 +26,16 @@ trap 'rm -rf "$work"' EXIT
 rpms="$work/rpms"; root="$work/root"; tree="$work/tree"
 mkdir -p "$rpms" "$root" "$tree"/{lib,vdpau,glvnd/egl_vendor.d,egl/egl_external_platform.d,vulkan/icd.d,vulkan/implicit_layer.d}
 
-# NVIDIA publishes a repo per Fedora release and lags new ones: use the newest release that carries this version
-# (same rule as os-image/nvidia/lib.sh, so the userspace here is the exact build the image ships)
+# negativo17 publishes a repo per Fedora release and can lag a new one: use the newest release that carries this version
 repo=""
 for n in $(seq "$FEDORA_RELEASE" -1 $((FEDORA_RELEASE - 3))); do
-    url="https://developer.download.nvidia.com/compute/cuda/repos/fedora$n/x86_64"
+    url="https://negativo17.org/repos/nvidia/fedora-$n/x86_64/"
     if dnf -q repoquery --disablerepo='*' --repofrompath="nv,$url" --setopt=nv.gpgcheck=0 --available "nvidia-driver-libs-3:$nv" 2>/dev/null | grep -q .; then
-        repo=$url; rel="fedora$n"; break
+        repo=$url; break
     fi
 done
-[ -n "$repo" ] || { echo "NVIDIA driver $nv is not in NVIDIA's Fedora repos" >&2; exit 1; }
-key=$(curl -fsSL "$repo/cuda-$rel.repo" | sed -n 's/^gpgkey=//p' | head -n1)
-printf '[nvidia-gl]\nname=NVIDIA\nbaseurl=%s\nenabled=1\ngpgcheck=1\ngpgkey=%s\n' "$repo" "$key" > /etc/yum.repos.d/nvidia-gl.repo
+[ -n "$repo" ] || { echo "NVIDIA driver $nv is not in negativo17's Fedora repos" >&2; exit 1; }
+printf '[nvidia-gl]\nname=negativo17 NVIDIA\nbaseurl=%s\nenabled=1\ngpgcheck=1\ngpgkey=https://negativo17.org/repos/RPM-GPG-KEY-slaanesh\n' "$repo" > /etc/yum.repos.d/nvidia-gl.repo
 echo "using $repo for $nv" >&2
 
 # nvidia-driver-common holds libnvidia-gpucomp (which the GL and EGL cores link to) and libnvidia-ml
