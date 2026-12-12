@@ -1,6 +1,6 @@
 {
  "apps": {
-  "com.anthropic.ClaudeDesktop": "e3942bf944207e659c72da51a5270fe9b4ef4d66:4d764395bf26",
+  "com.anthropic.ClaudeDesktop": "fc436b76c59e8e2bb98c16520f41c3f513a4de7e:4d764395bf26",
   "com.github.akiraux.akira": "c26a02cb649a7f8de342e57ffdef9b7a60fb128a:46fb31b7605a",
   "com.github.alecaddd.sequeler": "a0ff2796a915c24da3073d71318b29febdf66d1a:414aac005e78",
   "com.github.alecaddd.taxi": "dfcbc62e4d7cb8091106fcc7d5d70a8a26321492:74d8ec0f95a2",
@@ -167,14 +167,9 @@
   "page.codeberg.elly_code.rollit": "2116c8aac3413b5a30d07d6ba672ed6077e9f58d:74d8ec0f95a2",
   "page.codeberg.elly_code.unboxing": "a9812524b2893eb8b538ded31b6d7fcdfccd89cd:74d8ec0f95a2"
  },
- "compat_i386": "acb27c7a71e73c61",
- "failed": {
-  "com.github.hezral.inspektor": {
-   "fp": "f63302e14f7a747486f6cc43cf26e736be122f57d369f5e344f9ac9186087ec9",
-   "key": "08eb92982b4477d05a48fe04763ebb2b9f246c32:cae57b401b45"
-  }
- },
+ "compat_i386": "aa92246c025fe160",
+ "failed": {},
  "pending": [],
- "runtime": "327739d7dc916399010d9ad4917a7305e4d90492e351e5f69e74337e24d465db",
- "runtime_content": "f63302e14f7a747486f6cc43cf26e736be122f57d369f5e344f9ac9186087ec9"
+ "runtime": "0ebbe03b68935a08455a9954b7ff6077028da01137a31466767cbab57e4296b2",
+ "runtime_content": "ca6f235ede263675b5eb339af80f0da8909b31110a1ca013fe9dfbde4a2b8dac"
 }

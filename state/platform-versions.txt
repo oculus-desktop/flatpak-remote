@@ -435,7 +435,6 @@ gstreamer1-plugins-base 1.28.9
 gstreamer1-plugins-good 1.28.9
 gstreamer1-plugins-good-extras 1.28.9
 gstreamer1-plugins-good-gtk 1.28.9
-gstreamer1-plugins-good-qt6 1.28.9
 gstreamer1-plugins-ugly-free 1.28.9
 gtk-update-icon-cache 3.24.52
 gtk3 3.24.52
@@ -774,7 +773,7 @@ libdav1d 1.5.5
 libdc1394 2.2.7
 libdca 0.0.7
 libdecor 0.2.5
-libdeflate 1.26
+libdeflate 1.27
 libdex 1.2.0
 libdovi 3.3.2
 libdrm 2.4.134
