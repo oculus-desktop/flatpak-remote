@@ -95,9 +95,19 @@ class NvidiaGlTest(unittest.TestCase):
         self.assertNotIn("610.43.02", plan["keep"])
         self.assertEqual(len(plan["keep"]), 3)
 
-    def test_a_changed_build_script_rebuilds_everything_kept(self):
+    def test_a_changed_build_script_rebuilds_the_shipped_version(self):
         plan = self.load_planner().plan({"script": "old", "versions": ["620.70.10"]}, ["620.70.10"], "new")
         self.assertEqual(plan["todo"], ["620.70.10"])
+
+    def test_a_changed_build_script_leaves_older_published_versions_alone(self):
+        # Their RPMs may no longer exist at the script's source, so rebuilding them would fail on every run
+        plan = self.load_planner().plan({"script": "old", "versions": ["620.70.10", "620.85.02"]}, ["620.85.02"], "new")
+        self.assertEqual(plan["todo"], ["620.85.02"])
+        self.assertEqual(plan["keep"], ["620.70.10", "620.85.02"])
+
+    def test_force_rebuilds_every_kept_version(self):
+        plan = self.load_planner().plan({"script": "x", "versions": ["620.70.10", "620.85.02"]}, ["620.85.02"], "x", force=True)
+        self.assertEqual(plan["todo"], ["620.70.10", "620.85.02"])
 
     def test_nothing_to_do_when_published_and_unchanged(self):
         plan = self.load_planner().plan({"script": "x", "versions": ["620.70.10"]}, ["620.70.10"], "x")
