@@ -7,7 +7,9 @@ Writes {"todo": [versions], "keep": [versions], "script": hash} as JSON.
 
 The extension must match the host's driver version exactly, so every driver version the published OS image ships
 needs an extension. Versions already published stay for a while (installed systems that haven't updated yet still run
-the older driver); only the newest KEEP are kept. A change to nvidia-gl/ rebuilds the kept versions.
+the older driver); only the newest KEEP are kept. A change to nvidia-gl/ rebuilds the versions the OS image ships; older
+kept versions stay as published, because their RPMs may no longer be available from the source the script uses (the OS
+image's driver moved from NVIDIA's repo to Universal Blue's/negativo17), and FORCE_REBUILD=true still rebuilds all of them.
 """
 import hashlib
 import json
@@ -41,7 +43,7 @@ def plan(state, host_versions, current_script, force=False):
     wanted = {v for v in host_versions if valid.match(v)}
     keep = sorted(set(published) | wanted, key=version_key)[-KEEP:]
     stale = force or state.get("script") != current_script
-    todo = [v for v in keep if stale or v not in published]
+    todo = [v for v in keep if v not in published or (force or (stale and v in wanted))]
     return {"todo": todo, "keep": keep, "script": current_script}
 
 
