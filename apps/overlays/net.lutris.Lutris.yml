@@ -247,6 +247,8 @@ modules:
     set:
       post-install:
         - desktop-file-edit --set-key=Exec --set-value="oculus-lutris %U" /app/share/applications/net.lutris.Lutris.desktop
+        # Lutris and the games it starts run on the discrete GPU unless the user chooses otherwise in System Settings
+        - desktop-file-edit --set-key=PrefersNonDefaultGPU --set-value=true /app/share/applications/net.lutris.Lutris.desktop
     # Downstream patches to Lutris itself (apps/patches/net.lutris.Lutris/lutris/), applied by flatpak-builder to its source.
     # Not in the app repository's patches directory: that one is applied to Flathub's manifest repository.
     patches:

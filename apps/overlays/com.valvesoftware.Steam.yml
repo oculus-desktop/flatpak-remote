@@ -97,7 +97,8 @@ modules:
         - |
           set -e
           sed -i s:/usr/bin/steam:/app/bin/steam: steam.desktop
-          desktop-file-edit --remove-key=PrefersNonDefaultGPU steam.desktop
+          # Steam and the games it starts run on the discrete GPU unless the user chooses otherwise in System Settings
+          desktop-file-edit --set-key=PrefersNonDefaultGPU --set-value=true steam.desktop
           desktop-file-edit --remove-key=X-KDE-RunOnDiscreteGpu steam.desktop
           desktop-file-edit --set-key=StartupWMClass --set-value=Steam steam.desktop
           install -Dm644 -t /app/share/applications steam.desktop

@@ -1,0 +1,38 @@
+Open on the GPU chosen in System Settings, however Steam was started (links, files, a terminal).
+
+--- a/steam_wrapper/steam_wrapper.py
++++ b/steam_wrapper/steam_wrapper.py
+@@ -469,6 +469,25 @@
+     os.environ["LD_AUDIT"] = ":".join(audit)
+ 
+ 
++def apply_chosen_gpu():
++    # The Dock and the Applications menu choose a GPU and say for whom. Started any other way (a link, a file, a
++    # terminal) whatever GPU variables are here are left over from the starter: use the choice oculus-settings-daemon
++    # wrote. A NAME=value line sets a variable, a bare NAME removes it.
++    chosen_for = os.environ.get("OCULUS_GPU_APP", "")
++    if chosen_for == "com.valvesoftware.Steam" or chosen_for.startswith("com.oculusdesktop.steamgame."):
++        return
++    try:
++        lines = Path(os.environ["XDG_CONFIG_HOME"], "oculus-gpu.env").read_text().splitlines()
++    except (OSError, UnicodeError):
++        return
++    for line in lines:
++        name, separator, value = line.partition("=")
++        if separator:
++            os.environ[name] = value
++        else:
++            os.environ.pop(name, None)
++
++
+ def main(steam_binary=STEAM_PATH):
+     os.chdir(os.environ["HOME"]) # Ensure sane cwd
+     argv = [sys.argv[0], '-no-cef-sandbox'] + sys.argv[1:]
+@@ -477,6 +496,7 @@
+     current_info = read_flatpak_info()
+     check_allowed_to_run(current_info)
+     check_extensions(current_info)
++    apply_chosen_gpu()
+     should_update_symlinks = env_is_true(os.environ.get("FLATPAK_STEAM_UPDATE_SYMLINKS", "0"))
+     current_xdg_prefix = get_current_xdg_dir_prefix()
+     if not current_xdg_prefix or should_update_symlinks:
