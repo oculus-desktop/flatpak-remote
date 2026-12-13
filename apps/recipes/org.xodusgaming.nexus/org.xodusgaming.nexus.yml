@@ -1,0 +1,144 @@
+# Nexus Launcher (unofficial Microsoft Store / PC Game Pass launcher), built from source on the Oculus SDK, with the
+# Nexus backend built alongside it. The Proton-based Nexus Runtime stays a download the launcher manages.
+# To update: the two tags and commits below, the Electron version (npm-sources.json), bundled.json, the metainfo release,
+# and the generated sources:
+#   flatpak-node-generator npm <launcher>/package-lock.json -o npm-sources.json
+#   flatpak-cargo-generator.py <backend>/Cargo.lock -o cargo-sources.json
+app-id: org.xodusgaming.nexus
+runtime: com.oculusdesktop.Platform
+runtime-version: '27.0'
+sdk: com.oculusdesktop.Sdk
+command: nexus-launcher
+separate-locales: false
+
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=wayland
+  # Games run through XWayland
+  - --socket=x11
+  - --socket=pulseaudio
+  - --device=all
+  - --allow=multiarch
+  - --allow=devel
+  - --allow=per-app-dev-shm
+  - --talk-name=org.freedesktop.secrets
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.kde.StatusNotifierWatcher
+  # Not the home folder: games live in ~/Games or on removable drives, and menu and desktop entries are the only other
+  # places the launcher may write
+  - --filesystem=~/Games/Xodus Nexus:create
+  - --filesystem=/run/media
+  - --filesystem=/media
+  - --filesystem=xdg-data/applications:create
+  - --filesystem=xdg-desktop
+  - --persist=.local/share/xodus-nexus
+  - --persist=.steam
+  - --env=LD_LIBRARY_PATH=/app/lib/systemd
+
+add-extensions:
+  com.oculusdesktop.Platform.Compat.i386:
+    directory: lib/i386-linux-gnu
+    version: '27.0'
+  org.fedoraproject.Platform.GL32:
+    directory: lib/i386-linux-gnu/GL
+    version: f45
+    subdirectories: true
+    no-autodownload: true
+    autodelete: false
+    add-ld-path: lib
+    merge-dirs: lib/gbm;vdpau
+    download-if: active-gl-driver
+    enable-if: active-gl-driver
+    autoprune-unless: active-gl-driver
+  com.oculusdesktop.Platform.openh264.i386:
+    directory: lib/i386-linux-gnu/openh264
+    version: '27.0'
+    add-ld-path: lib
+    autodelete: false
+
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - '*.a'
+  - '*.la'
+
+modules:
+  - name: dirs
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/lib/i386-linux-gnu /app/etc
+      - printf '%s\n' /app/lib/i386-linux-gnu /app/lib/i386-linux-gnu/pulseaudio > /app/etc/ld.so.conf
+
+  # Electron's sandbox inside the Flatpak one
+  - name: zypak
+    sources:
+      - type: git
+        url: https://github.com/refi64/zypak.git
+        tag: v2025.09
+        commit: 693a71c5ffa80ec9c9ce2ae03b1ccc493c698e53
+
+  - name: nexus-backend
+    buildsystem: simple
+    build-options:
+      env:
+        CARGO_HOME: /run/build/nexus-backend/cargo
+        CARGO_NET_OFFLINE: 'true'
+    build-commands:
+      - cargo build --release --locked --offline --no-default-features -p xodus-cli -p xodus-service
+      - install -Dm0755 -t /app/libexec/nexus-backend target/release/xodus-cli target/release/xodus-service
+      - install -Dm0644 -t /app/libexec/nexus-backend bundled.json
+    sources:
+      - type: git
+        url: https://github.com/domsvoboda/nexus-backend.git
+        tag: backend-v0.2.16
+        commit: 9b55c2d349fc943de02ac10f49c4c9012e2be9d0
+      - type: file
+        path: bundled.json
+      - cargo-sources.json
+
+  - name: nexus
+    buildsystem: simple
+    build-options:
+      env:
+        XDG_CACHE_HOME: /run/build/nexus/flatpak-node/cache
+        npm_config_cache: /run/build/nexus/flatpak-node/npm-cache
+        npm_config_offline: 'true'
+        ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    build-commands:
+      - PATH="$PWD/node/bin:$PATH" npm ci --offline --ignore-scripts --no-audit --no-fund
+      - PATH="$PWD/node/bin:$PATH" node_modules/.bin/vite build
+      - PATH="$PWD/node/bin:$PATH" node_modules/.bin/tsc -p tsconfig.electron.json
+      - PATH="$PWD/node/bin:$PATH" npm prune --omit=dev --offline --ignore-scripts --no-audit --no-fund
+      # Electron, with the app unpacked beside it: the executable's name is what makes the app "packaged"
+      - mkdir -p /app/nexus/resources/app
+      - bsdtar -xf "$(find flatpak-node/cache/electron -name 'electron-v*-linux-x64.zip' | head -1)" -C /app/nexus
+      - mv /app/nexus/electron /app/nexus/xodus-nexus
+      - chmod 0755 /app/nexus/xodus-nexus /app/nexus/chrome_crashpad_handler
+      - rm /app/nexus/resources/default_app.asar /app/nexus/chrome-sandbox
+      - cp -a package.json dist dist-electron assets node_modules /app/nexus/resources/app/
+      - cp -a assets/fonts /app/nexus/resources/fonts
+      - install -Dm0644 -t /app/nexus/resources/overlay assets/overlay/*.py
+      - install -Dm0755 nexus-launcher.sh /app/bin/nexus-launcher
+      - install -Dm0644 -t /app/share/applications org.xodusgaming.nexus.desktop
+      - install -Dm0644 -t /app/share/metainfo org.xodusgaming.nexus.metainfo.xml
+      - install -Dm0644 assets/icon.png /app/share/icons/hicolor/512x512/apps/org.xodusgaming.nexus.png
+    sources:
+      - type: git
+        url: https://github.com/domsvoboda/nexus-launcher.git
+        tag: v0.5.1
+        commit: c239c3fd4c38582d66fb148ccb13317581b40af4
+      - type: patch
+        path: flatpak.patch
+      # Only to build: Node is not part of the app
+      - type: archive
+        url: https://nodejs.org/dist/v22.24.0/node-v22.24.0-linux-x64.tar.xz
+        sha256: d97f6cf3dcda8aac8401ffc168b0e6b6debb387a10816752e40e4bc88de33fa2
+        dest: node
+      - type: file
+        path: nexus-launcher.sh
+      - type: file
+        path: org.xodusgaming.nexus.desktop
+      - type: file
+        path: org.xodusgaming.nexus.metainfo.xml
+      - npm-sources.json

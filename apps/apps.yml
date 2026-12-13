@@ -91,3 +91,8 @@ apps:
   - {id: org.flatpak.Builder, repo: oculus-desktop/flatpak-remote, manifest: apps/recipes/org.flatpak.Builder/org.flatpak.Builder.yml,
      path: apps/recipes/org.flatpak.Builder, ref: main, default: false, native: true, rpm_bundle: true,
      notes: "developer tool; Fedora packages on the Oculus SDK"}
+  # Nexus Launcher, an unofficial launcher for Microsoft Store and PC Game Pass games: our own recipe in this repository,
+  # building the launcher and its backend from source.
+  - {id: org.xodusgaming.nexus, repo: oculus-desktop/flatpak-remote, manifest: apps/recipes/org.xodusgaming.nexus/org.xodusgaming.nexus.yml,
+     path: apps/recipes/org.xodusgaming.nexus, ref: main, default: false, native: true, rpm_bundle: true,
+     notes: "game launcher; built from source on the Oculus SDK"}

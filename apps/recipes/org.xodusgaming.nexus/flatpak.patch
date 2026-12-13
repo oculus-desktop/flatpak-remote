@@ -1,0 +1,427 @@
+diff --git a/src/main/auth-window.ts b/src/main/auth-window.ts
+index b9d870f..ee05d7b 100644
+--- a/src/main/auth-window.ts
++++ b/src/main/auth-window.ts
+@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
+ import { trustedAuthUrl, type AuthFrame } from './auth-protocol.js';
+ import type { AuthView, AuthViewFactory } from './auth-transport.js';
+ import { AuthBrowserNotFoundError } from './auth-browser.js';
++import { flatpakId } from './flatpak.js';
+ const folder = path.dirname(fileURLToPath(import.meta.url));
+ const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; MSAppHost/3.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/70.0.3538.102 Safari/537.36 Edge/18.26100';
+ 
+@@ -43,8 +44,8 @@ export function authViewFactory(parent?: BrowserWindow, testSession?: Session, r
+           webPreferences: { session: isolated, preload: path.join(folder, '../preload/auth.cjs'), nodeIntegration: false, contextIsolation: true,
+             additionalArguments: ['--nexus-auth-ui=' + JSON.stringify({
+               label: localize('Nexus Launcher passkey help'), title: localize('Passkey taking too long?'),
+-              help: localize('If your account uses a passkey or security key, continue in Google Chrome. Or cancel this request to choose another method.'),
+-              browser: localize('Continue in browser'), cancel: localize('Cancel passkey request'),
++              help: localize(flatpakId ? 'Passkeys and security keys may not work here. Cancel this request to choose another method.' : 'If your account uses a passkey or security key, continue in Google Chrome. Or cancel this request to choose another method.'),
++              browser: flatpakId ? '' : localize('Continue in browser'), cancel: localize('Cancel passkey request'),
+               error: localize('Could not open browser sign-in. Google Chrome must be installed. Try again or choose another method.'),
+             })].filter(argument => Buffer.byteLength(argument, 'utf8') <= 16000),
+             sandbox: true, webSecurity: true, allowRunningInsecureContent: false, webviewTag: false, devTools: false, navigateOnDragDrop: false },
+@@ -59,6 +60,7 @@ export function authViewFactory(parent?: BrowserWindow, testSession?: Session, r
+         current.webContents.on('preload-error', () => { if (window === current && !disposed) fail(); });
+         current.webContents.on('did-finish-load', () => {
+           if (window !== current || id !== frame.session) return;
++          if (!current.isVisible()) current.show();
+           const url = new URL(current.webContents.getURL());
+           if (url.origin === 'https://login.live.com' && url.pathname === '/ppsecure/post.srf') {
+             void current.webContents.executeJavaScript('JSON.stringify(globalThis.ServerData ?? null)').then(payload => {
+diff --git a/src/main/backend.ts b/src/main/backend.ts
+index dadced0..3bc613d 100644
+--- a/src/main/backend.ts
++++ b/src/main/backend.ts
+@@ -6,6 +6,7 @@ import { parseBackendHelp } from '../shared/utils.js';
+ import { run } from './process.js';
+ import { backendLock, compareVersions } from './backend-package.js';
+ import { discoverBackend, installBackend, prepareLocalBackend, backendHttpStatus, type BackendArtifact, BackendInstallError, type BackendUpdateStage } from './backend-releases.js';
++import { bundledBackend, updatedByFlatpak } from './flatpak.js';
+ import { backendDiagnostic } from './backend-diagnostics.js';
+ import type { PreparedComponentUpdate } from './component-updates.js';
+ import { BackendPrerequisiteError, backendPrerequisiteFailure } from './backend-prerequisites.js';
+@@ -38,6 +39,7 @@ export class BackendManager {
+   private probeFailure?: string;
+   private reconciliationEpoch = 0;
+   private refreshSequence = 0;
++  private readonly bundle = bundledBackend();
+ 
+   constructor(
+     userData: string,
+@@ -129,6 +131,19 @@ export class BackendManager {
+       if (error instanceof BackendPrerequisiteError) validationFailure ??= error.message;
+       return null;
+     });
++    if (this.bundle) {
++      const { binaryPath, commit, version, compatibility, recipeSha256 } = this.bundle;
++      const capabilities = await validate(binaryPath);
++      if (!current()) return this.current;
++      this.probeFailure = capabilities ? undefined : validationFailure;
++      Object.assign(this.status, {
++        available: Boolean(capabilities), source: capabilities ? 'managed' : 'none', binaryPath: capabilities ? binaryPath : undefined,
++        capabilities: capabilities ?? EMPTY_CAPABILITIES, commit, version, delivery: 'release', linuxRunPatch: compatibility,
++        recipeSha256, blockReason: capabilities ? undefined : validationFailure ?? 'The bundled backend could not start.',
++        bundled: true, releaseAvailable: false, updateAvailable: false,
++      });
++      return this.current;
++    }
+     const pointer = await this.readPointer();
+     if (pointer) {
+       const capabilities = await validate(pointer.binaryPath);
+@@ -185,6 +200,7 @@ export class BackendManager {
+   }
+ 
+   async checkUpdate(): Promise<BackendStatus> {
++    if (this.bundle) return this.refresh();
+     this.status.checking = true;
+     try {
+       this.artifact = await discoverBackend(this.fetcher);
+@@ -214,6 +230,10 @@ export class BackendManager {
+   }
+ 
+   async prepareComponentUpdate(onStatus: () => void): Promise<PreparedComponentUpdate> {
++    if (this.bundle) {
++      return { item: { id: 'backend', component: 'backend', label: 'Backend', currentVersion: this.bundle.version, state: 'skipped', reason: updatedByFlatpak },
++        isCurrent: async () => true, apply: async () => { throw Error(updatedByFlatpak); } };
++    }
+     const before = await fs.readFile(this.pointerFile, 'utf8').catch(() => undefined);
+     const externalRoot = this.status.externalRoot;
+     let pointer: ManagedPointer | undefined;
+@@ -283,6 +303,7 @@ export class BackendManager {
+   }
+ 
+   async importLocal(directory: unknown, onStatus: () => void): Promise<BackendStatus> {
++    if (this.bundle) throw new Error(updatedByFlatpak);
+     if (typeof directory !== 'string' || !path.isAbsolute(directory)) throw Error('Choose an absolute local backend build directory.');
+     let prepared: Awaited<ReturnType<typeof prepareLocalBackend>> | undefined;
+     try {
+@@ -296,6 +317,7 @@ export class BackendManager {
+   async update(onStatus: () => void): Promise<void> { return this.performUpdate(onStatus); }
+ 
+   private async performUpdate(onStatus: () => void, selected?: BackendArtifact, expectedCurrent?: () => Promise<boolean>): Promise<void> {
++    if (this.bundle) throw new Error(updatedByFlatpak);
+     if (this.status.updating) {
+       backendDiagnostic({ operation: 'update', event: 'failure', stage: 'update-blocked', committed: false });
+       throw new Error('A backend installation is already running.');
+diff --git a/src/main/flatpak.test.ts b/src/main/flatpak.test.ts
+new file mode 100644
+index 0000000..e929193
+--- /dev/null
++++ b/src/main/flatpak.test.ts
+@@ -0,0 +1,46 @@
++import { promises as fs } from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import { bundledBackend, hostApplications } from './flatpak.js';
++import { GameShortcuts } from './game-shortcuts.js';
++import { LauncherUpdater } from './launcher-update.js';
++
++const temporary: string[] = [];
++afterEach(async () => { for (const directory of temporary.splice(0)) await fs.rm(directory, { recursive: true, force: true }); });
++
++describe('Flatpak integration', () => {
++  it('describes the backend built into the app', async () => {
++    const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'nexus-bundled-'));
++    temporary.push(directory);
++    await fs.writeFile(path.join(directory, 'bundled.json'), JSON.stringify({ version: '1.2.3', commit: 'c', compatibility: 'linux-run-v25', recipeSha256: 'r' }));
++    expect(bundledBackend(directory)).toMatchObject({ version: '1.2.3', binaryPath: path.join(directory, 'xodus-cli') });
++    expect(bundledBackend('')).toBeUndefined();
++  });
++  it('writes application entries to the host folder', () => {
++    expect(hostApplications({}, '/home/a')).toBe('/home/a/.local/share/applications');
++    expect(hostApplications({ HOST_XDG_DATA_HOME: '/data' }, '/home/a')).toBe('/data/applications');
++  });
++  it('makes game shortcuts that run through Flatpak on the discrete GPU', async () => {
++    const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'nexus-shortcuts-')));
++    temporary.push(root);
++    const userData = path.join(root, 'profile'), applications = path.join(root, 'applications'), icon = path.join(root, 'icon.png');
++    await fs.mkdir(userData, { mode: 0o700 });
++    await fs.writeFile(icon, 'png');
++    const shortcuts = new GameShortcuts({ userData, desktop: path.join(root, 'desktop'), applications, launcher: '/bin/sh', icon,
++      flatpakId: 'org.xodusgaming.nexus' });
++    await shortcuts.initialize();
++    const entry = await shortcuts.create({ id: '0123456789abcdef', title: 'A Game', installState: 'ready' }, 'applications');
++    expect(await fs.readFile(entry, 'utf8')).toContain('PrefersNonDefaultGPU=true\n');
++    expect(await fs.readFile(path.join(userData, 'shortcuts', 'launch-game'), 'utf8')).toContain("exec flatpak run 'org.xodusgaming.nexus' --nexus-profile");
++  });
++  it('never looks for launcher releases', async () => {
++    const fetcher = vi.fn();
++    const updater = new LauncherUpdater('0.5.1', undefined, os.tmpdir(), () => {}, fetcher, undefined, 'Updates come from Oculus Apps.');
++    await updater.initialize();
++    await updater.check();
++    expect((await updater.prepareComponentUpdate()).item.state).toBe('skipped');
++    expect(fetcher).not.toHaveBeenCalled();
++    expect(updater.state).toMatchObject({ managedExternally: true, canInstall: false });
++  });
++});
+diff --git a/src/main/flatpak.ts b/src/main/flatpak.ts
+new file mode 100644
+index 0000000..821db98
+--- /dev/null
++++ b/src/main/flatpak.ts
+@@ -0,0 +1,20 @@
++import { readFileSync } from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++
++// The Flatpak of the Oculus remote: it is updated by Flatpak, cannot reach host programs, and ships its own backend.
++export const flatpakId = process.env.FLATPAK_ID || undefined;
++export const updatedByFlatpak = 'Updates come from Oculus Apps.';
++
++export interface BundledBackend { binaryPath: string; version: string; commit: string; compatibility: string; recipeSha256: string }
++
++export function bundledBackend(directory = process.env.NEXUS_BUNDLED_BACKEND): BundledBackend | undefined {
++  if (!directory) return undefined;
++  const info = JSON.parse(readFileSync(path.join(directory, 'bundled.json'), 'utf8')) as Omit<BundledBackend, 'binaryPath'>;
++  return { ...info, binaryPath: path.join(directory, 'xodus-cli') };
++}
++
++/** The host's applications folder: inside the sandbox XDG_DATA_HOME is private to the app. */
++export function hostApplications(environment: NodeJS.ProcessEnv = process.env, home = os.homedir()): string {
++  return path.join(environment.HOST_XDG_DATA_HOME || path.join(home, '.local', 'share'), 'applications');
++}
+diff --git a/src/main/game-shortcuts.ts b/src/main/game-shortcuts.ts
+index 6952f92..3893c08 100644
+--- a/src/main/game-shortcuts.ts
++++ b/src/main/game-shortcuts.ts
+@@ -66,7 +66,7 @@ export function shortcutInstanceRequest(data: unknown, currentProfile: string):
+   return result;
+ }
+ 
+-interface Locations { userData: string; desktop: string; applications: string; launcher?: string; icon: string }
++interface Locations { userData: string; desktop: string; applications: string; launcher?: string; icon: string; flatpakId?: string }
+ export async function shortcutLauncherPath(appImage:string,argv0?:string):Promise<string>{
+   const resolved=await fs.realpath(appImage);
+   // Prefer the canonical stable link, then the legacy one used by older installs.
+@@ -121,7 +121,7 @@ export class GameShortcuts {
+     await this.directory(directory);
+     const entry = path.join(directory, 'launch-game');
+     // No tokens or runtime paths in shortcuts. Refresh after moving/updating the app.
+-    const body = (game: boolean) => `#!/bin/sh\n# ${this.marker}\nunset APPIMAGE APPDIR ARGV0 OWD ELECTRON_RUN_AS_NODE VITE_DEV_SERVER_URL XODUS_DEMO XODUS_DEMO_TOUR XODUS_DEMO_CAPTURE_DIR XODUS_SMOKE_SCREENSHOT\nexec ${shellQuote(launcher)} --nexus-profile ${shellQuote(this.locations.userData)}${game ? ' --launch-game' : ''} "$@"\n`;
++    const body = (game: boolean) => `#!/bin/sh\n# ${this.marker}\nunset APPIMAGE APPDIR ARGV0 OWD ELECTRON_RUN_AS_NODE VITE_DEV_SERVER_URL XODUS_DEMO XODUS_DEMO_TOUR XODUS_DEMO_CAPTURE_DIR XODUS_SMOKE_SCREENSHOT\nexec ${this.locations.flatpakId ? `flatpak run ${shellQuote(this.locations.flatpakId)}` : shellQuote(launcher)} --nexus-profile ${shellQuote(this.locations.userData)}${game ? ' --launch-game' : ''} "$@"\n`;
+     await this.write(entry, body(true), 0o700, `# ${this.marker}`);
+     const nexusEntry = path.join(directory, 'launch-nexus');
+     await this.write(nexusEntry, body(false), 0o700, `# ${this.marker}`);
+@@ -192,6 +192,8 @@ export class GameShortcuts {
+     }
+     return icon;
+   }
++  /** Under Flatpak the desktop is asked to start games on the discrete GPU; the user can change that in System Settings. */
++  private get gpuPreference(): string { return this.locations.flatpakId ? 'PrefersNonDefaultGPU=true\n' : ''; }
+   async steamLaunch(game?: Pick<Game, 'id' | 'title' | 'installState'>, png?: Buffer): Promise<SteamLaunch> {
+     if (!this.entry || !this.icon || !this.nexusEntry) throw new Error(this.reason);
+     if (game && (game.installState !== 'ready' || !validId(game.id))) throw Error('Only installed, ready games can be added to Steam.');
+@@ -223,7 +225,7 @@ export class GameShortcuts {
+     const title = game.title.replace(/[\0\r\n\t]/g, ' ').trim() || 'Nexus Launcher game';
+     // Keep the executable field constant: desktop loaders may check it before
+     // expanding %% in arguments. /bin/sh runs a file, never a shell -c string.
+-    const body = `[Desktop Entry]\nType=Application\nVersion=1.0\nName=${desktopValue(title)}\nComment=Play with Nexus Launcher\nExec=/bin/sh ${desktopArgument(this.entry)} ${desktopArgument(game.id)}\nIcon=${desktopValue(icon)}\nTerminal=false\nCategories=Game;\nStartupNotify=false\n${this.marker}\n${this.gameMarker(game.id)}\n`;
++    const body = `[Desktop Entry]\nType=Application\nVersion=1.0\nName=${desktopValue(title)}\nComment=Play with Nexus Launcher\nExec=/bin/sh ${desktopArgument(this.entry)} ${desktopArgument(game.id)}\nIcon=${desktopValue(icon)}\nTerminal=false\nCategories=Game;\n${this.gpuPreference}StartupNotify=false\n${this.marker}\n${this.gameMarker(game.id)}\n`;
+     const target = await this.writeEntry(directory, shortcutTitleStem(title), game.id, body, destination === 'desktop' ? 0o755 : 0o644);
+     // Migrate only this game's managed entries, after the replacement is safe.
+     const windowEntry = path.join(this.locations.applications, `xodus-nexus-game-${this.profileId}-${game.id}.desktop`);
+@@ -237,7 +239,7 @@ export class GameShortcuts {
+     const icon = await this.gameIcon(game.id, png);
+     await this.directory(this.locations.applications);
+     const title = game.title.replace(/[\0\r\n\t]/g, ' ').trim() || 'Nexus Launcher game';
+-    const body = `[Desktop Entry]\nType=Application\nName=${desktopValue(title)}\nExec=/bin/sh ${desktopArgument(this.entry)} ${desktopArgument(game.id)}\nIcon=${desktopValue(icon)}\nTerminal=false\nNoDisplay=true\nStartupNotify=false\nStartupWMClass=${identity}\nCategories=Game;\n${this.marker}\n${this.gameMarker(game.id)}\n`;
++    const body = `[Desktop Entry]\nType=Application\nName=${desktopValue(title)}\nExec=/bin/sh ${desktopArgument(this.entry)} ${desktopArgument(game.id)}\nIcon=${desktopValue(icon)}\nTerminal=false\nNoDisplay=true\nStartupNotify=false\nStartupWMClass=${identity}\nCategories=Game;\n${this.gpuPreference}${this.marker}\n${this.gameMarker(game.id)}\n`;
+     await this.write(path.join(this.locations.applications, `${identity}.desktop`), body, 0o644,
+       [this.marker, this.gameMarker(game.id)]);
+     return identity;
+diff --git a/src/main/index.ts b/src/main/index.ts
+index 8a2324d..133c2cc 100644
+--- a/src/main/index.ts
++++ b/src/main/index.ts
+@@ -104,6 +104,7 @@ import { openDesktopTarget } from './desktop-open.js';
+ import { addSteamShortcut, steamAccounts, steamRunning } from './steam-shortcuts.js';
+ import { gameSteamPortrait, nexusSteamArtwork } from './steam-artwork.js';
+ import { addLiveSteamShortcut } from './steam-live.js';
++import { flatpakId, hostApplications, updatedByFlatpak } from './flatpak.js';
+ import { CloudSaveDiagnostics, warnShortcutCloudFailure } from './cloud-save-diagnostics.js';
+ import { DownloadCompletionNotifications } from './download-notifications.js';
+ import { KeyringSupport } from './keyring.js';
+@@ -2357,6 +2358,7 @@ function registerIpc(): void {
+   });
+   ipcMain.handle('launch-game', (_event, id: string) => launchGame(id));
+   ipcMain.handle('add-to-steam', async (_event, id?: string) => {
++    if (flatpakId) throw new Error('Add to Steam is not available in the Flatpak version.');
+     if (process.platform !== 'linux') throw Error('Steam integration is currently supported on Linux only.');
+     if (id !== undefined && typeof id !== 'string') throw Error('Invalid game ID.');
+     const game = id === undefined ? undefined : store.games.find(entry => entry.id === id);
+@@ -2786,7 +2788,7 @@ app.whenReady().then(async () => {
+   };
+   accountProfile = new AccountProfile(app.getPath('userData'), scheduleSnapshot, normalizeAvatar);
+   licenseProfile = new AccountProfile(app.getPath('userData'), scheduleSnapshot, normalizeAvatar, undefined, true);
+-  launcherUpdater = new LauncherUpdater(app.getVersion(), app.isPackaged ? process.env.APPIMAGE : undefined, app.getPath('userData'), scheduleSnapshot);
++  launcherUpdater = new LauncherUpdater(app.getVersion(), app.isPackaged ? process.env.APPIMAGE : undefined, app.getPath('userData'), scheduleSnapshot, fetch, undefined, flatpakId ? updatedByFlatpak : undefined);
+   await launcherUpdater.initialize();
+   const dataHome = process.env.XDG_DATA_HOME && path.isAbsolute(process.env.XDG_DATA_HOME)
+     ? process.env.XDG_DATA_HOME : path.join(os.homedir(), '.local', 'share');
+@@ -2794,7 +2796,7 @@ app.whenReady().then(async () => {
+   const persistentBinary = app.isPackaged && !process.env.APPDIR && !process.execPath.includes('/.mount_')
+     ? (path.basename(process.execPath) === 'xodus-nexus.bin' ? path.join(path.dirname(process.execPath), 'xodus-nexus') : process.execPath) : undefined;
+   shortcuts = new GameShortcuts({ userData: app.getPath('userData'), desktop: app.getPath('desktop'),
+-    applications: path.join(dataHome, 'applications'), launcher: appImage ? await shortcutLauncherPath(appImage,process.env.ARGV0) : persistentBinary,
++    applications: flatpakId ? hostApplications() : path.join(dataHome, 'applications'), flatpakId, launcher: appImage ? await shortcutLauncherPath(appImage,process.env.ARGV0) : persistentBinary,
+     icon: fileURLToPath(new URL('../../assets/icon.png', import.meta.url)) });
+   if (!demoMode) await shortcuts.initialize().catch((error) => console.error('Game shortcut integration unavailable:', error));
+   if (demoMode) {
+diff --git a/src/main/launcher-update.ts b/src/main/launcher-update.ts
+index e06a132..3b05775 100644
+--- a/src/main/launcher-update.ts
++++ b/src/main/launcher-update.ts
+@@ -50,8 +50,8 @@ export class LauncherUpdater {
+   get busy(): boolean { return this.mutationReserved || this.state.updating === true; }
+   cancel(): void { this.controller?.abort(); }
+   constructor(private version: string, private image: string | undefined, private userData: string,
+-    private changed: () => void, private fetcher: typeof fetch = fetch, private arch: NexusArch = currentArch()) {
+-    this.state = { currentVersion: version, checking: false, canInstall: false };
++    private changed: () => void, private fetcher: typeof fetch = fetch, private arch: NexusArch = currentArch(), private external?: string) {
++    this.state = { currentVersion: version, checking: false, canInstall: false, ...(external ? { managedExternally: true, phase: external } : {}) };
+   }
+   private async writableImage(): Promise<string> {
+     if (!this.image || !path.isAbsolute(this.image) || !this.image.endsWith('.AppImage')) throw new Error('In-app updates require a writable AppImage. Use the installer for this build.');
+@@ -63,6 +63,7 @@ export class LauncherUpdater {
+     return target;
+   }
+   async initialize(): Promise<void> {
++    if (this.external) return;
+     try { this.targetPath = await this.writableImage(); this.state.canInstall = true; } catch { this.state.canInstall = false; }
+     try {
+       const j = JSON.parse(await fs.readFile(path.join(this.userData, 'launcher-update.json'), 'utf8')) as Journal;
+@@ -74,6 +75,7 @@ export class LauncherUpdater {
+     } catch { /* No previous in-app update. */ }
+   }
+   async check(): Promise<void> {
++    if (this.external) return;
+     if (this.state.updating || this.state.restartRequired) return;
+     if (this.checking) return this.checking;
+     this.checking = this.performCheck().finally(() => { this.checking = undefined; });
+@@ -161,6 +163,8 @@ export class LauncherUpdater {
+   async prepareComponentUpdate(): Promise<PreparedComponentUpdate> {
+       const item = { id: 'launcher', component: 'launcher' as const, label: 'Launcher', currentVersion: this.version,
+           state: 'skipped' as 'ready' | 'skipped' | 'unchanged' | 'deferred', reason: 'An installed writable AppImage is required.' };
++      if (this.external)
++          return { item: { ...item, reason: this.external }, isCurrent: async () => true, apply: async () => { throw Error(this.external); } };
+       if (this.state.restartRequired)
+           return { item: { ...item, state: 'deferred', reason: 'Restart to use the installed launcher update.' }, isCurrent: async () => false, apply: async () => { throw Error('Restart required.'); } };
+       let target: string;
+diff --git a/src/preload/auth.cts b/src/preload/auth.cts
+index d41f389..1076257 100644
+--- a/src/preload/auth.cts
++++ b/src/preload/auth.cts
+@@ -45,6 +45,8 @@ function installPasskeyCancellation(strings: Record<string, string> = {}): void
+       for (const controller of active) controller.abort();
+       hide();
+     });
++    // An empty label means there is no browser to continue in
++    if (strings.browser === '') shadow.querySelector<HTMLButtonElement>('[data-browser]')!.style.display = 'none';
+     shadow.querySelector('[data-browser]')!.addEventListener('click', async () => {
+       const button = shadow.querySelector<HTMLButtonElement>('[data-browser]')!;
+       const error = shadow.querySelector<HTMLElement>('.error')!;
+diff --git a/src/renderer/App.tsx b/src/renderer/App.tsx
+index be5690a..fd5c75d 100644
+--- a/src/renderer/App.tsx
++++ b/src/renderer/App.tsx
+@@ -580,10 +580,10 @@ interface GameMenuActionsProps {
+   onBrowse: () => void; onSettings: () => void; onInstallVc: () => void; onRemove: () => void;
+   onShortcut?: (destination: 'desktop' | 'applications' | 'steam') => void;
+   onUpdate?: () => void; updateDisabled?: boolean; updateLabel?: string;
+-  onContent?: () => void; contentDisabled?: boolean;
++  onContent?: () => void; contentDisabled?: boolean; steamUnavailable?: boolean;
+ }
+ 
+-export function GameMenuActions({ game, options, busy, onBrowse, onSettings, onInstallVc, onRemove, onShortcut, onUpdate, updateDisabled, updateLabel, onContent, contentDisabled }: GameMenuActionsProps) {
++export function GameMenuActions({ game, options, busy, onBrowse, onSettings, onInstallVc, onRemove, onShortcut, onUpdate, updateDisabled, updateLabel, onContent, contentDisabled, steamUnavailable }: GameMenuActionsProps) {
+   return <>
+     {onUpdate ? <button role="menuitem" disabled={busy || updateDisabled} onClick={onUpdate}><RefreshCw />{updateLabel ?? ui("ui.check_for_updates_f26f327")}</button> : null}
+     <button role="menuitem" onClick={onBrowse}><FolderOpen />{ui("ui.browse_game_files_3df9898")}</button>
+@@ -591,7 +591,7 @@ export function GameMenuActions({ game, options, busy, onBrowse, onSettings, onI
+     <button role="menuitem" onClick={onSettings}><Settings2 />{ui("ui.game_settings_fece860")}</button>
+     <button role="menuitem" disabled={!onShortcut || game.installState !== 'ready'} onClick={() => onShortcut?.('desktop')}><Plus />{ui("ui.create_desktop_shortcut_bf2f4ab")}</button>
+     <button role="menuitem" disabled={!onShortcut || game.installState !== 'ready'} onClick={() => onShortcut?.('applications')}><Plus />{ui("ui.add_to_applications_menu_0c0294f")}</button>
+-    <button role="menuitem" disabled={!onShortcut || game.installState !== 'ready'} data-tooltip={ui("ui.add_a_shortcut_with_available_artwork_including_dcb0616")} onClick={() => onShortcut?.('steam')}><Plus />{ui("ui.add_to_steam_de2e912")}</button>
++    {steamUnavailable ? null : <button role="menuitem" disabled={!onShortcut || game.installState !== 'ready'} data-tooltip={ui("ui.add_a_shortcut_with_available_artwork_including_dcb0616")} onClick={() => onShortcut?.('steam')}><Plus />{ui("ui.add_to_steam_de2e912")}</button>}
+     <button role="menuitem" disabled={busy || game.installState !== 'ready' || !options?.vcInstall} data-tooltip={uiText(options?.vcReason)} onClick={onInstallVc}><Download />{ui("ui.install_update_vc_79a9f19")}</button>
+     <button role="menuitem" className="danger" disabled={busy} onClick={onRemove}><Trash2 />{ui("ui.remove_game_7d93c8f")}</button>
+   </>;
+@@ -1001,7 +1001,7 @@ export function LibraryPage({ data, toast, filters, onFiltersChange, selection,
+   const modalRef = useRef<HTMLElement>(null);
+   useDialogFocus(modalRef, () => setDialogGame(undefined), Boolean(dialogGame && modalGame), dialogBusy);
+   const managementProps = (game: Game): GameMenuActionsProps => ({
+-    game, options: launchOptions, busy: gameBusy,
++    game, options: launchOptions, busy: gameBusy, steamUnavailable: data.launcherUpdate?.managedExternally,
+     onBrowse: () => { setMenu(undefined); void window.launcher.openPath(game.path).catch(error => toast({ kind: 'error', message: errorMessage(error) })); },
+     onSettings: () => openDialog(game, 'settings'),
+     onInstallVc: () => { setMenu(undefined); void installVc(game); },
+@@ -1220,7 +1220,7 @@ export function SettingsPage({ data, toast }: { data: AppSnapshot; toast: (value
+           await invoke('update-check', () => window.launcher.checkLauncherUpdate(), ui("ui.update_check_finished_3f30d8a"));
+         }}>{data.launcherUpdate?.checking ? <LoaderCircle className="spin" /> : <RefreshCw />}{ui("ui.check_for_updates_f26f327")}</button>
+         {componentUpdates.action}
+-        <button className="secondary" disabled={Boolean(busy)} data-tooltip={ui("ui.add_nexus_with_artwork_including_while_steam_is_f7d03b8")} onClick={() => invoke('steam-launcher', () => window.launcher.addToSteam(), ui("ui.nexus_added_to_steam_2f6a699"))}><Plus />{ui("ui.add_nexus_to_steam_790c35e")}</button>
++        {data.launcherUpdate?.managedExternally ? null : <button className="secondary" disabled={Boolean(busy)} data-tooltip={ui("ui.add_nexus_with_artwork_including_while_steam_is_f7d03b8")} onClick={() => invoke('steam-launcher', () => window.launcher.addToSteam(), ui("ui.nexus_added_to_steam_2f6a699"))}><Plus />{ui("ui.add_nexus_to_steam_790c35e")}</button>}
+       </div>
+       {componentUpdates.details}
+     </section>
+@@ -1242,7 +1242,7 @@ export function SettingsPage({ data, toast }: { data: AppSnapshot; toast: (value
+       </div>)}
+       <small>{ui("ui.saved_store_accounts_help_94be2d0")}</small>
+     </div> : null}
+-      <PasskeySignInNotice />
++      <PasskeySignInNotice hidden={data.launcherUpdate?.managedExternally} />
+     </section>
+ 
+     {managingAccounts && caps.playerAccount && (data.auth.stored === true || data.auth.player) ? <section className="settings-card account-card">
+@@ -1260,7 +1260,7 @@ export function SettingsPage({ data, toast }: { data: AppSnapshot; toast: (value
+       {data.backend.blockReason ? <div className="alert amber"><CircleAlert /><span>{uiText(data.backend.blockReason)}</span></div> : null}
+       {data.backend.phase ? <p className="runtime-phase">{uiText(data.backend.phase)}</p> : null}
+       <div className="backend-diagnostic-action"><BackendLogButton toast={toast} /><p className="fine-print">{ui("ui.local_operation_results_and_safe_error_codes_no_cd558f7")}</p></div>
+-      <div className="button-row end"><button className="secondary" disabled={Boolean(busy) || data.backend.checking || data.backend.updating} onClick={() => invoke('backend-check', () => window.launcher.checkBackendUpdate())}>{busy === 'backend-check' || data.backend.checking ? <LoaderCircle className="spin" /> : <RefreshCw />}{ui("ui.check_for_updates_f26f327")}</button><button className="secondary" disabled={Boolean(busy) || data.backend.updating || data.backend.checking} onClick={() => void importBackendArchive()}>{busy === 'backend-import' ? <LoaderCircle className="spin" /> : <FolderOpen />}{ui('backend.install_from_archive')}</button>{data.backend.releaseAvailable && data.backend.updateAvailable ? <button className="primary" disabled={Boolean(busy) || data.backend.updating || data.backend.checking} onClick={() => invoke('backend-update', () => window.launcher.updateBackend(), ui("ui.the_nexus_backend_was_verified_installed_and_act_62d374e"))}>{busy === 'backend-update' || data.backend.updating ? <LoaderCircle className="spin" /> : <ArrowDownToLine />}{data.backend.available ? ui("ui.update_backend_bddcd8b") : ui("ui.install_backend_73e7239")}</button> : null}</div>
++      {data.backend.bundled ? null : <div className="button-row end"><button className="secondary" disabled={Boolean(busy) || data.backend.checking || data.backend.updating} onClick={() => invoke('backend-check', () => window.launcher.checkBackendUpdate())}>{busy === 'backend-check' || data.backend.checking ? <LoaderCircle className="spin" /> : <RefreshCw />}{ui("ui.check_for_updates_f26f327")}</button><button className="secondary" disabled={Boolean(busy) || data.backend.updating || data.backend.checking} onClick={() => void importBackendArchive()}>{busy === 'backend-import' ? <LoaderCircle className="spin" /> : <FolderOpen />}{ui('backend.install_from_archive')}</button>{data.backend.releaseAvailable && data.backend.updateAvailable ? <button className="primary" disabled={Boolean(busy) || data.backend.updating || data.backend.checking} onClick={() => invoke('backend-update', () => window.launcher.updateBackend(), ui("ui.the_nexus_backend_was_verified_installed_and_act_62d374e"))}>{busy === 'backend-update' || data.backend.updating ? <LoaderCircle className="spin" /> : <ArrowDownToLine />}{data.backend.available ? ui("ui.update_backend_bddcd8b") : ui("ui.install_backend_73e7239")}</button> : null}</div>}
+     </section>
+ 
+     <ManagedRuntimeSettings data={data} disabled={componentUpdatesDisabled} onBusyChange={value=>setBusy(value?'managed-runtime':undefined)}/>
+@@ -1306,7 +1306,8 @@ function backendSetupHint(backend: AppSnapshot['backend']): string {
+   return ui("ui.preparing_sign_in_cdca952");
+ }
+ 
+-function PasskeySignInNotice() {
++function PasskeySignInNotice({ hidden }: { hidden?: boolean }) {
++  if (hidden) return null;
+   return <p className="passkey-sign-in-notice">{ui("ui.passkey_sign_in_requires_google_chrome_installed_f583e8a")}</p>;
+ }
+ 
+@@ -1367,7 +1368,7 @@ export function FirstRunWizard({ data, toast }: { data: AppSnapshot; toast: (val
+         <button className="secondary" disabled={!data.backend.available || !data.backend.capabilities.login || data.backend.updating || installingBackend || signingIn || data.auth.running} onClick={() => void signIn()}>{signingIn ? <LoaderCircle className="spin" /> : <LogIn />}{data.auth.stored ? ui("ui.sign_in_again_51fbe1d") : ui("ui.sign_in_bfd402b")}</button>
+       </div>
+       <div className="wizard-actions">
+-        <PasskeySignInNotice />
++        <PasskeySignInNotice hidden={data.launcherUpdate?.managedExternally} />
+         <span>{ui("ui.signing_in_can_also_be_done_later_from_settings_7753fd0")}</span>
+         <button className="primary" disabled={saving} onClick={() => void finish()}>{saving ? <LoaderCircle className="spin" /> : <Check />}{ui("ui.start_using_xodus_nexus_0eef2be")}</button>
+       </div>
+diff --git a/src/shared/types.ts b/src/shared/types.ts
+index 5863956..20a25a3 100644
+--- a/src/shared/types.ts
++++ b/src/shared/types.ts
+@@ -75,6 +75,8 @@ export interface BackendStatus {
+   recipeSha256?: string;
+   version?: string;
+   delivery?: 'release' | 'local';
++  /** Built into the app: installed and updated with it. */
++  bundled?: boolean;
+   releaseAvailable?: boolean;
+   releaseVersion?: string;
+   phase?: string;
+@@ -261,6 +263,8 @@ export interface ComponentUpdateBatchResult { planId: string; items: ComponentUp
+ export interface ComponentUpdatesStatus { running: boolean; phase?: string; plan?: ComponentUpdatePlan; result?: ComponentUpdateBatchResult }
+ 
+ export interface LauncherUpdate {
++  /** Installed and updated by a package manager (Flatpak): no self-update, no host integration. */
++  managedExternally?: boolean;
+   currentVersion: string;
+   latestVersion?: string;
+   releaseUrl?: string;

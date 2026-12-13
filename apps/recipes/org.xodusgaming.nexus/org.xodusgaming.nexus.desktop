@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Nexus Launcher
+GenericName=Game Launcher
+Comment=Play your Microsoft Store and PC Game Pass games
+Exec=nexus-launcher %U
+Icon=org.xodusgaming.nexus
+Categories=Game;
+# The launcher and the games it starts run on the discrete GPU unless the user chooses otherwise in System Settings
+PrefersNonDefaultGPU=true
+Keywords=Xbox;Game Pass;Microsoft Store;Xodus;
+StartupWMClass=xodus-nexus
+StartupNotify=true
