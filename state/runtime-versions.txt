@@ -207,9 +207,9 @@ enchant2-devel 2.8.21
 erlang-srpm-macros 0.4.2
 espeak-ng 1.52.0
 espeak-ng-devel 1.52.0
-evolution-data-server 3.62.1
-evolution-data-server-devel 3.62.1
-evolution-data-server-langpacks 3.62.1
+evolution-data-server 3.62.2
+evolution-data-server-devel 3.62.2
+evolution-data-server-langpacks 3.62.2
 exempi 2.6.4
 exempi-devel 2.6.4
 expat 2.9.0
