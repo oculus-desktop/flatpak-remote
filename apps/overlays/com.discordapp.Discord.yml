@@ -1,0 +1,61 @@
+# Flathub's Discord rebuilt on the Oculus runtime (docs/adr/0019).
+#
+# Flathub unpacks Discord into its image. Discord's terms do not allow us to redistribute it, so here every Discord file
+# is extra data: the user's machine downloads it from Discord, and apply_extra does what upstream did at build time.
+# The image holds the launcher, menu entry, icon, metadata and helper tools.
+#
+# retarget-manifest.py drops the Electron BaseApp; this overlay supplies what the app used from it (zypak and the
+# desktop-name patch).
+strict: true
+
+extra-data:
+  discord:
+    all: true
+    # Discord's Linux bootstrapper package: only its menu entry is installed
+    keep: [discord.tar.gz]
+
+add-modules:
+  # Same pin as the BaseApp and the Claude overlay
+  - name: zypak
+    sources:
+      - type: git
+        url: https://github.com/refi64/zypak
+        tag: v2025.09
+        commit: 693a71c5ffa80ec9c9ce2ae03b1ccc493c698e53
+  # What runs on the user's machine after the download
+  - name: oculus-apply-extra
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm644 set-desktop-name.py /app/libexec/oculus-set-desktop-name.py
+      # The Platform has the brotli libraries but not the command
+      - install -Dm755 /usr/bin/brotli /app/bin/brotli
+    sources:
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: set-desktop-name.py
+
+modules:
+  discord:
+    replace:
+      build-commands:
+        - install -Dm755 discord.sh /app/bin/com.discordapp.Discord
+        - install -Dm755 disable-breaking-updates.py /app/bin/disable-breaking-updates.py
+        # Filled by apply_extra on the user's machine
+        - ln -s extra/discord /app/discord
+        - install -Dm644 Discord/discord.desktop /app/share/applications/${FLATPAK_ID}.desktop
+        - install -Dm644 com.discordapp.Discord.svg /app/share/icons/hicolor/scalable/apps/${FLATPAK_ID}.svg
+        - install -Dm644 com.discordapp.Discord.appdata.xml /app/share/appdata/com.discordapp.Discord.appdata.xml
+      post-install:
+        - desktop-file-edit --add-mime-type=x-scheme-handler/discord /app/share/applications/${FLATPAK_ID}.desktop
+        - desktop-file-edit --set-key=Exec --set-value='com.discordapp.Discord %U' /app/share/applications/${FLATPAK_ID}.desktop
+        - desktop-file-edit --set-key=Icon --set-value=com.discordapp.Discord /app/share/applications/${FLATPAK_ID}.desktop
+        - desktop-file-edit --remove-key=Path /app/share/applications/${FLATPAK_ID}.desktop
+
+metainfo:
+  description:
+    - match: "Discord is a free all in one"
+      with: |
+        <p>Discord is a free all in one messaging, voice, and video client thats available on your computer and phone.</p>
+        <p>This package is not made by Discord. Your computer downloads Discord from Discord when you install it.</p>

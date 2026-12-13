@@ -1,0 +1,32 @@
+# What apps/overlays/com.discordapp.Discord.yml was written against (scripts/check-contract.py). A difference fails the
+# build: Flathub's last good build stays published until someone has checked the overlay. Version updates only change
+# sources, so they pass. Flathub's build-commands and post-install are copied into apply_extra.sh: a change to either
+# must be copied too. Permissions are watched, so that one upstream adds is reviewed before it ships.
+watch-modules:
+- discord
+- socat
+watch-finish-args: true
+expect:
+  permissions:
+  - --device=all
+  - --filesystem=xdg-run/pipewire-0
+  - --share=ipc
+  - --share=network
+  - --socket=pcsc
+  - --socket=pulseaudio
+  - --socket=wayland
+  - --socket=x11
+  - --talk-name=com.canonical.AppMenu.Registrar
+  - --talk-name=com.canonical.Unity
+  - --talk-name=com.canonical.indicator.application
+  - --talk-name=org.freedesktop.ScreenSaver
+  - --talk-name=org.kde.StatusNotifierWatcher
+  modules:
+  - socat
+  - discord
+  sdk-extensions: []
+  add-extensions: []
+  env: {}
+  module-hashes:
+    socat: 6079f9192d1334ba
+    discord: 1f4d823bd5552bf1

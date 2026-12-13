@@ -89,6 +89,20 @@ a Fedora package built into it changes. Not preinstalled. Valve's launcher and s
 - `apps/checks/com.valvesoftware.Steam.sh`: every 32-bit binary must find its libraries.
 - 32-bit support is the `Compat.i386` extension, mounted at `/app/lib/i386-linux-gnu`; the runtime has links to it (`runtime/i386-links.txt`).
 
+## Discord
+`com.discordapp.Discord` is Flathub's package built on the Oculus Platform, with Flathub's permissions (docs ADR 0019). Not
+preinstalled. It is the Electron client; Discord's Rust client (Phoenix) has no Linux release yet.
+
+Discord's terms do not allow redistributing the client, so every Discord file is **extra data**, downloaded from Discord by
+the user's machine (Flathub unpacks it into its image).
+
+- `apps/overlays/com.discordapp.Discord.yml`: `extra-data` with `all: true` moves each download to the user's machine;
+  Flathub's version bumps arrive on their own. It adds zypak (replaces the Electron BaseApp).
+- `apps/overlays/com.discordapp.Discord/apply_extra.sh` does what Flathub's build-commands and post-install do, on the
+  user's machine. `set-desktop-name.py` replaces the BaseApp's `patch-electron-desktop-filename`.
+- `apps/contracts/com.discordapp.Discord.yml` records Flathub's commands and permissions. A change fails the build until
+  someone has copied it into `apply_extra.sh` or reviewed it.
+
 ## Lutris
 `net.lutris.Lutris` is Flathub's package built on the Oculus Platform, with a **tighter sandbox** than Flathub's (docs ADR 0015). Not
 preinstalled. Built like Steam: strict overlay, contract, Fedora packages built in, 32-bit userspace from `Compat.i386`.

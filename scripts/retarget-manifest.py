@@ -19,6 +19,9 @@ Overlays live in apps/overlays/: `_default.yml` applies to every app, `<app-id>.
     <module name>:               extra-data source with the url and sha256 of the module's first url source
       filename: name             the name apply_extra finds it under
       drop-source: true          also remove the build-time source (nothing of it is needed in the image)
+      all: true                  instead of the first url source: move every url source of the module to extra data,
+                                 named by its dest-filename (or the url's file name), and drop it from the build
+      keep: [name, ...]          with `all`: sources of these names stay build-time sources and are not extra data
   modules:
     <module name>:               edit a module (searched recursively)
       remove: true
@@ -220,17 +223,52 @@ def download_size(url):
     return int(sizes[-1])
 
 
+def source_name(src):
+    return src.get("dest-filename") or src["url"].rstrip("/").rsplit("/", 1)[-1]
+
+
+def extra_data(src, filename, size_of):
+    return {"type": "extra-data", "filename": filename, "url": src["url"], "sha256": src["sha256"],
+            "size": size_of(src["url"])}
+
+
+def all_extra_data(module, rule, size_of):
+    keep = set(rule.get("keep", []))
+    sources, names = [], []
+    for src in module.get("sources", []):
+        if not (isinstance(src, dict) and src.get("url")):
+            sources.append(src)
+            continue
+        name = source_name(src)
+        names.append(name)
+        if name in keep:
+            sources.append(src)
+            continue
+        if not src.get("sha256"):
+            raise SystemExit(f"module {module['name']}: source {name} has no sha256, it cannot be extra data")
+        sources.append(extra_data(src, name, size_of))
+    if missing := keep - set(names):
+        raise SystemExit(f"module {module['name']} no longer has the sources to keep: {', '.join(sorted(missing))}")
+    if duplicate := sorted({n for n in names if names.count(n) > 1}):
+        raise SystemExit(f"module {module['name']} has several sources named {', '.join(duplicate)}")
+    if not any(s.get("type") == "extra-data" for s in sources if isinstance(s, dict)):
+        raise SystemExit(f"module {module['name']} has no url source to turn into extra data")
+    module["sources"] = sources
+
+
 def add_extra_data(modules, wanted, size_of):
     for m in walk_modules(modules):
         rule = wanted.get(m.get("name"))
         if not rule:
             continue
+        if rule.get("all"):
+            all_extra_data(m, rule, size_of)
+            continue
         sources = m.get("sources", [])
         src = next((s for s in sources if isinstance(s, dict) and s.get("url") and s.get("sha256")), None)
         if src is None:
             raise SystemExit(f"module {m['name']} has no url source to turn into extra data")
-        extra = {"type": "extra-data", "filename": rule["filename"], "url": src["url"], "sha256": src["sha256"],
-                 "size": size_of(src["url"])}
+        extra = extra_data(src, rule["filename"], size_of)
         if rule.get("drop-source"):
             sources = [s for s in sources if s is not src]
         m["sources"] = [*sources, extra]

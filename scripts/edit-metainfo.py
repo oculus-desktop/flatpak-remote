@@ -42,8 +42,9 @@ def edit_description(text, rules):
 
 
 def metainfo_files(root):
-    for p in pathlib.Path(root).rglob("*.metainfo.xml"):
-        yield p
+    # `.appdata.xml` is AppStream's older name, which some upstream packages still use
+    for pattern in ("*.metainfo.xml", "*.appdata.xml"):
+        yield from pathlib.Path(root).rglob(pattern)
 
 
 def main(argv):
@@ -55,7 +56,7 @@ def main(argv):
     rules = (yaml.safe_load(overlay.read_text()) or {}).get("metainfo", {}).get("description", []) if overlay.exists() else []
     if not rules:
         return 0
-    files = [p for p in metainfo_files(root) if p.name == f"{app_id}.metainfo.xml"]
+    files = [p for p in metainfo_files(root) if p.name in (f"{app_id}.metainfo.xml", f"{app_id}.appdata.xml")]
     if not files:
         print(f"edit-metainfo: no {app_id}.metainfo.xml below {root}", file=sys.stderr)
         return 1

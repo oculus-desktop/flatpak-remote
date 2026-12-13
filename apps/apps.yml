@@ -74,6 +74,12 @@ apps:
   - {id: com.valvesoftware.Steam, repo: flathub/com.valvesoftware.Steam, manifest: com.valvesoftware.Steam.yml,
      ref: master, default: false, rpm_bundle: true,
      notes: "proprietary extra-data; 32-bit userspace from the Oculus i386 extension"}
+  # Discord, taken from Flathub's package and rebuilt on the Oculus runtime; the user's machine downloads Discord itself
+  # (see apps/overlays/com.discordapp.Discord.yml and docs/adr/0019). Still the Electron client: Discord's Rust client has
+  # no Linux release.
+  - {id: com.discordapp.Discord, repo: flathub/com.discordapp.Discord, manifest: com.discordapp.Discord.yaml,
+     ref: master, default: false,
+     notes: "proprietary extra-data"}
   # Lutris, taken from Flathub's package and rebuilt on the Oculus runtime with a tighter sandbox: no home folder, no
   # Flatpak portal; terminals and other Flatpak apps go through narrow bridge services (apps/overlays/net.lutris.Lutris.yml and
   # docs/adr/0015). Wine, Java and Mono come from Oculus extensions. Not preinstalled.
