@@ -1518,10 +1518,10 @@ nss_hesiod 2.44
 numactl-libs 2.0.19
 nv-codec-headers 13.1.15.0
 ocaml-srpm-macros 11
-oculus-granite 7.8.1
-oculus-granite-devel 7.8.1
-oculus-granite6 6.2.1
-oculus-granite6-devel 6.2.1
+oculus-granite 7.9.0
+oculus-granite-devel 7.9.0
+oculus-granite6 6.3.0
+oculus-granite6-devel 6.3.0
 oculus-granite9 9.0.0
 oculus-granite9-devel 9.0.0
 oculus-icons 27.0

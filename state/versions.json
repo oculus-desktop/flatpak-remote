@@ -1,6 +1,7 @@
 {
  "apps": {
   "com.anthropic.ClaudeDesktop": "fc436b76c59e8e2bb98c16520f41c3f513a4de7e:4d764395bf26",
+  "com.discordapp.Discord": "af64cad3467757bbf943ff2b42dab186463ebf48:828dbdea8b08",
   "com.github.akiraux.akira": "c26a02cb649a7f8de342e57ffdef9b7a60fb128a:46fb31b7605a",
   "com.github.alecaddd.sequeler": "a0ff2796a915c24da3073d71318b29febdf66d1a:414aac005e78",
   "com.github.alecaddd.taxi": "dfcbc62e4d7cb8091106fcc7d5d70a8a26321492:74d8ec0f95a2",
@@ -169,13 +170,8 @@
   "page.codeberg.elly_code.unboxing": "a9812524b2893eb8b538ded31b6d7fcdfccd89cd:74d8ec0f95a2"
  },
  "compat_i386": "fca74b16db607771",
- "failed": {
-  "com.github.hezral.inspektor": {
-   "fp": "a5288de794317e83abdebc48ce1dc0e51073a8d55eaf663f8d9957e20d6ce733",
-   "key": "08eb92982b4477d05a48fe04763ebb2b9f246c32:cae57b401b45"
-  }
- },
+ "failed": {},
  "pending": [],
- "runtime": "853a54a11715a455098c92ed1ea99130a7a11c0d4091313fb4698f1e313038f4",
- "runtime_content": "a5288de794317e83abdebc48ce1dc0e51073a8d55eaf663f8d9957e20d6ce733"
+ "runtime": "b69a9d68365084c4ccb7dce6112e64869eabe8240247dfb11fd842d7145c3e9d",
+ "runtime_content": "ab4d85c54de67edd3cf4aef2a91fce459b9d0496a7f73af055d8524c95b620f8"
 }
