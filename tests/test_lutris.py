@@ -359,13 +359,17 @@ class ShimTest(unittest.TestCase):
             import gi  # noqa: F401
         except ImportError:
             raise unittest.SkipTest("needs PyGObject")
-        cls.tmp = tempfile.TemporaryDirectory()
+        cls.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         tmp = pathlib.Path(cls.tmp.name)
         (tmp / "service.py").write_text(FAKE_SERVICE)
         (tmp / "driver.py").write_text(DRIVER)
         (tmp / "links").mkdir()
+        (tmp / "runtime").mkdir(mode=0o700)
+        # Services the private bus activates must not share the live runtime directory: a second document portal
+        # mounts over /run/user/UID/doc and takes the live mount with it, and Flatpak apps stop opening
         env = {**os.environ, "FAKE_LOG": str(tmp / "log"), "FAKE_SERVICE": str(tmp / "service.py"),
-               "SHIM": str(SHIM), "LINKS": str(tmp / "links")}
+               "SHIM": str(SHIM), "LINKS": str(tmp / "links"),
+               "XDG_RUNTIME_DIR": str(tmp / "runtime"), "XDG_DATA_HOME": str(tmp / "data")}
         proc = subprocess.run(["dbus-run-session", "--", sys.executable, str(tmp / "driver.py")], env=env,
                               capture_output=True, text=True, timeout=120)
         if proc.returncode != 0:
