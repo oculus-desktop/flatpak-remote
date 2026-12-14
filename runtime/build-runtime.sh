@@ -31,5 +31,9 @@ for lib in 'libgranite-7.so.7' 'libgranite.so.6' 'libgranite-9.so.*'; do
     compgen -G "$work/delta/files/lib64/$lib" >/dev/null || { echo "$lib is missing from the $kind delta" >&2; exit 1; }
 done
 
+if [ "$kind" = platform ]; then
+    compgen -G "$work/delta/files/lib64/libnss_malcontent.so.2" >/dev/null || { echo "the web filter module is missing from the platform delta" >&2; exit 1; }
+fi
+
 python3 "$here/build-layered.py" "$work/base" "$work/delta" "$name" "$OS_VERSION" "$out"
 echo "built $out"

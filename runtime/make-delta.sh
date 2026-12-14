@@ -44,6 +44,11 @@ fi
 mkdir -p "$work/rpms"
 dnf -y download --use-host-config --releasever="$FEDORA_RELEASE" "${repo_opts[@]}" --destdir="$work/rpms" \
     $(grep -hv '^\s*#\|^\s*$' "$packages")
+# Fedora ships malcontent too: taking its build would silently lose subdomain blocking
+if grep -qx malcontent-libs "$packages" && ! compgen -G "$work/rpms/malcontent-libs-*.oculus*.rpm" >/dev/null; then
+    echo "malcontent-libs isn't the Oculus build (is it in the Pantheon repo yet?)" >&2
+    exit 1
+fi
 # Extra Fedora packages for this runtime kind (e.g. rust/cargo in the SDK). Resolved against the base's own rpmdb,
 # so only what the runtime lacks is downloaded.
 fedora_list="$here/oculus-${RUNTIME_KIND:-platform}-fedora-packages.txt"

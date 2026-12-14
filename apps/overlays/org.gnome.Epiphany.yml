@@ -1,0 +1,8 @@
+# Oculus Desktop parental controls: a site blocked for the account gets its own page instead of "can't find this
+# site", with a way to have it allowed. The browser asks the session's family agent, the only new name it may talk to.
+set:
+  finish-args:
+    - --talk-name=com.oculusdesktop.FamilyAgent
+modules:
+  epiphany:
+    patches: [blocked-page.patch]

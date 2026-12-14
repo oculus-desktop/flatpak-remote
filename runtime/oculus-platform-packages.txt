@@ -8,3 +8,6 @@ oculus-granite9
 # GTK 4 terminal widget on libghostty-vt (Oculus Terminal, Oculus Code)
 libghostty-gtk
 libghostty-vt
+# Parental web filtering inside sandboxes: the NSS module named in the runtime's hosts line. Our rebuild of Fedora's
+# package, which also blocks a listed site's subdomains.
+malcontent-libs

@@ -1,5 +1,7 @@
 # Fedora packages added to the Platform runtime. libsoup 2: several Pantheon apps still use it (libsoup 3 is in the base).
 libsoup
+# libmalcontent links to it; it comes with the web filter module (malcontent-libs, in oculus-platform-packages.txt)
+accountsservice-libs
 # Libraries bundled by many third-party manifests; using Fedora's (approved by the maintainer) instead of building them per app
 libical
 espeak-ng
