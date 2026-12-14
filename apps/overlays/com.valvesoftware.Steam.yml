@@ -13,6 +13,9 @@ set:
     - --env=LIBVA_DRIVERS_PATH=/usr/lib64/codecs/lib/dri:/usr/lib64/dri-intel-vaapi:/usr/lib64/dri-nvidia-vaapi:/usr/lib64/GL/lib/dri:/usr/lib64/dri:/app/lib/i386-linux-gnu/codecs-extra/lib/dri:/usr/lib/dri
     - --env=GBM_BACKENDS_PATH=/usr/lib64/GL/lib/gbm:/usr/lib64/gbm:/app/lib/i386-linux-gnu/GL/lib/gbm:/usr/lib/gbm
     - --env=PYTHONPATH=/app/lib/python-site:/app/utils/lib/python3.13/site-packages
+    # Sign-in waits for NetworkManager's state, and gives up after 10s without it. A slow first logon then loses the race
+    # with that wait, and the library spins until Steam is restarted
+    - --system-talk-name=org.freedesktop.NetworkManager
   add-extensions:
     com.oculusdesktop.Platform.Compat.i386:
       directory: lib/i386-linux-gnu
