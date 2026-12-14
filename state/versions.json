@@ -1,6 +1,6 @@
 {
  "apps": {
-  "com.anthropic.ClaudeDesktop": "fc436b76c59e8e2bb98c16520f41c3f513a4de7e:4d764395bf26",
+  "com.anthropic.ClaudeDesktop": "0b33b2404e8ea63fce724d3bfb4e7d5b6ceedac4:4d764395bf26",
   "com.discordapp.Discord": "af64cad3467757bbf943ff2b42dab186463ebf48:828dbdea8b08",
   "com.github.akiraux.akira": "c26a02cb649a7f8de342e57ffdef9b7a60fb128a:46fb31b7605a",
   "com.github.alecaddd.sequeler": "a0ff2796a915c24da3073d71318b29febdf66d1a:414aac005e78",
@@ -94,7 +94,7 @@
   "com.github.skarva.lockbox": "a4739deb0616e5d4c925a1ca7df1c22e147f49d1:64966d94dd83",
   "com.github.subhadeepjasu.enigma": "60d2413f36bed1b9eb468deb9806ed10d9073afd:74d8ec0f95a2",
   "com.github.subhadeepjasu.ensembles": "56517f1e3f0f50d37377ecbbb02084fa7b077cb9:a002f599289f",
-  "com.github.subhadeepjasu.pebbles": "fa96de8b2a1cdccd7d1c3ffdf60658c20ea7acb9:db535c756798",
+  "com.github.subhadeepjasu.pebbles": "1b79ef93240b0666948e8ca8318708119eec96d7:db535c756798",
   "com.github.suzie97.communique": "5c093b21c9f1a9aaec0dd62d912ac217df91c5cb:d05ad75b6eb3",
   "com.github.syfds.soundy": "8087d981311f17b78cb9886cb45025d44265e213:ca35d2e2f2be",
   "com.github.tenderowl.frog": "f9255fcbb5d792512c4996128741b3bd13295a5b:3a3253bf6b80",
@@ -149,6 +149,7 @@
   "io.github.phase1geo.minder": "fa7c1a71d8ff7fce484265b90727c8f03290bb2a:74d8ec0f95a2",
   "io.github.phase1geo.outliner": "e15b30d94af310bc9f82228f6d0fd8533b44e573:74d8ec0f95a2",
   "io.github.phase1geo.textshine": "6e95545b14fb2a616bf32815920739f0ff733de4:2aecfbf89788",
+  "io.github.ryonakano.louper": "5408e03125be08ed4ff95e38b94291c867b50151:74d8ec0f95a2",
   "io.github.stsdc.gadget_clock": "90d4b3ecd2b8bba9eebb40777eaf2ba908d7b197:9b3c89de922a",
   "io.github.teamcons.unboxing": "10fee35d2bd79f41705ba2f9a6293f1294bdd153:74d8ec0f95a2",
   "io.github.wpkelso.slate": "3ec9c75d1e47cf5e000cdb12475aa01cf2bdb71f:74d8ec0f95a2",
@@ -170,8 +171,17 @@
   "page.codeberg.elly_code.unboxing": "a9812524b2893eb8b538ded31b6d7fcdfccd89cd:74d8ec0f95a2"
  },
  "compat_i386": "fca74b16db607771",
- "failed": {},
+ "failed": {
+  "com.github.subhadeepjasu.ensembles": {
+   "fp": "0ef6daf60d745f4d54a5abcaea3bf04051091ff639049443f8cb822122cf47f2",
+   "key": "56517f1e3f0f50d37377ecbbb02084fa7b077cb9:a002f599289f"
+  },
+  "com.google.AntigravityIDE": {
+   "fp": "0ef6daf60d745f4d54a5abcaea3bf04051091ff639049443f8cb822122cf47f2",
+   "key": "0b33b2404e8ea63fce724d3bfb4e7d5b6ceedac4:02197bc4a8e9"
+  }
+ },
  "pending": [],
- "runtime": "ed946e00869b0d124a3d389750026e236602df7af2cff4be3fcbd1751a0af074",
- "runtime_content": "1aaeee4837bbfe0d2e54c8a757d36e75cb7015714cee29c0f1b25727d6b8e86c"
+ "runtime": "abb7fefd8ba725b06ec9e39b389e76b2c8f78bd4bc0a5bb6404d90b917373445",
+ "runtime_content": "0ef6daf60d745f4d54a5abcaea3bf04051091ff639049443f8cb822122cf47f2"
 }
