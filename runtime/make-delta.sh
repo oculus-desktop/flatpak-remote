@@ -43,7 +43,7 @@ fi
 # skipped (they need a full system); dependencies are checked below instead.
 mkdir -p "$work/rpms"
 dnf -y download --use-host-config --releasever="$FEDORA_RELEASE" "${repo_opts[@]}" --destdir="$work/rpms" \
-    $(grep -hv '^\s*#\|^\s*$' "$packages")
+    --arch="$ARCH" --arch=noarch $(grep -hv '^\s*#\|^\s*$' "$packages")
 # Fedora ships malcontent too: taking its build would silently lose subdomain blocking
 if grep -qx malcontent-libs "$packages" && ! compgen -G "$work/rpms/malcontent-libs-*.oculus*.rpm" >/dev/null; then
     echo "malcontent-libs isn't the Oculus build (is it in the Pantheon repo yet?)" >&2
