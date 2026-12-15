@@ -7,6 +7,8 @@ ostree
 ostree-libs
 # libflatpak links to it
 malcontent-libs
+# libmalcontent links to it. Named here because the SDK's rpm database can list it without shipping the library.
+accountsservice-libs
 
 # In the SDK already (the app runs on it), or part of the host side that isn't used from inside the sandbox
 -bash
@@ -40,3 +42,5 @@ malcontent-libs
 -malcontent
 -malcontent-ui*
 -malcontent-control
+# The daemon its library talks to is the host's
+-accountsservice
