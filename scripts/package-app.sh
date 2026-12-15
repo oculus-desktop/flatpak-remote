@@ -23,11 +23,16 @@ if grep -rqsE 'x-appcenter-stripe|x-appcenter-suggested-price' "$tmp/share/metai
     echo "$id asks for payment but is open source ($license), shipping it free"
 fi
 
+ostree --repo="$repo" checkout --user-mode "app/$id/$ARCH/stable" "$tmp/app"
+
 # An app's own checks on what was built
 if [ -x "$here/../apps/checks/$id.sh" ]; then
-    ostree --repo="$repo" checkout --user-mode "app/$id/$ARCH/stable" "$tmp/app"
     "$here/../apps/checks/$id.sh" "$tmp/app"
 fi
+
+# Which platform libraries it uses, so that only a change to one of those rebuilds it
+python3 "$here/app-deps.py" "$tmp/app/files" "$(dirname "$out")/deps-$id" \
+    || { echo "::warning::can't tell which libraries $id uses; any runtime change will rebuild it"; rm -f "$(dirname "$out")/deps-$id"; }
 
 flatpak build-bundle --oci --arch="$ARCH" "$repo" "$out" "$id" stable
 echo "built $out"

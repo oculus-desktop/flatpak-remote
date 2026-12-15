@@ -34,7 +34,9 @@ jobs:
     outputs:
       runtime: ${{ steps.plan.outputs.runtime }}
     steps:
+      # The branch as it is now, not the commit that queued this run: an earlier run may have recorded its results since
       - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref }}"}
       - run: pip install pyyaml
       - name: Pantheon repo digest
         id: digest
@@ -110,6 +112,7 @@ jobs:
           path: |
             out/runtime.oci.content-hash
             out/runtime.oci.versions
+            out/runtime.oci.libs
       - name: Mirror Fedora runtime extensions
         if: matrix.kind == 'platform'
         env:
@@ -140,7 +143,9 @@ jobs:
       fingerprint: ${{ steps.compat.outputs.fingerprint }}
       bundles: ${{ steps.bundles.outputs.hashes }}
     steps:
+      # The branch as it is now, not the commit that queued this run: an earlier run may have recorded its results since
       - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref }}"}
       - run: pip install pyyaml
       - uses: actions/download-artifact@v4
         with: {name: runtime-hash-platform, path: platform-runtime}
@@ -208,7 +213,9 @@ jobs:
       lanes: ${{ steps.plan.outputs.lanes }}
       any: ${{ steps.plan.outputs.any }}
     steps:
+      # The branch as it is now, not the commit that queued this run: an earlier run may have recorded its results since
       - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref }}"}
       - run: pip install pyyaml
       - uses: actions/download-artifact@v4
         with: {pattern: "runtime-hash-*", path: runtime-hashes}
@@ -222,6 +229,10 @@ jobs:
           # Hash of what was just built (empty when the runtime wasn't rebuilt: the recorded one is used)
           if ls runtime-hashes/*/runtime.oci.content-hash >/dev/null 2>&1; then
             export RUNTIME_CONTENT=$(cat runtime-hashes/*/runtime.oci.content-hash | sha256sum | cut -d' ' -f1)
+          fi
+          # Likewise the platform's libraries, which say which apps a runtime change concerns
+          if [ -s runtime-hashes/runtime-hash-platform/runtime.oci.libs ]; then
+            export PLATFORM_LIBS=$PWD/runtime-hashes/runtime-hash-platform/runtime.oci.libs
           fi
           python3 scripts/check-upstream.py apps > apps-plan.json
           cat apps-plan.json
@@ -352,7 +363,10 @@ jobs:
           state_file.write_text(json.dumps(state, indent=1, sort_keys=True) + "\n")
           PY
           mkdir -p results
+          # Before recording: the built apps' libraries are hashed from the platform they were built against
+          [ -s platform-runtime/runtime.oci.libs ] && cp platform-runtime/runtime.oci.libs state/platform-libs.json
           python3 scripts/check-upstream.py record apps-plan.json results
+          [ -f state/platform-libs.json ] && git add state/platform-libs.json
           git config user.name "oculus-flatpak-bot"
           git config user.email "noreply@oculus-desktop.invalid"
           [ -s sdk-runtime/runtime.oci.versions ] && cp sdk-runtime/runtime.oci.versions state/runtime-versions.txt

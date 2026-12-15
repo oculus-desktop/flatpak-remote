@@ -2,7 +2,7 @@
 """Build one lane's apps, one after another, in the flatpak-builder CI container.
 
 usage: build-lane.py <apps-plan.json> <lane number> <out dir>
-Writes, per app: <out>/<id>.oci, and an empty marker <out>/built-<id> (also for an approved skip) or
+Writes, per app: <out>/<id>.oci, <out>/deps-<id> (the platform libraries it uses) and an empty marker <out>/built-<id> (also for an approved skip) or
 <out>/failed-<id>. An app with neither marker was never finished and stays pending (check-upstream.py record).
 One app's failure doesn't stop the lane; the exit status is 1 when any app failed.
 The environment may set SDK_VERSIONS, RPM_BUNDLES (directory of the rpm-bundles artifact), APP_MINUTES and
@@ -78,7 +78,9 @@ def build_lane(apps, work, out, env, app_seconds, lane_seconds, build=build_app,
         mine.mkdir(parents=True)
         problem = None
         try:
-            build(app, mine, out, env, deadline)
+            if build(app, mine, out, env, deadline) is False:
+                # Deliberately not built: nothing is published, so no platform change concerns it
+                (out / f"deps-{app_id}").write_text("[]")
         except subprocess.TimeoutExpired:
             if cut_short:
                 print(f"::warning::{app_id} was stopped at the lane's time limit; it stays pending")

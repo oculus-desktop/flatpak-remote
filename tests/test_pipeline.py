@@ -282,6 +282,37 @@ class UpstreamTest(unittest.TestCase):
         todo = self.decide(state)
         self.assertEqual(len(todo["apps"]), 2)
 
+    def built(self, **deps):
+        return {"runtime_content": "old", "apps": {"a": "sha-a:o1", "b": "sha-b:o1"}, "deps": deps}
+
+    def test_only_apps_using_a_changed_library_rebuild(self):
+        state = self.built(a={"libgtk.so": "1", "libc.so": "1"}, b={"libc.so": "1"})
+        todo = self.decide(state, libs={"libgtk.so": "2", "libc.so": "1", "libother.so": "9"})
+        self.assertEqual([a["id"] for a in todo["apps"]], ["a"])
+
+    def test_a_changed_library_nothing_uses_rebuilds_no_app(self):
+        state = self.built(a={"libc.so": "1"}, b={})
+        self.assertEqual(self.decide(state, libs={"libc.so": "1", "libother.so": "2"})["apps"], [])
+
+    def test_a_library_that_disappears_rebuilds_its_users(self):
+        state = self.built(a={"libold.so.1": "1"}, b={})
+        self.assertEqual([a["id"] for a in self.decide(state, libs={"libold.so.2": "1"})["apps"]], ["a"])
+
+    def test_an_app_without_a_record_rebuilds_on_any_runtime_change(self):
+        state = self.built(a={"libc.so": "1"})
+        self.assertEqual([a["id"] for a in self.decide(state, libs={"libc.so": "1"})["apps"]], ["b"])
+
+    def test_a_failed_library_rebuild_is_not_retried_every_run(self):
+        state = self.built(a={"libc.so": "1"}, b={})
+        state.update(runtime_content="c1", failed={"a": {"key": "sha-a:o1", "fp": "c1"}})
+        self.assertEqual(self.decide(state, libs={"libc.so": "2"})["apps"], [])
+
+    def test_record_keeps_the_hashes_of_what_was_built(self):
+        plan = {"runtime_content": "c", "apps": [{"id": "a", "key": "k"}, {"id": "b", "key": "k"}]}
+        state = check.record({"deps": {"b": {"libc.so": "0"}}}, plan, {"a", "b"}, set(),
+                             {"a": ["libc.so", "libfromsdk.so"]}, {"libc.so": "1"})
+        self.assertEqual(state["deps"], {"a": {"libc.so": "1", "libfromsdk.so": ""}})
+
     def test_runtime_inputs_changing_without_content_change_rebuilds_no_apps(self):
         # e.g. an unrelated RPM rebuilt the Pantheon repo image: the runtime is rebuilt but its content is identical
         self.assertTrue(check.runtime_plan({"runtime": "old"}, "new")["runtime"])

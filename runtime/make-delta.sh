@@ -115,6 +115,11 @@ if [ -n "${VERSIONS_OUT:-}" ]; then
     rpm --root="$work/root" -qa --qf '%{NAME} %{VERSION}\n' | sort -u > "$VERSIONS_OUT"
 fi
 
+# A hash of each library in the resulting runtime: an app is rebuilt when one it links to changes
+if [ -n "${LIBS_OUT:-}" ]; then
+    python3 "$here/list-libs.py" "$work/root/usr" "$LIBS_OUT"
+fi
+
 mkdir -p "$out/files"
 python3 "$here/tree-delta.py" "$work/base/files" "$work/root/usr" "$out/files"
 

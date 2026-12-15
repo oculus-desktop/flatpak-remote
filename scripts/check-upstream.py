@@ -6,8 +6,9 @@ Writes a JSON object to stdout:
 The apps stage also splits them into at most MAX_LANES build lanes ("lanes": [[app, ...], ...]).
 An apps.yml entry names its source with `repo` (GitHub owner/name) or `git` (any https clone URL).
 An apps.yml entry may set `path`: the app lives in that directory of a multi-app repo, and only commits touching it count.
-An app is rebuilt when its upstream tag/commit changed since state/versions.json, or when the runtime
-is rebuilt (apps are built against it). The runtime is rebuilt when its inputs change: config.env,
+An app is rebuilt when its upstream tag/commit changed since state/versions.json, or when a platform library it
+links to changed (state["deps"], from app-deps.py and list-libs.py); an app with no record of those yet is rebuilt on
+any change to the runtime. The runtime is rebuilt when its inputs change: config.env,
 runtime/*, the Pantheon repo image digest (PANTHEON_DIGEST), or the digests of Fedora's runtime and SDK
 images (FEDORA_BASE_DIGESTS).
 """
@@ -212,10 +213,11 @@ def extension_fingerprint(name, lock_hash):
     return h.hexdigest()[:16]
 
 
-def decide(apps, state, resolver, content, force=False, overlay=overlay_hash, bundles=None):
-    """An app is rebuilt when its upstream commit or our overlays/patches changed, or the runtime *content* it is built
-    against changed (a hash of Fedora's base layers plus our layer, so unrelated RPM rebuilds don't count).
-    A build that failed is not retried until one of those changes (state["failed"][id] = {key, fp}).
+def decide(apps, state, resolver, content, force=False, overlay=overlay_hash, bundles=None, libs=None):
+    """An app is rebuilt when its upstream commit or our overlays/patches changed, or a platform library it was built
+    with changed: state["deps"][id] = {name: hash} against `libs`, the platform's {name: hash}. Without that record
+    (or without `libs`), any change of the runtime *content* (a hash of Fedora's base layers plus our layer) does.
+    A build that failed is not retried until its source or the runtime content changes (state["failed"][id]).
     state["pending"] lists apps that were planned and never got a result (a lane ran out of time or died): the
     runtime content is recorded for the whole run, so only this list gets them built."""
     runtime_changed = force or state.get("runtime_content") != content
@@ -238,7 +240,13 @@ def decide(apps, state, resolver, content, force=False, overlay=overlay_hash, bu
         failed = state.get("failed", {}).get(app["id"]) or {}
         known_failure = failed.get("key") == key and failed.get("fp") == content
         built = state.get("apps", {}).get(app["id"]) == key
-        if force or runtime_changed or app["id"] in state.get("pending", []) or not (built or known_failure):
+        used = state.get("deps", {}).get(app["id"])
+        if used is None or not libs:
+            platform_changed = runtime_changed
+        else:
+            platform_changed = any(libs.get(name, "") != digest for name, digest in used.items())
+        stale = not known_failure and (platform_changed or not built)
+        if force or stale or app["id"] in state.get("pending", []):
             todo.append({**app, "tag": tag, "sha": sha, "key": key})
     return {"runtime_content": content, "apps": todo}
 
@@ -249,17 +257,28 @@ def split_lanes(apps, count=MAX_LANES):
     return [apps[i::n] for i in range(n)]
 
 
-def record(state, plan, built, failed):
+def record(state, plan, built, failed, used=None, libs=None):
     """Fold a run's results into the state. `built` and `failed` are app IDs; their keys come from the plan, never
-    from what a build job uploaded."""
+    from what a build job uploaded. `used` is {app id: library names}, hashed here from the platform's `libs`."""
     keys = {a["id"]: a["key"] for a in plan["apps"]}
     for app_id in built & keys.keys():
         state.setdefault("apps", {})[app_id] = keys[app_id]
         state.get("failed", {}).pop(app_id, None)
+        names = (used or {}).get(app_id)
+        if names is None or not libs:
+            state.get("deps", {}).pop(app_id, None)
+        else:
+            state.setdefault("deps", {})[app_id] = {name: libs.get(name, "") for name in names}
     for app_id in (failed - built) & keys.keys():
         state.setdefault("failed", {})[app_id] = {"key": keys[app_id], "fp": plan["runtime_content"]}
     state["pending"] = sorted((set(state.get("pending", [])) | keys.keys()) - built - failed)
     return state
+
+
+def platform_libs():
+    """{name: hash} of the platform apps are built against: this run's (PLATFORM_LIBS), else the last recorded one."""
+    path = pathlib.Path(os.environ.get("PLATFORM_LIBS") or ROOT / "state" / "platform-libs.json")
+    return json.loads(path.read_text()) if path.is_file() else {}
 
 
 def runtime_plan(state, fingerprint, force=False):
@@ -314,7 +333,7 @@ def main(argv):
     elif stage == "apps":
         content = os.environ.get("RUNTIME_CONTENT") or state.get("runtime_content", "")
         bundles = json.loads(os.environ.get("RPM_BUNDLE_HASHES") or "{}")
-        out = decide(load_apps(), state, resolve, content, force, bundles=bundles)
+        out = decide(load_apps(), state, resolve, content, force, bundles=bundles, libs=platform_libs())
         out["lanes"] = split_lanes(out["apps"])
     elif stage == "compat" and len(argv) == 3:
         fingerprint = compat_fingerprint(argv[2])
@@ -327,7 +346,9 @@ def main(argv):
     elif stage == "record" and len(argv) == 4:
         plan, results = json.loads(pathlib.Path(argv[2]).read_text()), pathlib.Path(argv[3])
         ids = {kind: {p.name[len(kind) + 1:] for p in results.glob(f"{kind}-*")} for kind in ("built", "failed")}
-        state_file.write_text(json.dumps(record(state, plan, ids["built"], ids["failed"]), indent=1, sort_keys=True) + "\n")
+        used = {p.name[len("deps-"):]: json.loads(p.read_text()) for p in results.glob("deps-*")}
+        state = record(state, plan, ids["built"], ids["failed"], used, platform_libs())
+        state_file.write_text(json.dumps(state, indent=1, sort_keys=True) + "\n")
         return 0
     else:
         print(main.__doc__, file=sys.stderr)

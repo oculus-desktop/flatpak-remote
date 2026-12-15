@@ -15,6 +15,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+SONAME = re.compile(r"[A-Za-z0-9_+.-]{1,128}")
 
 
 def blob(oci, digest):
@@ -44,6 +45,17 @@ def check_image(oci, app_id):
             raise ValueError(f"image is {found!r}, not {want!r}")
 
 
+def copy_deps(source, target):
+    """The app's library names, if the lane reported a list of plain names. Without one the app is simply rebuilt
+    on any platform change."""
+    try:
+        names = json.loads(source.read_text())
+    except (OSError, ValueError):
+        return
+    if isinstance(names, list) and len(names) <= 2000 and all(isinstance(n, str) and SONAME.fullmatch(n) for n in names):
+        target.write_text(json.dumps(names))
+
+
 def publish_oci(oci, app_id):
     subprocess.run([str(ROOT / "scripts" / "publish-oci.sh"), str(oci), app_id], check=True)
 
@@ -68,6 +80,7 @@ def publish(plan, artifacts, results, push=publish_oci):
             except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as e:
                 problems.append(f"{app_id}: {e}")
                 continue  # no marker: it stays pending and is built again
+            copy_deps(lane / f"deps-{app_id}", results / f"deps-{app_id}")
             (results / f"built-{app_id}").touch()
     return problems
 
