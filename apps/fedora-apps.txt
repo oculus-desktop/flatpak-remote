@@ -1,0 +1,6 @@
+# Apps that Fedora builds as Flatpaks and the Oculus remote republishes on the Oculus runtime (scripts/mirror-fedora-apps.sh).
+# <repository in registry.fedoraproject.org> <Flatpak app ID>
+# They are Fedora's builds, unchanged (scripts/retarget-app.py). They do not follow the account's website filter on their own,
+# so each needs a browser policy entry in oculus-flatpak (packages/specs/oculus-flatpak) and a placeholder in retarget-app.py.
+firefox org.mozilla.firefox
+chromium org.chromium.Chromium
