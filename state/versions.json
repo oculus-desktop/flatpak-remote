@@ -156,7 +156,7 @@
   "io.github.xchan14.larawan": "948d415b68fd6c05ca03884ed726804aa11b6350:f66e9a2b688f",
   "io.github.z0o0p.alohomora": "59d8017d1c45b5b68bd139addae587d9ac00829e:74d8ec0f95a2",
   "net.lutris.Lutris": "2f1c1e211f52bea4bb467c02c8fadfb16fb35cf6:760bfa86e5dc:a61c1b3b0043aaef",
-  "org.flatpak.Builder": "810aab0544ffc0fae806061be63274f8dac7673e:87b43750ebdd:d57b27eb86761a89",
+  "org.flatpak.Builder": "810aab0544ffc0fae806061be63274f8dac7673e:b9b9b1043127:be37827ec8648de4",
   "org.gnome.Epiphany": "48b419168ffa91aba321ba013ca9a8e66fd720c1:5a1340722ab3",
   "org.gnome.FileRoller": "4899c85caa77b20d65d4a4baa968c740d5fa61d8:04d68af86762",
   "org.gnome.Papers": "2d1517d351038563ffd9f6ccc79f7324367054cd:2a55815a86ca",
@@ -175,10 +175,6 @@
   "com.google.AntigravityIDE": {
    "fp": "528cd42a826c96521cb79369a5a48db24f916e25232de4e17af85e903f34a27a",
    "key": "0b33b2404e8ea63fce724d3bfb4e7d5b6ceedac4:02197bc4a8e9"
-  },
-  "org.flatpak.Builder": {
-   "fp": "528cd42a826c96521cb79369a5a48db24f916e25232de4e17af85e903f34a27a",
-   "key": "810aab0544ffc0fae806061be63274f8dac7673e:87b43750ebdd:661bdeca588a6c7d"
   }
  },
  "pending": [],
