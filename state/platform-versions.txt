@@ -9,6 +9,7 @@ SDL3_net 3.2.0
 SDL3_ttf 3.2.2
 abattis-cantarell-vf-fonts 0.301
 abseil-cpp 20260526.0
+accountsservice-libs 26.27.3
 acl 2.4.0
 adobe-mappings-cmap 20231115
 adobe-mappings-cmap-deprecated 20231115
@@ -986,6 +987,7 @@ lz4-libs 1.10.0
 lzip 1.26
 lzo 2.10
 mailcap 2.1.54
+malcontent-libs 0.14.0
 mesa-filesystem 26.2.8
 mesa-libGLU 9.0.3
 mesa-libgbm 26.2.8
