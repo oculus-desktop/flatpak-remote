@@ -10,7 +10,7 @@ git config user.email "noreply@oculus-desktop.invalid"
 git commit --quiet -m "Record image signatures"
 # Other publishing jobs push at the same time
 for attempt in 1 2 3 4 5 6 7 8; do
-    git pull --rebase --autostash origin main && git push origin HEAD:main && exit 0
+    git pull --rebase --autostash -X theirs origin main && git push origin HEAD:main && exit 0
     sleep $((attempt * 5))
 done
 exit 1
