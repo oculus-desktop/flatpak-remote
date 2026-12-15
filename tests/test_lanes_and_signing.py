@@ -143,6 +143,9 @@ class LaneTest(unittest.TestCase):
         self.assertTrue(lane.build_app(app, self.tmp, self.tmp, {}, 10, runner=runner, clock=lambda: 0))
         self.assertEqual(calls[0][2], "https://example.org/a/b")
         self.assertIn("--install-deps-from=oculus", calls[1])
+        # package-app.sh looks for the app under this ref
+        self.assertIn("--default-branch=stable", calls[1])
+        self.assertIn("--arch=x86_64", calls[1])
         self.assertTrue(calls[1][-1].endswith("src/data/oculus-manifest.json"))
         self.assertTrue(calls[2][0].endswith("package-app.sh"))
 
