@@ -1,0 +1,134 @@
+diff --git a/embed/ephy-web-view.c b/embed/ephy-web-view.c
+index a47cdcb..17c0678 100644
+--- a/embed/ephy-web-view.c
++++ b/embed/ephy-web-view.c
+@@ -139,6 +139,10 @@ struct _EphyWebView {
+   guint blocked_poll_id;
+   gboolean allowing_site;
+ 
++  /* Activity history: the wait for a page to settle, and the address last recorded */
++  guint activity_id;
++  char *activity_uri;
++
+   EphyWebViewMessageHandler message_handlers_to_register;
+   EphyWebViewMessageHandler registered_message_handlers;
+ 
+@@ -679,6 +683,76 @@ run_readability_js_if_needed (gpointer data)
+   web_view->reader_js_timeout = 0;
+ }
+ 
++/* The activity history of Oculus Desktop, which holds what was done in every app and is managed in System Settings.
++ * A page is recorded once it has settled, with its title, including pages that change their address without
++ * loading. Only normal and web app windows record. Where there is no such service the call just fails. */
++static void
++activity_sent_cb (GObject      *source,
++                  GAsyncResult *result,
++                  gpointer      data)
++{
++  g_autoptr (GError) error = NULL;
++  g_autoptr (GVariant) reply = g_dbus_connection_call_finish (G_DBUS_CONNECTION (source), result, &error);
++
++  if (!reply)
++    g_debug ("The page was not recorded: %s", error->message);
++}
++
++static gboolean
++record_activity (gpointer data)
++{
++  EphyWebView *view = data;
++  WebKitWebView *web_view = data;
++  const char *uri = webkit_web_view_get_uri (web_view);
++  const char *title = webkit_web_view_get_title (web_view);
++  g_autoptr (GUri) parsed = NULL;
++  g_autoptr (GDBusConnection) bus = NULL;
++  g_autofree char *url = NULL;
++  GVariantBuilder values;
++
++  view->activity_id = 0;
++
++  if (!uri || view->error_page != EPHY_WEB_VIEW_ERROR_PAGE_NONE || webkit_web_view_is_loading (web_view) ||
++      g_strcmp0 (uri, view->activity_uri) == 0)
++    return G_SOURCE_REMOVE;
++
++  parsed = g_uri_parse (uri, G_URI_FLAGS_HAS_PASSWORD | G_URI_FLAGS_ENCODED, NULL);
++  if (!parsed || (g_strcmp0 (g_uri_get_scheme (parsed), "http") != 0 &&
++                  g_strcmp0 (g_uri_get_scheme (parsed), "https") != 0))
++    return G_SOURCE_REMOVE;
++
++  bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, NULL);
++  if (!bus)
++    return G_SOURCE_REMOVE;
++
++  g_set_str (&view->activity_uri, uri);
++  url = g_uri_to_string_partial (parsed, G_URI_HIDE_PASSWORD | G_URI_HIDE_USERINFO);
++
++  g_variant_builder_init (&values, G_VARIANT_TYPE_VARDICT);
++  g_variant_builder_add (&values, "{sv}", "verb", g_variant_new_string ("visited"));
++  g_variant_builder_add (&values, "{sv}", "kind", g_variant_new_string ("webpage"));
++  g_variant_builder_add (&values, "{sv}", "url", g_variant_new_string (url));
++  g_variant_builder_add (&values, "{sv}", "title", g_variant_new_string (title ? title : ""));
++
++  g_dbus_connection_call (bus, "com.oculusdesktop.Activity1", "/com/oculusdesktop/Activity1",
++                          "com.oculusdesktop.Activity1", "Record", g_variant_new ("(a{sv})", &values),
++                          NULL, G_DBUS_CALL_FLAGS_NONE, -1, NULL, activity_sent_cb, NULL);
++
++  return G_SOURCE_REMOVE;
++}
++
++static void
++queue_activity (EphyWebView *view)
++{
++  EphyEmbedShellMode mode = ephy_embed_shell_get_mode (ephy_embed_shell_get_default ());
++
++  if (mode != EPHY_EMBED_SHELL_MODE_BROWSER && mode != EPHY_EMBED_SHELL_MODE_APPLICATION)
++    return;
++
++  g_clear_handle_id (&view->activity_id, g_source_remove);
++  view->activity_id = g_timeout_add_seconds (2, record_activity, view);
++}
++
+ static void
+ title_changed_cb (WebKitWebView *web_view,
+                   GParamSpec    *spec,
+@@ -703,6 +777,9 @@ title_changed_cb (WebKitWebView *web_view,
+   if (uri && title && *title && !ephy_web_view_is_history_frozen (webview))
+     ephy_history_service_set_url_title (history, uri, title, NULL, NULL, NULL);
+ 
++  if (!webkit_web_view_is_loading (web_view) && !ephy_web_view_is_history_frozen (webview))
++    queue_activity (webview);
++
+   g_free (title_from_address);
+ }
+ 
+@@ -753,6 +830,9 @@ uri_changed_cb (WebKitWebView *web_view,
+ 
+   ephy_web_view_set_address (view, webkit_web_view_get_uri (web_view));
+   view->autofill_popup_enabled = TRUE;
++
++  if (!webkit_web_view_is_loading (web_view) && !ephy_web_view_is_history_frozen (view))
++    queue_activity (view);
+ }
+ 
+ static void
+@@ -2016,6 +2096,12 @@ load_changed_cb (WebKitWebView   *web_view,
+         }
+       }
+ 
++      if (!ephy_web_view_is_history_frozen (view)) {
++        /* Loading a page again is another visit */
++        g_clear_pointer (&view->activity_uri, g_free);
++        queue_activity (view);
++      }
++
+       ephy_web_view_thaw_history (view);
+ 
+       g_clear_handle_id (&view->reader_js_timeout, g_source_remove);
+@@ -4310,6 +4396,8 @@ ephy_web_view_dispose (GObject *object)
+ 
+   g_clear_handle_id (&view->snapshot_timeout_id, g_source_remove);
+   g_clear_handle_id (&view->reader_js_timeout, g_source_remove);
++  g_clear_handle_id (&view->activity_id, g_source_remove);
++  g_clear_pointer (&view->activity_uri, g_free);
+   g_clear_handle_id (&view->unresponsive_process_timeout_id, g_source_remove);
+ 
+   g_clear_pointer (&view->client_certificate_manager, ephy_client_certificate_manager_free);
