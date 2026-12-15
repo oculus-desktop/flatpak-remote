@@ -331,7 +331,7 @@ libOpenGL.so.0.0.0
 libRemarks.so
 libRemarks.so.23.1
 libSDL2-2.0.so.0
-libSDL2-2.0.so.0.3200.74
+libSDL2-2.0.so.0.3200.76
 libSDL2_image-2.0.so.0
 libSDL2_image-2.0.so.0.800.12
 libSDL2_mixer-2.0.so.0

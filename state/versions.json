@@ -108,7 +108,7 @@
   "com.google.AntigravityIDE": "0b33b2404e8ea63fce724d3bfb4e7d5b6ceedac4:9745db2b8fd1",
   "com.manexim.codecard": "01518f10faf634f2d8dd7878f1604e6a314c5577:74d8ec0f95a2",
   "com.manexim.home": "3342e88301109815bd0714b7150490afeac29e89:74d8ec0f95a2",
-  "com.oculusdesktop.Marquee": "58b4270743458e6b382b3d1f24463b75cd718358:8f96ff333bc4",
+  "com.oculusdesktop.Marquee": "88ac321da6232d42b123369afcadb8db49bf8cb6:8f96ff333bc4",
   "com.oculusdesktop.calculator": "08c2caa38508fda046530e69eb5e6b11e2292393:74d8ec0f95a2",
   "com.oculusdesktop.calendar": "29f640696de60bd46178d49163a255deaffb9fd6:4de15b9f3386",
   "com.oculusdesktop.camera": "0f92c02238d75584094f7e6b319719c93f676da2:079772426747",
@@ -171,9 +171,14 @@
   "page.codeberg.elly_code.rollit": "2116c8aac3413b5a30d07d6ba672ed6077e9f58d:74d8ec0f95a2",
   "page.codeberg.elly_code.unboxing": "a9812524b2893eb8b538ded31b6d7fcdfccd89cd:74d8ec0f95a2"
  },
- "compat_i386": "fca74b16db607771",
- "failed": {},
+ "compat_i386": "56abed75d92023a9",
+ "failed": {
+  "com.github.subhadeepjasu.ensembles": {
+   "fp": "ca9c2792cc35e094cee5eb7c988907a84e5e217add5e8640166646387352ac2c",
+   "key": "56517f1e3f0f50d37377ecbbb02084fa7b077cb9:a002f599289f"
+  }
+ },
  "pending": [],
- "runtime": "e8910524617460eadbeb42fff43a343eb6a18f85a30e359a6c3e55d08c2697dd",
- "runtime_content": "6e69a1fe6740414a1c9b800426cd7462a4ff90dff1db8f9b5622ce19ed5b4e5a"
+ "runtime": "0a644a9d768ab29fff76c8d6547cb98296604401584760f80bfbe50d9e10e939",
+ "runtime_content": "ca9c2792cc35e094cee5eb7c988907a84e5e217add5e8640166646387352ac2c"
 }

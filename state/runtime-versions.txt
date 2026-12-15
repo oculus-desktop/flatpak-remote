@@ -116,7 +116,7 @@ cairomm1.16 1.18.1
 cairomm1.16-devel 1.18.1
 capstone 5.0.6
 cargo 1.100.0
-cargo-c 0.10.26
+cargo-c 0.10.28
 ccache 4.13.6
 cdparanoia-libs 10.2
 check 0.15.2
