@@ -75,7 +75,7 @@ apps:
   - {id: com.oculusdesktop.Marquee, repo: oculus-desktop/oculus-marquee, manifest: com.oculusdesktop.Marquee.yml, ref: main, default: false, native: true,
      notes: "Oculus-native YouTube client with parental controls; records watched videos in the activity history"}
   # Lighting, the app for RGB lights; its service and settings page are in the image (oculus-lighting, docs/adr/0022).
-  - {id: com.oculusdesktop.Lighting, repo: oculus-desktop/oculus-lighting, manifest: com.oculusdesktop.Lighting.yml, ref: main, default: true, native: true,
+  - {id: com.oculusdesktop.Lighting, repo: oculus-desktop/oculus-lighting, manifest: com.oculusdesktop.Lighting.yml, ref: main, default: false, native: true,
      notes: "colors and effects for keyboard and computer lights"}
   # Steam (Valve), taken from Flathub's package and rebuilt on the Oculus runtime; tracks Flathub's stable branch
   # (see apps/overlays/com.valvesoftware.Steam.yml and docs/adr/0014). Valve's files are extra-data.
