@@ -1,11 +1,14 @@
 diff --git a/registry/com.google.AntigravityIDE/antigravity-wrapper b/registry/com.google.AntigravityIDE/antigravity-wrapper
-index d567791f..5611380e 100755
+index 1848380d..0fa5ea6a 100755
 --- a/registry/com.google.AntigravityIDE/antigravity-wrapper
 +++ b/registry/com.google.AntigravityIDE/antigravity-wrapper
-@@ -11,2 +11,6 @@ set -eu
+@@ -9,6 +9,9 @@ set -eu
+ # update service; a new build arrives through flatpak update instead.
+ 
  unset ELECTRON_RUN_AS_NODE
 +# Oculus: run the integrated terminal and git on the host instead of in this sandbox. Prints nothing (so the app keeps
 +# its own sandboxed shell) when the portal permission is missing or OCULUS_HOST_EXEC=0.
 +eval "$(/app/libexec/oculus-host-exec setup antigravity)"
-+
- if [ -x /app/extra/antigravity/antigravity-ide ]; then
+ 
+ # Open the shared mise guide once, without changing the upstream editor.
+ guide=/app/lib/flatpark-mise/share/doc/mise.md
