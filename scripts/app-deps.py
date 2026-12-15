@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Write which of the platform's libraries a built app uses, as a JSON list of file names.
+"""Write what of the runtime a built app uses, as a JSON list of names.
 
-usage: app-deps.py <app files tree> <out.json>
-These are the libraries its 64-bit binaries link to (DT_NEEDED) and it doesn't bring itself, plus libpython for an
+usage: app-deps.py <app files tree> <out.json> [<flatpak-builder state dir>]
+Libraries: these are the libraries its 64-bit binaries link to (DT_NEEDED) and it doesn't bring itself, plus libpython for an
 app that installs Python modules (they live in a directory named after the Python version). The app is rebuilt when
 one of them changes (check-upstream.py). Libraries opened at run time are picked up without a rebuild.
+Build dependencies: given the state directory of a `flatpak-builder --keep-build-dirs` build, also
+"pkgconfig:<name>" for each pkg-config dependency Meson resolved, header-only ones included. Other build systems keep
+no such record.
 """
+import glob
 import json
 import os
 import re
@@ -67,8 +71,18 @@ def app_deps(tree):
     return sorted(wanted - own)
 
 
+def meson_deps(state):
+    """"pkgconfig:<name>" for every such dependency of every Meson module built under <state>/build."""
+    names = set()
+    for path in glob.glob(os.path.join(glob.escape(state), "build", "*", "**", "meson-info",
+                                       "intro-dependencies.json"), recursive=True):
+        with open(path) as f:
+            names.update("pkgconfig:" + d["name"] for d in json.load(f) if d.get("type") == "pkgconfig")
+    return sorted(names)
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
     with open(sys.argv[2], "w") as out:
-        json.dump(app_deps(sys.argv[1]), out)
+        json.dump(app_deps(sys.argv[1]) + (meson_deps(sys.argv[3]) if len(sys.argv) == 4 else []), out)

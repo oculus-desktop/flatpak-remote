@@ -310,8 +310,9 @@ class UpstreamTest(unittest.TestCase):
     def test_record_keeps_the_hashes_of_what_was_built(self):
         plan = {"runtime_content": "c", "apps": [{"id": "a", "key": "k"}, {"id": "b", "key": "k"}]}
         state = check.record({"deps": {"b": {"libc.so": "0"}}}, plan, {"a", "b"}, set(),
-                             {"a": ["libc.so", "libfromsdk.so"]}, {"libc.so": "1"})
-        self.assertEqual(state["deps"], {"a": {"libc.so": "1", "libfromsdk.so": ""}})
+                             {"a": ["libc.so", "libfromsdk.so", "pkgconfig:json", "pkgconfig:its-own"]},
+                             {"libc.so": "1", "pkgconfig:json": "2"})
+        self.assertEqual(state["deps"], {"a": {"libc.so": "1", "libfromsdk.so": "", "pkgconfig:json": "2"}})
 
     def test_runtime_inputs_changing_without_content_change_rebuilds_no_apps(self):
         # e.g. an unrelated RPM rebuilt the Pantheon repo image: the runtime is rebuilt but its content is identical

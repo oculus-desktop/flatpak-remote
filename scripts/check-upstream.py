@@ -268,7 +268,9 @@ def record(state, plan, built, failed, used=None, libs=None):
         if names is None or not libs:
             state.get("deps", {}).pop(app_id, None)
         else:
-            state.setdefault("deps", {})[app_id] = {name: libs.get(name, "") for name in names}
+            # A pkg-config name the SDK doesn't have is something the app's manifest builds itself
+            state.setdefault("deps", {})[app_id] = {name: libs.get(name, "") for name in names
+                                                    if name in libs or not name.startswith("pkgconfig:")}
     for app_id in (failed - built) & keys.keys():
         state.setdefault("failed", {})[app_id] = {"key": keys[app_id], "fp": plan["runtime_content"]}
     state["pending"] = sorted((set(state.get("pending", [])) | keys.keys()) - built - failed)
@@ -276,9 +278,17 @@ def record(state, plan, built, failed, used=None, libs=None):
 
 
 def platform_libs():
-    """{name: hash} of the platform apps are built against: this run's (PLATFORM_LIBS), else the last recorded one."""
-    path = pathlib.Path(os.environ.get("PLATFORM_LIBS") or ROOT / "state" / "platform-libs.json")
-    return json.loads(path.read_text()) if path.is_file() else {}
+    """{name: hash} of what apps are built against: the platform's libraries and the SDK's pkg-config files, from this
+    run's runtimes (PLATFORM_LIBS, SDK_LIBS), else the last recorded ones."""
+    def read(variable, recorded):
+        path = pathlib.Path(os.environ.get(variable) or ROOT / "state" / recorded)
+        return json.loads(path.read_text()) if path.is_file() else {}
+
+    libs = read("PLATFORM_LIBS", "platform-libs.json")
+    if libs:
+        sdk = read("SDK_LIBS", "sdk-libs.json")
+        libs.update({name: digest for name, digest in sdk.items() if name.startswith("pkgconfig:")})
+    return libs
 
 
 def runtime_plan(state, fingerprint, force=False):

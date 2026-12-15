@@ -1,13 +1,13 @@
 #!/bin/bash
 # Turn flatpak-builder's repo into an OCI bundle, skipping paid apps that are not open source.
-#   package-app.sh <repo dir> <app-id> <out.oci>
+#   package-app.sh <repo dir> <app-id> <out.oci> [<flatpak-builder state dir>]
 # An app that asks for payment (x-appcenter-stripe / x-appcenter-suggested-price) is still shipped when its metainfo
 # declares an open-source project_license: Oculus gives it away free and links to the developer's donation page.
 # Exit 3 = the app is paid and not verifiably open source, so it was skipped.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/../config.env"
-repo=$1 id=$2 out=$3
+repo=$1 id=$2 out=$3 state=${4:-}
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -30,8 +30,8 @@ if [ -x "$here/../apps/checks/$id.sh" ]; then
     "$here/../apps/checks/$id.sh" "$tmp/app"
 fi
 
-# Which platform libraries it uses, so that only a change to one of those rebuilds it
-python3 "$here/app-deps.py" "$tmp/app/files" "$(dirname "$out")/deps-$id" \
+# Which platform libraries and SDK dependencies it uses, so that only a change to one of those rebuilds it
+python3 "$here/app-deps.py" "$tmp/app/files" "$(dirname "$out")/deps-$id" ${state:+"$state"} \
     || { echo "::warning::can't tell which libraries $id uses; any runtime change will rebuild it"; rm -f "$(dirname "$out")/deps-$id"; }
 
 flatpak build-bundle --oci --arch="$ARCH" "$repo" "$out" "$id" stable

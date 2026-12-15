@@ -234,6 +234,9 @@ jobs:
           if [ -s runtime-hashes/runtime-hash-platform/runtime.oci.libs ]; then
             export PLATFORM_LIBS=$PWD/runtime-hashes/runtime-hash-platform/runtime.oci.libs
           fi
+          if [ -s runtime-hashes/runtime-hash-sdk/runtime.oci.libs ]; then
+            export SDK_LIBS=$PWD/runtime-hashes/runtime-hash-sdk/runtime.oci.libs
+          fi
           python3 scripts/check-upstream.py apps > apps-plan.json
           cat apps-plan.json
           # Lane numbers only: the apps themselves stay in the apps-plan artifact
@@ -365,8 +368,10 @@ jobs:
           mkdir -p results
           # Before recording: the built apps' libraries are hashed from the platform they were built against
           [ -s platform-runtime/runtime.oci.libs ] && cp platform-runtime/runtime.oci.libs state/platform-libs.json
+          [ -s sdk-runtime/runtime.oci.libs ] && cp sdk-runtime/runtime.oci.libs state/sdk-libs.json
           python3 scripts/check-upstream.py record apps-plan.json results
           [ -f state/platform-libs.json ] && git add state/platform-libs.json
+          [ -f state/sdk-libs.json ] && git add state/sdk-libs.json
           git config user.name "oculus-flatpak-bot"
           git config user.email "noreply@oculus-desktop.invalid"
           [ -s sdk-runtime/runtime.oci.versions ] && cp sdk-runtime/runtime.oci.versions state/runtime-versions.txt

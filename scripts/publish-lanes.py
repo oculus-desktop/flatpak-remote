@@ -15,7 +15,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
-SONAME = re.compile(r"[A-Za-z0-9_+.-]{1,128}")
+SONAME = re.compile(r"(pkgconfig:)?[A-Za-z0-9_+.-]{1,128}")
 
 
 def blob(oci, digest):
