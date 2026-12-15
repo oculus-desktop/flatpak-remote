@@ -105,7 +105,7 @@
   "com.github.watsonprojects.easydocs": "23462d7ad0716606a757300ffd9381c996165788:9fbda085f91f",
   "com.github.zelikos.rannum": "00b0c36625217e7ce32e634a71c0848c565c37df:74d8ec0f95a2",
   "com.github.ztefn.haguichi": "7ec5321516525b6b7db5fb9adf157d7c9045ffcb:74d8ec0f95a2",
-  "com.google.AntigravityIDE": "e3942bf944207e659c72da51a5270fe9b4ef4d66:02197bc4a8e9",
+  "com.google.AntigravityIDE": "0b33b2404e8ea63fce724d3bfb4e7d5b6ceedac4:9745db2b8fd1",
   "com.manexim.codecard": "01518f10faf634f2d8dd7878f1604e6a314c5577:74d8ec0f95a2",
   "com.manexim.home": "3342e88301109815bd0714b7150490afeac29e89:74d8ec0f95a2",
   "com.oculusdesktop.calculator": "08c2caa38508fda046530e69eb5e6b11e2292393:74d8ec0f95a2",
@@ -171,12 +171,7 @@
   "page.codeberg.elly_code.unboxing": "a9812524b2893eb8b538ded31b6d7fcdfccd89cd:74d8ec0f95a2"
  },
  "compat_i386": "fca74b16db607771",
- "failed": {
-  "com.google.AntigravityIDE": {
-   "fp": "528cd42a826c96521cb79369a5a48db24f916e25232de4e17af85e903f34a27a",
-   "key": "0b33b2404e8ea63fce724d3bfb4e7d5b6ceedac4:02197bc4a8e9"
-  }
- },
+ "failed": {},
  "pending": [],
  "runtime": "385d1719c0247b96f5f2080b583a35555a1c562543cdd672752bf70084c0d66a",
  "runtime_content": "528cd42a826c96521cb79369a5a48db24f916e25232de4e17af85e903f34a27a"
