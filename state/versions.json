@@ -108,6 +108,7 @@
   "com.google.AntigravityIDE": "0b33b2404e8ea63fce724d3bfb4e7d5b6ceedac4:9745db2b8fd1",
   "com.manexim.codecard": "01518f10faf634f2d8dd7878f1604e6a314c5577:74d8ec0f95a2",
   "com.manexim.home": "3342e88301109815bd0714b7150490afeac29e89:74d8ec0f95a2",
+  "com.oculusdesktop.Lighting": "ec1ec0a25a65d0823f1a1fca607ba170ced9e97e:8f96ff333bc4",
   "com.oculusdesktop.Marquee": "88ac321da6232d42b123369afcadb8db49bf8cb6:8f96ff333bc4",
   "com.oculusdesktop.calculator": "08c2caa38508fda046530e69eb5e6b11e2292393:74d8ec0f95a2",
   "com.oculusdesktop.calendar": "29f640696de60bd46178d49163a255deaffb9fd6:4de15b9f3386",
@@ -172,6 +173,29 @@
   "page.codeberg.elly_code.unboxing": "a9812524b2893eb8b538ded31b6d7fcdfccd89cd:74d8ec0f95a2"
  },
  "compat_i386": "56abed75d92023a9",
+ "deps": {
+  "com.oculusdesktop.Lighting": {
+   "libadwaita-1.so.0": "ea4adf30f1a35669",
+   "libc.so.6": "1a5ca50598f2e498",
+   "libcairo.so.2": "d89988171869bc7a",
+   "libgio-2.0.so.0": "e2f7e82a190ae654",
+   "libglib-2.0.so.0": "502432210ffedbc2",
+   "libgobject-2.0.so.0": "9b58e8782f215360",
+   "libgranite-7.so.7": "25faf4ae1d3ec92c",
+   "libgtk-4.so.1": "044f05eef4a359ac",
+   "libjson-glib-1.0.so.0": "ea2c5b5c4a24824b",
+   "libm.so.6": "3244b7de99364c5c",
+   "libpango-1.0.so.0": "bd86f1293afde003",
+   "libpangocairo-1.0.so.0": "86e2f528469888e2",
+   "pkgconfig:gio-2.0": "27edb1fbb7f91487",
+   "pkgconfig:glib-2.0": "87a74b94257132ab",
+   "pkgconfig:gobject-2.0": "8c81aface8072c29",
+   "pkgconfig:granite-7": "b0fc788262956b15",
+   "pkgconfig:gtk4": "215c67ee933bb259",
+   "pkgconfig:json-glib-1.0": "402e32413d24a7f2",
+   "pkgconfig:libadwaita-1": "52499630798821ca"
+  }
+ },
  "failed": {
   "com.github.subhadeepjasu.ensembles": {
    "fp": "ca9c2792cc35e094cee5eb7c988907a84e5e217add5e8640166646387352ac2c",
@@ -179,6 +203,6 @@
   }
  },
  "pending": [],
- "runtime": "cf65f3b6469d5f40b2e2441e30e330b7fa76b86f33106051d88a16ed0163c764",
+ "runtime": "29051713b679877bf3c22848e02c1430dc8b7ea6a269535b71cf19102c1b94d1",
  "runtime_content": "ca9c2792cc35e094cee5eb7c988907a84e5e217add5e8640166646387352ac2c"
 }
