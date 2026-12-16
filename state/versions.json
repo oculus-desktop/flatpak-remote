@@ -1,6 +1,6 @@
 {
  "apps": {
-  "com.anthropic.ClaudeDesktop": "477a370057eab454c6472a3c9e334c60025aa3eb:72e6c7c052cb",
+  "com.anthropic.ClaudeDesktop": "e12daa4a2a00aef2193eb299f324d087c8cd1f77:72e6c7c052cb",
   "com.discordapp.Discord": "cbda7244a7afa20ce93ff8e5866622de4ed53b80:4ba4eb72c54b",
   "com.github.akiraux.akira": "c26a02cb649a7f8de342e57ffdef9b7a60fb128a:46fb31b7605a",
   "com.github.alecaddd.sequeler": "a0ff2796a915c24da3073d71318b29febdf66d1a:414aac005e78",
@@ -113,7 +113,7 @@
   "com.oculusdesktop.Marquee": "b8a2d9a8dff4822b546795c6d07fd0fe258bdd8a:8f96ff333bc4",
   "com.oculusdesktop.calculator": "08c2caa38508fda046530e69eb5e6b11e2292393:74d8ec0f95a2",
   "com.oculusdesktop.calendar": "7aec852b8468de16e97a70f9659ebb940d45e882:4de15b9f3386",
-  "com.oculusdesktop.camera": "0f92c02238d75584094f7e6b319719c93f676da2:079772426747",
+  "com.oculusdesktop.camera": "0f92c02238d75584094f7e6b319719c93f676da2:dcb533c68e04",
   "com.oculusdesktop.capnet-assist": "75117f3a6ba52a137e42e137a45038885ee11151:74d8ec0f95a2",
   "com.oculusdesktop.cellmere": "7a2e482af5d0c8b40c754b4b811d2cc9e8d47b51:8f96ff333bc4",
   "com.oculusdesktop.code": "7d4d6c4d9a20ac727f8f3f11723b854fd1723ac0:1af3f66c37a3",
@@ -125,7 +125,7 @@
   "com.oculusdesktop.screenshot": "dd38d033988ad473c67b5a1840268017b666de20:74d8ec0f95a2",
   "com.oculusdesktop.stamp": "2b6ed2282e0d0377369d5781c8a7036d40574060:8f96ff333bc4",
   "com.oculusdesktop.tasks": "66de9fcad9ced705c77a8998fc53e7e7bc23180e:5165c2f08dd5",
-  "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:e6ba8132b27e",
+  "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:77affbd68b39",
   "com.slack.Slack": "e10098ca09a454bbbb9b658f92516e53abc1ecbc:8d61fbf8635d",
   "com.spotify.Client": "a3afae117b3403923846053fac2bdfbc43a20a7d:ba78321f2e78",
   "com.valvesoftware.Steam": "6e7846ff7743da4ae2ea28fbfc7ba117182610e8:f7d3ee3e8811:967923c36fcc5017",
@@ -176,7 +176,7 @@
   "page.codeberg.elly_code.rollit": "2116c8aac3413b5a30d07d6ba672ed6077e9f58d:74d8ec0f95a2",
   "page.codeberg.elly_code.unboxing": "a9812524b2893eb8b538ded31b6d7fcdfccd89cd:74d8ec0f95a2"
  },
- "compat_i386": "7323a0dc5014c4a7",
+ "compat_i386": "7f838968e4a675e3",
  "deps": {
   "com.anthropic.ClaudeDesktop": {
    "libc.so.6": "1a5ca50598f2e498"
@@ -3745,17 +3745,8 @@
    "pkgconfig:sqlite3": "138380ce5c2c76fa"
   }
  },
- "failed": {
-  "com.oculusdesktop.camera": {
-   "fp": "d836560870ebd85a919690f5898ea4efee5ed818f9e05bad4857b6847c2849db",
-   "key": "0f92c02238d75584094f7e6b319719c93f676da2:dcb533c68e04"
-  },
-  "com.oculusdesktop.videos": {
-   "fp": "d836560870ebd85a919690f5898ea4efee5ed818f9e05bad4857b6847c2849db",
-   "key": "c1c19321c6a318e33649926e76f751b4544fc835:77affbd68b39"
-  }
- },
+ "failed": {},
  "pending": [],
- "runtime": "59fdaaf07d142a9f81cfa23bf0e3fa0e8d14ff538f16e35c89304ab033f826f9",
- "runtime_content": "d836560870ebd85a919690f5898ea4efee5ed818f9e05bad4857b6847c2849db"
+ "runtime": "0d1c270d6c979d7cc42ef04d6c91bc1c3b9343fda049c359e6eee392dbace26c",
+ "runtime_content": "ba387f68c6606a3984528a15c2e828e8fe3485c818975b9a2452309752403b3d"
 }
