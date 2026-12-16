@@ -561,6 +561,11 @@ class OverlayTest(unittest.TestCase):
             self.assertEqual((out["runtime"], out["sdk"], out["runtime-version"]), (self.rt.PLATFORM, self.rt.SDK, "27.0"))
             self.assertEqual(out["sdk-extensions"], ["org.fedoraproject.Sdk.Extension.rust-stable"])
 
+    def test_fedora_extensions_a_manifest_declares_are_kept(self):
+        rust = ["org.fedoraproject.Sdk.Extension.rust-stable"]
+        out, _ = self.rt.build(self.manifest(**{"sdk-extensions": rust}), "27.0", overlays_dir=self.dir)
+        self.assertEqual(out["sdk-extensions"], rust)
+
     def test_sdk_extensions_without_a_fedora_one_are_dropped(self):
         out, _ = self.rt.build(self.manifest(**{"sdk-extensions": [
             "org.freedesktop.Sdk.Extension.toolchain-i386", "org.freedesktop.Sdk.Extension.openjdk17"]}), "27.0",

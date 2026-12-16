@@ -308,7 +308,9 @@ def retarget(manifest, version):
     manifest.pop("base", None)
     manifest.pop("base-version", None)
     # Our SDK ships its other toolchains, so the freedesktop SDK extensions without a Fedora one here are dropped
-    wanted = [SDK_EXTENSIONS[e] for e in manifest.pop("sdk-extensions", None) or [] if e in SDK_EXTENSIONS]
+    # A manifest written for Oculus names Fedora's extensions itself: keep those
+    wanted = [SDK_EXTENSIONS.get(e, e) for e in manifest.pop("sdk-extensions", None) or []
+              if e in SDK_EXTENSIONS or e in SDK_EXTENSIONS.values()]
     if wanted:
         manifest["sdk-extensions"] = wanted
     return manifest
