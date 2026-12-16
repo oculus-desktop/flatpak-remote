@@ -94,6 +94,23 @@ def retarget_metadata(text, name, version, arch="x86_64"):
     return "\n".join(out) + "\n"
 
 
+def sdk_extension_names():
+    text = (pathlib.Path(__file__).resolve().parent / "sdk-extensions.txt").read_text()
+    return [line for line in text.split("\n") if line and not line.startswith("#")]
+
+
+def sdk_extension_points(text, names):
+    """An extension point for each mirrored SDK extension, with Fedora's branch in `version`. flatpak-builder looks only
+    for a point named after the extension, and only at `version`; without one it asks for the SDK's own branch (27.0),
+    so --install-deps-from finds nothing. Fedora's general point (versions=f45) is enough for flatpak itself."""
+    fedora = next((line.rsplit("/", 1)[1] for line in text.splitlines()
+                   if line.startswith("runtime=org.fedoraproject.Platform/")), None)
+    if not fedora:
+        return ""
+    return "".join(f"\n[Extension org.fedoraproject.Sdk.Extension.{name}]\ndirectory=lib/sdk/{name}\n"
+                   f"version={fedora}\nadd-ld-path=lib\nno-autodownload=true\n" for name in names)
+
+
 def base_metadata(base_dir, layers):
     """Read the `metadata` file from the base image's (last) layer."""
     path = blob_path(base_dir, layers[-1]["digest"])
@@ -149,7 +166,10 @@ def build(base_dir, tree, name, version, out_dir, arch="x86_64"):
         shutil.copyfile(blob_path(base_dir, layer["digest"]), dest)
         layers.append(layer)
 
-    metadata_text = retarget_metadata(base_metadata(base_dir, base_manifest["layers"]), name, version, arch)
+    base_text = base_metadata(base_dir, base_manifest["layers"])
+    metadata_text = retarget_metadata(base_text, name, version, arch)
+    if name == "com.oculusdesktop.Sdk":
+        metadata_text += sdk_extension_points(base_text, sdk_extension_names())
     gz, diff_id = delta_layer(tree, metadata_text)
     digest, size = add_blob(out, gz)
     layers.append({"mediaType": MT_LAYER, "digest": digest, "size": size})

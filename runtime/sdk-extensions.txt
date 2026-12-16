@@ -1,0 +1,19 @@
+# Fedora SDK extensions the Oculus remote mirrors (org.fedoraproject.Sdk.Extension.<name>; the images are listed in
+# mirrored-extensions.txt). The SDK names each one with its branch, and manifests retargeted from freedesktop keep these.
+dotnet10
+dotnet11
+golang
+llvm19
+llvm20
+llvm21
+llvm22
+llvm23
+mono6
+node22
+node24
+node26
+openjdk25
+pandoc
+rust-stable
+texlive
+typescript

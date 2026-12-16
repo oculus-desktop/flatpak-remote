@@ -55,9 +55,8 @@ SKIP = 3
 # freedesktop SDK extensions the Oculus remote has Fedora's build of (runtime/mirrored-extensions.txt). Both mount at
 # the same /usr/lib/sdk/<name>, so a manifest's append-path keeps working
 SDK_EXTENSIONS = {f"org.freedesktop.Sdk.Extension.{name}": f"org.fedoraproject.Sdk.Extension.{name}"
-                  for name in ("dotnet10", "dotnet11", "golang", "llvm19", "llvm20", "llvm21", "llvm22", "llvm23",
-                               "mono6", "node22", "node24", "node26", "openjdk25", "pandoc", "rust-stable", "texlive",
-                               "typescript")}
+                  for name in (ROOT / "runtime" / "sdk-extensions.txt").read_text().split("\n")
+                  if name and not name.startswith("#")}
 
 
 def version_tuple(text):

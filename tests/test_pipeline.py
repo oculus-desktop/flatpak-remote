@@ -517,6 +517,20 @@ class ResolvePathTest(unittest.TestCase):
         self.assertFalse(entry["default"])
 
 
+class SdkExtensionPointTest(unittest.TestCase):
+    base = "[Runtime]\nname=org.fedoraproject.Sdk\nruntime=org.fedoraproject.Platform/x86_64/f45\n"
+
+    def test_each_mirrored_sdk_extension_has_a_point_with_its_branch(self):
+        names = build_layered.sdk_extension_names()
+        text = build_layered.sdk_extension_points(self.base, names)
+        for name in ("rust-stable", "llvm22", "mono6", "golang"):
+            self.assertIn(name, names)
+        # flatpak-builder reads `version`, not `versions`, from the point named after the extension
+        self.assertIn("[Extension org.fedoraproject.Sdk.Extension.rust-stable]\ndirectory=lib/sdk/rust-stable\nversion=f45\n",
+                      text)
+        self.assertEqual(text.count("\nversion=f45\n"), len(names))
+
+
 class OverlayTest(unittest.TestCase):
     def setUp(self):
         import importlib.util, tempfile
