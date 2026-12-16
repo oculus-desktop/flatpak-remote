@@ -1,7 +1,7 @@
 {
  "apps": {
-  "com.anthropic.ClaudeDesktop": "0b33b2404e8ea63fce724d3bfb4e7d5b6ceedac4:4d764395bf26",
-  "com.discordapp.Discord": "cbda7244a7afa20ce93ff8e5866622de4ed53b80:828dbdea8b08",
+  "com.anthropic.ClaudeDesktop": "a105b269dd6944d0807a33d15362b9e5554be6a7:72e6c7c052cb",
+  "com.discordapp.Discord": "cbda7244a7afa20ce93ff8e5866622de4ed53b80:4ba4eb72c54b",
   "com.github.akiraux.akira": "c26a02cb649a7f8de342e57ffdef9b7a60fb128a:46fb31b7605a",
   "com.github.alecaddd.sequeler": "a0ff2796a915c24da3073d71318b29febdf66d1a:414aac005e78",
   "com.github.alecaddd.taxi": "dfcbc62e4d7cb8091106fcc7d5d70a8a26321492:74d8ec0f95a2",
@@ -105,7 +105,8 @@
   "com.github.watsonprojects.easydocs": "23462d7ad0716606a757300ffd9381c996165788:9fbda085f91f",
   "com.github.zelikos.rannum": "00b0c36625217e7ce32e634a71c0848c565c37df:74d8ec0f95a2",
   "com.github.ztefn.haguichi": "7ec5321516525b6b7db5fb9adf157d7c9045ffcb:74d8ec0f95a2",
-  "com.google.AntigravityIDE": "0b33b2404e8ea63fce724d3bfb4e7d5b6ceedac4:9745db2b8fd1",
+  "com.google.AntigravityIDE": "0b33b2404e8ea63fce724d3bfb4e7d5b6ceedac4:0680faf1f58b",
+  "com.google.Chrome": "8e588e9cd845be47231eee7c7c3a65234dfa713e:a115cbd6759d",
   "com.manexim.codecard": "01518f10faf634f2d8dd7878f1604e6a314c5577:74d8ec0f95a2",
   "com.manexim.home": "3342e88301109815bd0714b7150490afeac29e89:74d8ec0f95a2",
   "com.oculusdesktop.Lighting": "11502ade4b4bb98b2a231edf4c181ae7eaa353c5:8f96ff333bc4",
@@ -124,6 +125,8 @@
   "com.oculusdesktop.screenshot": "dd38d033988ad473c67b5a1840268017b666de20:74d8ec0f95a2",
   "com.oculusdesktop.tasks": "66de9fcad9ced705c77a8998fc53e7e7bc23180e:5165c2f08dd5",
   "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:e6ba8132b27e",
+  "com.slack.Slack": "e10098ca09a454bbbb9b658f92516e53abc1ecbc:8d61fbf8635d",
+  "com.spotify.Client": "a3afae117b3403923846053fac2bdfbc43a20a7d:ba78321f2e78",
   "com.valvesoftware.Steam": "6e7846ff7743da4ae2ea28fbfc7ba117182610e8:f7d3ee3e8811:967923c36fcc5017",
   "dev.mysh.valapad": "3503a075b343fda4cc04313666fd8f0849d3997c:74d8ec0f95a2",
   "hr.from.josipantolis.life": "bff09fff3c58ded5dca3f4d1e70270f42aee6df8:74d8ec0f95a2",
@@ -164,7 +167,7 @@
   "org.gnome.Papers": "2d1517d351038563ffd9f6ccc79f7324367054cd:2a55815a86ca",
   "org.gnome.font-viewer": "72155438a174a2f55f71b7eb9cbdf98418166188:d7aaa510f3cd",
   "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2",
-  "org.xodusgaming.nexus": "f2a03fc211546ca13e3e1b3d1e2a11084fcf757b:9280bf912c8b:a846ac6861066372",
+  "org.xodusgaming.nexus": "513b2d69f9dc164de20d579a8f4001e670a9ce54:9280bf912c8b:a846ac6861066372",
   "page.codeberg.elly_code.cherrypick": "604d9182dbf5ef0b1d2fd2ec5a01bdf30d1c18cd:74d8ec0f95a2",
   "page.codeberg.elly_code.inscriptions": "6f5016cfb5f304df13bc5318111525da407179ba:74d8ec0f95a2",
   "page.codeberg.elly_code.jorts": "fd89fdc2949d33377390de5e4808d3ad7ae67d98:74d8ec0f95a2",
@@ -172,25 +175,15 @@
   "page.codeberg.elly_code.rollit": "2116c8aac3413b5a30d07d6ba672ed6077e9f58d:74d8ec0f95a2",
   "page.codeberg.elly_code.unboxing": "a9812524b2893eb8b538ded31b6d7fcdfccd89cd:74d8ec0f95a2"
  },
- "compat_i386": "56abed75d92023a9",
+ "compat_i386": "7323a0dc5014c4a7",
  "deps": {
   "com.anthropic.ClaudeDesktop": {
-   "libc.so.6": "1a5ca50598f2e498",
-   "libdbus-1.so.3": "49fdee06c627f463",
-   "libgcc_s.so.1": "91e0dd0a46dcb5ab",
-   "libm.so.6": "3244b7de99364c5c",
-   "libstdc++.so.6": "baa3610188cd93ce",
-   "libsystemd.so.0": "0ee74df555a9c174"
+   "libc.so.6": "1a5ca50598f2e498"
   },
   "com.discordapp.Discord": {
    "libbrotlidec.so.1": "5a3925de59317b5a",
    "libbrotlienc.so.1": "88a5828392b55995",
-   "libc.so.6": "1a5ca50598f2e498",
-   "libdbus-1.so.3": "49fdee06c627f463",
-   "libgcc_s.so.1": "91e0dd0a46dcb5ab",
-   "libm.so.6": "3244b7de99364c5c",
-   "libstdc++.so.6": "baa3610188cd93ce",
-   "libsystemd.so.0": "0ee74df555a9c174"
+   "libc.so.6": "1a5ca50598f2e498"
   },
   "com.github.akiraux.akira": {
    "libarchive.so.13": "d02c764cbec33e5f",
@@ -1882,13 +1875,19 @@
    "pkgconfig:libportal": "777566b5b8695eb9",
    "pkgconfig:libportal-gtk4": "f554643389015b02"
   },
-  "com.google.AntigravityIDE": {
+  "com.google.AntigravityIDE": {},
+  "com.google.Chrome": {
    "libc.so.6": "1a5ca50598f2e498",
-   "libdbus-1.so.3": "49fdee06c627f463",
    "libgcc_s.so.1": "91e0dd0a46dcb5ab",
-   "libm.so.6": "3244b7de99364c5c",
-   "libstdc++.so.6": "baa3610188cd93ce",
-   "libsystemd.so.0": "0ee74df555a9c174"
+   "libgio-2.0.so.0": "e2f7e82a190ae654",
+   "libglib-2.0.so.0": "502432210ffedbc2",
+   "libgobject-2.0.so.0": "9b58e8782f215360",
+   "libgtk-3.so.0": "f388e161476f473f",
+   "pkgconfig:dbus-1": "65d7dc6cb7e63d4e",
+   "pkgconfig:gio-2.0": "27edb1fbb7f91487",
+   "pkgconfig:gio-unix-2.0": "89947f55da1f40b2",
+   "pkgconfig:glib-2.0": "87a74b94257132ab",
+   "pkgconfig:gtk+-3.0": "7bf0ff57193377b8"
   },
   "com.manexim.codecard": {
    "libc.so.6": "1a5ca50598f2e498",
@@ -2421,6 +2420,44 @@
    "pkgconfig:gstreamer-video-1.0": "0efa75fed7250bb5",
    "pkgconfig:gtk4": "215c67ee933bb259",
    "pkgconfig:libadwaita-1": "52499630798821ca"
+  },
+  "com.slack.Slack": {
+   "libc.so.6": "1a5ca50598f2e498",
+   "libgcc_s.so.1": "91e0dd0a46dcb5ab",
+   "liblz4.so.1": "e062452e97b4a9ca",
+   "liblzma.so.5": "1d6722b63c8d4cca",
+   "liblzo2.so.2": "d4e4b71879ed955a",
+   "libm.so.6": "3244b7de99364c5c",
+   "libz.so.1": "bcc97bb783dd4986",
+   "libzstd.so.1": "b706a8be84f39a47"
+  },
+  "com.spotify.Client": {
+   "libX11.so.6": "1d2e454493d37a1e",
+   "libatk-1.0.so.0": "41cffa846cb91fcf",
+   "libbz2.so.1": "9911b43735fe9104",
+   "libc.so.6": "1a5ca50598f2e498",
+   "libcairo-gobject.so.2": "da1eed2a674f4b76",
+   "libcairo.so.2": "d89988171869bc7a",
+   "libgcc_s.so.1": "91e0dd0a46dcb5ab",
+   "libgdk-3.so.0": "a7d24bddb68b427e",
+   "libgdk_pixbuf-2.0.so.0": "6c6371a41619e824",
+   "libgio-2.0.so.0": "e2f7e82a190ae654",
+   "libglib-2.0.so.0": "502432210ffedbc2",
+   "libgmodule-2.0.so.0": "8012073d8a84aae0",
+   "libgobject-2.0.so.0": "9b58e8782f215360",
+   "libgtk-3.so.0": "f388e161476f473f",
+   "libharfbuzz.so.0": "297d2ce5526b3a22",
+   "liblz4.so.1": "e062452e97b4a9ca",
+   "liblzma.so.5": "1d6722b63c8d4cca",
+   "libm.so.6": "3244b7de99364c5c",
+   "libpango-1.0.so.0": "bd86f1293afde003",
+   "libpangocairo-1.0.so.0": "86e2f528469888e2",
+   "libva-drm.so.2": "50b75ba2032a02f6",
+   "libva-x11.so.2": "1f86dff1f06d6a51",
+   "libva.so.2": "2cd1d4893704cefc",
+   "libvdpau.so.1": "0485b9977bef45cb",
+   "libz.so.1": "bcc97bb783dd4986",
+   "libzstd.so.1": "b706a8be84f39a47"
   },
   "com.valvesoftware.Steam": {
    "libEGL.so.1": "993f6455b9cc6619",
@@ -3523,8 +3560,6 @@
    "libpthread.so.0": "3516499a0dfae9de",
    "libsmime3.so": "f6cad95be9bd6ef0",
    "libssl.so.4": "7941af75795fa28c",
-   "libstdc++.so.6": "baa3610188cd93ce",
-   "libsystemd.so.0": "0ee74df555a9c174",
    "libudev.so.1": "cada9c8fd68f2a02",
    "libxcb.so.1": "cd800f594475187f",
    "libxkbcommon.so.0": "e26f44dd67b57cc2",
@@ -3642,6 +3677,6 @@
  },
  "failed": {},
  "pending": [],
- "runtime": "54be3ca1f64b21b44f17b9b51488b87195fa0a5e498606d23e3ec15860e6aa78",
- "runtime_content": "c567ded0593d8ef7372eed95162e35efb586ad8982253d0c2bbc75d38a270cd8"
+ "runtime": "8f8118ec75498352ee447996c3ccc6a2de69cccfd3832948ac0850ace639676d",
+ "runtime_content": "d836560870ebd85a919690f5898ea4efee5ed818f9e05bad4857b6847c2849db"
 }

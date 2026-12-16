@@ -353,7 +353,6 @@ libSoundTouch.so.2
 libSoundTouch.so.2.4.0
 libSvtAv1Enc.so.3
 libSvtAv1Enc.so.3.1.2
-libVkLayer_MESA_anti_lag.so
 libVkLayer_MESA_device_select.so
 libX11-xcb.so.1
 libX11-xcb.so.1.0.0
@@ -767,7 +766,7 @@ libgailutil-3.so.0
 libgailutil-3.so.0.0.0
 libgailutil.so.18
 libgailutil.so.18.0.1
-libgallium-26.2.8.so
+libgallium-26.3.2.so
 libgbm.so.1
 libgbm.so.1.0.0
 libgcc_s-16-20261029.so.1
@@ -1738,6 +1737,7 @@ libvulkan_asahi.so
 libvulkan_broadcom.so
 libvulkan_dzn.so
 libvulkan_freedreno.so
+libvulkan_gfxstream.so
 libvulkan_intel.so
 libvulkan_intel_hasvk.so
 libvulkan_lvp.so

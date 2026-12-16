@@ -1142,7 +1142,7 @@ qt6-qtwayland 6.11.2
 qt6-qtwayland-adwaita-decoration 6.11.2
 raptor2 2.0.15
 rav1e-libs 0.8.1
-re2 20251105
+re2 20261208
 readline 8.3
 redhat-systemd-presets 102
 redhat-systemd-presets-common 102
@@ -1261,3 +1261,4 @@ zlib-ng-compat 2.3.3
 zstd 1.6.0
 zvbi 0.2.46
 zxing-cpp 2.2.1
+zypak 2025.09
