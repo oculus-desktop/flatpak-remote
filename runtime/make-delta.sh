@@ -70,6 +70,9 @@ if [ -f "$i686_list" ]; then
     dnf -y download --resolve --use-host-config --releasever="$FEDORA_RELEASE" --installroot="$work/root" \
         --arch=i686 --arch=noarch --destdir="$work/rpms" $(grep -hv '^\s*#\|^\s*$' "$i686_list")
 fi
+# Fedora's runtime images can lag a glibc update. The downloads above then bring the newer glibc, and with it every
+# language pack: gigabytes in the delta, as hardlinked locale files are copied one by one. The base's own stay.
+rm -f "$work"/rpms/glibc-all-langpacks-*.rpm "$work"/rpms/glibc-langpack-*.rpm
 # Packages the base already has at this exact version (listed explicitly, so dnf still downloaded them) are left alone,
 # but only if the base really has their libraries: Fedora's SDK image can record a package in its rpmdb while the files
 # were left out (llvm-libs), and then the package has to be taken after all
