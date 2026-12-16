@@ -6,7 +6,25 @@ openh264
 intel-media-driver-free
 libva-nvidia-driver
 tesseract-tessdata
-# SDK extensions (Rust, and LLVM with Clang) that apps declare under sdk-extensions; the SDK ships neither. The registry
-# names are Fedora's: "rust" holds org.fedoraproject.Sdk.Extension.rust-stable.
-rust
+# The SDK extensions apps declare under sdk-extensions: every one Fedora publishes for this release. The registry names are
+# Fedora's ("rust" holds org.fedoraproject.Sdk.Extension.rust-stable, "mono" holds mono6, "java-25-openjdk" openjdk25).
+dotnet10.0
+dotnet11.0
+golang
+java-25-openjdk
+llvm19
+llvm20
+llvm21
 llvm22
+llvm23
+mono
+nodejs22
+nodejs24
+nodejs26
+pandoc
+rust
+texlive
+typescript
+# Extensions apps declare under add-extensions
+perl-finance-quote
+yt-dlp

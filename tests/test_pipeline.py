@@ -549,7 +549,7 @@ class OverlayTest(unittest.TestCase):
 
     def test_sdk_extensions_without_a_fedora_one_are_dropped(self):
         out, _ = self.rt.build(self.manifest(**{"sdk-extensions": [
-            "org.freedesktop.Sdk.Extension.toolchain-i386", "org.freedesktop.Sdk.Extension.llvm18"]}), "27.0",
+            "org.freedesktop.Sdk.Extension.toolchain-i386", "org.freedesktop.Sdk.Extension.openjdk17"]}), "27.0",
             overlays_dir=self.dir)
         self.assertNotIn("sdk-extensions", out)
 

@@ -52,10 +52,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OVERLAYS = ROOT / "apps" / "overlays"
 SHARED = OVERLAYS / "_shared"  # files several overlays use (the host-exec helper)
 SKIP = 3
-# freedesktop SDK extensions the Oculus SDK has Fedora's build of (mirrored: runtime/mirrored-extensions.txt). Both
-# mount at the same /usr/lib/sdk/<name>, so a manifest's append-path keeps working
+# freedesktop SDK extensions the Oculus remote has Fedora's build of (runtime/mirrored-extensions.txt). Both mount at
+# the same /usr/lib/sdk/<name>, so a manifest's append-path keeps working
 SDK_EXTENSIONS = {f"org.freedesktop.Sdk.Extension.{name}": f"org.fedoraproject.Sdk.Extension.{name}"
-                  for name in ("rust-stable", "llvm22")}
+                  for name in ("dotnet10", "dotnet11", "golang", "llvm19", "llvm20", "llvm21", "llvm22", "llvm23",
+                               "mono6", "node22", "node24", "node26", "openjdk25", "pandoc", "rust-stable", "texlive",
+                               "typescript")}
 
 
 def version_tuple(text):
