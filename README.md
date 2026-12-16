@@ -124,7 +124,7 @@ preinstalled. Built like Steam: strict overlay, contract, Fedora packages built 
 
 - `apps/overlays/net.lutris.Lutris.yml`: drops `org.freedesktop.Flatpak`, the screen saver name and `--filesystem=home`; adds `~/Games`,
   `/run/media`, `/media`, read-only Downloads, `xdg-data/{applications,icons}:create` and only Steam's `steamapps` (read-only); declares
-  the Wine, Java and Mono extensions. The overlay key `remove-items` (see `scripts/retarget-manifest.py`) removes exact list entries.
+  the Wine and Java extensions. The overlay key `remove-items` (see `scripts/retarget-manifest.py`) removes exact list entries.
 - `apps/contracts/net.lutris.Lutris.yml` also records every upstream permission (`watch-finish-args`), so a permission Flathub adds fails
   the build until reviewed. `tests/test_lutris.py` asserts the narrowed result.
 - Two bridges replace host access (ADR 0016), reached through shims in `apps/overlays/net.lutris.Lutris/oculus-bridge-shim`:

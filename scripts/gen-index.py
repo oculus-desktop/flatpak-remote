@@ -66,8 +66,7 @@ def image_names(cfg):
         if line.strip() and not line.startswith("#"):
             names.append(line.split()[1])
     # The Wine and Java extensions that apps declare under add-extensions (wine/, java/; published when built).
-    # .Java (all four JREs in one) and .Mono are no longer built; they stay listed until no published app declares them
-    names += ["com.oculusdesktop.Platform.Wine", "com.oculusdesktop.Platform.Java", "com.oculusdesktop.Platform.Mono"]
+    names.append("com.oculusdesktop.Platform.Wine")
     names += [f"com.oculusdesktop.Platform.{kind}{n}" for kind in ("Jre", "Jdk") for n in (8, 17, 21, 25)]
     # The optional Proton-GE add-on for Steam (proton-ge/, published when built)
     names.append("proton-ge-ext")
