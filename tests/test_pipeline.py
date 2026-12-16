@@ -545,7 +545,13 @@ class OverlayTest(unittest.TestCase):
             out, reason = self.rt.build(self.manifest(**{"runtime-version": version}), "27.0", overlays_dir=self.dir)
             self.assertIsNone(reason)
             self.assertEqual((out["runtime"], out["sdk"], out["runtime-version"]), (self.rt.PLATFORM, self.rt.SDK, "27.0"))
-            self.assertNotIn("sdk-extensions", out)
+            self.assertEqual(out["sdk-extensions"], ["org.fedoraproject.Sdk.Extension.rust-stable"])
+
+    def test_sdk_extensions_without_a_fedora_one_are_dropped(self):
+        out, _ = self.rt.build(self.manifest(**{"sdk-extensions": [
+            "org.freedesktop.Sdk.Extension.toolchain-i386", "org.freedesktop.Sdk.Extension.llvm18"]}), "27.0",
+            overlays_dir=self.dir)
+        self.assertNotIn("sdk-extensions", out)
 
     def test_replace_overwrites_module_keys_outright(self):
         (self.dir / "x.y.yml").write_text("""

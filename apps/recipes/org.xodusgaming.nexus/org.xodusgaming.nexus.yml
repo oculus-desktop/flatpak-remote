@@ -8,6 +8,8 @@ app-id: org.xodusgaming.nexus
 runtime: com.oculusdesktop.Platform
 runtime-version: '27.0'
 sdk: com.oculusdesktop.Sdk
+sdk-extensions:
+  - org.fedoraproject.Sdk.Extension.rust-stable
 command: nexus-launcher
 separate-locales: false
 
@@ -73,6 +75,7 @@ modules:
   - name: nexus-backend
     buildsystem: simple
     build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin
       env:
         CARGO_HOME: /run/build/nexus-backend/cargo
         CARGO_NET_OFFLINE: 'true'

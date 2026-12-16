@@ -63,12 +63,12 @@ apps:
   # Opens, edits, saves and exports documents. Early software, so not preinstalled. Tracks main: a merge dispatches
   # `app-updated` (flatpak-dispatch.yml in oculus-quill) and rebuilds it; the engine builds offline from the repo's cargo-sources.json.
   - {id: com.oculusdesktop.quill, repo: oculus-desktop/oculus-quill, manifest: com.oculusdesktop.quill.yml, ref: main, default: false, native: true,
-     notes: "Oculus-native word processor; Rust engine built with cargo from the SDK"}
+     notes: "Oculus-native word processor; Rust engine built with cargo from the rust-stable SDK extension"}
   # Cellmere: native Granite spreadsheet over the GridCraft (MIT OR Apache-2.0) Rust engine, with VBA macros from
   # tiny-vba. Opens and saves Excel files. Early software, so not preinstalled. Tracks main: a merge dispatches
   # `app-updated` (flatpak-dispatch.yml in oculus-cellmere) and rebuilds it; the engine builds offline from the repo's cargo-sources.json.
   - {id: com.oculusdesktop.cellmere, repo: oculus-desktop/oculus-cellmere, manifest: com.oculusdesktop.cellmere.yml, ref: main, default: false, native: true,
-     notes: "Oculus-native spreadsheet; Rust engine built with cargo from the SDK"}
+     notes: "Oculus-native spreadsheet; Rust engine built with cargo from the rust-stable SDK extension"}
   # Marquee: native Granite YouTube client that follows parental controls; yt-dlp and Deno are fetched by the app into
   # its own data, not shipped. Not preinstalled. Tracks main: a merge dispatches `app-updated` (flatpak-dispatch.yml in
   # oculus-marquee).

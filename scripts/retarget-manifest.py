@@ -52,6 +52,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OVERLAYS = ROOT / "apps" / "overlays"
 SHARED = OVERLAYS / "_shared"  # files several overlays use (the host-exec helper)
 SKIP = 3
+# freedesktop SDK extensions the Oculus SDK has Fedora's build of (mirrored: runtime/mirrored-extensions.txt). Both
+# mount at the same /usr/lib/sdk/<name>, so a manifest's append-path keeps working
+SDK_EXTENSIONS = {f"org.freedesktop.Sdk.Extension.{name}": f"org.fedoraproject.Sdk.Extension.{name}"
+                  for name in ("rust-stable", "llvm22")}
 
 
 def version_tuple(text):
@@ -302,8 +306,10 @@ def retarget(manifest, version):
     manifest["runtime-version"] = version
     manifest.pop("base", None)
     manifest.pop("base-version", None)
-    # Our SDK ships its toolchains (rust included), so freedesktop SDK extensions are dropped
-    manifest.pop("sdk-extensions", None)
+    # Our SDK ships its other toolchains, so the freedesktop SDK extensions without a Fedora one here are dropped
+    wanted = [SDK_EXTENSIONS[e] for e in manifest.pop("sdk-extensions", None) or [] if e in SDK_EXTENSIONS]
+    if wanted:
+        manifest["sdk-extensions"] = wanted
     return manifest
 
 
