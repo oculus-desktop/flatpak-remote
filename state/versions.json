@@ -115,15 +115,15 @@
   "com.oculusdesktop.calendar": "7aec852b8468de16e97a70f9659ebb940d45e882:4de15b9f3386",
   "com.oculusdesktop.camera": "0f92c02238d75584094f7e6b319719c93f676da2:079772426747",
   "com.oculusdesktop.capnet-assist": "75117f3a6ba52a137e42e137a45038885ee11151:74d8ec0f95a2",
-  "com.oculusdesktop.cellmere": "3031a24e2c9765fe62b794f2ccefeaee3d1e690b:8f96ff333bc4",
+  "com.oculusdesktop.cellmere": "7a2e482af5d0c8b40c754b4b811d2cc9e8d47b51:8f96ff333bc4",
   "com.oculusdesktop.code": "7d4d6c4d9a20ac727f8f3f11723b854fd1723ac0:1af3f66c37a3",
   "com.oculusdesktop.mail": "7206303f3863c0a1085b2b8c85ed59c3e3728db6:cae2a08d632e",
   "com.oculusdesktop.maps": "30e12aa067d32a018a4c3f7c027084a2ff89073c:27699ed3f041",
   "com.oculusdesktop.music": "4872ce74afc183305e8bd232691e720f26dcad61:d7aaa510f3cd",
   "com.oculusdesktop.photos": "82607e02d19b14dd7c4cbbd7696651ee4310d365:d7aaa510f3cd",
-  "com.oculusdesktop.quill": "6bc47ed97788c4fb2934c3c85b6778cc268847c1:8f96ff333bc4",
+  "com.oculusdesktop.quill": "b4b49e9893f49c3ed0b759ca057f9d636f4ea93c:8f96ff333bc4",
   "com.oculusdesktop.screenshot": "dd38d033988ad473c67b5a1840268017b666de20:74d8ec0f95a2",
-  "com.oculusdesktop.stamp": "4b343da01458fdc8531785b0e545c49c5b4914df:8f96ff333bc4",
+  "com.oculusdesktop.stamp": "2b6ed2282e0d0377369d5781c8a7036d40574060:8f96ff333bc4",
   "com.oculusdesktop.tasks": "66de9fcad9ced705c77a8998fc53e7e7bc23180e:5165c2f08dd5",
   "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:e6ba8132b27e",
   "com.slack.Slack": "e10098ca09a454bbbb9b658f92516e53abc1ecbc:8d61fbf8635d",
@@ -168,7 +168,7 @@
   "org.gnome.Papers": "2d1517d351038563ffd9f6ccc79f7324367054cd:2a55815a86ca",
   "org.gnome.font-viewer": "72155438a174a2f55f71b7eb9cbdf98418166188:d7aaa510f3cd",
   "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2",
-  "org.xodusgaming.nexus": "513b2d69f9dc164de20d579a8f4001e670a9ce54:9280bf912c8b:a846ac6861066372",
+  "org.xodusgaming.nexus": "b58baee9daf166d8e92524132a1c476533b78654:9280bf912c8b:a846ac6861066372",
   "page.codeberg.elly_code.cherrypick": "604d9182dbf5ef0b1d2fd2ec5a01bdf30d1c18cd:74d8ec0f95a2",
   "page.codeberg.elly_code.inscriptions": "6f5016cfb5f304df13bc5318111525da407179ba:74d8ec0f95a2",
   "page.codeberg.elly_code.jorts": "fd89fdc2949d33377390de5e4808d3ad7ae67d98:74d8ec0f95a2",
@@ -3745,8 +3745,17 @@
    "pkgconfig:sqlite3": "138380ce5c2c76fa"
   }
  },
- "failed": {},
+ "failed": {
+  "com.oculusdesktop.camera": {
+   "fp": "d836560870ebd85a919690f5898ea4efee5ed818f9e05bad4857b6847c2849db",
+   "key": "0f92c02238d75584094f7e6b319719c93f676da2:dcb533c68e04"
+  },
+  "com.oculusdesktop.videos": {
+   "fp": "d836560870ebd85a919690f5898ea4efee5ed818f9e05bad4857b6847c2849db",
+   "key": "c1c19321c6a318e33649926e76f751b4544fc835:77affbd68b39"
+  }
+ },
  "pending": [],
- "runtime": "b885ffcc1c8edfda14c572c6a9510261ec2b5da9a01b3673c2d660d4be104231",
+ "runtime": "59fdaaf07d142a9f81cfa23bf0e3fa0e8d14ff538f16e35c89304ab033f826f9",
  "runtime_content": "d836560870ebd85a919690f5898ea4efee5ed818f9e05bad4857b6847c2849db"
 }
