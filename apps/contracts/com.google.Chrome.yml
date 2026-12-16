@@ -1,0 +1,48 @@
+# What apps/overlays/com.google.Chrome.yml was written against (scripts/check-contract.py). Permissions are watched, so that
+# one upstream adds is reviewed before it ships. Version updates only change sources, so they pass. A change to the chrome
+# module's commands fails: compare the BaseApp's cobalt and flextop pins then, too.
+watch-modules:
+- chrome
+watch-finish-args: true
+expect:
+  permissions:
+  - --device=all
+  - --filesystem=/run/.heim_org.h5l.kcm-socket
+  - --filesystem=host-etc
+  - --filesystem=xdg-documents
+  - --filesystem=xdg-download
+  - --filesystem=xdg-music
+  - --filesystem=xdg-pictures
+  - --filesystem=xdg-run/dconf
+  - --filesystem=xdg-run/pipewire-0
+  - --filesystem=xdg-videos
+  - --filesystem=~/.config/dconf:ro
+  - --filesystem=~/.config/kioslaverc
+  - --own-name=org.mpris.MediaPlayer2.chromium.*
+  - --require-version=1.8.2
+  - --share=ipc
+  - --share=network
+  - --socket=cups
+  - --socket=pcsc
+  - --socket=pulseaudio
+  - --socket=wayland
+  - --socket=x11
+  - --system-talk-name=org.bluez
+  - --system-talk-name=org.freedesktop.Avahi
+  - --system-talk-name=org.freedesktop.UPower
+  - --talk-name=ca.desrt.dconf
+  - --talk-name=org.freedesktop.FileManager1
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.freedesktop.ScreenSaver
+  - --talk-name=org.freedesktop.secrets
+  - --talk-name=org.gnome.SessionManager
+  - --talk-name=org.kde.StatusNotifierWatcher
+  modules:
+  - dconf
+  - zypak
+  - chrome
+  sdk-extensions: []
+  add-extensions: []
+  env: {}
+  module-hashes:
+    chrome: ea874a5ad6f7a066

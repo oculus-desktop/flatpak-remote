@@ -4,9 +4,9 @@
 set -euo pipefail
 app=${1:?usage: org.xodusgaming.nexus.sh <checked-out app>}
 
-for program in bin/nexus-launcher bin/zypak-wrapper bin/busctl nexus/xodus-nexus \
+for program in bin/nexus-launcher bin/busctl nexus/xodus-nexus \
     libexec/nexus-backend/xodus-cli libexec/nexus-backend/xodus-service; do
-    # A link (zypak-wrapper) points at its /app path, which only exists inside the sandbox
+    # A link points at its /app path, which only exists inside the sandbox
     if [ ! -x "$app/files/$program" ] && [ ! -L "$app/files/$program" ]; then
         echo "missing or not executable: /app/$program" >&2
         exit 1

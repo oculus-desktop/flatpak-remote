@@ -66,12 +66,12 @@ Unmodified, the Code tab runs every command inside the sandbox, with no access t
 
 How it is built: `apps.yml` tracks FlatPark's registry directory only (`path:`, so unrelated FlatPark commits don't rebuild it);
 `apps/patches/com.anthropic.ClaudeDesktop/0001-*.patch` adds one line to upstream's launcher (a patch that stops applying fails the build, not the app);
-the overlay adds zypak (replaces the BaseApp), the gvfs-trash stand-in and the host-exec helper, and extends `finish-args`.
+the overlay adds the gvfs-trash stand-in and the host-exec helper, and extends `finish-args`.
 `tests/test_claude_host_exec.py` checks the helper against a fake `flatpak-spawn`.
 
 ## Antigravity IDE (runs commands on the host)
 `com.google.AntigravityIDE` is FlatPark's package of Google's Antigravity IDE (extra data, not preinstalled), retargeted like Claude.
-The overlay adds zypak, the gvfs-trash stand-in and `oculus-host-exec`; a one-line launcher patch evals `oculus-host-exec setup antigravity`,
+The overlay adds the gvfs-trash stand-in and `oculus-host-exec`; a one-line launcher patch evals `oculus-host-exec setup antigravity`,
 so the integrated terminal runs the host's shell (`SHELL=/app/bin/oculus-host-bash`) and `git` is the host's. **Sandbox escape by design**
 (`--talk-name=org.freedesktop.Flatpak`, ADR 0012). Turn it off with `flatpak override --user --no-talk-name=org.freedesktop.Flatpak com.google.AntigravityIDE`
 or `OCULUS_HOST_EXEC=0`. There is no Cowork.
@@ -97,11 +97,26 @@ Discord's terms do not allow redistributing the client, so every Discord file is
 the user's machine (Flathub unpacks it into its image).
 
 - `apps/overlays/com.discordapp.Discord.yml`: `extra-data` with `all: true` moves each download to the user's machine;
-  Flathub's version bumps arrive on their own. It adds zypak (replaces the Electron BaseApp).
+  Flathub's version bumps arrive on their own.
 - `apps/overlays/com.discordapp.Discord/apply_extra.sh` does what Flathub's build-commands and post-install do, on the
   user's machine. `set-desktop-name.py` replaces the BaseApp's `patch-electron-desktop-filename`.
 - `apps/contracts/com.discordapp.Discord.yml` records Flathub's commands and permissions. A change fails the build until
   someone has copied it into `apply_extra.sh` or reviewed it.
+
+## Spotify, Slack and Google Chrome
+`com.spotify.Client`, `com.slack.Slack` and `com.google.Chrome` are Flathub's packages built on the Oculus Platform, with
+Flathub's permissions (docs ADR 0024). Not preinstalled. Each is rebuilt when Flathub's `master` moves. The programs are
+**extra data** upstream already: the user's machine downloads them from the Snap Store or Google.
+
+- Slack: `patch-electron-desktop-filename` stands in for the Electron BaseApp's tool, so upstream's `apply_extra` runs
+  unchanged (`apps/checks/com.slack.Slack.sh`).
+- Chrome: the overlay builds `cobalt` and `flextop` at the Chromium BaseApp's pins, and `bypasses-parental-controls: true`
+  has `scripts/mark-oci.py` mark the built image for the warning (AppStream compose would drop it from the metainfo). The website filter's policy is bound by `flatpak run`
+  (`packages/specs/oculus-flatpak`, `oculus-flatpak-browser-policy.patch`).
+
+## zypak
+Chromium and Electron apps use the Platform's zypak (`packages/specs/oculus-zypak`, which follows upstream's releases by
+itself). Don't add a zypak module to an app; remove an upstream one in its overlay.
 
 ## Lutris
 `net.lutris.Lutris` is Flathub's package built on the Oculus Platform, with a **tighter sandbox** than Flathub's (docs ADR 0015). Not

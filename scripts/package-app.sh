@@ -35,4 +35,5 @@ python3 "$here/app-deps.py" "$tmp/app/files" "$(dirname "$out")/deps-$id" ${stat
     || { echo "::warning::can't tell which libraries $id uses; any runtime change will rebuild it"; rm -f "$(dirname "$out")/deps-$id"; }
 
 flatpak build-bundle --oci --arch="$ARCH" "$repo" "$out" "$id" stable
+python3 "$here/mark-oci.py" "$id" "$out"
 echo "built $out"

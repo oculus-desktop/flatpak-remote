@@ -7,7 +7,7 @@ import unittest
 from test_pipeline import ROOT, load, retarget
 
 APP = "com.discordapp.Discord"
-desktop_name = load("set_desktop_name", ROOT / "apps" / "overlays" / APP / "set-desktop-name.py")
+desktop_name = load("set_desktop_name", ROOT / "apps" / "overlays" / "_shared" / "set-desktop-name.py")
 
 
 def upstream():
@@ -47,10 +47,10 @@ class OverlayTest(unittest.TestCase):
         self.assertNotIn(".tar.br", commands)
         self.assertNotIn("patch-electron-desktop-filename", commands)
 
-    def test_zypak_replaces_the_base_app(self):
+    def test_the_base_app_is_dropped_for_the_platforms_zypak(self):
         manifest = built()
         self.assertNotIn("base", manifest)
-        self.assertEqual(manifest["modules"][0]["name"], "zypak")
+        self.assertNotIn("zypak", [m["name"] for m in manifest["modules"]])
 
 
 class AllSourcesTest(unittest.TestCase):

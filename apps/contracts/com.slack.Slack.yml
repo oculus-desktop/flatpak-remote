@@ -1,0 +1,32 @@
+# What apps/overlays/com.slack.Slack.yml was written against (scripts/check-contract.py). Permissions are watched, so that
+# one upstream adds is reviewed before it ships. Version updates only change sources, so they pass.
+watch-modules:
+- slack
+watch-finish-args: true
+expect:
+  permissions:
+  - --device=all
+  - --filesystem=xdg-download
+  - --share=ipc
+  - --share=network
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --socket=wayland
+  - --system-talk-name=org.freedesktop.UPower
+  - --system-talk-name=org.freedesktop.login1
+  - --talk-name=com.canonical.AppMenu.Registrar
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.freedesktop.ScreenSaver
+  - --talk-name=org.freedesktop.secrets
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --talk-name=org.kde.kwalletd5
+  - --talk-name=org.kde.kwalletd6
+  modules:
+  - squashfs-tools
+  - lsb_release
+  - slack
+  sdk-extensions: []
+  add-extensions: []
+  env: {}
+  module-hashes:
+    slack: 1577da12e5348d6c

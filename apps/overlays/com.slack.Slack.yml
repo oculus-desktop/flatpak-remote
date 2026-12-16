@@ -1,0 +1,27 @@
+# Flathub's Slack rebuilt on the Oculus runtime (docs/adr/0024). Upstream already has the user's machine download Slack
+# from the Snap Store (extra data).
+#
+# retarget-manifest.py drops the Electron BaseApp. The Platform has the zypak Slack used from it; this overlay supplies the
+# other thing, patch-electron-desktop-filename, under the same name so upstream's apply_extra runs unchanged.
+strict: true
+
+add-modules:
+  - name: oculus-desktop-name
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 patch-electron-desktop-filename /app/bin/patch-electron-desktop-filename
+      - install -Dm644 set-desktop-name.py /app/libexec/oculus-set-desktop-name.py
+    sources:
+      - type: file
+        path: patch-electron-desktop-filename
+      - type: file
+        path: set-desktop-name.py
+
+metainfo:
+  description:
+    - match: "Slack brings team communication"
+      with: |
+        <p>Slack brings team communication and collaboration into one place so you can get more work done, whether you
+        belong to a large enterprise or a small business.</p>
+        <p>This package is not made by Slack. Your computer downloads Slack's Linux app from the Snap Store when you
+        install it.</p>

@@ -11,3 +11,5 @@ libghostty-vt
 # Parental web filtering inside sandboxes: the NSS module named in the runtime's hosts line. Our rebuild of Fedora's
 # package, which also blocks a listed site's subdomains.
 malcontent-libs
+# Runs Chromium's and Electron's sandbox inside Flatpak; shared by every such app (packages/specs/oculus-zypak)
+zypak

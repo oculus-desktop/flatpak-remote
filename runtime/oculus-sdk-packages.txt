@@ -12,3 +12,5 @@ libghostty-gtk
 libghostty-vt
 libghostty-vt-devel
 libghostty-gtk-devel
+# Runs Chromium's and Electron's sandbox inside Flatpak; shared by every such app (packages/specs/oculus-zypak)
+zypak

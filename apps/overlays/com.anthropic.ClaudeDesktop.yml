@@ -1,8 +1,8 @@
 # Claude (desktop app and Code tab), FlatPark's package built on the Oculus runtime. See README, "Claude".
 #
 # Upstream builds on org.freedesktop.Sdk with the Electron BaseApp. retarget-manifest.py already moves it to the Oculus
-# Platform and drops `base`; this overlay supplies what the BaseApp provided (zypak) and makes the app run its shell,
-# terminal and git on the host.
+# Platform and drops `base`; the Platform has what the BaseApp provided (zypak, which the launcher runs the app through),
+# and this overlay makes the app run its shell, terminal and git on the host.
 #
 # Checked against the Fedora 45 runtime: it has every library Electron needs (GTK 3, NSS, at-spi2, cups, gbm, libnotify,
 # libsecret, libXss, ...), bsdtar for apply_extra, and flatpak-spawn. It has no git, which is why `git` is a shim.
@@ -22,14 +22,6 @@ set:
     - --filesystem=host-os:ro
 
 add-modules:
-  # What org.electronjs.Electron2.BaseApp gave the app. zypak maps Chromium's sandbox onto the Flatpak sandbox (the
-  # launcher runs the app through zypak-wrapper). Same pin as the BaseApp.
-  - name: zypak
-    sources:
-      - type: git
-        url: https://github.com/refi64/zypak
-        tag: v2025.09
-        commit: 693a71c5ffa80ec9c9ce2ae03b1ccc493c698e53
   # Electron moves files to the trash with gvfs-trash; the BaseApp ships this stand-in
   - name: gvfs-trash
     buildsystem: simple

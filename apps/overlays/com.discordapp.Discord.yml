@@ -4,8 +4,8 @@
 # is extra data: the user's machine downloads it from Discord, and apply_extra does what upstream did at build time.
 # The image holds the launcher, menu entry, icon, metadata and helper tools.
 #
-# retarget-manifest.py drops the Electron BaseApp; this overlay supplies what the app used from it (zypak and the
-# desktop-name patch).
+# retarget-manifest.py drops the Electron BaseApp; the Platform has the zypak the app used from it, and this
+# overlay supplies the desktop-name patch.
 strict: true
 
 extra-data:
@@ -15,13 +15,6 @@ extra-data:
     keep: [discord.tar.gz]
 
 add-modules:
-  # Same pin as the BaseApp and the Claude overlay
-  - name: zypak
-    sources:
-      - type: git
-        url: https://github.com/refi64/zypak
-        tag: v2025.09
-        commit: 693a71c5ffa80ec9c9ce2ae03b1ccc493c698e53
   # What runs on the user's machine after the download
   - name: oculus-apply-extra
     buildsystem: simple

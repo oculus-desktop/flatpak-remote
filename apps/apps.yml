@@ -110,3 +110,11 @@ apps:
   - {id: org.xodusgaming.nexus, repo: oculus-desktop/flatpak-remote, manifest: apps/recipes/org.xodusgaming.nexus/org.xodusgaming.nexus.yml,
      path: apps/recipes/org.xodusgaming.nexus, ref: main, default: false, native: true, rpm_bundle: true,
      notes: "game launcher; built from source on the Oculus SDK"}
+  # Spotify, Slack and Google Chrome, taken from Flathub's packages and rebuilt on the Oculus runtime (docs/adr/0024). Each
+  # is rebuilt when Flathub's master moves; the user's machine downloads the program from its maker (extra data).
+  - {id: com.spotify.Client, repo: flathub/com.spotify.Client, manifest: com.spotify.Client.json,
+     ref: master, default: false, notes: "proprietary extra-data"}
+  - {id: com.slack.Slack, repo: flathub/com.slack.Slack, manifest: com.slack.Slack.yaml,
+     ref: master, default: false, notes: "proprietary extra-data"}
+  - {id: com.google.Chrome, repo: flathub/com.google.Chrome, manifest: com.google.Chrome.yaml,
+     ref: master, default: false, notes: "proprietary extra-data; warns supervised accounts, policy bound by flatpak run"}

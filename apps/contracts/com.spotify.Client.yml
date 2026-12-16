@@ -1,0 +1,33 @@
+# What apps/overlays/com.spotify.Client.yml was written against (scripts/check-contract.py). Permissions are watched, so that
+# one upstream adds is reviewed before it ships. Version updates only change sources, so they pass.
+watch-finish-args: true
+expect:
+  permissions:
+  - --device=dri
+  - --filesystem=xdg-music:ro
+  - --filesystem=xdg-pictures:ro
+  - --filesystem=xdg-run/pipewire-0:ro
+  - --own-name=org.mpris.MediaPlayer2.spotify
+  - --share=ipc
+  - --share=network
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --socket=wayland
+  - --talk-name=org.freedesktop.ScreenSaver
+  - --talk-name=org.gnome.SettingsDaemon.MediaKeys
+  - --talk-name=org.kde.StatusNotifierWatcher
+  modules:
+  - squashfs-tools
+  - lzo
+  - libayatana-appindicator
+  - intltool
+  - libdbusmenu
+  - ayatana-ido
+  - libayatana-indicator
+  - ffmpeg-4.4
+  - spotify-preload
+  - spotify
+  sdk-extensions: []
+  add-extensions: []
+  env: {}
+  module-hashes: {}

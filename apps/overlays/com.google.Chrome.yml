@@ -1,0 +1,45 @@
+# Flathub's Google Chrome rebuilt on the Oculus runtime (docs/adr/0024). Upstream already has the user's machine download
+# Chrome from Google (extra data).
+#
+# retarget-manifest.py drops the Chromium BaseApp. This overlay builds what Chrome used from it: cobalt, the launcher that
+# chrome.sh ends with, and flextop, which makes installed web apps appear in the menu. zypak is the Platform's.
+#
+# The website filter: chrome.sh creates its policy directory under /etc/opt/chrome at every launch. `flatpak run` (the
+# patched one, packages/specs/oculus-flatpak) makes that writable, and for users with a web filter binds a policy there.
+strict: true
+
+modules:
+  zypak:
+    remove: true
+  chrome:
+    set:
+      build-commands:
+        # cobalt looks for zypak only under /app; the Platform's is in /usr
+        - printf '\n[Zypak]\nEnabled=true\n' >> /app/etc/cobalt.ini
+
+add-modules:
+  # Pins of org.chromium.Chromium.BaseApp, branch 26.08
+  - name: flextop
+    buildsystem: meson
+    sources:
+      - type: git
+        url: https://github.com/refi64/flextop
+        tag: v2026.11
+        commit: 4b7fca2fecdd6794eaa19dfd157fc0bab821a58c
+  - name: cobalt
+    buildsystem: meson
+    sources:
+      - type: git
+        url: https://github.com/refi64/cobalt
+        tag: v2026.11
+        commit: 07d1b3882b12160c7da8335896a856a126bbe0b8
+
+# Oculus Software and the family service warn on this (docs/adr/0023); scripts/mark-oci.py sets it on the built image
+bypasses-parental-controls: true
+
+metainfo:
+  description:
+    - match: "Google Chrome is a browser"
+      with: |
+        <p>Google Chrome is a browser that combines a minimal design with sophisticated technology to make the web faster, safer, and easier.</p>
+        <p>This package is not made by Google. Your computer downloads Chrome from Google when you install it.</p>

@@ -53,7 +53,8 @@ def main(argv):
         return 2
     root, app_id = argv[1], argv[2]
     overlay = ROOT / "apps" / "overlays" / f"{app_id}.yml"
-    rules = (yaml.safe_load(overlay.read_text()) or {}).get("metainfo", {}).get("description", []) if overlay.exists() else []
+    metainfo = (yaml.safe_load(overlay.read_text()) or {}).get("metainfo", {}) if overlay.exists() else {}
+    rules = metainfo.get("description", [])
     if not rules:
         return 0
     files = [p for p in metainfo_files(root) if p.name in (f"{app_id}.metainfo.xml", f"{app_id}.appdata.xml")]

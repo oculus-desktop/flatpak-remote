@@ -1,6 +1,6 @@
 # Antigravity IDE (Electron, VS Code based), FlatPark's package built on the Oculus runtime. See README, "Antigravity IDE".
 #
-# Same recipe as Claude (com.anthropic.ClaudeDesktop.yml) without Cowork: zypak replaces the Electron BaseApp, and the
+# Same recipe as Claude (com.anthropic.ClaudeDesktop.yml) without Cowork: the Platform's zypak replaces the Electron BaseApp, and the
 # integrated terminal and git run on the host.
 set:
   finish-args:
@@ -9,14 +9,6 @@ set:
     - --talk-name=org.freedesktop.Flatpak
 
 add-modules:
-  # What org.electronjs.Electron2.BaseApp gave the app. zypak maps Chromium's sandbox onto the Flatpak sandbox (the
-  # launcher runs the app through zypak-wrapper). Same pin as the BaseApp.
-  - name: zypak
-    sources:
-      - type: git
-        url: https://github.com/refi64/zypak
-        tag: v2025.09
-        commit: 693a71c5ffa80ec9c9ce2ae03b1ccc493c698e53
   # Electron moves files to the trash with gvfs-trash; the BaseApp ships this stand-in
   - name: gvfs-trash
     buildsystem: simple

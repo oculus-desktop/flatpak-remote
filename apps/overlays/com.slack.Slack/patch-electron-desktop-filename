@@ -1,0 +1,11 @@
+#!/bin/sh
+# Stands in for the Electron BaseApp's tool (written in Go, which our SDK lacks), for the way Slack's apply_extra calls it:
+#   patch-electron-desktop-filename --desktop-filename <app id> [--skip-integrity-check] <app.asar>
+# Anything else fails, so that a changed upstream call is noticed and not half followed.
+set -eu
+[ "${1:-}" = --desktop-filename ] && [ $# -ge 3 ] || { echo "usage: $0 --desktop-filename <id> <app.asar>" >&2; exit 2; }
+id=$2
+shift 2
+[ "${1:-}" != --skip-integrity-check ] || shift
+[ $# -eq 1 ] || { echo "$0: unknown arguments: $*" >&2; exit 2; }
+exec python3 /app/libexec/oculus-set-desktop-name.py "$1" "${id%.desktop}.desktop"
