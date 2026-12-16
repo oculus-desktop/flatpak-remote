@@ -1,0 +1,3 @@
+# com.oculusdesktop.Platform.Jre8: the Temurin 8 JRE (Adoptium, java/adoptium.env). -jre, not -jre-headless: games use
+# AWT/Swing and the launchers draw windows.
+temurin-8-jre

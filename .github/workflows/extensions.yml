@@ -1,6 +1,6 @@
-name: Wine, Java and Mono extensions
+name: Wine, Mono and Java extensions
 
-# com.oculusdesktop.Platform.Wine, .Java and .Mono: general extensions that apps (Lutris first) declare under add-extensions,
+# com.oculusdesktop.Platform.Wine, .Mono, .Jre<N> and .Jdk<N>: general extensions that apps (Lutris first) declare under add-extensions,
 # as Steam declares Compat.i386. Built from Fedora's RPMs (Java: Adoptium's Temurin RPMs, signature checked against a key
 # pinned by fingerprint in java/adoptium.env), published as OCI images like Compat.i386 and listed in the index.
 # Each follows its packages: it is rebuilt when the resolved package set or how it is packed changed (state/extension-<name>.json).
@@ -37,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ext: [wine, java, mono]
+        ext: [wine, mono, jre8, jre17, jre21, jre25, jdk8, jdk17, jdk21, jdk25]
     env:
       FORCE_REBUILD: ${{ inputs.force }}
     steps:
@@ -58,7 +58,7 @@ jobs:
         run: |
           set -a; . ./config.env; set +a
           podman run --rm -v "$PWD:/work:Z" -w /work "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c \
-            'dnf -y install python3 cpio binutils curl gnupg2 >/dev/null && ${{ matrix.ext }}/build.sh out/lock out/ext.oci'
+            'dnf -y install python3 cpio binutils curl gnupg2 >/dev/null && case ${{ matrix.ext }} in jre*|jdk*) dir=java ;; *) dir=${{ matrix.ext }} ;; esac; $dir/build.sh out/lock out/ext.oci'
       - name: Publish
         if: steps.plan.outputs.changed == 'true'
         env:

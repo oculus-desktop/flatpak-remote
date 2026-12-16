@@ -1,0 +1,3 @@
+# com.oculusdesktop.Platform.Jdk8: the Temurin 8 JDK (Adoptium, java/adoptium.env). It holds everything Jre8 does,
+# so an app declares one or the other.
+temurin-8-jdk

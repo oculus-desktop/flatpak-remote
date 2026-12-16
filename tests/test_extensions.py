@@ -1,4 +1,4 @@
-"""The Wine, Java and Mono extensions (wine/, java/, mono/): package lists, the Adoptium key pin, when each is rebuilt."""
+"""The Wine, Mono and Java extensions (wine/, mono/, java/): package lists, the Adoptium key pin, when each is rebuilt."""
 import json
 import pathlib
 import shutil
@@ -8,7 +8,16 @@ import unittest
 from test_pipeline import CFG, ROOT, gen_index, load, check
 
 resolve = load("resolve_rpm_bundle", "resolve-rpm-bundle.py")
-NAMES = ("wine", "java", "mono")
+JAVA = [(kind, n) for kind in ("jre", "jdk") for n in (8, 17, 21, 25)]
+NAMES = ("wine", "mono", *(f"{kind}{n}" for kind, n in JAVA))
+
+
+def folder(name):
+    return ROOT / ("java" if name[:3] in ("jre", "jdk") else name)
+
+
+def package_list(name):
+    return folder(name) / (f"{name}.txt" if name[:3] in ("jre", "jdk") else "packages.txt")
 
 
 def env(path):
@@ -19,13 +28,13 @@ def env(path):
 class PackageListTest(unittest.TestCase):
     def test_every_extension_has_its_files(self):
         for name in NAMES:
-            for f in ("packages.txt", "build.sh"):
-                self.assertTrue((ROOT / name / f).is_file(), f"{name}/{f}")
-            self.assertTrue((ROOT / name / "build.sh").stat().st_mode & 0o111, f"{name}/build.sh is not executable")
+            for f in (package_list(name), folder(name) / "build.sh"):
+                self.assertTrue(f.is_file(), str(f))
+            self.assertTrue((folder(name) / "build.sh").stat().st_mode & 0o111, f"{name}: build.sh is not executable")
 
     def test_lists_parse(self):
         for name in NAMES:
-            wanted, excluded, noarch = resolve.read_list(ROOT / name / "packages.txt", "x86_64")
+            wanted, excluded, noarch = resolve.read_list(package_list(name), "x86_64")
             self.assertTrue(wanted.get("x86_64"), name)
         wanted, _, noarch = resolve.read_list(ROOT / "wine" / "packages.txt", "x86_64")
         self.assertTrue(noarch, "wine needs its noarch packages (wine-common, wine-mono, Gecko, winetricks)")
@@ -42,9 +51,10 @@ class PackageListTest(unittest.TestCase):
             self.assertIn(pkg, wanted)
         self.assertIn("wine-core", resolve.read_list(ROOT / "wine" / "packages-i386.txt", "i686")[0]["i686"])
 
-    def test_java_has_the_four_jres(self):
-        wanted = resolve.read_list(ROOT / "java" / "packages.txt", "x86_64")[0]["x86_64"]
-        self.assertEqual(sorted(wanted), [f"temurin-{n}-jre" for n in (17, 21, 25, 8)])
+    def test_each_java_extension_is_one_java(self):
+        for kind, n in JAVA:
+            wanted = resolve.read_list(package_list(f"{kind}{n}"), "x86_64")[0]["x86_64"]
+            self.assertEqual(sorted(wanted), [f"temurin-{n}-{kind}"])
 
     def test_mono_has_both_sizes(self):
         self.assertIn("mono-core", resolve.read_list(ROOT / "mono" / "packages-i386.txt", "i686")[0]["i686"])
@@ -88,7 +98,7 @@ class RebuildTest(unittest.TestCase):
 
     def test_the_workflow_builds_and_publishes_each(self):
         wf = (ROOT / ".github" / "workflows" / "extensions.yml").read_text()
-        self.assertIn("ext: [wine, java, mono]", wf)
+        self.assertIn(f"ext: [{', '.join(NAMES)}]", wf)
         self.assertIn("com.oculusdesktop.Platform.$name", wf)
 
 

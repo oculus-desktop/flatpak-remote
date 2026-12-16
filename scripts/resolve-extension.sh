@@ -1,8 +1,8 @@
 #!/bin/bash
-# Resolve the Fedora packages of one extension (wine, java or mono) into locks, and fingerprint them.
-#   resolve-extension.sh <wine|java|mono> <out-dir>
-# Runs in a Fedora container (fedora:$FEDORA_RELEASE) with python3 (java also needs curl and gnupg2). Writes
-#   <out-dir>/lock.json         <name>/packages.txt, x86_64 (and noarch) packages
+# Resolve the Fedora packages of one extension (wine, mono, jre<N> or jdk<N>) into locks, and fingerprint them.
+#   resolve-extension.sh <wine|mono|jre<N>|jdk<N>> <out-dir>
+# Runs in a Fedora container (fedora:$FEDORA_RELEASE) with python3 (Java also needs curl and gnupg2). Writes
+#   <out-dir>/lock.json         <name>/packages.txt (java/<name>.txt for Java), x86_64 (and noarch) packages
 #   <out-dir>/lock-i386.json    <name>/packages-i386.txt, i686 packages, when the extension has that half
 #   <out-dir>/hash              identity of both locks (which packages at which versions)
 # What the Platform and Compat.i386 already hold (state/platform-versions.txt, compat-i386/packages.txt) is left out.
@@ -10,18 +10,22 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/.." && pwd)
 . "$root/config.env"
-name=${1:?usage: resolve-extension.sh <wine|java|mono> <out-dir>}
-out=${2:?usage: resolve-extension.sh <wine|java|mono> <out-dir>}
+name=${1:?usage: resolve-extension.sh <wine|mono|jre<N>|jdk<N>> <out-dir>}
+out=${2:?usage: resolve-extension.sh <wine|mono|jre<N>|jdk<N>> <out-dir>}
+case "$name" in
+    jre*|jdk*) dir=java list=java/$name.txt ;;
+    *) dir=$name list=$name/packages.txt ;;
+esac
 mkdir -p "$out"
 r="$root/scripts/resolve-rpm-bundle.py"
 
 # An extension that takes packages from another repository sets it up here (java/repo.sh: Adoptium, key pinned)
-if [ -f "$root/$name/repo.sh" ]; then . "$root/$name/repo.sh"; fi
+if [ -f "$root/$dir/repo.sh" ]; then . "$root/$dir/repo.sh"; fi
 
 compat=$(mktemp)
 trap 'rm -f "$compat"' EXIT
 python3 "$r" resolve "$root/compat-i386/packages.txt" --arch i686 > "$compat"
-python3 "$r" resolve "$root/$name/packages.txt" --arch x86_64 \
+python3 "$r" resolve "$root/$list" --arch x86_64 \
     --have x86_64="$root/state/platform-versions.txt" --have i686="$compat" > "$out/lock.json"
 rm -f "$out/lock-i386.json"
 if [ -f "$root/$name/packages-i386.txt" ]; then
