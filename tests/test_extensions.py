@@ -1,4 +1,4 @@
-"""The Wine, Mono and Java extensions (wine/, mono/, java/): package lists, the Adoptium key pin, when each is rebuilt."""
+"""The Wine and Java extensions (wine/, java/): package lists, the Adoptium key pin, when each is rebuilt."""
 import json
 import pathlib
 import shutil
@@ -9,7 +9,7 @@ from test_pipeline import CFG, ROOT, gen_index, load, check
 
 resolve = load("resolve_rpm_bundle", "resolve-rpm-bundle.py")
 JAVA = [(kind, n) for kind in ("jre", "jdk") for n in (8, 17, 21, 25)]
-NAMES = ("wine", "mono", *(f"{kind}{n}" for kind, n in JAVA))
+NAMES = ("wine", *(f"{kind}{n}" for kind, n in JAVA))
 
 
 def folder(name):
@@ -55,10 +55,6 @@ class PackageListTest(unittest.TestCase):
         for kind, n in JAVA:
             wanted = resolve.read_list(package_list(f"{kind}{n}"), "x86_64")[0]["x86_64"]
             self.assertEqual(sorted(wanted), [f"temurin-{n}-{kind}"])
-
-    def test_mono_has_both_sizes(self):
-        self.assertIn("mono-core", resolve.read_list(ROOT / "mono" / "packages-i386.txt", "i686")[0]["i686"])
-        self.assertIn("mono-devel", resolve.read_list(ROOT / "mono" / "packages.txt", "x86_64")[0]["x86_64"])
 
 
 class AdoptiumKeyTest(unittest.TestCase):

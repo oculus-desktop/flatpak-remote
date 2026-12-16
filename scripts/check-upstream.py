@@ -197,11 +197,11 @@ def compat_fingerprint(lock_hash):
 
 
 JAVA_EXTENSIONS = tuple(f"{kind}{n}" for kind in ("jre", "jdk") for n in (8, 17, 21, 25))
-EXTENSIONS = ("wine", "mono", *JAVA_EXTENSIONS)
+EXTENSIONS = ("wine", *JAVA_EXTENSIONS)
 
 
 def extension_fingerprint(name, lock_hash):
-    """Everything a package extension (wine/, mono/, java/) is made of: which packages (the hash of its locks) and how they
+    """Everything a package extension (wine/, java/) is made of: which packages (the hash of its locks) and how they
     are resolved and packed. Not the READMEs and tests: a change to those needs no rebuild."""
     h = hashlib.sha256(f"{name} {lock_hash}".encode())
     shared = [ROOT / "config.env", ROOT / "nvidia-gl" / "make-extension.py", ROOT / "runtime" / "build-layered.py",
@@ -334,7 +334,7 @@ def main(argv):
                                     just built; unset when the runtime wasn't rebuilt, then the recorded one is used;
                                     RPM_BUNDLE_HASHES = {app id: lock hash} for apps with rpm_bundle)
     check-upstream.py compat <lock hash>  -> {"compat": bool, "fingerprint": ...}   (rebuild the i386 extension?)
-    check-upstream.py extension <wine|mono|jre<N>|jdk<N>> <lock hash>  -> {"changed": bool, "fingerprint": ...}   (rebuild that
+    check-upstream.py extension <wine|jre<N>|jdk<N>> <lock hash>  -> {"changed": bool, "fingerprint": ...}   (rebuild that
                                     extension? compared with state/extension-<name>.json)
     check-upstream.py record <apps-plan.json> <results dir>   -> updates state/versions.json from the
                                     built-<id> and failed-<id> marker files in the results directory"""

@@ -65,8 +65,8 @@ def image_names(cfg):
     for line in (ROOT / "apps" / "fedora-apps.txt").read_text().splitlines():
         if line.strip() and not line.startswith("#"):
             names.append(line.split()[1])
-    # The Wine, Mono and Java extensions that apps declare under add-extensions (wine/, mono/, java/; published when built).
-    # .Java (all four JREs in one) is no longer built and stays listed until no published app declares it
+    # The Wine and Java extensions that apps declare under add-extensions (wine/, java/; published when built).
+    # .Java (all four JREs in one) and .Mono are no longer built; they stay listed until no published app declares them
     names += ["com.oculusdesktop.Platform.Wine", "com.oculusdesktop.Platform.Java", "com.oculusdesktop.Platform.Mono"]
     names += [f"com.oculusdesktop.Platform.{kind}{n}" for kind in ("Jre", "Jdk") for n in (8, 17, 21, 25)]
     # The optional Proton-GE add-on for Steam (proton-ge/, published when built)

@@ -1,7 +1,7 @@
 # Flathub's Lutris rebuilt on the Oculus runtime, with a tighter sandbox (docs/adr/0015). Built like Steam
 # (apps/overlays/com.valvesoftware.Steam.yml): 32-bit userspace and drivers from the Oculus i386 extensions, overlay tools
 # from Fedora's packages (apps/rpm-bundles/net.lutris.Lutris.*). What Flathub meets with a hole in the sandbox is met here
-# by an extension (Wine, Java, Mono) or by a narrow bridge service (apps/overlays/net.lutris.Lutris/oculus-bridge-shim).
+# by an extension (Wine, the Java runtimes) or by a narrow bridge service (apps/overlays/net.lutris.Lutris/oculus-bridge-shim).
 strict: true
 
 # Permissions. Flathub gives Lutris the whole home folder, the Flatpak portal (the right to run anything on the host) and
@@ -30,10 +30,10 @@ remove-items:
 
 set:
   command: oculus-lutris
-  # Mount points of the Wine, Java and Mono extensions. Made after cleanup, which removes empty directories; without them the
+  # Mount points of the Wine and Java extensions. Made after cleanup, which removes empty directories; without them the
   # sandbox cannot be set up (the app is read-only at run time)
   cleanup-commands:
-    - mkdir -p /app/extensions/wine /app/extensions/java /app/extensions/mono
+    - mkdir -p /app/extensions/wine /app/extensions/java/lib/jvm/temurin-8 /app/extensions/java/lib/jvm/temurin-17 /app/extensions/java/lib/jvm/temurin-21 /app/extensions/java/lib/jvm/temurin-25
   build-options:
     libdir: /app/lib
   finish-args:
@@ -50,10 +50,8 @@ set:
     - --talk-name=com.oculusdesktop.terminal.Launcher
     - --talk-name=com.oculusdesktop.AppBridge
     # Later --env entries win over upstream's, which name freedesktop's multiarch directories
-    - --env=PATH=/app/bin:/usr/bin:/app/utils/bin:/app/extensions/wine/bin:/app/extensions/mono/bin:/app/extensions/java/lib/jvm/temurin-21/bin
+    - --env=PATH=/app/bin:/usr/bin:/app/utils/bin:/app/extensions/wine/bin:/app/extensions/java/lib/jvm/temurin-21/bin
     - --env=JAVA_HOME=/app/extensions/java/lib/jvm/temurin-21
-    - --env=MONO_GAC_PREFIX=/app/extensions/mono
-    - --env=MONO_CFG_DIR=/app/extensions/mono/etc
     # Python modules installed under /app, whatever the runtime's Python version is (as in the Steam overlay)
     - --env=PYTHONPATH=/app/lib/python-site
     - --env=XDG_CONFIG_DIRS=/etc/xdg
@@ -91,20 +89,31 @@ set:
       add-ld-path: lib
       no-autodownload: true
       autodelete: false
-    # General Oculus extensions, pulled in with the app: any Wine launcher declares them the same way. Replace Flathub's
-    # org.winehq.Wine base app and the freedesktop SDK's java and mono. Mounted where the env above looks for them.
+    # General extensions, pulled in with the app: any Wine launcher declares them the same way. Replace Flathub's
+    # org.winehq.Wine base app and the freedesktop SDK's java. Mounted where the env above looks for them.
     com.oculusdesktop.Platform.Wine:
       directory: extensions/wine
       version: "@OS_VERSION@"
       autodownload: true
       autodelete: false
-    com.oculusdesktop.Platform.Java:
-      directory: extensions/java
+    # One Temurin JRE each (java/); games pick theirs by version
+    com.oculusdesktop.Platform.Jre8:
+      directory: extensions/java/lib/jvm/temurin-8
       version: "@OS_VERSION@"
       autodownload: true
       autodelete: false
-    com.oculusdesktop.Platform.Mono:
-      directory: extensions/mono
+    com.oculusdesktop.Platform.Jre17:
+      directory: extensions/java/lib/jvm/temurin-17
+      version: "@OS_VERSION@"
+      autodownload: true
+      autodelete: false
+    com.oculusdesktop.Platform.Jre21:
+      directory: extensions/java/lib/jvm/temurin-21
+      version: "@OS_VERSION@"
+      autodownload: true
+      autodelete: false
+    com.oculusdesktop.Platform.Jre25:
+      directory: extensions/java/lib/jvm/temurin-25
       version: "@OS_VERSION@"
       autodownload: true
       autodelete: false
@@ -129,9 +138,9 @@ modules:
   # Fedora's MangoHud, vkBasalt, gamescope and GameMode (apps/rpm-bundles) replace these. GameMode's daemon runs on the host
   gamemode: {remove: true}
   gamemode-32bit: {remove: true}
-  # Their install scripts live in freedesktop SDK extensions that are not here: Java and Mono are Oculus extensions
+  # Its install script lives in a freedesktop SDK extension that is not here: Java is Oculus extensions. (Upstream's mono
+  # module stays: Fedora's mono6 extension has the same install.sh)
   java17: {remove: true}
-  mono: {remove: true}
   # Run Oculus Terminal tabs through the terminal bridge (the pantheon-terminal shim) instead of bundling kitty
   kitty: {remove: true}
 

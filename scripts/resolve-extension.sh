@@ -1,6 +1,6 @@
 #!/bin/bash
-# Resolve the Fedora packages of one extension (wine, mono, jre<N> or jdk<N>) into locks, and fingerprint them.
-#   resolve-extension.sh <wine|mono|jre<N>|jdk<N>> <out-dir>
+# Resolve the Fedora packages of one extension (wine, jre<N> or jdk<N>) into locks, and fingerprint them.
+#   resolve-extension.sh <wine|jre<N>|jdk<N>> <out-dir>
 # Runs in a Fedora container (fedora:$FEDORA_RELEASE) with python3 (Java also needs curl and gnupg2). Writes
 #   <out-dir>/lock.json         <name>/packages.txt (java/<name>.txt for Java), x86_64 (and noarch) packages
 #   <out-dir>/lock-i386.json    <name>/packages-i386.txt, i686 packages, when the extension has that half
@@ -10,8 +10,8 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/.." && pwd)
 . "$root/config.env"
-name=${1:?usage: resolve-extension.sh <wine|mono|jre<N>|jdk<N>> <out-dir>}
-out=${2:?usage: resolve-extension.sh <wine|mono|jre<N>|jdk<N>> <out-dir>}
+name=${1:?usage: resolve-extension.sh <wine|jre<N>|jdk<N>> <out-dir>}
+out=${2:?usage: resolve-extension.sh <wine|jre<N>|jdk<N>> <out-dir>}
 case "$name" in
     jre*|jdk*) dir=java list=java/$name.txt ;;
     *) dir=$name list=$name/packages.txt ;;

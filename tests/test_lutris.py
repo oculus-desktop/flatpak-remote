@@ -124,7 +124,8 @@ class RetargetTest(unittest.TestCase):
         ext = self.manifest["add-extensions"]
         for name in ("com.oculusdesktop.Platform.Compat.i386", "org.fedoraproject.Platform.GL32",
                      "com.oculusdesktop.Platform.openh264.i386", "com.oculusdesktop.Platform.Codecs.ExtraCodecs.i386",
-                     "com.oculusdesktop.Platform.Wine", "com.oculusdesktop.Platform.Java", "com.oculusdesktop.Platform.Mono"):
+                     "com.oculusdesktop.Platform.Wine", "com.oculusdesktop.Platform.Jre8", "com.oculusdesktop.Platform.Jre17",
+                     "com.oculusdesktop.Platform.Jre21", "com.oculusdesktop.Platform.Jre25"):
             self.assertIn(name, ext)
         self.assertEqual([n for n in ext if n.startswith("org.freedesktop.") or n.startswith("org.gtk.")], [])
         self.assertEqual(ext["com.oculusdesktop.Platform.Wine"]["version"], "27.0")
@@ -132,21 +133,23 @@ class RetargetTest(unittest.TestCase):
     def test_extension_mount_points_are_made_after_cleanup(self):
         """cleanup removes empty directories, and /app is read-only when the app runs"""
         commands = " ".join(self.manifest["cleanup-commands"])
-        for name, ext in (("wine", "Wine"), ("java", "Java"), ("mono", "Mono")):
-            self.assertIn(f"/app/extensions/{name}", commands)
-            self.assertEqual(self.manifest["add-extensions"][f"com.oculusdesktop.Platform.{ext}"]["directory"],
-                             f"extensions/{name}")
+        mounts = {"com.oculusdesktop.Platform.Wine": "extensions/wine",
+                  **{f"com.oculusdesktop.Platform.Jre{n}": f"extensions/java/lib/jvm/temurin-{n}" for n in (8, 17, 21, 25)}}
+        for ext, directory in mounts.items():
+            self.assertEqual(self.manifest["add-extensions"][ext]["directory"], directory)
+        for directory in mounts.values():
+            self.assertIn(f"/app/{directory}", commands)
 
     def test_environment_for_java_and_mono(self):
         env = dict(a.split("=", 1) for a in finish_args(self.manifest, "--env="))
         self.assertTrue(env["JAVA_HOME"].endswith("temurin-21"))
-        for path in ("wine/bin", "mono/bin", "temurin-21/bin"):
+        for path in ("wine/bin", "temurin-21/bin"):
             self.assertIn(path, env["PATH"])
         self.assertNotIn("/usr/lib/extensions/vulkan", env["PATH"])
         self.assertFalse([a for a in self.manifest["finish-args"] if a.startswith("--env=LD_LIBRARY_PATH=")])
 
     def test_modules_that_need_what_is_not_here_are_gone(self):
-        for name in ("java17", "mono", "kitty", "gamemode", "gamemode-32bit", "qt5-15", "glu-32bit", "libpcap-32bit", "sdl12-compat-32bit", "ncurses-32bits", "libcapi20", "libcapi20-32bit", "sndio11-32bit", "sndio15-32bit", "python-dbus",
+        for name in ("java17", "kitty", "gamemode", "gamemode-32bit", "qt5-15", "glu-32bit", "libpcap-32bit", "sdl12-compat-32bit", "ncurses-32bits", "libcapi20", "libcapi20-32bit", "sndio11-32bit", "sndio15-32bit", "python-dbus",
                      "glu", "OpenCL", "libxmu", "libspeechd", "v4l2-utils", "libcaca", "fluidsynth", "mesa-demos", "hwdata", "pciutils", "usbutils", "xrandr", "setxkbmap", "psmisc", "zenity", "vulkan-tools", "libpcap", "libgphoto2", "librsync", "libayatana-appindicator", "dbus-glib", "gconf", "sdl12-compat", "ncurses", "perl", "dosbox-staging"):
             self.assertNotIn(name, self.names)
         self.assertFalse([c for c in self.manifest["cleanup-commands"] if "Adwaita-dark" in c or "extensions/vulkan" in c])
