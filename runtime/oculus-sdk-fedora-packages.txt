@@ -1,14 +1,6 @@
 # Fedora packages added to the SDK only (resolved against Fedora's SDK, so just what it lacks is added).
-# Rust toolchain (apps would otherwise use the freedesktop rust SDK extension) and clang (some manifests set CC=clang).
-rust
-cargo
-clang
-# Fedora's SDK image can list these as installed while shipping none of their libraries (rpmdb says yes, the files are
-# missing), so dnf would never download them and clang/rustc could not start. Listing them makes make-delta.sh take them
-# whenever the libraries are absent from the base tree.
-llvm-libs
-clang-libs
-cargo-c
+# No Rust or Clang: apps declare the rust-stable or llvm22 SDK extension (runtime/mirrored-extensions.txt). That also
+# leaves out llvm-libs and clang-libs, whose libraries Fedora's SDK doesn't ship either, so doxygen and perf don't run here.
 libsoup
 libsoup-devel
 # Approved libraries (runtime + -devel), see oculus-platform-fedora-packages.txt
