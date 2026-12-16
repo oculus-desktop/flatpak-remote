@@ -74,6 +74,10 @@ apps:
   # oculus-marquee).
   - {id: com.oculusdesktop.Marquee, repo: oculus-desktop/oculus-marquee, manifest: com.oculusdesktop.Marquee.yml, ref: main, default: false, native: true,
      notes: "Oculus-native YouTube client with parental controls; records watched videos in the activity history"}
+  # Stamp: mail, contacts and calendar over Evolution Data Server, with our Granite and elementary HIG patches on top of
+  # gitlab.gnome.org/jbrummer/stamp. Not preinstalled yet. Tracks main.
+  - {id: com.oculusdesktop.stamp, repo: oculus-desktop/oculus-stamp, manifest: com.oculusdesktop.stamp.yml, ref: main, default: false, native: true,
+     notes: "downstream of GNOME Stamp; needs evolution-ews on the host for Exchange calendars and contacts"}
   # Lighting, the app for RGB lights; its service and settings page are in the image (oculus-lighting, docs/adr/0022).
   - {id: com.oculusdesktop.Lighting, repo: oculus-desktop/oculus-lighting, manifest: com.oculusdesktop.Lighting.yml, ref: main, default: false, native: true,
      notes: "colors and effects for keyboard and computer lights"}
