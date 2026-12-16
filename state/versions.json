@@ -123,7 +123,7 @@
   "com.oculusdesktop.photos": "82607e02d19b14dd7c4cbbd7696651ee4310d365:d7aaa510f3cd",
   "com.oculusdesktop.quill": "b4b49e9893f49c3ed0b759ca057f9d636f4ea93c:8f96ff333bc4",
   "com.oculusdesktop.screenshot": "dd38d033988ad473c67b5a1840268017b666de20:74d8ec0f95a2",
-  "com.oculusdesktop.stamp": "2b6ed2282e0d0377369d5781c8a7036d40574060:8f96ff333bc4",
+  "com.oculusdesktop.stamp": "a7cd7dcbbe25dc953dd8e66e61094733eeaaa9b3:8f96ff333bc4",
   "com.oculusdesktop.tasks": "66de9fcad9ced705c77a8998fc53e7e7bc23180e:5165c2f08dd5",
   "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:77affbd68b39",
   "com.slack.Slack": "e10098ca09a454bbbb9b658f92516e53abc1ecbc:8d61fbf8635d",
@@ -3748,5 +3748,5 @@
  "failed": {},
  "pending": [],
  "runtime": "0d1c270d6c979d7cc42ef04d6c91bc1c3b9343fda049c359e6eee392dbace26c",
- "runtime_content": "ba387f68c6606a3984528a15c2e828e8fe3485c818975b9a2452309752403b3d"
+ "runtime_content": "d836560870ebd85a919690f5898ea4efee5ed818f9e05bad4857b6847c2849db"
 }
