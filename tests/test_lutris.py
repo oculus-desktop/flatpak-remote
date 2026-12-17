@@ -189,7 +189,7 @@ class RetargetTest(unittest.TestCase):
     def test_python_dependencies_are_listed_by_name(self):
         """The bundle excludes python3*, which also drops dependencies: those of the modules above must be named"""
         wanted = resolve.read_list(ROOT / "apps" / "rpm-bundles" / f"{APP}.txt", "x86_64")[0]["x86_64"]
-        for pkg in ("python3-urllib3", "python3-idna", "python3-charset-normalizer", "python3-typing-extensions",
+        for pkg in ("python3-certifi", "python3-urllib3", "python3-idna", "python3-charset-normalizer", "python3-typing-extensions",
                     "python3-html5lib", "python3-webencodings", "python3-olefile"):
             self.assertIn(pkg, wanted)
 

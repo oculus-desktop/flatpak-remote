@@ -38,8 +38,9 @@ python3-requests
 python3-moddb
 python3-six
 python3-xlib
-# What those need. Listed by name because the exclusion of python3* at the end of this file (the runtime's Python must not come
+# What those need (certifi is Lutris's own import in lutris/util/http.py: Flathub's requests module carried it). Listed by name because the exclusion of python3* at the end of this file (the runtime's Python must not come
 # twice) also stops dependencies: without these Lutris fails with "No module named 'urllib3'"
+python3-certifi
 python3-urllib3
 python3-idna
 python3-charset-normalizer
