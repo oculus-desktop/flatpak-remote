@@ -186,6 +186,13 @@ class RetargetTest(unittest.TestCase):
                     "fluid-soundfont-gs"):
             self.assertIn(pkg, wanted)
 
+    def test_python_dependencies_are_listed_by_name(self):
+        """The bundle excludes python3*, which also drops dependencies: those of the modules above must be named"""
+        wanted = resolve.read_list(ROOT / "apps" / "rpm-bundles" / f"{APP}.txt", "x86_64")[0]["x86_64"]
+        for pkg in ("python3-urllib3", "python3-idna", "python3-charset-normalizer", "python3-typing-extensions",
+                    "python3-html5lib", "python3-webencodings", "python3-olefile"):
+            self.assertIn(pkg, wanted)
+
     def test_libbz2_keeps_its_old_name(self):
         """Programs built against Flathub's bzip2 ask for libbz2.so.1.0; the Platform has libbz2.so.1"""
         commands = " ".join(next(m for m in self.manifest["modules"] if m["name"] == "oculus-integration")["build-commands"])

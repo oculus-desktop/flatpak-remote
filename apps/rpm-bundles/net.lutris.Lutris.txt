@@ -38,6 +38,15 @@ python3-requests
 python3-moddb
 python3-six
 python3-xlib
+# What those need. Listed by name because the exclusion of python3* at the end of this file (the runtime's Python must not come
+# twice) also stops dependencies: without these Lutris fails with "No module named 'urllib3'"
+python3-urllib3
+python3-idna
+python3-charset-normalizer
+python3-typing-extensions
+python3-html5lib
+python3-webencodings
+python3-olefile
 
 # Tools and libraries Flathub builds from source that the Platform lacks (the overlay removes those modules)
 # The FluidR3 GS soundfont (Flathub downloads Debian's copy), for the MIDI of old games. Not the GM one it also names (150 MB)
