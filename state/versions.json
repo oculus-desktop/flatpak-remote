@@ -162,7 +162,7 @@
   "io.github.wpkelso.slate": "3ec9c75d1e47cf5e000cdb12475aa01cf2bdb71f:74d8ec0f95a2",
   "io.github.xchan14.larawan": "948d415b68fd6c05ca03884ed726804aa11b6350:f66e9a2b688f",
   "io.github.z0o0p.alohomora": "59d8017d1c45b5b68bd139addae587d9ac00829e:74d8ec0f95a2",
-  "net.lutris.Lutris": "2f1c1e211f52bea4bb467c02c8fadfb16fb35cf6:2a612fb2ac34:7d5905cec90d0962",
+  "net.lutris.Lutris": "2f1c1e211f52bea4bb467c02c8fadfb16fb35cf6:1303afa54608:5968dc764ec12ae6",
   "org.flatpak.Builder": "810aab0544ffc0fae806061be63274f8dac7673e:b9b9b1043127:be37827ec8648de4",
   "org.gnome.Epiphany": "48b419168ffa91aba321ba013ca9a8e66fd720c1:fddbdf439041",
   "org.gnome.FileRoller": "4899c85caa77b20d65d4a4baa968c740d5fa61d8:04d68af86762",
@@ -3707,6 +3707,6 @@
  },
  "failed": {},
  "pending": [],
- "runtime": "2dcbfcf1e6112ebb6f29fc17b7cbc33284012b1220c716fcc57e8f8cf4a44903",
+ "runtime": "6d28da73749cf00b93919a5a787865fc409bf46a97596533d5fad2e64a4a23ea",
  "runtime_content": "a1762da98ca7b09df5e95414857a2516a37a42bf135fff46fee1bed5c5c692d2"
 }
