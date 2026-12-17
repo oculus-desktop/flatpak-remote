@@ -382,7 +382,16 @@ class ShimTest(unittest.TestCase):
         env = {**os.environ, "FAKE_LOG": str(tmp / "log"), "FAKE_SERVICE": str(tmp / "service.py"),
                "SHIM": str(SHIM), "LINKS": str(tmp / "links"),
                "XDG_RUNTIME_DIR": str(tmp / "runtime"), "XDG_DATA_HOME": str(tmp / "data")}
-        proc = subprocess.run(["dbus-run-session", "--", sys.executable, str(tmp / "driver.py")], env=env,
+        # No activatable services: where the Oculus services are installed (an Oculus Desktop machine), the private bus
+        # would otherwise start the real ones, and "no service" could not be tested
+        (tmp / "bus.conf").write_text(
+            '<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN" '
+            '"http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">'
+            '<busconfig><type>session</type><listen>unix:tmpdir=/tmp</listen><auth>EXTERNAL</auth>'
+            '<policy context="default"><allow send_destination="*" eavesdrop="true"/><allow eavesdrop="true"/>'
+            '<allow own="*"/></policy></busconfig>')
+        proc = subprocess.run(["dbus-run-session", f"--config-file={tmp / 'bus.conf'}", "--", sys.executable,
+                               str(tmp / "driver.py")], env=env,
                               capture_output=True, text=True, timeout=120)
         if proc.returncode != 0:
             raise AssertionError(proc.stdout + proc.stderr)
