@@ -1546,7 +1546,7 @@ libsoftokn3.so
 libsord-0.so.0
 libsord-0.so.0.16.22
 libsoup-3.0.so.0
-libsoup-3.0.so.0.8.1
+libsoup-3.0.so.0.8.2
 libsoxr-lsr.so.0
 libsoxr-lsr.so.0.1.9
 libsoxr.so.0

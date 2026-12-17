@@ -1,5 +1,5 @@
-ImageMagick 7.1.2.36
-ImageMagick-libs 7.1.2.36
+ImageMagick 7.1.2.38
+ImageMagick-libs 7.1.2.38
 LibRaw 0.22.3
 OpenCL-ICD-Loader 3.1
 SDL3 3.4.20
@@ -1215,8 +1215,8 @@ util-linux-core 2.42.4
 util-linux-script 2.42.4
 vid.stab 1.1.1
 vo-amrwbenc 0.1.3
-vte-profile 0.84.1
-vte291 0.84.1
+vte-profile 0.84.3
+vte291 0.84.3
 vulkan-loader 1.4.350.0
 wavpack 5.9.0
 wcurl 2026.01.05

@@ -106,10 +106,10 @@
   "com.github.zelikos.rannum": "00b0c36625217e7ce32e634a71c0848c565c37df:74d8ec0f95a2",
   "com.github.ztefn.haguichi": "7ec5321516525b6b7db5fb9adf157d7c9045ffcb:74d8ec0f95a2",
   "com.google.AntigravityIDE": "477a370057eab454c6472a3c9e334c60025aa3eb:0680faf1f58b",
-  "com.google.Chrome": "8e588e9cd845be47231eee7c7c3a65234dfa713e:a115cbd6759d",
+  "com.google.Chrome": "ef3df75a7139160003e45487d4011e4c83c3aed8:a115cbd6759d",
   "com.manexim.codecard": "01518f10faf634f2d8dd7878f1604e6a314c5577:74d8ec0f95a2",
   "com.manexim.home": "3342e88301109815bd0714b7150490afeac29e89:74d8ec0f95a2",
-  "com.oculusdesktop.Lighting": "11502ade4b4bb98b2a231edf4c181ae7eaa353c5:8f96ff333bc4",
+  "com.oculusdesktop.Lighting": "1c3f1361303e1eca8c323fc4f5cbfc229e09674b:8f96ff333bc4",
   "com.oculusdesktop.Marquee": "b8a2d9a8dff4822b546795c6d07fd0fe258bdd8a:8f96ff333bc4",
   "com.oculusdesktop.calculator": "08c2caa38508fda046530e69eb5e6b11e2292393:74d8ec0f95a2",
   "com.oculusdesktop.calendar": "7aec852b8468de16e97a70f9659ebb940d45e882:4de15b9f3386",
@@ -141,7 +141,7 @@
   "io.github.ellie_commons.jorts": "673b7cfa8417ea1ce4b898ec6b78fee43a7a8ae4:74d8ec0f95a2",
   "io.github.ellie_commons.reminduck": "58f564ae70739b280d170ebe5c1c4e69ec844785:74d8ec0f95a2",
   "io.github.ellie_commons.rollit": "7a88ab1ac0377dbefa5687aff735a420db4ddd6d:74d8ec0f95a2",
-  "io.github.ellie_commons.sequeler": "260c62841dff8d453d54e9743dcda443b54bd4b1:00fb4f061102:b7873b53d972dc2b",
+  "io.github.ellie_commons.sequeler": "260c62841dff8d453d54e9743dcda443b54bd4b1:00fb4f061102:547a24aee515f16f",
   "io.github.ellie_commons.taxi": "98820d29c556083ffbac69ff70b8d4177be6fb66:74d8ec0f95a2",
   "io.github.ellie_commons.tomato": "61dde94c3251b1c7104b1aec40332ca5e8358614:74d8ec0f95a2",
   "io.github.elly_code.cherrypick": "29c909250132e4dda023bec9b0a139a3c5cb1738:74d8ec0f95a2",
@@ -176,7 +176,7 @@
   "page.codeberg.elly_code.rollit": "2116c8aac3413b5a30d07d6ba672ed6077e9f58d:74d8ec0f95a2",
   "page.codeberg.elly_code.unboxing": "a9812524b2893eb8b538ded31b6d7fcdfccd89cd:74d8ec0f95a2"
  },
- "compat_i386": "7f838968e4a675e3",
+ "compat_i386": "575ac1cc80233bf2",
  "deps": {
   "com.anthropic.ClaudeDesktop": {
    "libc.so.6": "1a5ca50598f2e498"
@@ -1135,14 +1135,14 @@
    "libgtk-3.so.0": "f388e161476f473f",
    "libjson-glib-1.0.so.0": "ea2c5b5c4a24824b",
    "libpango-1.0.so.0": "bd86f1293afde003",
-   "libvte-2.91.so.0": "a089d5b52c3f20f0",
+   "libvte-2.91.so.0": "c694cb49ec5bdc60",
    "pkgconfig:gee-0.8": "d06bdd07cd343a82",
    "pkgconfig:gio-2.0": "27edb1fbb7f91487",
    "pkgconfig:glib-2.0": "87a74b94257132ab",
    "pkgconfig:granite": "00b985e848583aff",
    "pkgconfig:gtk+-3.0": "7bf0ff57193377b8",
    "pkgconfig:json-glib-1.0": "402e32413d24a7f2",
-   "pkgconfig:vte-2.91": "cd799106cf9dfed6"
+   "pkgconfig:vte-2.91": "92440e873622cf0b"
   },
   "com.github.oowoosh0.pomodoro": {
    "libc.so.6": "1a5ca50598f2e498",
@@ -3747,6 +3747,6 @@
  },
  "failed": {},
  "pending": [],
- "runtime": "91bbdfc4e27487009caac045fa3220a7304954ec9f92fd3372ad99e471d4e76b",
- "runtime_content": "e385a455f50cb635c37a2c850ab18e237411d865e3b508e3cc82c5f88220ea5d"
+ "runtime": "fe690f4ee2463ce232b6f1ce9cf7dfbbe8e919ca42b2b6fbb87fb4446cfd465a",
+ "runtime_content": "a59fb86ef2fa1eb9ebda0e15ab415c316d935134b1d24de03b5ec6eecd01ae64"
 }
