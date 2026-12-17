@@ -35,7 +35,6 @@ vulkan-tools
 libpcap
 libgphoto2
 librsync
-libayatana-appindicator-gtk3
 dbus-glib
 GConf2
 sdl12-compat

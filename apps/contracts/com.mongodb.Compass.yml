@@ -1,0 +1,31 @@
+# What the retargeted Compass was written against (scripts/check-contract.py). There is no overlay: the Platform's zypak
+# stands in for the Electron BaseApp. The launcher and the unpack commands are watched, and so are permissions, so that one
+# upstream adds is reviewed before it ships. Version updates only change sources, so they pass.
+watch-modules:
+- run
+- compass
+watch-finish-args: true
+expect:
+  permissions:
+  - --device=dri
+  - --filesystem=home
+  - --share=ipc
+  - --share=network
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --socket=wayland
+  - --talk-name=org.freedesktop.FileManager1
+  - --talk-name=org.freedesktop.secrets
+  - --talk-name=org.kde.kwalletd
+  - --talk-name=org.kde.kwalletd5
+  - --talk-name=org.kde.kwalletd6
+  modules:
+  - run
+  - compass
+  sdk-extensions:
+  - org.freedesktop.Sdk.Extension.node24
+  add-extensions: []
+  env: {}
+  module-hashes:
+    run: 20c0473d9e4261a7
+    compass: 5e336f5352b54167

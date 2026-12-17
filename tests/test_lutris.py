@@ -162,7 +162,7 @@ class RetargetTest(unittest.TestCase):
     def test_the_tools_that_replace_removed_modules_are_in_the_rpm_bundle(self):
         bundle = {l.strip() for l in (ROOT / "apps" / "rpm-bundles" / f"{APP}.txt").read_text().splitlines()}
         for rpm in ("pciutils", "usbutils", "xrandr", "setxkbmap", "psmisc", "zenity", "vulkan-tools", "libpcap", "libgphoto2",
-                    "librsync", "libayatana-appindicator-gtk3", "dbus-glib", "GConf2", "sdl12-compat", "ncurses-compat-libs"):
+                    "librsync", "dbus-glib", "GConf2", "sdl12-compat", "ncurses-compat-libs"):
             self.assertIn(rpm, bundle)
 
     def test_7za_is_in_the_bundle_and_answers_to_7z(self):

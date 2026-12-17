@@ -3,6 +3,8 @@
 strict: true
 
 modules:
+  # The tray icon library (with libdbusmenu, ayatana-ido, libayatana-indicator and intltool, built inside it) is the Platform's
+  libayatana-appindicator: {remove: true}
   # Its hand-written assembly does not link with the SDK's link-time optimization
   ffmpeg-4.4:
     set:

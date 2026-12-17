@@ -38,5 +38,45 @@ class SlackTest(unittest.TestCase):
             self.assertFalse(apps[app_id]["default"])
 
 
+SPOTIFY = "com.spotify.Client"
+
+
+def spotify():
+    """The shape of Flathub's manifest: the tray icon library is a shared module with its own dependencies inside"""
+    return {"app-id": SPOTIFY, "base": "org.electronjs.Electron2.BaseApp", "finish-args": ["--share=network"], "modules": [
+        {"name": "squashfs-tools"},
+        {"name": "libayatana-appindicator", "modules": [{"name": "intltool"}, {"name": "libdbusmenu"}, {"name": "ayatana-ido"},
+                                                        {"name": "libayatana-indicator"}]},
+        {"name": "ffmpeg-4.4", "build-options": {}},
+        {"name": "spotify"}]}
+
+
+def package_lines(name):
+    return {line.strip() for line in (ROOT / "runtime" / name).read_text().splitlines() if not line.startswith("#")}
+
+
+class TrayLibraryTest(unittest.TestCase):
+    """libayatana-appindicator is in the Platform and the SDK, so apps do not build or bundle their own"""
+
+    def test_the_platform_and_the_sdk_have_it(self):
+        self.assertIn("libayatana-appindicator-gtk3", package_lines("oculus-platform-fedora-packages.txt"))
+        sdk = package_lines("oculus-sdk-fedora-packages.txt")
+        self.assertLessEqual({"libayatana-appindicator-gtk3", "libayatana-appindicator-gtk3-devel"}, sdk)
+
+    def test_spotify_does_not_build_its_own(self):
+        names = []
+
+        def walk(modules):
+            for m in modules:
+                names.append(m["name"])
+                walk(m.get("modules", []))
+        walk(retarget.build(spotify(), "27.0", SPOTIFY)[0]["modules"])
+        self.assertEqual(names, ["squashfs-tools", "ffmpeg-4.4", "spotify"])
+
+    def test_lutris_does_not_bundle_its_own(self):
+        bundle = {l.strip() for l in (ROOT / "apps" / "rpm-bundles" / "net.lutris.Lutris.txt").read_text().splitlines()}
+        self.assertNotIn("libayatana-appindicator-gtk3", bundle)
+
+
 if __name__ == "__main__":
     unittest.main()

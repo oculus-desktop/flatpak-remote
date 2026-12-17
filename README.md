@@ -103,10 +103,13 @@ the user's machine (Flathub unpacks it into its image).
 - `apps/contracts/com.discordapp.Discord.yml` records Flathub's commands and permissions. A change fails the build until
   someone has copied it into `apply_extra.sh` or reviewed it.
 
-## Spotify, Slack and Google Chrome
-`com.spotify.Client`, `com.slack.Slack` and `com.google.Chrome` are Flathub's packages built on the Oculus Platform, with
+## Spotify, Slack, Google Chrome and MongoDB Compass
+`com.spotify.Client`, `com.slack.Slack`, `com.google.Chrome` and `com.mongodb.Compass` are Flathub's packages built on the Oculus Platform, with
 Flathub's permissions (docs ADR 0024). Not preinstalled. Each is rebuilt when Flathub's `master` moves. The programs are
-**extra data** upstream already: the user's machine downloads them from the Snap Store or Google.
+**extra data** upstream already (the Snap Store, Google), except Compass: Flathub unpacks MongoDB's release tarball (SSPL-1.0) into the
+image, so that one is bundled. It is x86_64 only and has no overlay; `apps/checks/com.mongodb.Compass.sh` checks its zypak launcher.
+- Tray icons: `libayatana-appindicator-gtk3` is in the Platform and SDK (`runtime/*-fedora-packages.txt`). Spotify's overlay removes
+  its own build of it, and Lutris no longer bundles Fedora's copy.
 
 - Slack: `patch-electron-desktop-filename` stands in for the Electron BaseApp's tool, so upstream's `apply_extra` runs
   unchanged (`apps/checks/com.slack.Slack.sh`).
