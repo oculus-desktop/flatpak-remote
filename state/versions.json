@@ -109,7 +109,7 @@
   "com.google.Chrome": "ef3df75a7139160003e45487d4011e4c83c3aed8:a115cbd6759d",
   "com.manexim.codecard": "01518f10faf634f2d8dd7878f1604e6a314c5577:74d8ec0f95a2",
   "com.manexim.home": "3342e88301109815bd0714b7150490afeac29e89:74d8ec0f95a2",
-  "com.oculusdesktop.Lighting": "e128a2cdce1ec5574a51b4e8898b977bf291e349:8f96ff333bc4",
+  "com.oculusdesktop.Lighting": "b70770d496a6b9aa7055cfd687ff082e0a476fd1:8f96ff333bc4",
   "com.oculusdesktop.Marquee": "b8a2d9a8dff4822b546795c6d07fd0fe258bdd8a:8f96ff333bc4",
   "com.oculusdesktop.calculator": "08c2caa38508fda046530e69eb5e6b11e2292393:74d8ec0f95a2",
   "com.oculusdesktop.calendar": "7aec852b8468de16e97a70f9659ebb940d45e882:4de15b9f3386",
@@ -3747,6 +3747,6 @@
  },
  "failed": {},
  "pending": [],
- "runtime": "02ca33f81f170e1005e923b2d2e46a491f388b5622db29feb9ea6818bb7df5d8",
+ "runtime": "aee697a3050574f4a59cf3d1df6ebbc608030c9c8c8dc61720d87b20cf643cb1",
  "runtime_content": "a59fb86ef2fa1eb9ebda0e15ab415c316d935134b1d24de03b5ec6eecd01ae64"
 }
