@@ -1,5 +1,5 @@
 #!/bin/bash
-# Helpers for the build.sh of the Fedora-package extensions (wine/, java/). Source it:  . scripts/extension-lib.sh
+# Helpers for the build.sh of the Fedora-package extensions (wine/, mono/, vlc/, gtk2/, java/). Source it:  . scripts/extension-lib.sh
 # Needs rpm, cpio, python3 and the Fedora container's dnf.
 
 # unpack_locks <work-dir> <lock.json>...

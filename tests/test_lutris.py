@@ -16,10 +16,15 @@ import yaml
 from test_pipeline import ROOT, load, retarget
 
 APP = "net.lutris.Lutris"
+# Modules Flathub builds from PyPI, which Fedora's python3-* packages replace (apps/rpm-bundles/net.lutris.Lutris.txt)
+PYTHON_FROM_FEDORA = ("python-evdev", "python-yaml", "python-magic", "python-lxml", "python-pillow", "python-pypresence",
+                      "python-setproctitle", "python-protobuf", "soupsieve", "beautifulsoup4", "python-moddb", "python-requests",
+                      "python-six", "python-xlib", "python-ninja", "python-meson", "python-flit-core", "maturin", "python-dbus")
 OVERLAY = ROOT / "apps" / "overlays" / f"{APP}.yml"
 SHIM = ROOT / "apps" / "overlays" / APP / "oculus-bridge-shim"
 PATCHES = sorted((ROOT / "apps" / "patches" / APP / "lutris").glob("*.patch"))
 contract_check = load("check_contract", "check-contract.py")
+resolve = load("resolve_rpm_bundle", "resolve-rpm-bundle.py")
 
 # The only places Lutris may read or write outside its own data; anything else goes through the file chooser portal
 FILESYSTEMS = {
@@ -133,12 +138,23 @@ class RetargetTest(unittest.TestCase):
     def test_extension_mount_points_are_made_after_cleanup(self):
         """cleanup removes empty directories, and /app is read-only when the app runs"""
         commands = " ".join(self.manifest["cleanup-commands"])
-        mounts = {"com.oculusdesktop.Platform.Wine": "extensions/wine",
+        mounts = {"com.oculusdesktop.Platform.Wine": "extensions/wine", "com.oculusdesktop.Platform.Mono": "extensions/mono",
+                  "com.oculusdesktop.Platform.Vlc": "extensions/vlc", "com.oculusdesktop.Platform.Gtk2": "extensions/gtk2",
                   **{f"com.oculusdesktop.Platform.Jre{n}": f"extensions/java/lib/jvm/temurin-{n}" for n in (8, 17, 21, 25)}}
         for ext, directory in mounts.items():
             self.assertEqual(self.manifest["add-extensions"][ext]["directory"], directory)
         for directory in mounts.values():
             self.assertIn(f"/app/{directory}", commands)
+        # Their libraries are found through the extension (add-ld-path), not an LD_LIBRARY_PATH
+        for ext in ("Mono", "Vlc", "Gtk2"):
+            self.assertEqual(self.manifest["add-extensions"][f"com.oculusdesktop.Platform.{ext}"]["add-ld-path"], "lib64")
+
+    def test_environment_finds_the_extensions(self):
+        env = dict(a.split("=", 1) for a in finish_args(self.manifest, "--env="))
+        self.assertIn("extensions/mono/bin", env["PATH"])
+        self.assertNotIn("VLC_PLUGIN_PATH", env)   # libvlc finds its plugins beside itself
+        self.assertEqual(env["GTK_PATH"], "/app/extensions/gtk2/lib64/gtk-2.0")
+        self.assertEqual(env["GTK_IM_MODULE_FILE"], "/app/extensions/gtk2/lib64/gtk-2.0/2.10.0/immodules.cache")
 
     def test_environment_for_java_and_mono(self):
         env = dict(a.split("=", 1) for a in finish_args(self.manifest, "--env="))
@@ -150,14 +166,30 @@ class RetargetTest(unittest.TestCase):
 
     def test_modules_that_need_what_is_not_here_are_gone(self):
         for name in ("java17", "kitty", "gamemode", "gamemode-32bit", "qt5-15", "glu-32bit", "libpcap-32bit", "sdl12-compat-32bit", "ncurses-32bits", "libcapi20", "libcapi20-32bit", "sndio11-32bit", "sndio15-32bit", "python-dbus",
-                     "glu", "OpenCL", "libxmu", "libspeechd", "v4l2-utils", "libcaca", "fluidsynth", "mesa-demos", "hwdata", "pciutils", "usbutils", "xrandr", "setxkbmap", "psmisc", "zenity", "vulkan-tools", "libpcap", "libgphoto2", "librsync", "libayatana-appindicator", "dbus-glib", "gconf", "sdl12-compat", "ncurses", "perl", "dosbox-staging"):
+                     "glu", "OpenCL", "libxmu", "libspeechd", "v4l2-utils", "libcaca", "fluidsynth", "mesa-demos", "hwdata", "pciutils", "usbutils", "xrandr", "setxkbmap", "psmisc", "zenity", "vulkan-tools", "libpcap", "libgphoto2", "librsync", "libayatana-appindicator", "dbus-glib", "gconf", "sdl12-compat", "ncurses", "perl", "dosbox-staging",
+                     "libbz2", "libvlc", "fluid-soundfont", "gnome-themes-extra", "gnome-desktop", "mono",
+                     *PYTHON_FROM_FEDORA):
             self.assertNotIn(name, self.names)
         self.assertFalse([c for c in self.manifest["cleanup-commands"] if "Adwaita-dark" in c or "extensions/vulkan" in c])
 
     def test_what_does_not_match_the_platform_is_still_built(self):
-        """libbz2 and libjpeg have a different soname from the Platform's, so Flathub's builds stay"""
-        for name in ("libbz2", "libjpeg", "libvlc"):
+        """libjpeg has a different soname from the Platform's, so Flathub's build stays; sndio builds against libbsd, which the Sdk lacks"""
+        for name in ("libjpeg", "lutris", "libbsd", "sndio11", "sndio15"):
             self.assertIn(name, self.names)
+
+    def test_python_modules_come_from_fedora(self):
+        """Lutris's Python modules are Fedora's (apps/rpm-bundles), so each one must be in the bundle's list"""
+        wanted = resolve.read_list(ROOT / "apps" / "rpm-bundles" / f"{APP}.txt", "x86_64")[0]["x86_64"]
+        for pkg in ("python3-dbus", "python3-distro", "python3-evdev", "python3-pyyaml", "python3-magic", "python3-lxml",
+                    "python3-pillow", "python3-pypresence", "python3-setproctitle", "python3-protobuf", "python3-soupsieve",
+                    "python3-beautifulsoup4", "python3-requests", "python3-moddb", "python3-six", "python3-xlib",
+                    "fluid-soundfont-gs"):
+            self.assertIn(pkg, wanted)
+
+    def test_libbz2_keeps_its_old_name(self):
+        """Programs built against Flathub's bzip2 ask for libbz2.so.1.0; the Platform has libbz2.so.1"""
+        commands = " ".join(next(m for m in self.manifest["modules"] if m["name"] == "oculus-integration")["build-commands"])
+        self.assertIn("/app/lib/libbz2.so.1.0", commands)
 
     def test_the_tools_that_replace_removed_modules_are_in_the_rpm_bundle(self):
         bundle = {l.strip() for l in (ROOT / "apps" / "rpm-bundles" / f"{APP}.txt").read_text().splitlines()}

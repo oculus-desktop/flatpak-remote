@@ -1,6 +1,6 @@
-name: Wine and Java extensions
+name: Wine, Java, Mono, VLC and GTK 2 extensions
 
-# com.oculusdesktop.Platform.Wine, .Jre<N> and .Jdk<N>: general extensions that apps (Lutris first) declare under add-extensions,
+# com.oculusdesktop.Platform.Wine, .Mono, .Vlc, .Gtk2, .Jre<N> and .Jdk<N>: general extensions that apps (Lutris first) declare under add-extensions,
 # as Steam declares Compat.i386. Built from Fedora's RPMs (Java: Adoptium's Temurin RPMs, signature checked against a key
 # pinned by fingerprint in java/adoptium.env), published as OCI images like Compat.i386 and listed in the index.
 # Each follows its packages: it is rebuilt when the resolved package set or how it is packed changed (state/extension-<name>.json).
@@ -16,7 +16,7 @@ on:
         default: false
   push:
     branches: [main]
-    paths: [wine/**, java/**, scripts/extension-lib.sh, scripts/resolve-extension.sh, scripts/resolve-rpm-bundle.py,
+    paths: [wine/**, mono/**, vlc/**, gtk2/**, java/**, scripts/extension-lib.sh, scripts/resolve-extension.sh, scripts/resolve-rpm-bundle.py,
             compat-i386/packages.txt, runtime/build-layered.py, nvidia-gl/make-extension.py, config.env,
             .github/workflows/extensions.yml]
 
@@ -37,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ext: [wine, jre8, jre17, jre21, jre25, jdk8, jdk17, jdk21, jdk25]
+        ext: [wine, mono, vlc, gtk2, jre8, jre17, jre21, jre25, jdk8, jdk17, jdk21, jdk25]
     env:
       FORCE_REBUILD: ${{ inputs.force }}
     steps:

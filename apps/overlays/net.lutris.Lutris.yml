@@ -1,7 +1,7 @@
 # Flathub's Lutris rebuilt on the Oculus runtime, with a tighter sandbox (docs/adr/0015). Built like Steam
 # (apps/overlays/com.valvesoftware.Steam.yml): 32-bit userspace and drivers from the Oculus i386 extensions, overlay tools
 # from Fedora's packages (apps/rpm-bundles/net.lutris.Lutris.*). What Flathub meets with a hole in the sandbox is met here
-# by an extension (Wine, the Java runtimes) or by a narrow bridge service (apps/overlays/net.lutris.Lutris/oculus-bridge-shim).
+# by an extension (Wine, Mono, libvlc, GTK 2, the Java runtimes) or by a narrow bridge service (apps/overlays/net.lutris.Lutris/oculus-bridge-shim).
 strict: true
 
 # Permissions. Flathub gives Lutris the whole home folder, the Flatpak portal (the right to run anything on the host) and
@@ -30,10 +30,10 @@ remove-items:
 
 set:
   command: oculus-lutris
-  # Mount points of the Wine and Java extensions. Made after cleanup, which removes empty directories; without them the
+  # Mount points of the Wine, Mono, VLC, GTK 2 and Java extensions. Made after cleanup, which removes empty directories; without them the
   # sandbox cannot be set up (the app is read-only at run time)
   cleanup-commands:
-    - mkdir -p /app/extensions/wine /app/extensions/java/lib/jvm/temurin-8 /app/extensions/java/lib/jvm/temurin-17 /app/extensions/java/lib/jvm/temurin-21 /app/extensions/java/lib/jvm/temurin-25
+    - mkdir -p /app/extensions/wine /app/extensions/mono /app/extensions/vlc /app/extensions/gtk2 /app/extensions/java/lib/jvm/temurin-8 /app/extensions/java/lib/jvm/temurin-17 /app/extensions/java/lib/jvm/temurin-21 /app/extensions/java/lib/jvm/temurin-25
   build-options:
     libdir: /app/lib
   finish-args:
@@ -54,7 +54,10 @@ set:
     - --talk-name=com.oculusdesktop.terminal.Launcher
     - --talk-name=com.oculusdesktop.AppBridge
     # Later --env entries win over upstream's, which name freedesktop's multiarch directories
-    - --env=PATH=/app/bin:/usr/bin:/app/utils/bin:/app/extensions/wine/bin:/app/extensions/java/lib/jvm/temurin-21/bin
+    - --env=PATH=/app/bin:/usr/bin:/app/utils/bin:/app/extensions/wine/bin:/app/extensions/mono/bin:/app/extensions/java/lib/jvm/temurin-21/bin
+    # GTK 2's modules and input methods (libvlc needs nothing: it finds its plugins beside itself)
+    - --env=GTK_PATH=/app/extensions/gtk2/lib64/gtk-2.0
+    - --env=GTK_IM_MODULE_FILE=/app/extensions/gtk2/lib64/gtk-2.0/2.10.0/immodules.cache
     - --env=JAVA_HOME=/app/extensions/java/lib/jvm/temurin-21
     # Python modules installed under /app, whatever the runtime's Python version is (as in the Steam overlay)
     - --env=PYTHONPATH=/app/lib/python-site
@@ -101,6 +104,27 @@ set:
       autodownload: true
       autodelete: false
     # One Temurin JRE each (java/); games pick theirs by version
+    # Real Mono (FreeSO and other .NET Framework programs); Wine's own Mono is in the Wine extension
+    com.oculusdesktop.Platform.Mono:
+      directory: extensions/mono
+      version: "@OS_VERSION@"
+      add-ld-path: lib64
+      autodownload: true
+      autodelete: false
+    # libvlc and its plugins, for the runners and launchers that play media through it
+    com.oculusdesktop.Platform.Vlc:
+      directory: extensions/vlc
+      version: "@OS_VERSION@"
+      add-ld-path: lib64
+      autodownload: true
+      autodelete: false
+    # GTK 2, for the prebuilt Electron apps and launchers Lutris starts
+    com.oculusdesktop.Platform.Gtk2:
+      directory: extensions/gtk2
+      version: "@OS_VERSION@"
+      add-ld-path: lib64
+      autodownload: true
+      autodelete: false
     com.oculusdesktop.Platform.Jre8:
       directory: extensions/java/lib/jvm/temurin-8
       version: "@OS_VERSION@"
@@ -142,8 +166,7 @@ modules:
   # Fedora's MangoHud, vkBasalt, gamescope and GameMode (apps/rpm-bundles) replace these. GameMode's daemon runs on the host
   gamemode: {remove: true}
   gamemode-32bit: {remove: true}
-  # Its install script lives in a freedesktop SDK extension that is not here: Java is Oculus extensions. (Upstream's mono
-  # module stays: Fedora's mono6 extension has the same install.sh)
+  # Its install script lives in a freedesktop SDK extension that is not here: Java is Oculus extensions
   java17: {remove: true}
   # Run Oculus Terminal tabs through the terminal bridge (the pantheon-terminal shim) instead of bundling kitty
   kitty: {remove: true}
@@ -166,7 +189,8 @@ modules:
   libxmu-32bit: {remove: true}
   sdl12-compat-32bit: {remove: true}
   ncurses-32bits: {remove: true}
-  # libbsd 0.10's symbol-versioning assembler does not survive the SDK's default link-time optimisation
+  # libbsd 0.10's symbol-versioning assembler does not survive the SDK's default link-time optimisation. The 64-bit build stays
+  # (not Fedora's libbsd): sndio11 and sndio15 build against its headers, and the Sdk has no libbsd-devel
   libbsd:
     set:
       build-options:
@@ -179,8 +203,8 @@ modules:
   sndio15-32bit: {remove: true}
 
   # Already in the Platform with the same soname (and the 32-bit ones in Compat.i386), so building them again only duplicates them.
-  # Users lose nothing. Not on this list because their soname differs from the Platform's: libbz2 (libbz2.so.1.0, the Platform's is
-  # libbz2.so.1), libjpeg (libjpeg.so.8, the Platform's is .62)
+  # Users lose nothing. Not on this list because its soname differs from the Platform's: libjpeg (libjpeg.so.8, the
+  # Platform's is .62). libbz2 (libbz2.so.1.0 against the Platform's .1) is the same code under a second name, below
   glu: {remove: true}
   OpenCL: {remove: true}      # headers only, for building
   libxmu: {remove: true}
@@ -200,8 +224,7 @@ modules:
   dosbox-staging: {remove: true}
 
   # Fedora's packages (apps/rpm-bundles) replace these modules: the tools and libraries Lutris and its runners call, which the
-  # Platform lacks and Fedora builds. Users get Fedora's versions (pciutils 3.x, ...) in place of Flathub's pinned ones. Not moved
-  # because they would not work from /app: libvlc (its plugin path is fixed to /usr when Fedora builds it)
+  # Platform lacks and Fedora builds. Users get Fedora's versions (pciutils 3.x, ...) in place of Flathub's pinned ones.
   pciutils: {remove: true}
   usbutils: {remove: true}
   xrandr: {remove: true}
@@ -217,6 +240,45 @@ modules:
   gconf: {remove: true}
   sdl12-compat: {remove: true}
   ncurses: {remove: true}     # Flathub's is ABI 5 (libncurses.so.5); Fedora's ncurses-compat-libs has it
+  fluid-soundfont: {remove: true}   # fluid-soundfont-gs; the script puts it where Flathub's was
+
+  # libbz2: Flathub builds bzip2 1.0.8 to get libbz2.so.1.0. Fedora's bzip2-libs is the same code and is in the Platform as
+  # libbz2.so.1, so the oculus-integration module below only adds the .1.0 name
+  libbz2: {remove: true}
+
+  # gnome-desktop 44, for Lutris's GnomeDesktop (GTK 3) bindings: the Platform has Fedora's gnome-desktop3 (51)
+  gnome-desktop: {remove: true}
+
+  # Lutris's Python modules. Fedora's builds for the runtime's Python (apps/rpm-bundles) replace Flathub's PyPI ones, and the
+  # build tools only they needed (the ninja/skbuild/setuptools-scm chain that held python-distro, meson, flit-core, maturin).
+  # Newer than Flathub's pins; tests/test_lutris.py lists what must import
+  python-evdev: {remove: true}
+  python-yaml: {remove: true}
+  python-magic: {remove: true}
+  python-lxml: {remove: true}
+  python-pillow: {remove: true}
+  python-pypresence: {remove: true}
+  python-setproctitle: {remove: true}
+  python-protobuf: {remove: true}
+  soupsieve: {remove: true}
+  beautifulsoup4: {remove: true}
+  python-moddb: {remove: true}
+  python-requests: {remove: true}   # with urllib3, idna, certifi and charset-normalizer, which are inside it
+  python-six: {remove: true}
+  python-xlib: {remove: true}
+  python-ninja: {remove: true}      # with skbuild, setuptools-scm, tomli, typing-extensions and distro (python3-distro is Fedora's)
+  python-meson: {remove: true}
+  python-flit-core: {remove: true}
+  maturin: {remove: true}
+
+  # Extensions in place of modules (add-extensions below; they are mounted under /app/extensions):
+  #   libvlc  -> com.oculusdesktop.Platform.Vlc (Fedora's vlc-libs and plugins; libvlc finds its plugins relative to itself, so any mount point works)
+  #   mono    -> com.oculusdesktop.Platform.Mono (Fedora's mono-core; Flathub copies the mono6 SDK extension into the app)
+  #   gnome-themes-extra, with GTK 2 and ibus-gtk2 inside it -> com.oculusdesktop.Platform.Gtk2. Fedora 45 has no Adwaita theme
+  #   for GTK 2 (gnome-themes-extra is gone), so GTK 2 programs look like GTK's own Raleigh
+  libvlc: {remove: true}
+  mono: {remove: true}
+  gnome-themes-extra: {remove: true}
 
   # dbus-python 1.3.2 does not compile against Python 3.15 (PyWeakref_GetObject is gone). Fedora's python3-dbus (apps/rpm-bundles)
   # replaces it; users lose nothing.
@@ -284,6 +346,8 @@ add-modules:
       - install -Dm755 oculus-lutris /app/bin/oculus-lutris
       - ln -s "$(python3 -c 'import sys; print("python%d.%d" % sys.version_info[:2])')/site-packages" /app/lib/python-site
       - mkdir -p /app/lib32 /app/lib/i386-linux-gnu /app/links/lib /app/extensions
+      # libbz2.so.1.0, the name some prebuilt programs ask for: Fedora's bzip2-libs (in the Platform) is libbz2.so.1
+      - ln -s /usr/lib64/libbz2.so.1 /app/lib/libbz2.so.1.0
       - ln -s ../lib /app/links/lib64
       - ln -s ../../lib /app/links/lib/x86_64-linux-gnu
       - ln -s ../../lib32 /app/links/lib/i386-linux-gnu

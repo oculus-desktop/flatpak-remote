@@ -1,0 +1,10 @@
+# Fedora packages that make up com.oculusdesktop.Platform.Vlc (x86_64). Their dependencies are added by scripts/resolve-rpm-bundle.py,
+# minus what the Platform already holds.
+
+# libvlc and libvlccore. Not vlc (the player): game launchers use the library.
+vlc-libs
+# Its plugins: Fedora keeps them out of vlc-libs. The core ones (demuxers, decoders, filters, audio and video output), the FFmpeg
+# decoders (the Platform has FFmpeg's free libraries) and PulseAudio output. Not the GUI, Lua, Qt, KDE or GNOME plugins.
+vlc-plugins-base
+vlc-plugin-ffmpeg
+vlc-plugin-pulseaudio

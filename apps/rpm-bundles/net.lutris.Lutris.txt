@@ -1,6 +1,8 @@
 # Fedora packages built into Lutris: the overlay tools Flathub offers as freedesktop Vulkan-layer extensions, and GameMode's
 # client side (Flathub builds it from source). Installed by net.lutris.Lutris.sh; their dependencies that the runtime
 # (x86_64) or the i386 extension (i686) lack come along (scripts/resolve-rpm-bundle.py).
+# Architecture-independent packages too: the pure-Python modules and the soundfont
+@noarch
 mangohud
 mangohud.i686
 vkBasalt
@@ -17,10 +19,30 @@ qt5-qtx11extras
 qt5-qtquickcontrols
 qt5-qttools
 qt5-qt3d
-# Python modules Flathub builds that do not compile against the runtime's Python
+# Python modules Flathub builds from PyPI: some do not compile against the runtime's Python (dbus-python), the rest are Fedora's
+# builds for it, and Lutris's own build then needs no compiler for them. The runtime has no Qt5 or these libraries of its own.
+# Newer than Flathub's pins (protobuf 3.20 -> 6, beautifulsoup4 4.6 -> 4.15 ...): tests/test_lutris.py lists what must import
 python3-dbus
+python3-distro
+python3-evdev
+python3-pyyaml
+python3-magic
+python3-lxml
+python3-pillow
+python3-pypresence
+python3-setproctitle
+python3-protobuf
+python3-soupsieve
+python3-beautifulsoup4
+python3-requests
+python3-moddb
+python3-six
+python3-xlib
 
 # Tools and libraries Flathub builds from source that the Platform lacks (the overlay removes those modules)
+# The FluidR3 GS soundfont (Flathub downloads Debian's copy), for the MIDI of old games. Not the GM one it also names (150 MB)
+fluid-soundfont-gs
+-fluid-soundfont-gm
 pciutils
 usbutils
 xrandr

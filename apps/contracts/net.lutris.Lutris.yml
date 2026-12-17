@@ -56,6 +56,29 @@ watch-modules:
 - ncurses
 - perl
 - dosbox-staging
+- libvlc
+- fluid-soundfont
+- libbz2
+- gnome-desktop
+- python-evdev
+- python-yaml
+- python-magic
+- python-lxml
+- python-pillow
+- python-pypresence
+- python-setproctitle
+- python-protobuf
+- soupsieve
+- beautifulsoup4
+- python-moddb
+- python-requests
+- python-six
+- python-xlib
+- python-ninja
+- python-meson
+- python-flit-core
+- maturin
+- gnome-themes-extra
 expect:
   permissions:
   - --allow=devel
@@ -214,6 +237,7 @@ expect:
     XDG_DATA_DIRS: /app/share:/usr/lib/extensions/vulkan/share:/usr/share:/usr/share/runtime/share:/run/host/user-share:/run/host/share:/usr/lib/pressure-vessel/overrides/share
   module-hashes:
     qt5-15: 4e2ac3e945de733c
+    libbz2: 06f12d99514c1fd4
     vulkan-tools: 7eae356e28de577b
     glu: dfbff7f55c7c140b
     glu-32bit: 269795d19b3bee88
@@ -225,6 +249,7 @@ expect:
     libgphoto2: 36f2675e29247ecc
     libgphoto2-32bit: 1f7eb13801a3f165
     libcapi20-32bit: bc2581b5c44ccea7
+    libvlc: be37dcbb75fcbc58
     libbsd: 4e2ac3e945de733c
     libbsd-32bit: bc2581b5c44ccea7
     sndio11-32bit: dfc100f0f0bc914f
@@ -248,6 +273,8 @@ expect:
     zenity: dfbff7f55c7c140b
     libayatana-appindicator: cac861fa2a13301e
     fluidsynth: 789a8f6bc1d9017c
+    fluid-soundfont: 9ef84ace71a16f45
+    gnome-themes-extra: 45fbe4d3faeb5d2a
     dbus-glib: e085117f7bf7e32a
     gconf: 430fd0f8467c382e
     libspeechd: 2eb1b67ca5f6f151
@@ -261,4 +288,23 @@ expect:
     mono: 62d722252c2802ac
     ncurses: 06477b66982b2647
     ncurses-32bits: 2f945e2a6980f384
+    python-flit-core: ccfab2d08f443110
+    python-ninja: 304eb8556ea861c5
+    python-meson: 20464ad59fa45034
+    python-six: ccfab2d08f443110
+    python-xlib: 802d5f85659fec8c
     lutris: dfbff7f55c7c140b
+    maturin: 5807317373a27071
+    python-requests: ccfab2d08f443110
+    gnome-desktop: dfbff7f55c7c140b
+    python-evdev: ccfab2d08f443110
+    python-yaml: ccfab2d08f443110
+    python-magic: ccfab2d08f443110
+    python-lxml: 6cb4aeb6da7488ef
+    python-pillow: ccfab2d08f443110
+    python-pypresence: ccfab2d08f443110
+    python-setproctitle: ccfab2d08f443110
+    python-protobuf: 15a26173aa4000ac
+    soupsieve: 707159f40cbe28e9
+    beautifulsoup4: 47f5813d1743e95a
+    python-moddb: a741ea7b69d166d4

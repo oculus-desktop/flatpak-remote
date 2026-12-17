@@ -1,4 +1,4 @@
-"""The Wine and Java extensions (wine/, java/): package lists, the Adoptium key pin, when each is rebuilt."""
+"""The Wine, Mono, VLC, GTK 2 and Java extensions (wine/, mono/, vlc/, gtk2/, java/): package lists, the Adoptium key pin, when each is rebuilt."""
 import json
 import pathlib
 import shutil
@@ -9,7 +9,7 @@ from test_pipeline import CFG, ROOT, gen_index, load, check
 
 resolve = load("resolve_rpm_bundle", "resolve-rpm-bundle.py")
 JAVA = [(kind, n) for kind in ("jre", "jdk") for n in (8, 17, 21, 25)]
-NAMES = ("wine", *(f"{kind}{n}" for kind, n in JAVA))
+NAMES = ("wine", "mono", "vlc", "gtk2", *(f"{kind}{n}" for kind, n in JAVA))
 
 
 def folder(name):
@@ -50,6 +50,15 @@ class PackageListTest(unittest.TestCase):
                     "mingw32-wine-gecko", "mingw64-wine-gecko"):
             self.assertIn(pkg, wanted)
         self.assertIn("wine-core", resolve.read_list(ROOT / "wine" / "packages-i386.txt", "i686")[0]["i686"])
+
+    def test_the_runtime_extensions_hold_their_library(self):
+        for name, pkg in (("mono", "mono-core"), ("vlc", "vlc-libs"), ("gtk2", "gtk2")):
+            self.assertIn(pkg, resolve.read_list(ROOT / name / "packages.txt", "x86_64")[0]["x86_64"])
+
+    def test_each_runtime_extension_has_a_smoke_test_and_readme(self):
+        for name in ("wine", "mono", "vlc", "gtk2"):
+            self.assertTrue((ROOT / name / "smoke-test.sh").stat().st_mode & 0o111, name)
+            self.assertTrue((ROOT / name / "README.md").is_file(), name)
 
     def test_each_java_extension_is_one_java(self):
         for kind, n in JAVA:

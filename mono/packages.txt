@@ -1,0 +1,6 @@
+# Fedora packages that make up com.oculusdesktop.Platform.Mono (x86_64). Their dependencies are added by scripts/resolve-rpm-bundle.py,
+# minus what the Platform already holds.
+@noarch
+
+# The Mono runtime and class libraries (mscorlib, System, ...). Not mono-devel: apps run Mono programs, they do not build them.
+mono-core

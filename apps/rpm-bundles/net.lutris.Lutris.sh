@@ -34,6 +34,17 @@ for entry in i686/usr/lib/*; do
 done
 for entry in x86_64/usr/lib64/*; do cp -a "$entry" /app/lib/; done
 cp -a x86_64/usr/bin/. /app/bin/
+# Python modules: /app/lib/python-site (PYTHONPATH) leads to /app/lib/python3.X/site-packages. The compiled modules are in lib64 (copied
+# above), the pure-Python ones (noarch) in lib
+for dir in x86_64/usr/lib/python3*; do
+    [ -d "$dir" ] || continue
+    mkdir -p "/app/lib/$(basename "$dir")"
+    cp -a "$dir"/. "/app/lib/$(basename "$dir")/"
+done
+# The soundfont Lutris's MIDI runners look for (Debian's fluid-soundfont puts it there)
+if [ -f x86_64/usr/share/soundfonts/FluidR3_GS.sf2 ]; then
+    install -Dm644 x86_64/usr/share/soundfonts/FluidR3_GS.sf2 -t /app/share/sounds/sf2/
+fi
 # Lutris looks for 7z first, and warns when it is missing; Fedora's 7zip package (7z) needs /usr/libexec/7zip, so 7za stands in
 ln -sf 7za /app/bin/7z
 # The GameMode daemon runs on the host; only the client side belongs here
