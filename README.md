@@ -123,7 +123,7 @@ itself). Don't add a zypak module to an app; remove an upstream one in its overl
 preinstalled. Built like Steam: strict overlay, contract, Fedora packages built in, 32-bit userspace from `Compat.i386`.
 
 - `apps/overlays/net.lutris.Lutris.yml`: drops `org.freedesktop.Flatpak`, the screen saver name and `--filesystem=home`; adds `~/Games`,
-  `/run/media`, `/media`, read-only Downloads, `xdg-data/{applications,icons}:create` and only Steam's `steamapps` (read-only); declares
+  `/run/media`, `/media`, `/var/mnt` (read-only: a folder is made writable by the user through the app bridge, ADR 0016), read-only Downloads, `xdg-data/{applications,icons}:create` and only Steam's `steamapps` (read-only); declares
   the Wine and Java extensions. The overlay key `remove-items` (see `scripts/retarget-manifest.py`) removes exact list entries.
 - `apps/contracts/net.lutris.Lutris.yml` also records every upstream permission (`watch-finish-args`), so a permission Flathub adds fails
   the build until reviewed. `tests/test_lutris.py` asserts the narrowed result.

@@ -1,0 +1,230 @@
+diff --git a/lutris/gui/installerwindow.py b/lutris/gui/installerwindow.py
+index 8fbe540b2..d501a67d0 100644
+--- a/lutris/gui/installerwindow.py
++++ b/lutris/gui/installerwindow.py
+@@ -30,7 +30,7 @@ from lutris.gui.widgets.utils import get_main_window
+ from lutris.installer import InstallationKind, interpreter
+ from lutris.installer.errors import MissingGameDependencyError, ScriptingError
+ from lutris.installer.interpreter import ScriptInterpreter
+-from lutris.util import xdgshortcuts
++from lutris.util import oculus_bridge, xdgshortcuts
+ from lutris.util.jobs import AsyncCall, schedule_repeating_at_idle
+ from lutris.util.linux import LINUX_SYSTEM
+ from lutris.util.log import get_log_contents, logger
+@@ -403,6 +403,8 @@ class InstallerWindow(ModelessDialog, DialogInstallUIDelegate, ScriptInterpreter
+     def load_choose_installer_page(self):
+         self.validate_scripts(self.installers)
+         self.stack.navigate_to_page(self.present_choose_installer_page)
++        if oculus_bridge.available():
++            self.resume_install()
+ 
+     def create_choose_installer_page(self):
+         installer_picker = InstallerPicker(self.installers)
+@@ -487,6 +489,20 @@ class InstallerWindow(ModelessDialog, DialogInstallUIDelegate, ScriptInterpreter
+         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+         vbox.pack_start(self.location_entry, False, False, 0)
+ 
++        if oculus_bridge.available():
++            # Oculus Desktop: drives are read-only here until the user allows a folder on one
++            self.location_hint = Gtk.Label(
++                _("Lutris cannot write to this location. To install to another drive, allow a folder on it."),
++                wrap=True,
++                xalign=0,
++                no_show_all=True,
++            )
++            vbox.pack_start(self.location_hint, False, False, 0)
++            self.allow_folder_button = Gtk.Button(_("Allow writing to a folder…"), visible=True, halign=Gtk.Align.START)
++            self.allow_folder_button.connect("clicked", self.on_allow_folder_clicked)
++            vbox.pack_start(self.allow_folder_button, False, False, 0)
++            self.update_location_hint()
++
+         desktop_shortcut_button = Gtk.CheckButton(_("Create desktop shortcut"), visible=True)
+         desktop_shortcut_button.set_active(installer_create_desktop_shortcut)
+         desktop_shortcut_button.connect("clicked", self.on_create_desktop_shortcut_clicked)
+@@ -536,6 +552,67 @@ class InstallerWindow(ModelessDialog, DialogInstallUIDelegate, ScriptInterpreter
+     def on_location_entry_changed(self, entry, _data=None):
+         """Set the installation target for the game."""
+         self.interpreter.target_path = os.path.expanduser(entry.get_text())
++        self.update_location_hint()
++
++    def update_location_hint(self):
++        """Oculus Desktop: say so when the location is a read-only drive, instead of failing later in the prefix."""
++        hint = getattr(self, "location_hint", None)
++        if hint is None:
++            return
++        text = os.path.expanduser(self.location_entry.get_text())
++        hint.set_visible(bool(text) and not oculus_bridge.is_writable_target(text))
++
++    def on_allow_folder_clicked(self, _button):
++        """Oculus Desktop: the user picks a folder in a dialog the settings daemon shows, which allows it."""
++        self.allow_folder_button.set_sensitive(False)
++        oculus_bridge.add_games_folder(self.on_games_folder_added)
++
++    def on_games_folder_added(self, folder, error):
++        self.allow_folder_button.set_sensitive(True)
++        if error:
++            display_error(error, parent=self)
++            return
++        if not folder:
++            return
++
++        installer = self.interpreter.installer if self.interpreter else None
++        game_dir = os.path.basename(self.interpreter.get_default_target().rstrip("/")) if self.interpreter else ""
++        location = os.path.join(folder, game_dir) if game_dir else folder
++        dlg = QuestionDialog(
++            {
++                "parent": self,
++                "title": _("Restart Lutris"),
++                "question": _(
++                    "Lutris has to restart to write to %s. It will reopen this installation where you left off.\n\n"
++                    "Restart now?"
++                )
++                % gtk_safe(folder),
++            }
++        )
++        if dlg.result != Gtk.ResponseType.YES:
++            return
++
++        args = []
++        if installer and installer.game_slug and self.installation_kind == InstallationKind.INSTALL:
++            oculus_bridge.save_resume(installer.game_slug, installer.version, location)
++            args = ["lutris:install/%s" % installer.game_slug]
++        restart_error = oculus_bridge.restart(args)
++        if restart_error:
++            display_error(restart_error, parent=self)
++            return
++        Gio.Application.get_default().quit()
++
++    def resume_install(self):
++        """Oculus Desktop: after the restart for a newly allowed folder, go on at the destination page."""
++        game_slug = self.installers[0].get("game_slug") if self.installers else None
++        state = oculus_bridge.take_resume(game_slug) if game_slug else None
++        if not state:
++            return
++        if not any(script["version"] == state["version"] for script in self.installers):
++            return
++        self.on_installer_selected(None, state["version"])
++        if self.interpreter:
++            self.location_entry.set_text(state["location"])
+ 
+     def on_create_desktop_shortcut_clicked(self, checkbutton):
+         settings.write_setting("installer_create_desktop_shortcut", checkbutton.get_active())
+diff --git a/lutris/util/oculus_bridge.py b/lutris/util/oculus_bridge.py
+new file mode 100644
+index 000000000..09d43f6b9
+--- /dev/null
++++ b/lutris/util/oculus_bridge.py
+@@ -0,0 +1,113 @@
++"""Oculus Desktop: making a folder on another drive writable for Lutris, through the app bridge.
++
++The Flatpak sees drives under /var/mnt read-only. The user allows a folder in a dialog that the Oculus settings daemon
++shows (AddGamesFolder; Lutris never names the path), which writes an override for this app. A new sandbox mount only
++exists after a restart, so Lutris asks the bridge to start it again once it has quit (RestartApp) and reopens the
++installation where it was (the resume file below).
++"""
++
++import json
++import os
++import time
++from typing import Any, Callable, Optional
++
++from gi.repository import Gio, GLib
++
++from lutris import settings
++from lutris.util.log import logger
++
++BUS_NAME = "com.oculusdesktop.AppBridge"
++OBJECT_PATH = "/com/oculusdesktop/AppBridge"
++# The daemon gives up on its folder dialog after 10 minutes
++CHOOSER_TIMEOUT_MS = 11 * 60 * 1000
++RESUME_FILE = os.path.join(settings.DATA_DIR, "resume-install.json")
++RESUME_MAX_AGE_SECONDS = 600
++
++
++def available() -> bool:
++    """True in the Oculus Flatpak, where the bridge may be there."""
++    return os.path.exists("/.flatpak-info")
++
++
++def _proxy() -> Gio.DBusProxy:
++    return Gio.DBusProxy.new_for_bus_sync(
++        Gio.BusType.SESSION,
++        Gio.DBusProxyFlags.DO_NOT_LOAD_PROPERTIES | Gio.DBusProxyFlags.DO_NOT_CONNECT_SIGNALS,
++        None,
++        BUS_NAME,
++        OBJECT_PATH,
++        BUS_NAME,
++        None,
++    )
++
++
++def add_games_folder(callback: Callable[[str, Optional[Exception]], None]) -> None:
++    """Ask the user for a folder to write to. callback(folder, error): folder is "" when the user cancelled."""
++
++    def on_done(proxy: Gio.DBusProxy, result: Gio.AsyncResult, _data: Any) -> None:
++        try:
++            (folder,) = proxy.call_finish(result).unpack()
++        except GLib.Error as ex:
++            logger.warning("The Oculus app bridge could not add a games folder: %s", ex.message)
++            callback("", ex)
++            return
++        callback(folder, None)
++
++    try:
++        proxy = _proxy()
++    except GLib.Error as ex:
++        callback("", ex)
++        return
++    proxy.call("AddGamesFolder", None, Gio.DBusCallFlags.NONE, CHOOSER_TIMEOUT_MS, None, on_done, None)
++
++
++def restart(args: list[str]) -> Optional[Exception]:
++    """Have the bridge start Lutris again once this process has quit. Returns the error, or None."""
++    try:
++        _proxy().call_sync("RestartApp", GLib.Variant("(as)", (args,)), Gio.DBusCallFlags.NONE, 5000, None)
++    except GLib.Error as ex:
++        logger.warning("The Oculus app bridge could not restart Lutris: %s", ex.message)
++        return ex
++    return None
++
++
++def save_resume(game_slug: str, installer_version: str, location: str) -> None:
++    """Remember which installation to reopen, and where it goes, after the restart."""
++    try:
++        with open(RESUME_FILE, "w", encoding="utf-8") as resume_file:
++            json.dump(
++                {"game_slug": game_slug, "version": installer_version, "location": location, "time": time.time()},
++                resume_file,
++            )
++    except OSError as ex:
++        logger.warning("Could not save the installation to resume: %s", ex)
++
++
++def take_resume(game_slug: str) -> Optional[dict[str, str]]:
++    """The installation to continue, once: the file is removed whatever it says. None when there is none for this
++    game, or it is old."""
++    try:
++        with open(RESUME_FILE, encoding="utf-8") as resume_file:
++            state = json.load(resume_file)
++        os.remove(RESUME_FILE)
++    except (OSError, ValueError):
++        return None
++    if not isinstance(state, dict) or state.get("game_slug") != game_slug:
++        return None
++    if time.time() - float(state.get("time", 0)) > RESUME_MAX_AGE_SECONDS:
++        return None
++    if not isinstance(state.get("version"), str) or not isinstance(state.get("location"), str):
++        return None
++    return state
++
++
++def nearest_existing_parent(path: str) -> str:
++    path = os.path.abspath(os.path.expanduser(path))
++    while path and not os.path.exists(path) and os.path.dirname(path) != path:
++        path = os.path.dirname(path)
++    return path
++
++
++def is_writable_target(path: str) -> bool:
++    """Can a folder be made at this path? Asked of the nearest folder that exists."""
++    return os.access(nearest_existing_parent(path), os.W_OK | os.X_OK)

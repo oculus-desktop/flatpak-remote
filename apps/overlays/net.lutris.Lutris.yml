@@ -37,9 +37,13 @@ set:
   build-options:
     libdir: /app/lib
   finish-args:
-    # Not the home folder: games live in ~/Games or on removable drives; anything else is shared through the file chooser
+    # Not the home folder: games live in ~/Games or on drives; anything else is shared through the file chooser
     # portal. Downloads is read-only (installers); menu entries and icons are the only places Lutris may write outside.
+    # /var/mnt is where Disks settings mounts second drives (docs/adr/0025): read-only, so the folder chooser sees a drive
+    # mounted while Lutris runs. A folder on it becomes writable only after the user grants it ("Allow writing to a folder",
+    # the app bridge's AddGamesFolder, docs/adr/0016), which adds an override for this app.
     - --filesystem=~/Games:create
+    - --filesystem=/var/mnt:ro
     - --filesystem=xdg-download:ro
     - --filesystem=xdg-data/applications:create
     - --filesystem=xdg-data/icons:create
@@ -265,6 +269,7 @@ modules:
       - ../../patches/net.lutris.Lutris/lutris/0002-steam-account-from-the-oculus-app-bridge.patch
       - ../../patches/net.lutris.Lutris/lutris/0003-follow-granite-color-scheme.patch
       - ../../patches/net.lutris.Lutris/lutris/0004-describe-the-oculus-build-in-appstream.patch
+      - ../../patches/net.lutris.Lutris/lutris/0005-add-games-folders-through-the-oculus-app-bridge.patch
 
 add-modules:
   # The shims Lutris runs in place of host programs, the oculus-lutris launcher, and the links the overlay tools load
