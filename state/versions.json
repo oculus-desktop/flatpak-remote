@@ -175,7 +175,8 @@
   "page.codeberg.elly_code.jorts": "fd89fdc2949d33377390de5e4808d3ad7ae67d98:74d8ec0f95a2",
   "page.codeberg.elly_code.reminduck": "66c23ee3960abc5c561f13b2a8a9a0500c8b3685:74d8ec0f95a2",
   "page.codeberg.elly_code.rollit": "2116c8aac3413b5a30d07d6ba672ed6077e9f58d:74d8ec0f95a2",
-  "page.codeberg.elly_code.unboxing": "a9812524b2893eb8b538ded31b6d7fcdfccd89cd:74d8ec0f95a2"
+  "page.codeberg.elly_code.unboxing": "a9812524b2893eb8b538ded31b6d7fcdfccd89cd:74d8ec0f95a2",
+  "us.zoom.Zoom": "aa823edec0cec6f9fb2015863ef4b5d087b8843a:442fc11e2afa"
  },
  "compat_i386": "e8a9b5aa9a964aca",
  "deps": {
@@ -3706,16 +3707,20 @@
    "pkgconfig:gtk4": "215c67ee933bb259",
    "pkgconfig:polkit-gobject-1": "c2c8b329f7acbd89",
    "pkgconfig:sqlite3": "138380ce5c2c76fa"
+  },
+  "us.zoom.Zoom": {
+   "libOpenGL.so.0": "cb95c8bf78f50159",
+   "libc.so.6": "1a5ca50598f2e498",
+   "libgcc_s.so.1": "91e0dd0a46dcb5ab",
+   "libm.so.6": "3244b7de99364c5c",
+   "libstdc++.so.6": "baa3610188cd93ce",
+   "pkgconfig:opengl": "cd11179a17c9a6d8"
   }
  },
  "failed": {
   "com.github.hezral.inspektor": {
    "fp": "709811cb13ef8067a5c4add191c6024781bbcc5cdfefdc18b172e09a76b38ef9",
    "key": "08eb92982b4477d05a48fe04763ebb2b9f246c32:cae57b401b45"
-  },
-  "us.zoom.Zoom": {
-   "fp": "709811cb13ef8067a5c4add191c6024781bbcc5cdfefdc18b172e09a76b38ef9",
-   "key": "aa823edec0cec6f9fb2015863ef4b5d087b8843a:442fc11e2afa"
   }
  },
  "pending": [],
