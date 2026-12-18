@@ -1,7 +1,7 @@
 {
  "apps": {
-  "com.anthropic.ClaudeDesktop": "54e43f618a5ccf01e89e3cf7ba6eb447e433c954:72e6c7c052cb",
-  "com.discordapp.Discord": "cbda7244a7afa20ce93ff8e5866622de4ed53b80:4ba4eb72c54b",
+  "com.anthropic.ClaudeDesktop": "54e43f618a5ccf01e89e3cf7ba6eb447e433c954:d5cf385e6098",
+  "com.discordapp.Discord": "cbda7244a7afa20ce93ff8e5866622de4ed53b80:b67428353ada",
   "com.github.akiraux.akira": "c26a02cb649a7f8de342e57ffdef9b7a60fb128a:46fb31b7605a",
   "com.github.alecaddd.sequeler": "a0ff2796a915c24da3073d71318b29febdf66d1a:414aac005e78",
   "com.github.alecaddd.taxi": "dfcbc62e4d7cb8091106fcc7d5d70a8a26321492:74d8ec0f95a2",
@@ -105,11 +105,11 @@
   "com.github.watsonprojects.easydocs": "23462d7ad0716606a757300ffd9381c996165788:9fbda085f91f",
   "com.github.zelikos.rannum": "00b0c36625217e7ce32e634a71c0848c565c37df:74d8ec0f95a2",
   "com.github.ztefn.haguichi": "7ec5321516525b6b7db5fb9adf157d7c9045ffcb:74d8ec0f95a2",
-  "com.google.AntigravityIDE": "cb62481982141899162e2554d4f11669b694e4a6:0680faf1f58b",
-  "com.google.Chrome": "649b1b787e8bd82a61fee6f5ccef886e046ce191:a115cbd6759d",
+  "com.google.AntigravityIDE": "cb62481982141899162e2554d4f11669b694e4a6:0d7e5b82527e",
+  "com.google.Chrome": "649b1b787e8bd82a61fee6f5ccef886e046ce191:e4c149823f1d",
   "com.manexim.codecard": "01518f10faf634f2d8dd7878f1604e6a314c5577:74d8ec0f95a2",
   "com.manexim.home": "3342e88301109815bd0714b7150490afeac29e89:74d8ec0f95a2",
-  "com.mongodb.Compass": "1e30950098097a6d6662574d48858becd60338c7:ed01e1aec1b4",
+  "com.mongodb.Compass": "1e30950098097a6d6662574d48858becd60338c7:068d69c583fb",
   "com.oculusdesktop.Lighting": "cc769762df159564810b7e2c8fa5106e3e0b4f8d:8f96ff333bc4",
   "com.oculusdesktop.Marquee": "b8a2d9a8dff4822b546795c6d07fd0fe258bdd8a:8f96ff333bc4",
   "com.oculusdesktop.calculator": "08c2caa38508fda046530e69eb5e6b11e2292393:74d8ec0f95a2",
@@ -127,9 +127,9 @@
   "com.oculusdesktop.stamp": "a7cd7dcbbe25dc953dd8e66e61094733eeaaa9b3:8f96ff333bc4",
   "com.oculusdesktop.tasks": "66de9fcad9ced705c77a8998fc53e7e7bc23180e:5165c2f08dd5",
   "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:77affbd68b39",
-  "com.slack.Slack": "e10098ca09a454bbbb9b658f92516e53abc1ecbc:8d61fbf8635d",
-  "com.spotify.Client": "a3afae117b3403923846053fac2bdfbc43a20a7d:00520e3bfe2f",
-  "com.valvesoftware.Steam": "6e7846ff7743da4ae2ea28fbfc7ba117182610e8:f7d3ee3e8811:967923c36fcc5017",
+  "com.slack.Slack": "e10098ca09a454bbbb9b658f92516e53abc1ecbc:9d63a409097f",
+  "com.spotify.Client": "a3afae117b3403923846053fac2bdfbc43a20a7d:c44c51b4a81f",
+  "com.valvesoftware.Steam": "6e7846ff7743da4ae2ea28fbfc7ba117182610e8:09c0cfc6f5d7:967923c36fcc5017",
   "dev.mysh.valapad": "3503a075b343fda4cc04313666fd8f0849d3997c:74d8ec0f95a2",
   "hr.from.josipantolis.life": "bff09fff3c58ded5dca3f4d1e70270f42aee6df8:74d8ec0f95a2",
   "hr.from.josipantolis.sage": "c38afe025c3cdc485d6c90ecd462b1aede96d3c0:74d8ec0f95a2",
@@ -162,7 +162,7 @@
   "io.github.wpkelso.slate": "3ec9c75d1e47cf5e000cdb12475aa01cf2bdb71f:74d8ec0f95a2",
   "io.github.xchan14.larawan": "948d415b68fd6c05ca03884ed726804aa11b6350:f66e9a2b688f",
   "io.github.z0o0p.alohomora": "59d8017d1c45b5b68bd139addae587d9ac00829e:74d8ec0f95a2",
-  "net.lutris.Lutris": "2f1c1e211f52bea4bb467c02c8fadfb16fb35cf6:38db1231a704:205ccd6d9f423ddf",
+  "net.lutris.Lutris": "2f1c1e211f52bea4bb467c02c8fadfb16fb35cf6:0f55ee65b92e:205ccd6d9f423ddf",
   "org.flatpak.Builder": "810aab0544ffc0fae806061be63274f8dac7673e:b9b9b1043127:be37827ec8648de4",
   "org.gnome.Epiphany": "48b419168ffa91aba321ba013ca9a8e66fd720c1:fddbdf439041",
   "org.gnome.FileRoller": "4899c85caa77b20d65d4a4baa968c740d5fa61d8:04d68af86762",
@@ -176,7 +176,7 @@
   "page.codeberg.elly_code.reminduck": "66c23ee3960abc5c561f13b2a8a9a0500c8b3685:74d8ec0f95a2",
   "page.codeberg.elly_code.rollit": "2116c8aac3413b5a30d07d6ba672ed6077e9f58d:74d8ec0f95a2",
   "page.codeberg.elly_code.unboxing": "a9812524b2893eb8b538ded31b6d7fcdfccd89cd:74d8ec0f95a2",
-  "us.zoom.Zoom": "aa823edec0cec6f9fb2015863ef4b5d087b8843a:442fc11e2afa"
+  "us.zoom.Zoom": "aa823edec0cec6f9fb2015863ef4b5d087b8843a:757cf05692f8"
  },
  "compat_i386": "e8a9b5aa9a964aca",
  "deps": {
@@ -3724,6 +3724,6 @@
   }
  },
  "pending": [],
- "runtime": "61a97f83762e496c25789412812ccf11437c74e52d1d001c67311866b88218ca",
+ "runtime": "1cc940d180b698f1e3f2624b858ef2ac25c5603bbb00c1c3ec5914d66ccac446",
  "runtime_content": "709811cb13ef8067a5c4add191c6024781bbcc5cdfefdc18b172e09a76b38ef9"
 }
