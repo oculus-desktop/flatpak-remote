@@ -103,8 +103,8 @@ the user's machine (Flathub unpacks it into its image).
 - `apps/contracts/com.discordapp.Discord.yml` records Flathub's commands and permissions. A change fails the build until
   someone has copied it into `apply_extra.sh` or reviewed it.
 
-## Spotify, Slack, Google Chrome and MongoDB Compass
-`com.spotify.Client`, `com.slack.Slack`, `com.google.Chrome` and `com.mongodb.Compass` are Flathub's packages built on the Oculus Platform, with
+## Spotify, Slack, Google Chrome, MongoDB Compass and Zoom
+`com.spotify.Client`, `com.slack.Slack`, `com.google.Chrome`, `com.mongodb.Compass` and `us.zoom.Zoom` are Flathub's packages built on the Oculus Platform, with
 Flathub's permissions (docs ADR 0024). Not preinstalled. Each is rebuilt when Flathub's `master` moves. The programs are
 **extra data** upstream already (the Snap Store, Google), except Compass: Flathub unpacks MongoDB's release tarball (SSPL-1.0) into the
 image, so that one is bundled. It is x86_64 only and has no overlay; `apps/checks/com.mongodb.Compass.sh` checks its zypak launcher.
@@ -113,6 +113,8 @@ image, so that one is bundled. It is x86_64 only and has no overlay; `apps/check
 
 - Slack: `patch-electron-desktop-filename` stands in for the Electron BaseApp's tool, so upstream's `apply_extra` runs
   unchanged (`apps/checks/com.slack.Slack.sh`).
+- Zoom: x86_64 only. Zoom's Linux app is downloaded from Zoom (extra data). Its web view wrapper calls the Platform's zypak;
+  `apps/checks/us.zoom.Zoom.sh` checks that `apply_extra` still installs it. The overlay only rewrites the description.
 - Chrome: the overlay builds `cobalt` and `flextop` at the Chromium BaseApp's pins, and `bypasses-parental-controls: true`
   has `scripts/mark-oci.py` mark the built image for the warning (AppStream compose would drop it from the metainfo). The website filter's policy is bound by `flatpak run`
   (`packages/specs/oculus-flatpak`, `oculus-flatpak-browser-policy.patch`).

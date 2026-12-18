@@ -1,0 +1,27 @@
+# What apps/overlays/us.zoom.Zoom.yml was written against (scripts/check-contract.py). Permissions are watched, so that
+# one upstream adds is reviewed before it ships. Version updates only change sources, so they pass.
+watch-modules:
+- zoom
+watch-finish-args: true
+expect:
+  permissions:
+  - --device=all
+  - --filesystem=xdg-documents/Zoom:create
+  - --own-name=org.kde.*
+  - --persist=.zoom
+  - --share=ipc
+  - --share=network
+  - --socket=pulseaudio
+  - --socket=wayland
+  - --socket=x11
+  - --talk-name=org.freedesktop.ScreenSaver
+  modules:
+  - krb5
+  - glu
+  - media-keys
+  - zoom
+  sdk-extensions: []
+  add-extensions: []
+  env: {}
+  module-hashes:
+    zoom: c038eb876ee55e6e

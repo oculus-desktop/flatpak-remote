@@ -1,0 +1,16 @@
+# Flathub's Zoom rebuilt on the Oculus runtime (docs/adr/0024). Upstream already has the user's machine download Zoom
+# from Zoom's servers (extra data). retarget-manifest.py drops the Electron BaseApp; the Platform has the zypak that Zoom's
+# web view wrapper (zoom-wrapper.sh) calls.
+strict: true
+
+modules:
+  # Upstream builds krb5 1.22.2, which the SDK's newer compiler rejects (discarded-qualifiers). The Platform has Fedora's
+  # libkrb5, libgssapi_krb5, libk5crypto, libkrb5support and libcom_err.
+  krb5: {remove: true}
+
+metainfo:
+  description:
+    - match: "Award winning Zoom brings video conferencing"
+      with: |
+        <p>Zoom brings video conferencing, online meetings, and group messaging into one easy-to-use application.</p>
+        <p>This package is not made by Zoom. Your computer downloads Zoom's Linux app from Zoom when you install it.</p>

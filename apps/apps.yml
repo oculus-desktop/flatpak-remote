@@ -122,6 +122,8 @@ apps:
      ref: master, default: false, notes: "proprietary extra-data"}
   - {id: com.google.Chrome, repo: flathub/com.google.Chrome, manifest: com.google.Chrome.yaml,
      ref: master, default: false, notes: "proprietary extra-data; warns supervised accounts, policy bound by flatpak run"}
+  - {id: us.zoom.Zoom, repo: flathub/us.zoom.Zoom, manifest: us.zoom.Zoom.json,
+     ref: master, default: false, notes: "proprietary extra-data; x86_64 only"}
   # MongoDB Compass, taken from Flathub's package and rebuilt on the Oculus runtime (docs/adr/0024). Rebuilt when Flathub's
   # master moves. Not extra data: Flathub's build unpacks MongoDB's release tarball (SSPL-1.0, free to redistribute) into the image.
   - {id: com.mongodb.Compass, repo: flathub/com.mongodb.Compass, manifest: com.mongodb.Compass.json,
