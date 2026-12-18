@@ -3712,6 +3712,10 @@
   "com.github.hezral.inspektor": {
    "fp": "709811cb13ef8067a5c4add191c6024781bbcc5cdfefdc18b172e09a76b38ef9",
    "key": "08eb92982b4477d05a48fe04763ebb2b9f246c32:cae57b401b45"
+  },
+  "us.zoom.Zoom": {
+   "fp": "709811cb13ef8067a5c4add191c6024781bbcc5cdfefdc18b172e09a76b38ef9",
+   "key": "aa823edec0cec6f9fb2015863ef4b5d087b8843a:442fc11e2afa"
   }
  },
  "pending": [],
