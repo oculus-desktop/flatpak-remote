@@ -1,6 +1,6 @@
 {
  "apps": {
-  "com.anthropic.ClaudeDesktop": "a5daeff7e58467ccabd2bd68bc6d29ddc1d50129:72e6c7c052cb",
+  "com.anthropic.ClaudeDesktop": "54e43f618a5ccf01e89e3cf7ba6eb447e433c954:72e6c7c052cb",
   "com.discordapp.Discord": "cbda7244a7afa20ce93ff8e5866622de4ed53b80:4ba4eb72c54b",
   "com.github.akiraux.akira": "c26a02cb649a7f8de342e57ffdef9b7a60fb128a:46fb31b7605a",
   "com.github.alecaddd.sequeler": "a0ff2796a915c24da3073d71318b29febdf66d1a:414aac005e78",
@@ -105,8 +105,8 @@
   "com.github.watsonprojects.easydocs": "23462d7ad0716606a757300ffd9381c996165788:9fbda085f91f",
   "com.github.zelikos.rannum": "00b0c36625217e7ce32e634a71c0848c565c37df:74d8ec0f95a2",
   "com.github.ztefn.haguichi": "7ec5321516525b6b7db5fb9adf157d7c9045ffcb:74d8ec0f95a2",
-  "com.google.AntigravityIDE": "a5daeff7e58467ccabd2bd68bc6d29ddc1d50129:0680faf1f58b",
-  "com.google.Chrome": "ef3df75a7139160003e45487d4011e4c83c3aed8:a115cbd6759d",
+  "com.google.AntigravityIDE": "cb62481982141899162e2554d4f11669b694e4a6:0680faf1f58b",
+  "com.google.Chrome": "649b1b787e8bd82a61fee6f5ccef886e046ce191:a115cbd6759d",
   "com.manexim.codecard": "01518f10faf634f2d8dd7878f1604e6a314c5577:74d8ec0f95a2",
   "com.manexim.home": "3342e88301109815bd0714b7150490afeac29e89:74d8ec0f95a2",
   "com.mongodb.Compass": "1e30950098097a6d6662574d48858becd60338c7:ed01e1aec1b4",
@@ -3715,6 +3715,6 @@
   }
  },
  "pending": [],
- "runtime": "7439f88e103d1cb665e14cf9916b9cab5662c0190458ae744a9fc672b9e8bb6b",
+ "runtime": "61a97f83762e496c25789412812ccf11437c74e52d1d001c67311866b88218ca",
  "runtime_content": "709811cb13ef8067a5c4add191c6024781bbcc5cdfefdc18b172e09a76b38ef9"
 }
