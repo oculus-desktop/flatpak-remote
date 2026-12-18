@@ -119,6 +119,12 @@ image, so that one is bundled. It is x86_64 only and has no overlay; `apps/check
   has `scripts/mark-oci.py` mark the built image for the warning (AppStream compose would drop it from the metainfo). The website filter's policy is bound by `flatpak run`
   (`packages/specs/oculus-flatpak`, `oculus-flatpak-browser-policy.patch`).
 
+## TigerVNC
+`org.tigervnc.vncviewer` is Flathub's package built on the Oculus Platform, with Flathub's permissions (docs ADR 0024). Not
+preinstalled. TigerVNC itself is built from source (GPL-2.0). The FLTK and PAM that Flathub's manifest also builds are
+Fedora's packages instead (`apps/rpm-bundles/org.tigervnc.vncviewer.*`), so a Fedora update to them rebuilds the app.
+FLTK must stay in the 1.3 series TigerVNC supports (`fltk1.3`); the build fails if it does not.
+
 ## zypak
 Chromium and Electron apps use the Platform's zypak (`packages/specs/oculus-zypak`, which follows upstream's releases by
 itself). Don't add a zypak module to an app; remove an upstream one in its overlay.

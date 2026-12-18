@@ -128,3 +128,7 @@ apps:
   # master moves. Not extra data: Flathub's build unpacks MongoDB's release tarball (SSPL-1.0, free to redistribute) into the image.
   - {id: com.mongodb.Compass, repo: flathub/com.mongodb.Compass, manifest: com.mongodb.Compass.json,
      ref: master, default: false, notes: "MongoDB GUI; the release tarball is built into the image; x86_64 only"}
+  # TigerVNC's viewer, taken from Flathub's package and rebuilt on the Oculus runtime (docs/adr/0024) with FLTK and PAM from
+  # Fedora (apps/rpm-bundles/org.tigervnc.vncviewer.*). Rebuilt when Flathub's master moves or those packages change.
+  - {id: org.tigervnc.vncviewer, repo: flathub/org.tigervnc.vncviewer, manifest: org.tigervnc.vncviewer.yml,
+     ref: master, default: false, rpm_bundle: true, notes: "VNC viewer built from source; FLTK and PAM from Fedora"}

@@ -1,0 +1,13 @@
+# Fedora packages in place of the FLTK and PAM that TigerVNC's manifest builds from source. Installed by
+# org.tigervnc.vncviewer.sh; the Platform has everything else they need (scripts/resolve-rpm-bundle.py).
+fltk1.3
+# Headers and the linker names, for the build
+fltk1.3-devel
+# TigerVNC's build looks for PAM even though only its server programs (removed from the app) use it
+pam-devel
+
+# What -devel needs is in the SDK already
+-*-devel
+-bash
+-filesystem
+-cmake-filesystem

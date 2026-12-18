@@ -1,0 +1,22 @@
+# What the retargeted TigerVNC was written against (scripts/check-contract.py). Version updates only change sources, so
+# they pass; a permission or build option upstream changes is reviewed before it ships.
+watch-modules:
+- fltk
+- vncviewer
+watch-finish-args: true
+expect:
+  permissions:
+  - --persist=vnc
+  - --share=ipc
+  - --share=network
+  - --socket=x11
+  modules:
+  - fltk
+  - pam
+  - vncviewer
+  sdk-extensions: []
+  add-extensions: []
+  env: {}
+  module-hashes:
+    fltk: 147f8ffb2ba8b85e
+    vncviewer: 923723ae048ef6bd

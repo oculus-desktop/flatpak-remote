@@ -1,0 +1,15 @@
+# Flathub's TigerVNC Viewer rebuilt on the Oculus runtime (docs/adr/0024). Permissions are Flathub's.
+strict: true
+
+# FLTK and PAM come from Fedora (apps/rpm-bundles/org.tigervnc.vncviewer.*), not from source
+modules:
+  fltk: {remove: true}
+  pam: {remove: true}
+  vncviewer:
+    # Upstream links libpng this way for its static FLTK. It would also replace the SDK's hardening CXXFLAGS, and Fedora's
+    # FLTK is shared, so it is not needed
+    remove-config-opts:
+      - -DCMAKE_CXX_FLAGS=-lpng16
+
+# Built on FLTK, not the system toolkit: Software shows "Works on Oculus", not "Made for Oculus" (scripts/mark-oci.py)
+works-on-oculus: true
