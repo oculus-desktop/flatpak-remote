@@ -41,8 +41,22 @@ class ChromeTest(unittest.TestCase):
                 ".//custom/value[@key='com.oculusdesktop.bypasses-parental-controls']")
             self.assertEqual([v.text for v in values], ["web"])
 
+    def test_the_built_image_says_it_works_on_oculus(self):
+        # Chrome doesn't use the system toolkit, so Software shows "Works on Oculus" instead of "Made for Oculus"
+        with tempfile.TemporaryDirectory() as tmp:
+            image = pathlib.Path(tmp) / "image.oci"
+            make_image(image)
+            self.assertEqual(mark_oci.main(["", APP, str(image)]), 0)
+            bl = ra.bl
+            digest = json.loads((image / "index.json").read_text())["manifests"][0]["digest"]
+            config = json.loads(bl.blob_path(image, digest).read_text())["config"]["digest"]
+            appdata = json.loads(bl.blob_path(image, config).read_text())["config"]["Labels"]
+            values = ET.fromstring(appdata["org.freedesktop.appstream.appdata"]).findall(
+                ".//custom/value[@key='com.oculusdesktop.works-on-oculus']")
+            self.assertEqual([v.text for v in values], ["true"])
+
     def test_other_apps_are_left_alone(self):
-        self.assertEqual(mark_oci.main(["", "com.slack.Slack", "/nonexistent"]), 0)
+        self.assertEqual(mark_oci.main(["", "com.oculusdesktop.calculator", "/nonexistent"]), 0)
 
     def test_flatpak_binds_a_policy_for_it(self):
         patch = (ROOT.parent / "packages" / "specs" / "oculus-flatpak" / "oculus-flatpak-browser-policy.patch")

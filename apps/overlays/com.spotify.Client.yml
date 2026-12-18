@@ -20,3 +20,6 @@ metainfo:
         Create shared playlists or share individual songs with your friends with just a click of a button.
         Follow your favorite artists or friends to know what they are listening to, and then save the songs to your own playlists.</p>
         <p>This package is not made by Spotify. Your computer downloads Spotify's Linux app from the Snap Store when you install it.</p>
+
+# Not built on the system toolkit: Software shows "Works on Oculus", not "Made for Oculus" (scripts/mark-oci.py)
+works-on-oculus: true

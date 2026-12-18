@@ -14,3 +14,6 @@ metainfo:
       with: |
         <p>Zoom brings video conferencing, online meetings, and group messaging into one easy-to-use application.</p>
         <p>This package is not made by Zoom. Your computer downloads Zoom's Linux app from Zoom when you install it.</p>
+
+# Not built on the system toolkit: Software shows "Works on Oculus", not "Made for Oculus" (scripts/mark-oci.py)
+works-on-oculus: true

@@ -46,3 +46,6 @@ metainfo:
         </ul>
     - match: "Host command execution:"
       with: ""
+
+# Not built on the system toolkit: Software shows "Works on Oculus", not "Made for Oculus" (scripts/mark-oci.py)
+works-on-oculus: true

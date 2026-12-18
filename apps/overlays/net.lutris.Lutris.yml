@@ -379,3 +379,6 @@ add-modules:
       - gcc $CFLAGS $LDFLAGS -Wall -Werror -fPIC -shared -o liboculus-multiarch.so multiarch-audit.c
       - install -Dm755 liboculus-multiarch.so /app/lib32/liboculus-multiarch.so
     sources: *audit-source
+
+# Not built on the system toolkit: Software shows "Works on Oculus", not "Made for Oculus" (scripts/mark-oci.py)
+works-on-oculus: true

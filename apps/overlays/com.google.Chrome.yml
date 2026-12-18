@@ -43,3 +43,6 @@ metainfo:
       with: |
         <p>Google Chrome is a browser that combines a minimal design with sophisticated technology to make the web faster, safer, and easier.</p>
         <p>This package is not made by Google. Your computer downloads Chrome from Google when you install it.</p>
+
+# Not built on the system toolkit: Software shows "Works on Oculus", not "Made for Oculus" (scripts/mark-oci.py)
+works-on-oculus: true

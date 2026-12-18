@@ -52,3 +52,6 @@ metainfo:
       with: |
         <p>Discord is a free all in one messaging, voice, and video client thats available on your computer and phone.</p>
         <p>This package is not made by Discord. Your computer downloads Discord from Discord when you install it.</p>
+
+# Not built on the system toolkit: Software shows "Works on Oculus", not "Made for Oculus" (scripts/mark-oci.py)
+works-on-oculus: true

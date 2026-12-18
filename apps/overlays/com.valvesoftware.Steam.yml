@@ -203,3 +203,6 @@ add-modules:
         url: https://github.com/nowrep/obs-vkcapture.git
         tag: v1.5.6
         commit: a9ea91fe1994708067e95d4159852b11b4209a16
+
+# Not built on the system toolkit: Software shows "Works on Oculus", not "Made for Oculus" (scripts/mark-oci.py)
+works-on-oculus: true

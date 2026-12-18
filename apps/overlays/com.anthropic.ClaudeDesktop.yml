@@ -63,3 +63,6 @@ metainfo:
       with: "<p>With Cowork on, the package preloads a small library (LD_PRELOAD) into the app: it points the app's checks for QEMU, the firmware and virtiofsd at your system's copies, starts the app's own Cowork helper on your system, where QEMU can use /dev/kvm, and connects the app to it. The app's files are not changed.</p>"
     - match: "git comes from the Freedesktop SDK"
       with: "<p>git is your system's: the sandbox has none, so the app's git calls run on your system through the Flatpak portal. Your identity, credential helpers (gh, libsecret) and SSH agent apply as in your own terminal.</p>"
+
+# Not built on the system toolkit: Software shows "Works on Oculus", not "Made for Oculus" (scripts/mark-oci.py)
+works-on-oculus: true

@@ -55,9 +55,9 @@ def retarget_application_lines(text, version, arch="x86_64"):
     return "\n".join(out) + "\n"
 
 
-def mark_appdata(appdata, version=None, arch="x86_64"):
+def mark_appdata(appdata, version=None, arch="x86_64", extra=None, marker=True):
     """Add the marker to every <component> of an AppStream document, and with `version` point each <bundle>'s runtime and
-    sdk at the Oculus ones (Software reads them). Idempotent."""
+    sdk at the Oculus ones (Software reads them). `extra` maps more <custom> keys to values. Idempotent."""
     root = ET.fromstring(appdata)
     components = [root] if root.tag == "component" else list(root.iter("component"))
     if not components:
@@ -71,12 +71,13 @@ def mark_appdata(appdata, version=None, arch="x86_64"):
         custom = component.find("custom")
         if custom is None:
             custom = ET.SubElement(component, "custom")
-        for value in custom.findall("value"):
-            if value.get("key") == MARKER_KEY:
-                value.text = MARKER_VALUE
-                break
-        else:
-            ET.SubElement(custom, "value", key=MARKER_KEY).text = MARKER_VALUE
+        for key, text in {**({MARKER_KEY: MARKER_VALUE} if marker else {}), **(extra or {})}.items():
+            for value in custom.findall("value"):
+                if value.get("key") == key:
+                    value.text = text
+                    break
+            else:
+                ET.SubElement(custom, "value", key=key).text = text
     ET.indent(root)
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode") + "\n"
 
