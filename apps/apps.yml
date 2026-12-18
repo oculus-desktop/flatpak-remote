@@ -69,6 +69,12 @@ apps:
   # `app-updated` (flatpak-dispatch.yml in oculus-cellmere) and rebuilds it; the engine builds offline from the repo's cargo-sources.json.
   - {id: com.oculusdesktop.cellmere, repo: oculus-desktop/oculus-cellmere, manifest: com.oculusdesktop.cellmere.yml, ref: main, default: false, native: true,
      notes: "Oculus-native spreadsheet; Rust engine built with cargo from the rust-stable SDK extension"}
+  # Lectern: native Granite presentation app over the DeckCraft (MIT OR Apache-2.0) Rust engine via a C-ABI shim.
+  # Opens, edits, saves and presents PowerPoint presentations. Early software, so not preinstalled. Tracks main: a merge
+  # dispatches `app-updated` (flatpak-dispatch.yml in oculus-lectern) and rebuilds it; the engine builds offline from the
+  # repo's cargo-sources.json.
+  - {id: com.oculusdesktop.lectern, repo: oculus-desktop/oculus-lectern, manifest: com.oculusdesktop.lectern.yml, ref: main, default: false, native: true,
+     notes: "Oculus-native presentation app; Rust engine built with cargo from the rust-stable SDK extension"}
   # Marquee: native Granite YouTube client that follows parental controls; yt-dlp and Deno are fetched by the app into
   # its own data, not shipped. Not preinstalled. Tracks main: a merge dispatches `app-updated` (flatpak-dispatch.yml in
   # oculus-marquee).
