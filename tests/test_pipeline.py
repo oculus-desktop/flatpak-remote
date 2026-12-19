@@ -67,7 +67,8 @@ class IndexTest(unittest.TestCase):
         names = gen_index.image_names(CFG)
         state = json.loads((gen_index.ROOT / "state" / "versions.json").read_text())["apps"]
         self.assertTrue(state)
-        for app_id in state:
+        excluded = gen_index.yaml.safe_load((ROOT / "apps" / "excluded.yml").read_text())["excluded"]
+        for app_id in state.keys() - set(excluded):
             self.assertIn(app_id.lower(), names)
         self.assertEqual(names[:3], ["com.oculusdesktop.extracodecs", "com.oculusdesktop.platform", "com.oculusdesktop.sdk"])
         self.assertIn("extra-codecs-ext", names)

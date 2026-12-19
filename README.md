@@ -169,6 +169,9 @@ publishes only when Fedora's image or the retarget script changed (`state/fedora
   install. Proprietary apps are fine; the packaging recipe must be public and open source.
 - elementary's reviewed apps are built by default. Open-source ones that ask for payment are shipped free; paid ones
   without an open-source license are skipped.
+- Renamed app: add `old-id: new-id` to `apps/superseded.yml`. The old ID is no longer built; its last image stays in the
+  index marked end-of-life with a rebase, so Oculus Software moves installed users to the new ID, with their data unless the entry says `data: false`. The
+  index run warns when an app's AppStream `<replaces>` names a published app that is not listed.
 - Remove an app (a developer's opt-out): add its ID to `excluded` in `apps/excluded.yml`. It leaves the index with the
   next publish.
 

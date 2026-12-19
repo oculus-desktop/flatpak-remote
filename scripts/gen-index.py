@@ -16,6 +16,7 @@ import shutil
 import subprocess
 import sys
 import urllib.request
+from xml.etree import ElementTree
 
 import yaml
 
@@ -111,6 +112,63 @@ def signed_entries(results, previous, signed=is_signed):
     return out
 
 
+def variant_label(text):
+    """A commit metadata label of an OCI index: base64 of a serialized GVariant of type v holding a string."""
+    return base64.b64encode(text.encode() + b"\0\0s").decode()
+
+
+# Ends the end-of-life message of a rename whose saved data stays behind; Oculus Software looks for it
+KEEP_DATA_MARK = "(saved data is not carried over)"
+
+
+def mark_superseded(results, superseded):
+    """Mark the old entry of each renamed app end-of-life with a rebase to the new one, which makes clients offer the
+    move. An old app whose replacement isn't in the index is left as it is."""
+    apps = {}
+    for entry in results:
+        for image in entry["Images"]:
+            parts = image["Labels"]["org.flatpak.ref"].split("/")
+            if parts[0] == "app":
+                apps[(parts[1], image["Architecture"])] = image
+    for old, new in superseded.items():
+        moves_data = True
+        if isinstance(new, dict):
+            new, moves_data = new["to"], new.get("data", True)
+        message = f"{old} has been renamed to {new}"
+        if not moves_data:
+            message += " " + KEEP_DATA_MARK
+        for (app_id, arch), image in apps.items():
+            target = apps.get((new, arch))
+            if app_id != old or not target:
+                continue
+            # A copy: the entry may be the published one, and the labels are shared with it
+            image["Labels"] = image["Labels"] | {
+                "org.flatpak.commit-metadata.ostree.endoflife": variant_label(message),
+                "org.flatpak.commit-metadata.ostree.endoflife-rebase": variant_label(target["Labels"]["org.flatpak.ref"]),
+            }
+
+
+def unlisted_replacements(results, superseded):
+    """(new, old) pairs where an app's AppStream says it replaces another one we publish, not in apps/superseded.yml."""
+    appdata = {}
+    for entry in results:
+        for image in entry["Images"]:
+            parts = image["Labels"]["org.flatpak.ref"].split("/")
+            if parts[0] == "app":
+                appdata[parts[1]] = image["Labels"].get("org.freedesktop.appstream.appdata", "")
+    found = set()
+    for app_id, xml in appdata.items():
+        try:
+            replaced = [e.text for e in ElementTree.fromstring(xml).iter() if e.tag == "replaces" for e in e.findall("id")]
+        except ElementTree.ParseError:
+            continue
+        for old in replaced:
+            old = (old or "").strip().removesuffix(".desktop")
+            if old != app_id and old in appdata and old not in superseded:
+                found.add((app_id, old))
+    return sorted(found)
+
+
 def repo_file(cfg, root=ROOT):
     text = REPO_FILE.format(pages=cfg["PAGES_URL"])
     if (root / "signing" / "enforce").exists():
@@ -170,6 +228,10 @@ def main(argv):
     index = build_index(cfg, image_names(cfg))
     if (ROOT / "signing" / "enforce").exists():
         index["Results"] = signed_entries(index["Results"], published_index(cfg))
+    superseded = yaml.safe_load((ROOT / "apps" / "superseded.yml").read_text()) or {}
+    mark_superseded(index["Results"], superseded)
+    for new, old in unlisted_replacements(index["Results"], superseded):
+        print(f"::warning::{new} says it replaces {old}: check it, then add it to apps/superseded.yml", file=sys.stderr)
     (out / "index").mkdir(parents=True, exist_ok=True)
     (out / "index" / "static").write_text(json.dumps(index, indent=1))
     (out / "oculus.flatpakrepo").write_text(repo_file(cfg))

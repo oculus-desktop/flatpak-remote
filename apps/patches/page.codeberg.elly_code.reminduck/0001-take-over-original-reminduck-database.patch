@@ -1,0 +1,49 @@
+diff --git a/src/Services/Database.vala b/src/Services/Database.vala
+index c35bc31..7bc08b6 100644
+--- a/src/Services/Database.vala
++++ b/src/Services/Database.vala
+@@ -38,6 +38,35 @@ public class Reminduck.Database {
+         db.exec (query);
+     }
+ 
++    // Oculus: com.github.matfantinel.reminduck was renamed to this app and Flatpak moves its data folder here, but it
++    // kept the database deeper down. Take that one over, unless this app already has reminders of its own.
++    private void migrate_original_database () {
++        var old_file = File.new_for_path (
++            Environment.get_user_data_dir () + "/.local/share/com.github.matfantinel.reminduck/database.db"
++        );
++        if (!old_file.query_exists ()) {
++            return;
++        }
++
++        var new_file = File.new_for_path (get_database_path ());
++        if (new_file.query_exists ()) {
++            Sqlite.Database db;
++            Sqlite.Statement statement;
++            open_database (out db);
++            // Anything but a readable, empty table is left alone
++            if (db.prepare_v2 ("SELECT 1 FROM reminders LIMIT 1", -1, out statement) != Sqlite.OK
++                || statement.step () != Sqlite.DONE) {
++                return;
++            }
++        }
++
++        try {
++            old_file.move (new_file, FileCopyFlags.OVERWRITE);
++        } catch (Error e) {
++            warning ("Could not take over the old reminders: %s", e.message);
++        }
++    }
++
+     /**
+     * Check we have everything
+     * We can sneak updates in the database model here
+@@ -50,6 +79,8 @@ public class Reminduck.Database {
+             GLib.DirUtils.create_with_parents (Environment.get_user_data_dir (), 0775);
+         }
+ 
++        migrate_original_database ();
++
+         print ("\nEverything is safe at " + get_database_path ());
+ 
+ 

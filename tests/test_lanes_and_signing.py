@@ -35,12 +35,12 @@ class SplitTest(unittest.TestCase):
 
     def test_no_app_is_cut_from_a_long_list(self):
         many = [{"id": f"io.github.a.app{n}", "repo": "a/b", "ref": SHA} for n in range(300)]
-        with mock.patch.object(check.yaml, "safe_load", side_effect=[{"apps": many}, {"include_reviewed": False}]):
+        with mock.patch.object(check.yaml, "safe_load", side_effect=[{"apps": many}, {"include_reviewed": False}, {}]):
             self.assertEqual(len(check.load_apps()), 300)
 
     def test_ids_differing_only_in_case_do_not_replace_each_other(self):
         two = [{"id": "io.github.a.App", "repo": "a/b"}, {"id": "io.github.a.app", "repo": "c/d"}]
-        with mock.patch.object(check.yaml, "safe_load", side_effect=[{"apps": two}, {"include_reviewed": False}]):
+        with mock.patch.object(check.yaml, "safe_load", side_effect=[{"apps": two}, {"include_reviewed": False}, {}]):
             self.assertEqual([a["repo"] for a in check.load_apps()], ["a/b"])
 
 

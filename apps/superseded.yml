@@ -1,0 +1,25 @@
+# Apps that were renamed: old app ID -> the ID that replaces it. An old ID is no longer built. Its last image stays in the
+# index, marked end-of-life with a rebase to the new ID, so Oculus Software and `flatpak update` move installed users
+# (and their data) across. Point every old ID straight at the newest one.
+#
+# `old: new` moves the user's saved data too. `old: {to: new, data: false}` moves them to the new app and leaves the data
+# under the old ID: use it when the new app would not read it. Settings never carry over (they are keyed by app ID).
+#
+# Only add a rename you have checked: this moves people onto another app without asking. An app's own AppStream
+# <replaces> is not enough, since any app can claim any ID; gen-index.py warns about claims that are not listed here.
+io.github.ellie_commons.cherrypick: {to: page.codeberg.elly_code.cherrypick, data: false}
+io.github.elly_code.cherrypick: {to: page.codeberg.elly_code.cherrypick, data: false}
+io.github.elly_code.inscriptions: {to: page.codeberg.elly_code.inscriptions, data: false}
+io.github.ellie_commons.jorts: page.codeberg.elly_code.jorts
+io.github.elly_code.jorts: page.codeberg.elly_code.jorts
+io.github.ellie_commons.rollit: {to: page.codeberg.elly_code.rollit, data: false}
+# Renames checked against the upstream repos; these apps don't declare them in AppStream
+com.github.alecaddd.taxi: io.github.ellie_commons.taxi
+com.github.danrabbit.harvey: {to: io.github.danirabbit.harvey, data: false}
+com.github.matfantinel.reminduck: page.codeberg.elly_code.reminduck  # data: apps/patches/page.codeberg.elly_code.reminduck
+io.github.ellie_commons.reminduck: page.codeberg.elly_code.reminduck
+com.github.phase1geo.minder: io.github.phase1geo.minder
+com.github.phase1geo.outliner: io.github.phase1geo.outliner
+com.github.phase1geo.textshine: io.github.phase1geo.textshine
+com.github.ryonakano.louper: {to: io.github.ryonakano.louper, data: false}
+com.github.zelikos.rannum: {to: page.codeberg.elly_code.rollit, data: false}

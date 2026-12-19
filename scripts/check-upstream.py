@@ -309,6 +309,12 @@ def with_source_ref(app):
     return {k: v for k, v in app.items() if k != "pinned"} | {"ref": ref}
 
 
+def load_superseded():
+    """{old app ID: the ID that replaces it}, from apps/superseded.yml."""
+    listed = yaml.safe_load((ROOT / "apps" / "superseded.yml").read_text()) or {}
+    return {old: new["to"] if isinstance(new, dict) else new for old, new in listed.items()}
+
+
 def load_apps():
     apps = yaml.safe_load((ROOT / "apps" / "apps.yml").read_text())["apps"]
     cfg = yaml.safe_load((ROOT / "apps" / "excluded.yml").read_text())
@@ -320,6 +326,10 @@ def load_apps():
         # build that one a second time from its old reviewed commit
         have |= {"io.elementary." + a["id"].split(".", 2)[2] for a in apps if a["id"].startswith("com.oculusdesktop.")}
         apps += [a for a in reviewed_apps(excluded) if a["id"] not in have]
+    # A renamed app is not built under its old ID, as long as we build the new one
+    have = {a["id"] for a in apps}
+    superseded = load_superseded()
+    apps = [a for a in apps if superseded.get(a["id"]) not in have]
     # Images are named by the lowercased ID, so two IDs differing only in case would replace each other
     unique = {}
     for app in apps:

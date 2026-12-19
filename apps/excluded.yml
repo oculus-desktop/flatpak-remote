@@ -6,3 +6,7 @@ include_reviewed: true
 excluded:
   # Installs .deb packages; makes no sense on an immutable bootc image
   - com.github.donadigo.eddy
+  # Unboxing, under all its IDs: installs .deb packages too
+  - io.github.teamcons.unboxing
+  - io.github.elly_code.unboxing
+  - page.codeberg.elly_code.unboxing
