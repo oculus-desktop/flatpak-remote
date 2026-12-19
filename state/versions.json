@@ -154,8 +154,8 @@
   "io.github.jhaygood86.mauborgne": "014426da4594a1d4c0844b149564c69701dfd4ea:5e88534219f5",
   "io.github.leolost2605.detective": "08a375610aad69458cfd0e085f517fa6212c41af:74d8ec0f95a2",
   "io.github.libredeb.hashit": "f29920448f6fb759266d13a0acbd670d72d4bdf4:55f72a961a39",
-  "io.github.phase1geo.minder": "fa7c1a71d8ff7fce484265b90727c8f03290bb2a:74d8ec0f95a2",
-  "io.github.phase1geo.outliner": "e15b30d94af310bc9f82228f6d0fd8533b44e573:74d8ec0f95a2",
+  "io.github.phase1geo.minder": "f3ac7369d6734401da5abce4a54f36c52ff3a0fd:74d8ec0f95a2",
+  "io.github.phase1geo.outliner": "f278a13a8278a61dd3b6ece0bee69dd97dd0ed98:74d8ec0f95a2",
   "io.github.phase1geo.textshine": "6e95545b14fb2a616bf32815920739f0ff733de4:2aecfbf89788",
   "io.github.ryonakano.louper": "5408e03125be08ed4ff95e38b94291c867b50151:74d8ec0f95a2",
   "io.github.stsdc.gadget_clock": "90d4b3ecd2b8bba9eebb40777eaf2ba908d7b197:9b3c89de922a",
@@ -3095,7 +3095,6 @@
    "libpangoft2-1.0.so.0": "1776c7052b4fd12c",
    "libpcre2-8.so.0": "377439dc82a0a178",
    "librsvg-2.so.2": "82924a54cac03e33",
-   "libwebkitgtk-6.0.so.4": "b5704497655690ec",
    "libwebp.so.7": "bcac506c18925c85",
    "libxml2.so.16": "06b1884fd69ed14a",
    "pkgconfig:cairo": "ba230358ee13428a",
@@ -3135,7 +3134,6 @@
    "libgtk-4.so.1": "df072dc97a441178",
    "libpango-1.0.so.0": "4b3e962630ed49a7",
    "libpangocairo-1.0.so.0": "97dc8502ff0bf9c7",
-   "libwebkitgtk-6.0.so.4": "b5704497655690ec",
    "libxml2.so.16": "06b1884fd69ed14a",
    "pkgconfig:cairo": "ba230358ee13428a",
    "pkgconfig:gee-0.8": "d06bdd07cd343a82",
@@ -3790,6 +3788,6 @@
   }
  },
  "pending": [],
- "runtime": "b7b1f93127d3aa5b89f80b7519d48ec2760ba05d101b064e26d779927c1a0696",
+ "runtime": "15878765f9dbff4a22a0ce0b87f1be551b065eed6862004f48e2d72f7e0d89ec",
  "runtime_content": "d614e7e0cec2a96aed4bb68d591ec8a1bfcf9bcd9a7093e3ba171adf605056cd"
 }
