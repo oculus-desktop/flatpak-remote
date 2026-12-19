@@ -43,7 +43,7 @@ apps:
      notes: "document viewer; elementary's manifest has no releases, so it tracks main"}
   - {id: org.gnome.font-viewer,    repo: elementary/font-viewer, manifest: org.gnome.font-viewer.json,  ref: main,    default: true, file_exec: true,
      notes: "elementary's font-viewer flatpak; tracks main (no releases)"}
-  - {id: org.gnome.FileRoller,     repo: flathub/org.gnome.FileRoller, manifest: org.gnome.FileRoller.json, ref: master, default: true, file_exec: true,
+  - {id: org.gnome.FileRoller,     repo: flathub/org.gnome.FileRoller, manifest: org.gnome.FileRoller.json, ref: master, file_exec: true,
      notes: "Flathub's manifest (built on org.gnome.Platform upstream, retargeted); no elementary repo for it"}
   # Claude (desktop app + Code tab), taken from FlatPark's package. Proprietary: the app is Flatpak extra-data, downloaded
   # from Anthropic on the user's machine (Oculus stores nothing). Downstream overlay + patch make commands run on the host
