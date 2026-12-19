@@ -161,7 +161,7 @@ gettext-runtime 1.0
 giflib 6.1.3
 gjs 1.90.2
 glib-networking 2.90.1
-glib2 2.90.2
+glib2 2.91.1
 glibc 2.44
 glibc-common 2.44
 glibc-gconv-extra 2.44
