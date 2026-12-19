@@ -1,0 +1,15 @@
+# Fedora packages built into Archives: the formats libarchive does not cover by itself. Installed by
+# com.oculusdesktop.archives.sh; their other dependencies come along (scripts/resolve-rpm-bundle.py).
+# The standalone 7zz: /usr/bin/7z of the 7zip package looks for its library in /usr/libexec
+7zip-standalone-all
+unar
+brotli
+lzop
+
+# In the runtime already
+-bash
+-coreutils*
+-filesystem
+-systemd*
+# GNUstep's build system; unar only needs the library
+-gnustep-make

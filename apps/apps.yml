@@ -32,6 +32,9 @@ apps:
   - {id: com.oculusdesktop.screenshot, repo: elementary/screenshot, manifest: com.oculusdesktop.screenshot.yml, ref: release, default: true}
   - {id: com.oculusdesktop.tasks,      repo: elementary/tasks,      manifest: com.oculusdesktop.tasks.json,     ref: release, default: true}
   - {id: com.oculusdesktop.videos,     repo: elementary/videos,     manifest: com.oculusdesktop.videos.yml,     ref: release, default: true, file_exec: true}
+  # Archives, the archive tool: our own, over Fedora's 7zip, unar, brotli and lzop (apps/rpm-bundles/com.oculusdesktop.archives.*)
+  - {id: com.oculusdesktop.archives,   repo: oculus-desktop/oculus-archives, manifest: com.oculusdesktop.archives.yml, ref: main, default: true,
+     native: true, rpm_bundle: true}
   # The browser: elementary's patched Epiphany. Needs the patches in that repo to apply cleanly.
   - {id: org.gnome.Epiphany,       repo: elementary/browser,    manifest: org.gnome.epiphany.json,      ref: main,    default: true,
      notes: "elementary Epiphany with patches"}
