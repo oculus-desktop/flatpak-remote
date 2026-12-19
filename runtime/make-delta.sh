@@ -49,6 +49,11 @@ if grep -qx malcontent-libs "$packages" && ! compgen -G "$work/rpms/malcontent-l
     echo "malcontent-libs isn't the Oculus build (is it in the Pantheon repo yet?)" >&2
     exit 1
 fi
+# Fedora ships glib2 too: taking its build would drop XDG Intents, which our apps need
+if grep -qx glib2 "$packages" && ! compgen -G "$work/rpms/glib2-[0-9]*.oculus*.rpm" >/dev/null; then
+    echo "glib2 isn't the Oculus build (is it in the Pantheon repo yet?)" >&2
+    exit 1
+fi
 # Extra Fedora packages for this runtime kind (e.g. -devel libraries in the SDK). Resolved against the base's own rpmdb,
 # so only what the runtime lacks is downloaded.
 fedora_list="$here/oculus-${RUNTIME_KIND:-platform}-fedora-packages.txt"
