@@ -1,6 +1,6 @@
 {
  "apps": {
-  "com.anthropic.ClaudeDesktop": "54e43f618a5ccf01e89e3cf7ba6eb447e433c954:d5cf385e6098",
+  "com.anthropic.ClaudeDesktop": "bac843f5c8a9df76d20f56c51b72d221b959b100:d5cf385e6098",
   "com.discordapp.Discord": "192a2b9d3aa34979d720e9b04cecf07ec877f2df:b67428353ada",
   "com.github.akiraux.akira": "c26a02cb649a7f8de342e57ffdef9b7a60fb128a:46fb31b7605a",
   "com.github.alecaddd.sequeler": "a0ff2796a915c24da3073d71318b29febdf66d1a:414aac005e78",
@@ -118,12 +118,12 @@
   "com.oculusdesktop.capnet-assist": "75117f3a6ba52a137e42e137a45038885ee11151:74d8ec0f95a2",
   "com.oculusdesktop.cellmere": "16a61a2bfcc262e028ae979caba243e91b4fab8f:8f96ff333bc4",
   "com.oculusdesktop.code": "7d4d6c4d9a20ac727f8f3f11723b854fd1723ac0:1af3f66c37a3",
-  "com.oculusdesktop.lectern": "74143a2a2c1e15d166669051ce1644e835382495:8f96ff333bc4",
+  "com.oculusdesktop.lectern": "476fde207686643b8901e7e531016e15511c957a:8f96ff333bc4",
   "com.oculusdesktop.mail": "698f80e5d6a4956fc54f77e2c63133b3ee658dbb:cae2a08d632e",
   "com.oculusdesktop.maps": "30e12aa067d32a018a4c3f7c027084a2ff89073c:27699ed3f041",
   "com.oculusdesktop.music": "4872ce74afc183305e8bd232691e720f26dcad61:d7aaa510f3cd",
   "com.oculusdesktop.photos": "82607e02d19b14dd7c4cbbd7696651ee4310d365:d7aaa510f3cd",
-  "com.oculusdesktop.quill": "925697cc4fe69b24c5d5f777074a6b648ce2e25d:8f96ff333bc4",
+  "com.oculusdesktop.quill": "f1ee0485887011d56c0f51d1dcb4310f0729ed65:8f96ff333bc4",
   "com.oculusdesktop.screenshot": "dd38d033988ad473c67b5a1840268017b666de20:74d8ec0f95a2",
   "com.oculusdesktop.stamp": "a7cd7dcbbe25dc953dd8e66e61094733eeaaa9b3:8f96ff333bc4",
   "com.oculusdesktop.tasks": "66de9fcad9ced705c77a8998fc53e7e7bc23180e:5165c2f08dd5",
@@ -178,7 +178,7 @@
   "page.codeberg.elly_code.reminduck": "66c23ee3960abc5c561f13b2a8a9a0500c8b3685:74d8ec0f95a2",
   "page.codeberg.elly_code.rollit": "2116c8aac3413b5a30d07d6ba672ed6077e9f58d:74d8ec0f95a2",
   "page.codeberg.elly_code.unboxing": "a9812524b2893eb8b538ded31b6d7fcdfccd89cd:74d8ec0f95a2",
-  "us.zoom.Zoom": "aa823edec0cec6f9fb2015863ef4b5d087b8843a:757cf05692f8"
+  "us.zoom.Zoom": "5c06a9e286a89aa99a4a2e74cf1a0d846f40d847:757cf05692f8"
  },
  "compat_i386": "13dd8d29b35cdc7b",
  "deps": {
