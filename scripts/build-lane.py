@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build one lane's apps, one after another, in the flatpak-builder CI container.
 
-usage: build-lane.py <apps-plan.json> <lane number> <out dir>
+usage: build-lane.py <apps-plan.json> <lane number | services> <out dir>
 Writes, per app: <out>/<id>.oci, <out>/deps-<id> (the platform libraries it uses) and an empty marker <out>/built-<id> (also for an approved skip) or
 <out>/failed-<id>. An app with neither marker was never finished and stays pending (check-upstream.py record).
 One app's failure doesn't stop the lane; the exit status is 1 when any app failed.
@@ -108,7 +108,8 @@ def main(argv):
     if len(argv) != 4:
         print(__doc__, file=sys.stderr)
         return 2
-    apps = json.loads(pathlib.Path(argv[1]).read_text())["lanes"][int(argv[2])]
+    plan = json.loads(pathlib.Path(argv[1]).read_text())
+    apps = plan["service_apps"] if argv[2] == "services" else plan["lanes"][int(argv[2])]
     env = dict(os.environ)
     failed = build_lane(apps, pathlib.Path("lane-work").resolve(), pathlib.Path(argv[3]).resolve(), env,
                         int(env.get("APP_MINUTES", "90")) * 60, int(env.get("LANE_MINUTES", "330")) * 60)

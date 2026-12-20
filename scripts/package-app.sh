@@ -34,6 +34,16 @@ fi
 python3 "$here/app-deps.py" "$tmp/app/files" "$(dirname "$out")/deps-$id" ${state:+"$state"} \
     || { echo "::warning::can't tell which libraries $id uses; any runtime change will rebuild it"; rm -f "$(dirname "$out")/deps-$id"; }
 
+# Services installed on the host: only declared apps may ship them, and they reach only their own
+python3 "$here/sign-service.py" check "$id" "$tmp/app"
+# Such an app is exported and signed by the publishing job (sign-service.py sign): a build job holds no key
+if python3 -c 'import sys, yaml; sys.exit(not any(a["id"] == sys.argv[2] and a.get("host_service") for a in yaml.safe_load(open(sys.argv[1]))["apps"]))' \
+    "$here/../apps/apps.yml" "$id"; then
+    tar -C "$tmp/app" -cf "${out%.oci}.tar" .
+    echo "built ${out%.oci}.tar, to be signed"
+    exit 0
+fi
+
 flatpak build-bundle --oci --arch="$ARCH" "$repo" "$out" "$id" stable
 python3 "$here/mark-oci.py" "$id" "$out"
 echo "built $out"

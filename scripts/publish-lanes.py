@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Publish what the build lanes produced.
 
-usage: publish-lanes.py <apps-plan.json> <artifacts dir> <results dir>
+usage: publish-lanes.py <apps-plan.json> <artifacts dir> <results dir> [services]
+With `services`, the only lane is the plan's host-service apps, which sign-service.py has signed.
 <artifacts dir>/lane-<n>/ is what lane n uploaded. Build jobs run third-party code, so nothing they upload is
 taken on trust: a lane may only publish and report the apps the plan gave it, and an image's Flatpak ref must be
 that app's. Accepted images go to publish-oci.sh; their markers are copied to <results dir>.
@@ -86,10 +87,12 @@ def publish(plan, artifacts, results, push=publish_oci):
 
 
 def main(argv):
-    if len(argv) != 4:
+    if len(argv) not in (4, 5) or argv[4:] not in ([], ["services"]):
         print(__doc__, file=sys.stderr)
         return 2
     plan = json.loads(pathlib.Path(argv[1]).read_text())
+    if argv[4:]:
+        plan["lanes"] = [plan["service_apps"]]
     problems = publish(plan, pathlib.Path(argv[2]), pathlib.Path(argv[3]))
     for p in problems:
         print(f"::error::not published: {p}")

@@ -1,0 +1,144 @@
+"""Apps that install services on the host: the checks, the signature and the signed image."""
+import importlib.util
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def load(name, file):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / file)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+signing = load("sign_service", "sign-service.py")
+APP = "com.example.App"
+NATIVE = {"id": APP, "native": True, "host_service": True}
+OURS = {**NATIVE, "repo": "oculus-desktop/app"}
+THEIRS = {**NATIVE, "git": "https://example.com/app.git"}
+PLAIN = {"id": APP}
+TOOL = os.environ.get("OCULUS_APP_ACCESS") or shutil.which("oculus-app-access")
+
+
+class AppDir(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.dir = pathlib.Path(temp.name)
+        self.app = self.dir / "app"
+        (self.app / "files").mkdir(parents=True)
+        self.metadata()
+
+    def metadata(self, session="", system=""):
+        (self.app / "metadata").write_text(
+            f"[Application]\nname={APP}\nruntime=org.test.Platform/x86_64/1\nsdk=org.test.Sdk/x86_64/1\n"
+            f"[Context]\nshared=ipc;\n[Session Bus Policy]\n{session}\n[System Bus Policy]\n{system}\n")
+
+    def policy(self):
+        service = self.app / "files" / "share" / "oculus-service"
+        service.mkdir(parents=True)
+        (service / "policy.ini").write_text(
+            f"[Manifest]\nApp={APP}\n[Service sync]\nType=user\nActivation=persistent\nExec=libexec/sync\n")
+        program = self.app / "files" / "libexec" / "sync"
+        program.parent.mkdir()
+        program.write_text("#!/bin/sh\n")
+        program.chmod(0o755)
+
+
+class Checks(AppDir):
+    def test_an_ordinary_app_passes(self):
+        self.metadata("org.freedesktop.Notifications=talk")
+        signing.check(APP, self.app, PLAIN)
+
+    def test_only_declared_apps_ship_services(self):
+        self.policy()
+        with self.assertRaisesRegex(signing.Refused, "without host_service"):
+            signing.check(APP, self.app, PLAIN)
+
+    def test_only_native_apps_may_be_declared(self):
+        with self.assertRaisesRegex(signing.Refused, "native"):
+            signing.check(APP, self.app, {"id": APP, "host_service": True})
+
+    def test_an_app_reaches_only_its_own_services(self):
+        self.policy()
+        self.metadata(f"com.oculusdesktop.Services.{APP}.sync=talk\ncom.oculusdesktop.AppSchedules=talk")
+        signing.check(APP, self.app, NATIVE)
+        for line in ("com.oculusdesktop.Services.com.other.App.sync=talk", "com.oculusdesktop.AppServices=talk",
+                     f"com.oculusdesktop.Services.{APP}.sync=own", "com.oculusdesktop.*=talk",
+                     "com.oculusdesktop.Services.*=talk"):
+            self.metadata(line)
+            with self.assertRaises(signing.Refused, msg=line):
+                signing.check(APP, self.app, NATIVE)
+            self.metadata(system=line)
+            with self.assertRaises(signing.Refused, msg=line):
+                signing.check(APP, self.app, NATIVE)
+
+    def test_an_ordinary_app_reaches_no_services(self):
+        self.metadata(f"com.oculusdesktop.Services.{APP}.sync=talk")
+        with self.assertRaises(signing.Refused):
+            signing.check(APP, self.app, PLAIN)
+
+    def test_only_our_own_repositories_go_unreviewed(self):
+        self.assertTrue(signing.is_ours(OURS))
+        for app in (THEIRS, NATIVE, {**OURS, "git": "https://example.com/x.git"},
+                    {**NATIVE, "repo": "oculus-desktop-fake/app"}, {**NATIVE, "repo": "someone/app"}, {}):
+            self.assertFalse(signing.is_ours(app), app)
+
+    def test_a_failed_signing_publishes_nothing(self):
+        (self.dir / f"built-{APP}").touch()
+        (self.dir / f"{APP}.oci").mkdir()
+        self.assertEqual(signing.sign({"service_apps": [NATIVE]}, self.dir, ""), [APP])
+        self.assertTrue((self.dir / f"failed-{APP}").exists())
+        self.assertFalse((self.dir / f"built-{APP}").exists())
+        self.assertFalse((self.dir / f"{APP}.oci").exists())
+
+
+@unittest.skipUnless(TOOL and shutil.which("gpg"), "needs oculus-app-access (OCULUS_APP_ACCESS) and gpg")
+class Signature(AppDir):
+    def test_the_signature_covers_the_policy_and_its_programs(self):
+        self.policy()
+        os.environ["OCULUS_APP_ACCESS"] = TOOL
+        home = self.dir / "gnupg"
+        home.mkdir(mode=0o700)
+        gpg = ["gpg", "--homedir", str(home), "--batch", "--quiet", "--passphrase", "", "--pinentry-mode", "loopback"]
+        self.addCleanup(subprocess.run, ["gpgconf", "--homedir", str(home), "--kill", "all"])
+        subprocess.run([*gpg, "--quick-generate-key", "test@example.com", "rsa2048", "sign", "never"], check=True,
+                       capture_output=True)
+        key = subprocess.run([*gpg, "--armor", "--export-secret-keys"], check=True, capture_output=True, text=True)
+        public = self.dir / "public.gpg"
+        public.write_bytes(subprocess.run([*gpg, "--export"], check=True, capture_output=True).stdout)
+
+        files = self.app / "files"
+        # A third party's services are signed only as reviewed
+        with self.assertRaisesRegex(signing.Refused, "reviewed_services"):
+            signing.add_signature(THEIRS, files, key.stdout)
+        self.assertFalse((files / "share" / "oculus-service" / "files.sig").exists())
+        reviewed = {**THEIRS, "reviewed_services": signing.reviewed_value(signing.listing_of(APP, files))}
+        signing.add_signature(reviewed, files, key.stdout)
+        for changed in ("libexec/sync", "share/oculus-service/policy.ini"):
+            original = (files / changed).read_text()
+            (files / changed).write_text(original + "# changed\n")
+            with self.assertRaises(signing.Refused, msg=changed):
+                signing.add_signature(reviewed, files, key.stdout)
+            (files / changed).write_text(original)
+
+        signing.add_signature(OURS, files, key.stdout)
+        service = files / "share" / "oculus-service"
+        subprocess.run(["gpgv", "--keyring", str(public), str(service / "files.sig"), str(service / "files.sha256")],
+                       check=True, capture_output=True)
+        subprocess.run(["sha256sum", "--check", "--quiet", str(service / "files.sha256")], cwd=files, check=True)
+        listed = [line.split("  ")[1] for line in (service / "files.sha256").read_text().splitlines()]
+        self.assertEqual(listed, ["share/oculus-service/policy.ini", "libexec/sync"])
+        facts = json.loads(signing.access_tool("facts", APP, files))
+        self.assertFalse(facts["needs-administrator"])
+
+
+if __name__ == "__main__":
+    unittest.main()

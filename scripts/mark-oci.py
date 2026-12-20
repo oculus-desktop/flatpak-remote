@@ -30,7 +30,7 @@ def retarget_app():
     return module
 
 
-def mark(image, bypasses=True, works=False):
+def mark(image, bypasses=True, works=False, values=None):
     ra = retarget_app()
     bl = ra.bl
     image = pathlib.Path(image)
@@ -41,7 +41,9 @@ def mark(image, bypasses=True, works=False):
     labels = config.get("config", {}).get("Labels", {})
     if LABEL not in labels:
         raise SystemExit(f"{image}: no AppStream data to mark")
-    extra = {WORKS_KEY: "true"} if works else None
+    extra = dict(values or {})
+    if works:
+        extra[WORKS_KEY] = "true"
     labels[LABEL] = ra.mark_appdata(labels[LABEL], extra=extra, marker=bypasses)
     manifest["config"]["digest"], manifest["config"]["size"] = bl.add_blob(image, json.dumps(config).encode())
     entry["digest"], entry["size"] = bl.add_blob(image, json.dumps(manifest).encode())

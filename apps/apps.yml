@@ -10,6 +10,10 @@
 #   default:   true = preinstalled on a fresh Oculus image (os-image preinstall.list)
 #   native:    true = the app originated at Oculus (not an elementary app or fork): its ID and metadata are used as they
 #              are, with no rebranding or ID renaming (scripts/prepare-app.sh)
+#   host_service: true = installs its own services on the computer (share/oculus-service). Needs native: true (Oculus's
+#              own apps and direct submissions, not AppCenter rebuilds). Built by itself and signed with the service
+#              key. A third party also needs
+#   reviewed_services: the hash of the policy and programs that were reviewed (README, "Apps with host services")
 #   notes:     why it is here / what is patched
 #
 # Apps must be free to install (Oculus has no payments). They may be open source or proprietary, but the packaging
@@ -35,6 +39,9 @@ apps:
   # Archives, the archive tool: our own, over Fedora's 7zip, unar, brotli and lzop (apps/rpm-bundles/com.oculusdesktop.archives.*)
   - {id: com.oculusdesktop.archives,   repo: oculus-desktop/oculus-archives, manifest: com.oculusdesktop.archives.yml, ref: main, default: true,
      native: true, rpm_bundle: true}
+  # Strata, snapshots of the home folder: our own. Ships services the computer installs (oculus-app-services).
+  - {id: com.oculusdesktop.strata,     repo: oculus-desktop/oculus-strata, manifest: com.oculusdesktop.strata.yml, ref: main,
+     native: true, host_service: true}
   # The browser: elementary's patched Epiphany. Needs the patches in that repo to apply cleanly.
   - {id: org.gnome.Epiphany,       repo: elementary/browser,    manifest: org.gnome.epiphany.json,      ref: main,    default: true,
      notes: "elementary Epiphany with patches"}

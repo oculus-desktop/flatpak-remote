@@ -212,6 +212,7 @@ jobs:
     outputs:
       lanes: ${{ steps.plan.outputs.lanes }}
       any: ${{ steps.plan.outputs.any }}
+      services: ${{ steps.plan.outputs.services }}
     steps:
       # The branch as it is now, not the commit that queued this run: an earlier run may have recorded its results since
       - uses: actions/checkout@v4
@@ -241,7 +242,8 @@ jobs:
           cat apps-plan.json
           # Lane numbers only: the apps themselves stay in the apps-plan artifact
           echo "lanes=$(jq -c '.lanes|keys' apps-plan.json)" >> "$GITHUB_OUTPUT"
-          echo "any=$(jq '.apps|length>0' apps-plan.json)" >> "$GITHUB_OUTPUT"
+          echo "any=$(jq '.lanes|length>0' apps-plan.json)" >> "$GITHUB_OUTPUT"
+          echo "services=$(jq '.service_apps|length>0' apps-plan.json)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with: {name: apps-plan, path: apps-plan.json}
 
@@ -325,16 +327,78 @@ jobs:
         if: always()
         with: {name: published, path: results, if-no-files-found: ignore}
 
+  # Apps that install services on the host (apps.yml host_service). Submitted here, ours or a third party's: built apart from
+  # every third-party build, and signed with a key no other job sees.
+  service-apps:
+    needs: plan-apps
+    if: always() && needs.plan-apps.result == 'success' && needs.plan-apps.outputs.services == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    environment: publish
+    permissions:
+      contents: write
+      packages: write
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-24.08
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {repository: oculus-desktop/oculus-app-services, path: app-services, persist-credentials: false}
+      - name: Create a machine-id (dbus-daemon needs one)
+        run: |
+          mkdir -p /var/lib/dbus
+          [ -s /etc/machine-id ] || tr -d - < /proc/sys/kernel/random/uuid > /etc/machine-id
+          ln -sf /etc/machine-id /var/lib/dbus/machine-id
+      - name: Start a session bus
+        run: |
+          addr=$(dbus-daemon --session --fork --print-address)
+          echo "DBUS_SESSION_BUS_ADDRESS=$addr" >> "$GITHUB_ENV"
+      - name: Build the tool that reads the apps' policies
+        run: |
+          dnf -y install vala meson gcc glib2-devel json-glib-devel binutils gnupg2 skopeo
+          meson setup -Dtools-only=true app-services/build app-services
+          meson compile -C app-services/build
+      - uses: actions/download-artifact@v4
+        with: {name: apps-plan, path: .}
+      - uses: actions/download-artifact@v4
+        with: {name: rpm-bundles, path: rpm-bundles}
+        continue-on-error: true
+      - name: Add the Oculus remote
+        run: flatpak remote-add --if-not-exists oculus https://flatpakrepo.oculusdesktop.com/oculus.flatpakrepo
+      - name: Build
+        run: |
+          export RPM_BUNDLES=$PWD/rpm-bundles
+          python3 scripts/build-lane.py apps-plan.json services upload/lane-0
+      - name: Sign
+        if: always()
+        env:
+          OCULUS_SERVICE_KEY: ${{ secrets.OCULUS_SERVICE_KEY }}
+        run: OCULUS_APP_ACCESS=$PWD/app-services/build/src/cli/oculus-app-access python3 scripts/sign-service.py sign apps-plan.json upload/lane-0
+      - name: Push the OCI images to ghcr.io
+        if: always()
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OCULUS_SIGNING_KEY: ${{ secrets.OCULUS_SIGNING_KEY }}
+        run: python3 scripts/publish-lanes.py apps-plan.json upload results services
+      - name: Record the signatures
+        if: always()
+        run: scripts/commit-signatures.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: published-services, path: results, if-no-files-found: ignore}
+
   finish:
-    needs: [detect, runtime, i386, plan-apps, apps, publish]
-    if: always() && needs.plan-apps.result == 'success' && needs.apps.result != 'cancelled' && (needs.plan-apps.outputs.any == 'true' || needs.detect.outputs.runtime == 'true' || needs.i386.outputs.changed == 'true')
+    needs: [detect, runtime, i386, plan-apps, apps, publish, service-apps]
+    if: always() && needs.plan-apps.result == 'success' && needs.apps.result != 'cancelled' && (needs.plan-apps.outputs.any == 'true' || needs.plan-apps.outputs.services == 'true' || needs.detect.outputs.runtime == 'true' || needs.i386.outputs.changed == 'true')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with: {ref: main}
       - run: pip install pyyaml
       - uses: actions/download-artifact@v4
-        with: {name: published, path: results}
+        with: {pattern: "published*", merge-multiple: true, path: results}
         continue-on-error: true
       - uses: actions/download-artifact@v4
         with: {name: plan, path: .}
@@ -391,8 +455,8 @@ jobs:
   # An app with an upstream contract (apps/contracts/) follows upstream on its own, so a failure must be seen: the last
   # good build stays published meanwhile
   report:
-    needs: [apps, publish]
-    if: always() && needs.apps.result == 'failure'
+    needs: [apps, publish, service-apps]
+    if: always() && (needs.apps.result == 'failure' || needs.service-apps.result == 'failure')
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -400,7 +464,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: {name: published, path: results}
+        with: {pattern: "published*", merge-multiple: true, path: results}
         continue-on-error: true
       - name: Open or update an issue
         env:

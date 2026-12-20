@@ -200,3 +200,28 @@ In-app About dialogs are not changed.
 
 ## Tests
 `python3 -m unittest discover -s tests` (needs PyYAML). Covers index shape, rebuild decisions, build lanes, signing and manifest retargeting.
+
+## Apps with host services
+
+An Oculus app may ship services that the OS installs on the computer, described in `share/oculus-service/policy.ini`
+(oculus-app-services). Set `host_service: true` in `apps.yml`; it is refused without `native: true`, so Oculus's own apps and direct
+submissions may, and AppCenter rebuilds may not.
+
+**Third parties' services are reviewed, and again whenever they change.** A signed helper can be as powerful as root.
+Outside the `oculus-desktop` organization, an app is signed only while `policy.ini` and every program it names match
+`reviewed_services` in its entry:
+
+1. Build the app, then read `files/share/oculus-service/policy.ini` and every program it names. Check that no program
+   runs or loads anything from outside what is signed, such as other files of the app.
+2. `OCULUS_APP_ACCESS=<tool> python3 scripts/sign-service.py review <app-id> <app dir>` prints the hash.
+3. Set `reviewed_services:` to it in `apps.yml`. That change rebuilds the app.
+
+An update that leaves those files alone is published as usual. One that changes them fails with the new hash, and the
+published version stays until someone has reviewed it. A compiled program that does not build the same twice needs
+review on every build, so prefer scripts.
+
+- The `service-apps` job builds these apps by themselves, then `scripts/sign-service.py` signs the policy and every
+  program it names and puts the access into the AppStream data.
+- The key is the `OCULUS_SERVICE_KEY` secret of the `publish` environment, used for nothing else. Its public half goes
+  in `signing/services.gpg` here and in the OS image (`/usr/share/oculus/keys/oculus-services.gpg`).
+- The build fails for any app that ships `share/oculus-service` without the flag, or asks for another app's services.

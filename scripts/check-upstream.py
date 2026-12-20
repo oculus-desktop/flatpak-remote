@@ -358,7 +358,9 @@ def main(argv):
         content = os.environ.get("RUNTIME_CONTENT") or state.get("runtime_content", "")
         bundles = json.loads(os.environ.get("RPM_BUNDLE_HASHES") or "{}")
         out = decide(load_apps(), state, resolve, content, force, bundles=bundles, libs=platform_libs())
-        out["lanes"] = split_lanes(out["apps"])
+        # Apps with host services are built on their own, in the job that signs them
+        out["service_apps"] = [a for a in out["apps"] if a.get("host_service")]
+        out["lanes"] = split_lanes([a for a in out["apps"] if not a.get("host_service")])
     elif stage == "compat" and len(argv) == 3:
         fingerprint = compat_fingerprint(argv[2])
         out = {"compat": force or state.get("compat_i386") != fingerprint, "fingerprint": fingerprint}
