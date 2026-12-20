@@ -221,6 +221,10 @@ An update that leaves those files alone is published as usual. One that changes 
 published version stays until someone has reviewed it. A compiled program that does not build the same twice needs
 review on every build, so prefer scripts.
 
+**What the host must have.** A compiled program declares in `NeedsLibraries=` whatever it loads beyond the C and GLib
+libraries every image has. Before signing, the job reads what the published image has (its `org.oculus.provides`
+label) and refuses an app that declares, or runs a script with, something that release lacks.
+
 - The `service-apps` job builds these apps by themselves, then `scripts/sign-service.py` signs the policy and every
   program it names and puts the access into the AppStream data.
 - The key is the `OCULUS_SERVICE_KEY` secret of the `publish` environment, used for nothing else. Its public half goes

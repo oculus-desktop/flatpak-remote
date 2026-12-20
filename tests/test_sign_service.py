@@ -140,5 +140,54 @@ class Signature(AppDir):
         self.assertFalse(facts["needs-administrator"])
 
 
+class Requirements(AppDir):
+    """Held against the list of what a release has."""
+
+    def setUp(self):
+        super().setUp()
+        self.policy()
+        os.environ["OCULUS_APP_ACCESS"] = TOOL
+        lists = self.dir / "provides"
+        lists.mkdir()
+        os.environ["OCULUS_PROVIDES"] = str(lists)
+        self.addCleanup(os.environ.pop, "OCULUS_PROVIDES", None)
+        self.release = lists / "latest"
+        self.release.write_text("version 27.0\nlibrary libc.so.6\nprogram /usr/bin/sh\n")
+
+    def declare(self, lines):
+        path = self.app / "files" / "share" / "oculus-service" / "policy.ini"
+        path.write_text(path.read_text() + lines + "\n")
+
+    def listing(self):
+        return signing.listing_of(APP, self.app / "files")
+
+    def test_what_the_release_has_is_enough(self):
+        (self.app / "files" / "libexec" / "sync").write_text("#!/bin/sh\n")
+        self.assertIn("libexec/sync", self.listing())
+
+    def test_a_missing_interpreter_or_program_is_refused(self):
+        (self.app / "files" / "libexec" / "sync").write_text("#!/usr/bin/env python3\n")
+        with self.assertRaisesRegex(signing.Refused, "program /usr/bin/python3"):
+            self.listing()
+        (self.app / "files" / "libexec" / "sync").write_text("#!/bin/sh\n")
+        self.declare("NeedsPrograms=/usr/bin/pw-record;")
+        with self.assertRaisesRegex(signing.Refused, "program /usr/bin/pw-record"):
+            self.listing()
+
+    def test_an_optional_service_may_be_left_out(self):
+        self.declare("NeedsLibraries=libgone.so.1;\nRequired=no")
+        self.listing()
+
+    def test_a_release_that_does_not_exist_cannot_be_checked(self):
+        self.declare("MinPlatform=28.0")
+        with self.assertRaisesRegex(signing.Refused, "newer Oculus release"):
+            self.listing()
+
+    def test_compiled_programs_declare_what_they_load(self):
+        shutil.copy(shutil.which("gpg"), self.app / "files" / "libexec" / "sync")
+        with self.assertRaisesRegex(signing.Refused, "NeedsLibraries"):
+            self.listing()
+
+
 if __name__ == "__main__":
     unittest.main()

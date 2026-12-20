@@ -399,8 +399,15 @@ jobs:
         with: {name: apps-plan, path: .}
       - uses: actions/download-artifact@v4
         with: {name: service-lane, path: upload}
+      - name: What the published Oculus release has
+        run: |
+          mkdir provides
+          label=$(skopeo inspect --config docker://ghcr.io/oculus-desktop/os-image:latest | jq -r '.config.Labels["org.oculus.provides"] // empty')
+          if [ -n "$label" ]; then base64 -d <<<"$label" | gunzip >provides/latest
+          else echo "::warning::the published image doesn't say what it has, so apps' requirements are not checked against it"; fi
       - name: Sign
         env:
+          OCULUS_PROVIDES: ${{ github.workspace }}/provides
           OCULUS_SERVICE_KEY: ${{ secrets.OCULUS_SERVICE_KEY }}
         run: OCULUS_APP_ACCESS=$PWD/app-services/build/src/cli/oculus-app-access python3 scripts/sign-service.py sign apps-plan.json upload/lane-0
       - name: Push the OCI images to ghcr.io

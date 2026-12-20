@@ -11,6 +11,9 @@ built, exports the image and puts the access into its AppStream data for Oculus 
 
 A third party's policy and programs are signed only while they are the ones reviewed: apps.yml `reviewed_services`.
 
+OCULUS_PROVIDES names a folder of the lists of what each release has; with it, an app that a release it claims could
+not run is not signed.
+
 `sign` needs OCULUS_SERVICE_KEY (the armored private key, used for nothing else) and oculus-app-access, which is built
 from oculus-app-services so that the policy is read by the same parser the host uses.
 """
@@ -35,7 +38,8 @@ APPSTREAM_KEY = "com.oculusdesktop.services"
 SERVICE_NAMES = "com.oculusdesktop.Services."
 SCHEDULES = "com.oculusdesktop.AppSchedules"
 EXECUTOR = "com.oculusdesktop.AppServices"
-# What the OS image is sure to have for a compiled program to load
+# What every OS image has for a compiled program to load. Anything else a service has to declare (NeedsLibraries=),
+# so that a computer without it is told apart, and each release is checked to have it.
 HOST_LIBRARIES = {
     "libc.so.6", "libm.so.6", "libgcc_s.so.1", "libstdc++.so.6", "libglib-2.0.so.0", "libgobject-2.0.so.0",
     "libgio-2.0.so.0", "libjson-glib-1.0.so.0", "ld-linux-x86-64.so.2",
@@ -97,16 +101,87 @@ def access_tool(command, app_id, files):
     return result.stdout
 
 
-def check_libraries(program):
+def needed_libraries(program):
     """A compiled program runs on the host, so it can only use what the host has."""
     with open(program, "rb") as handle:
         if handle.read(4) != b"\x7fELF":
-            return
+            return set()
     dynamic = subprocess.run(["readelf", "-d", str(program)], capture_output=True, text=True, check=True).stdout
-    needed = {line.split("[", 1)[1].rstrip("]") for line in dynamic.splitlines() if "(NEEDED)" in line}
-    missing = sorted(needed - HOST_LIBRARIES)
-    if missing:
-        raise Refused(f"{program.name} needs libraries the host may not have: {', '.join(missing)}")
+    return {line.split("[", 1)[1].rstrip("]") for line in dynamic.splitlines() if "(NEEDED)" in line}
+
+
+def interpreters(program):
+    """What a script is run by, on the host."""
+    with open(program, "rb") as handle:
+        if handle.read(2) != b"#!":
+            return set()
+        words = handle.readline(256).decode(errors="replace").split()
+    if not words:
+        return set()
+    first = "/usr" + words[0] if words[0].startswith("/bin/") else words[0]
+    return {first, f"/usr/bin/{words[1]}"} if first == "/usr/bin/env" and len(words) > 1 else {first}
+
+
+def releases():
+    """(version, lines) of every list in OCULUS_PROVIDES: what each Oculus release has (`oculus-app-access provides`)."""
+    directory = os.environ.get("OCULUS_PROVIDES")
+    found = []
+    for path in sorted(pathlib.Path(directory).iterdir()) if directory else []:
+        lines = set(path.read_text().splitlines())
+        version = next((line[8:] for line in lines if line.startswith("version ")), None)
+        if not version:
+            raise Refused(f"{path.name} is not a list of what a release provides")
+        found.append((version, lines))
+    return found
+
+
+def version_key(version):
+    parts = [int(part) for part in version.split(".")]
+    return tuple(parts + [0] * (3 - len(parts)))
+
+
+def needs(service, facts):
+    """The lines a release's list must hold for `service` to run."""
+    buses = {bus for block in facts.get("devices", []) if block["name"] in service.get("devices", [])
+             for bus in block["buses"]}
+    return ({f"library {name}" for name in service.get("needs-libraries", [])}
+            | {f"program {path}" for path in service.get("needs-programs", [])} | {f"bus {bus}" for bus in buses})
+
+
+def check_requirements(app_id, files, programs):
+    """Every compiled program declares what it loads beyond the base, and each release the app claims has all of it."""
+    facts = json.loads(access_tool("facts", app_id, files))
+    services = facts.get("services", [])
+    declared = {name for s in services for name in s.get("needs-libraries", [])}
+    used = set()
+    for name in programs:
+        needed = needed_libraries(files / name)
+        undeclared = sorted(needed - HOST_LIBRARIES - declared)
+        if undeclared:
+            raise Refused(f"{pathlib.Path(name).name} needs libraries the host may not have: {', '.join(undeclared)} "
+                          "(declare them in NeedsLibraries=)")
+        used |= {f"library {soname}" for soname in needed}
+        used |= {f"program {path}" for path in interpreters(files / name)}
+    found = releases()
+    if not found:
+        return
+    required = [s for s in services if s.get("required", True)]
+    optional = [s for s in services if not s.get("required", True)]
+    oldest = max((version_key(s["min-platform"]) for s in required if s.get("min-platform")), default=(0, 0, 0))
+    claimed = [(version, lines) for version, lines in found if version_key(version) >= oldest]
+    if not claimed:
+        raise Refused("needs a newer Oculus release than any published")
+    # What only an optional service declares may be missing: that service is left out there
+    for_required = set().union(*(needs(s, facts) for s in required)) if required else set()
+    only_optional = set().union(*(needs(s, facts) for s in optional)) - for_required if optional else set()
+    for version, lines in claimed:
+        missing = sorted((for_required | used) - only_optional - lines)
+        if missing:
+            raise Refused(f"needs what Oculus {version} does not have: {', '.join(missing)}")
+        for service in optional:
+            without = sorted(needs(service, facts) - lines)
+            if without:
+                print(f"::warning::{app_id}: {service['name']} will not run on Oculus {version}: {', '.join(without)}")
 
 
 def gpg(home, *args, data=None):
@@ -122,8 +197,7 @@ def is_ours(app):
 def listing_of(app_id, files):
     """files.sha256: the policy and every program it names."""
     programs = access_tool("programs", app_id, files).split()
-    for name in programs:
-        check_libraries(files / name)
+    check_requirements(app_id, files, programs)
     return "".join(f"{hashlib.sha256((files / name).read_bytes()).hexdigest()}  {name}\n"
                    for name in [f"{SERVICE_DIR}/policy.ini", *programs])
 
