@@ -3794,7 +3794,9 @@
   }
  },
  "failed": {},
- "pending": [],
+ "pending": [
+  "com.oculusdesktop.strata"
+ ],
  "runtime": "29f0018d0a4f3b885a2dd2cc809734719b8bc877a05f006defe0e683a8f516d0",
  "runtime_content": "f67c039f1e224f61a740c044c22f4b98ebe2e612e477df7bedfa0bb2ef753290"
 }
