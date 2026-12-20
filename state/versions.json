@@ -110,6 +110,7 @@
   "com.manexim.codecard": "01518f10faf634f2d8dd7878f1604e6a314c5577:74d8ec0f95a2",
   "com.manexim.home": "3342e88301109815bd0714b7150490afeac29e89:74d8ec0f95a2",
   "com.mongodb.Compass": "1e30950098097a6d6662574d48858becd60338c7:068d69c583fb",
+  "com.oculusdesktop.Android": "6a53e2efe827ce39f7550beb82f011db0cd0f92e:ff357f8714d7",
   "com.oculusdesktop.Lighting": "cc769762df159564810b7e2c8fa5106e3e0b4f8d:8f96ff333bc4",
   "com.oculusdesktop.Marquee": "1ccfe951ecca4d809c7f086c5b512d92d8dfe95b:8f96ff333bc4",
   "com.oculusdesktop.archives": "da49df55996bfd5b52ff3884f3ff8f6e22c1d651:f1c09f1b0f00:eb511ca0f6894344",
@@ -1977,6 +1978,28 @@
    "libxcb.so.1": "cd800f594475187f",
    "libxkbcommon.so.0": "e26f44dd67b57cc2"
   },
+  "com.oculusdesktop.Android": {
+   "libarchive.so.13": "d02c764cbec33e5f",
+   "libc.so.6": "1a5ca50598f2e498",
+   "libcrypto.so.4": "a0487cac9dcb9643",
+   "libgcc_s.so.1": "91e0dd0a46dcb5ab",
+   "libgio-2.0.so.0": "7ea7303cd62b0e4a",
+   "libglib-2.0.so.0": "96292bb0df286f4f",
+   "libgobject-2.0.so.0": "398b2cde78d43d32",
+   "libgranite-7.so.7": "3a94f13a2d67d444",
+   "libgtk-4.so.1": "df072dc97a441178",
+   "libjson-glib-1.0.so.0": "ea2c5b5c4a24824b",
+   "libsoup-3.0.so.0": "f8ef37fe2e3dcb5a",
+   "pkgconfig:gio-2.0": "f82c8a7710f47420",
+   "pkgconfig:gio-unix-2.0": "288b5f0cc7faa107",
+   "pkgconfig:glib-2.0": "70bad9dc742c575f",
+   "pkgconfig:gobject-2.0": "6a5c224d6fcb02bb",
+   "pkgconfig:granite-7": "b0fc788262956b15",
+   "pkgconfig:gtk4": "215c67ee933bb259",
+   "pkgconfig:json-glib-1.0": "402e32413d24a7f2",
+   "pkgconfig:libarchive": "243dd373d60d2de8",
+   "pkgconfig:libsoup-3.0": "dc033e2fe34f35d0"
+  },
   "com.oculusdesktop.Lighting": {
    "libadwaita-1.so.0": "ea4adf30f1a35669",
    "libc.so.6": "1a5ca50598f2e498",
@@ -3810,6 +3833,6 @@
  },
  "failed": {},
  "pending": [],
- "runtime": "29f0018d0a4f3b885a2dd2cc809734719b8bc877a05f006defe0e683a8f516d0",
+ "runtime": "35f0d81eab43ed22c1b1556bc14b6669b00fda0c6d8ae52537e34b7339f898b2",
  "runtime_content": "f67c039f1e224f61a740c044c22f4b98ebe2e612e477df7bedfa0bb2ef753290"
 }
