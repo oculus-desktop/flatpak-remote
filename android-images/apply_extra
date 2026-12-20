@@ -1,0 +1,14 @@
+#!/bin/sh
+# Runs in the sandbox when Flatpak installs an Android image extension, in the extension's files/extra/ with the
+# downloaded image.zip. The zip holds one disk image, system.img or vendor.img; Waydroid's service mounts it as root,
+# so it must not be writable by others (oculus-android checks).
+set -e
+bsdtar -xf image.zip --no-same-owner --no-same-permissions system.img 2>/dev/null \
+    || bsdtar -xf image.zip --no-same-owner --no-same-permissions vendor.img
+for image in system.img vendor.img; do
+    if [ -e "$image" ]; then
+        [ -f "$image" ] && [ ! -L "$image" ]
+        chmod 644 "$image"
+    fi
+done
+rm image.zip

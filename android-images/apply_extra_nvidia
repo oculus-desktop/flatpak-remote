@@ -1,0 +1,27 @@
+#!/bin/sh
+# Runs in the sandbox when Flatpak installs the NVIDIA extension of com.oculusdesktop.Android, in the extension's
+# files/extra/ with waydroid-nvidia's release files: the render server for the host (host/) and the graphics libraries
+# for inside Android (guest/). Only what its Venus mode needs is kept.
+set -e
+mkdir host guest licenses unpack
+bsdtar -xf host.tar.zst --no-same-owner --no-same-permissions -C unpack
+for f in virgl_test_server virgl_render_server libvirglrenderer.so.1; do
+    [ -f "unpack/$f" ] && [ ! -L "unpack/$f" ]
+    install -m755 "unpack/$f" "host/$f"
+done
+rm -rf unpack
+mkdir unpack
+bsdtar -xf guest.tar.zst --no-same-owner --no-same-permissions -C unpack
+bsdtar -xf prebuilts.tar.zst --no-same-owner --no-same-permissions -C unpack
+for f in vendor/lib/hw/vulkan.virtio.so vendor/lib64/hw/vulkan.virtio.so \
+         vendor/lib/egl/libEGL_angle.so vendor/lib/egl/libGLESv1_CM_angle.so vendor/lib/egl/libGLESv2_angle.so \
+         vendor/lib64/egl/libEGL_angle.so vendor/lib64/egl/libGLESv1_CM_angle.so vendor/lib64/egl/libGLESv2_angle.so \
+         vendor/lib64/libgbm_mesa_wrapper.so vendor/lib64/hw/hwcomposer.waydroid.so system/bin/surfaceflinger; do
+    [ -f "unpack/$f" ] && [ ! -L "unpack/$f" ]
+    mkdir -p "guest/$(dirname "$f")"
+    install -m644 "unpack/$f" "guest/$f"
+done
+chmod 755 guest/system/bin/surfaceflinger
+bsdtar -xf source.tar.gz --no-same-owner --no-same-permissions -C licenses --strip-components=1 \
+    '*/LICENSE' '*/THIRD_PARTY.md'
+rm -rf unpack host.tar.zst guest.tar.zst prebuilts.tar.zst source.tar.gz

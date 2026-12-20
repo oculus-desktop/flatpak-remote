@@ -42,6 +42,10 @@ apps:
   # Strata, snapshots of the home folder: our own. Ships services the computer installs (oculus-app-services).
   - {id: com.oculusdesktop.strata,     repo: oculus-desktop/oculus-strata, manifest: com.oculusdesktop.strata.yml, ref: main,
      native: true, host_service: true}
+  # Android apps (Waydroid): our own. Its setup service (oculus-app-services) installs the image extensions
+  # (android-images/) and switches the container the OS image provides (oculus-android), so it only works on Oculus.
+  - {id: com.oculusdesktop.Android,    repo: oculus-desktop/oculus-android, manifest: com.oculusdesktop.Android.yml, ref: main, default: false,
+     native: true, host_service: true}
   # The browser: elementary's patched Epiphany. Needs the patches in that repo to apply cleanly.
   - {id: org.gnome.Epiphany,       repo: elementary/browser,    manifest: org.gnome.epiphany.json,      ref: main,    default: true,
      notes: "elementary Epiphany with patches"}

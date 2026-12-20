@@ -13,6 +13,7 @@ Users add it with `oculus.flatpakrepo` (generated into the Pages site; the image
 | `scripts/` | Upstream check, manifest retargeting, app build, publish, mirror, index generation |
 | `nvidia-gl/` | Builds `org.fedoraproject.Platform.GL.nvidia-<driver>`: the NVIDIA GL/EGL/Vulkan libraries Flatpak apps need, matching the host driver exactly |
 | `extra-codecs/` | Builds the opt-in **Extra Codecs** stub app (listed in Oculus Software) and its extra-data extension that downloads the patent-encumbered RPM Fusion codecs on the user's machine |
+| `android-images/` | Builds the Android image extensions of `com.oculusdesktop.Android`: extra data, fetched by the user's machine from Waydroid's servers (`android-images.yml`) |
 | `compat-i386/` | Builds `com.oculusdesktop.Platform.Compat.i386`, the 32-bit userspace, from Fedora's i686 packages |
 | `proton-ge/` | Builds the optional Proton-GE add-on for Steam (extra data) |
 | `state/versions.json` | What was last published (the daily job commits it) |

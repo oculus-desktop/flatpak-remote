@@ -1,0 +1,89 @@
+name: Android images
+
+# The Android images of com.oculusdesktop.Android: extra-data extensions, so the user's machine downloads them from
+# Waydroid's servers and Oculus stores none (android-images/).
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  push:
+    branches: [main]
+    paths: [android-images/**, .github/workflows/android-images.yml, config.env]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Publish even if nothing changed
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  packages: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: android-images
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    environment: publish
+    outputs:
+      changed: ${{ steps.state.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          mkdir -p out
+          . ./config.env
+          podman run --rm -v "$PWD:/work:Z" "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c \
+            'dnf -y install python3 python3-gobject >/dev/null && python3 /work/android-images/make-android-images.py /work/out'
+      - name: Changed since the last publish?
+        id: new
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          fp=$(cat out/fingerprint)
+          old=$(jq -r '.fingerprint // empty' state/android-images.json 2>/dev/null || true)
+          echo "fingerprint=$fp" >> "$GITHUB_OUTPUT"
+          if [ "$fp" != "$old" ] || [ "$FORCE" = true ]; then echo "publish=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Publish
+        if: steps.new.outputs.publish == 'true'
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OCULUS_SIGNING_KEY: ${{ secrets.OCULUS_SIGNING_KEY }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y skopeo
+          for variant in Vanilla Gapps Vendor; do
+            scripts/publish-oci.sh "out/$variant.oci" "com.oculusdesktop.android.images.${variant,,}"
+          done
+          scripts/publish-oci.sh out/Nvidia.oci com.oculusdesktop.android.nvidia
+      - name: Record the signatures
+        if: always()
+        run: scripts/commit-signatures.sh
+      - name: Record the build
+        id: state
+        if: steps.new.outputs.publish == 'true'
+        run: |
+          echo '{"fingerprint": "${{ steps.new.outputs.fingerprint }}"}' > state/android-images.json
+          git config user.name "oculus-flatpak-bot"
+          git config user.email "noreply@oculus-desktop.invalid"
+          git add state/android-images.json
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          git commit -m "Record published Android images"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase --autostash -X theirs origin main && git push && break
+            [ "$attempt" = 5 ] && exit 1
+            sleep $((attempt * 5))
+          done
+
+  index:
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    uses: ./.github/workflows/pages.yml
+    with: {name: android-images}
+    secrets: inherit

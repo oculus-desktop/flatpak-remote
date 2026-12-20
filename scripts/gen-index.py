@@ -62,6 +62,9 @@ def image_names(cfg):
             names += [nvidia_gl_image(version), nvidia_gl_image(version, bits=32)]
     # Opt-in Extra Codecs: the stub app Oculus Software lists and its extra-data extension (extra-codecs/, published when built)
     names += ["com.oculusdesktop.ExtraCodecs", "extra-codecs-ext", "extra-codecs-i386-ext", "openh264-i386-ext"]
+    # The Android images of com.oculusdesktop.Android (android-images/, published when built)
+    names += [f"com.oculusdesktop.Android.Images.{variant}" for variant in ("Vanilla", "Gapps", "Vendor")]
+    names.append("com.oculusdesktop.Android.Nvidia")
     # Fedora's Firefox and Chromium on the Oculus runtime (apps/fedora-apps.txt, .github/workflows/fedora-apps.yml; published when built)
     for line in (ROOT / "apps" / "fedora-apps.txt").read_text().splitlines():
         if line.strip() and not line.startswith("#"):
