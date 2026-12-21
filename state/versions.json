@@ -1,6 +1,6 @@
 {
  "apps": {
-  "com.anthropic.ClaudeDesktop": "bac843f5c8a9df76d20f56c51b72d221b959b100:d5cf385e6098",
+  "com.anthropic.ClaudeDesktop": "774ad524819e02a2b07fea30cabc1903e45683e7:d5cf385e6098",
   "com.discordapp.Discord": "192a2b9d3aa34979d720e9b04cecf07ec877f2df:b67428353ada",
   "com.github.akiraux.akira": "c26a02cb649a7f8de342e57ffdef9b7a60fb128a:46fb31b7605a",
   "com.github.alecaddd.sequeler": "a0ff2796a915c24da3073d71318b29febdf66d1a:414aac005e78",
@@ -110,7 +110,7 @@
   "com.manexim.codecard": "01518f10faf634f2d8dd7878f1604e6a314c5577:74d8ec0f95a2",
   "com.manexim.home": "3342e88301109815bd0714b7150490afeac29e89:74d8ec0f95a2",
   "com.mongodb.Compass": "1e30950098097a6d6662574d48858becd60338c7:068d69c583fb",
-  "com.oculusdesktop.Android": "57c4fa4f0c9c74298b0449fcb536a20ea29908e2:ff357f8714d7",
+  "com.oculusdesktop.Android": "bbb489c652c6b7fcb3794935eee122338b83b5e7:ff357f8714d7",
   "com.oculusdesktop.Lighting": "cc769762df159564810b7e2c8fa5106e3e0b4f8d:8f96ff333bc4",
   "com.oculusdesktop.Marquee": "1ccfe951ecca4d809c7f086c5b512d92d8dfe95b:8f96ff333bc4",
   "com.oculusdesktop.archives": "da49df55996bfd5b52ff3884f3ff8f6e22c1d651:f1c09f1b0f00:eb511ca0f6894344",
@@ -133,7 +133,7 @@
   "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:77affbd68b39",
   "com.slack.Slack": "e10098ca09a454bbbb9b658f92516e53abc1ecbc:9d63a409097f",
   "com.spotify.Client": "a3afae117b3403923846053fac2bdfbc43a20a7d:c44c51b4a81f",
-  "com.valvesoftware.Steam": "6e7846ff7743da4ae2ea28fbfc7ba117182610e8:09c0cfc6f5d7:967923c36fcc5017",
+  "com.valvesoftware.Steam": "6e7846ff7743da4ae2ea28fbfc7ba117182610e8:931b5908677b:967923c36fcc5017",
   "dev.mysh.valapad": "3503a075b343fda4cc04313666fd8f0849d3997c:74d8ec0f95a2",
   "hr.from.josipantolis.life": "bff09fff3c58ded5dca3f4d1e70270f42aee6df8:74d8ec0f95a2",
   "hr.from.josipantolis.sage": "c38afe025c3cdc485d6c90ecd462b1aede96d3c0:74d8ec0f95a2",
@@ -173,7 +173,7 @@
   "org.gnome.font-viewer": "72155438a174a2f55f71b7eb9cbdf98418166188:d7aaa510f3cd",
   "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:74d8ec0f95a2",
   "org.tigervnc.vncviewer": "3b85bace02501b9b2193524cd1e41ddcb3ec5ac8:45758bba7372:32f257b3f7841676",
-  "org.xodusgaming.nexus": "e891f496a4c72c0d1ceae6f377d18390bcb40dd2:9280bf912c8b:0fb191c2651af5b7",
+  "org.xodusgaming.nexus": "67d09444058c93fcb2319e18905a9aa86622ccd2:9280bf912c8b:0fb191c2651af5b7",
   "page.codeberg.elly_code.cherrypick": "604d9182dbf5ef0b1d2fd2ec5a01bdf30d1c18cd:74d8ec0f95a2",
   "page.codeberg.elly_code.inscriptions": "6f5016cfb5f304df13bc5318111525da407179ba:74d8ec0f95a2",
   "page.codeberg.elly_code.jorts": "fd89fdc2949d33377390de5e4808d3ad7ae67d98:74d8ec0f95a2",
@@ -3834,18 +3834,6 @@
   }
  },
  "failed": {
-  "com.anthropic.ClaudeDesktop": {
-   "fp": "c585a60af8b547b0b08f7236373d74afa729a0df205ac77580a4a31fbe928fdb",
-   "key": "774ad524819e02a2b07fea30cabc1903e45683e7:d5cf385e6098"
-  },
-  "com.oculusdesktop.Android": {
-   "fp": "c585a60af8b547b0b08f7236373d74afa729a0df205ac77580a4a31fbe928fdb",
-   "key": "bbb489c652c6b7fcb3794935eee122338b83b5e7:ff357f8714d7"
-  },
-  "com.valvesoftware.Steam": {
-   "fp": "c585a60af8b547b0b08f7236373d74afa729a0df205ac77580a4a31fbe928fdb",
-   "key": "6e7846ff7743da4ae2ea28fbfc7ba117182610e8:931b5908677b:967923c36fcc5017"
-  },
   "io.github.gloriouseggroll.openbnet": {
    "fp": "c585a60af8b547b0b08f7236373d74afa729a0df205ac77580a4a31fbe928fdb",
    "key": "4de39ba412471bcf2e1bad836fee40afeb7a016b:1d87c3b1a4fc:2580f11e75ae73b0777c2c94ed8ca23a1ba4b8f7:1c3f61f14c62607f"
@@ -3853,10 +3841,6 @@
   "net.lutris.Lutris": {
    "fp": "c585a60af8b547b0b08f7236373d74afa729a0df205ac77580a4a31fbe928fdb",
    "key": "2f1c1e211f52bea4bb467c02c8fadfb16fb35cf6:86f60f3f6b6d:205ccd6d9f423ddf"
-  },
-  "org.xodusgaming.nexus": {
-   "fp": "c585a60af8b547b0b08f7236373d74afa729a0df205ac77580a4a31fbe928fdb",
-   "key": "67d09444058c93fcb2319e18905a9aa86622ccd2:9280bf912c8b:0fb191c2651af5b7"
   }
  },
  "pending": [],
