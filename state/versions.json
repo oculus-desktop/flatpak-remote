@@ -153,6 +153,7 @@
   "io.github.elly_code.inscriptions": "43308c847e8523e1904819c47d24eeecc07f8541:74d8ec0f95a2",
   "io.github.elly_code.jorts": "1b0d174f2be33a1c9836debbd8dfd821aeaaa78b:74d8ec0f95a2",
   "io.github.flodavid.EspaceLibre": "c60ecf763afdd77a62f094824855b6e7061168ee:74d8ec0f95a2",
+  "io.github.gloriouseggroll.openbnet": "1e0cb77acbb3244f0765d9b401f0ef74689c7f92:1d87c3b1a4fc:2580f11e75ae73b0777c2c94ed8ca23a1ba4b8f7:1c3f61f14c62607f",
   "io.github.jhaygood86.big-purple-remote": "c3b44772349fb036c6599227e6dbba8f47f1c674:74d8ec0f95a2",
   "io.github.jhaygood86.mauborgne": "014426da4594a1d4c0844b149564c69701dfd4ea:5e88534219f5",
   "io.github.leolost2605.detective": "08a375610aad69458cfd0e085f517fa6212c41af:74d8ec0f95a2",
@@ -182,7 +183,7 @@
   "page.codeberg.elly_code.unboxing": "a9812524b2893eb8b538ded31b6d7fcdfccd89cd:74d8ec0f95a2",
   "us.zoom.Zoom": "5c06a9e286a89aa99a4a2e74cf1a0d846f40d847:757cf05692f8"
  },
- "compat_i386": "13dd8d29b35cdc7b",
+ "compat_i386": "9acaaeabdae2c1e0",
  "deps": {
   "com.anthropic.ClaudeDesktop": {
    "libc.so.6": "1a5ca50598f2e498"
@@ -3103,6 +3104,21 @@
    "pkgconfig:gtk4": "215c67ee933bb259",
    "pkgconfig:libadwaita-1": "52499630798821ca"
   },
+  "io.github.gloriouseggroll.openbnet": {
+   "ld-linux-x86-64.so.2": "b7e1a25492d68a62",
+   "libc.so.6": "1a5ca50598f2e498",
+   "libcairo.so.2": "d89988171869bc7a",
+   "libgcc_s.so.1": "91e0dd0a46dcb5ab",
+   "libgio-2.0.so.0": "7ea7303cd62b0e4a",
+   "libglib-2.0.so.0": "96292bb0df286f4f",
+   "libgobject-2.0.so.0": "398b2cde78d43d32",
+   "libgtk-4.so.1": "df072dc97a441178",
+   "libjavascriptcoregtk-6.0.so.1": "be45848f3b21dafe",
+   "libm.so.6": "3244b7de99364c5c",
+   "libpango-1.0.so.0": "4b3e962630ed49a7",
+   "libsoup-3.0.so.0": "f8ef37fe2e3dcb5a",
+   "libwebkitgtk-6.0.so.4": "b5704497655690ec"
+  },
   "io.github.jhaygood86.big-purple-remote": {
    "libc.so.6": "1a5ca50598f2e498",
    "libgdk-3.so.0": "3734c761eebf0ba3",
@@ -3834,16 +3850,12 @@
   }
  },
  "failed": {
-  "io.github.gloriouseggroll.openbnet": {
-   "fp": "c585a60af8b547b0b08f7236373d74afa729a0df205ac77580a4a31fbe928fdb",
-   "key": "4de39ba412471bcf2e1bad836fee40afeb7a016b:1d87c3b1a4fc:2580f11e75ae73b0777c2c94ed8ca23a1ba4b8f7:1c3f61f14c62607f"
-  },
   "net.lutris.Lutris": {
    "fp": "c585a60af8b547b0b08f7236373d74afa729a0df205ac77580a4a31fbe928fdb",
    "key": "2f1c1e211f52bea4bb467c02c8fadfb16fb35cf6:86f60f3f6b6d:205ccd6d9f423ddf"
   }
  },
  "pending": [],
- "runtime": "c5c80881225286baee435a46e3a47fa29ec84c30bb22e641297261f443e56e8b",
+ "runtime": "c775bfd081692b8d852ee24d3924a9c2f46dd144c8b428d97bbc39a8381bc68f",
  "runtime_content": "c585a60af8b547b0b08f7236373d74afa729a0df205ac77580a4a31fbe928fdb"
 }
