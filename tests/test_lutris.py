@@ -135,6 +135,17 @@ class RetargetTest(unittest.TestCase):
         self.assertEqual([n for n in ext if n.startswith("org.freedesktop.") or n.startswith("org.gtk.")], [])
         self.assertEqual(ext["com.oculusdesktop.Platform.Wine"]["version"], "27.0")
 
+    def test_proton_and_umu_are_the_shared_extensions(self):
+        ext = self.manifest["add-extensions"]
+        self.assertEqual(ext["com.oculusdesktop.Gaming.Proton-GE"]["directory"], "share/proton-ge")
+        self.assertEqual(ext["com.oculusdesktop.Gaming.Umu"]["directory"], "share/umu")
+        commands = " ".join(self.manifest["cleanup-commands"])
+        for directory in ("/app/share/proton-ge", "/app/share/umu"):
+            self.assertIn(directory, commands)
+        # Games start in a container that has /app elsewhere: the tool they are given is in the app's own data
+        launcher = (ROOT / "apps/overlays/net.lutris.Lutris/oculus-lutris").read_text()
+        self.assertIn('oculus-tool "$tools/GE-Proton"', launcher)
+
     def test_extension_mount_points_are_made_after_cleanup(self):
         """cleanup removes empty directories, and /app is read-only when the app runs"""
         commands = " ".join(self.manifest["cleanup-commands"])

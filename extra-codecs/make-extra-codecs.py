@@ -154,13 +154,17 @@ def build_openh264(cfg, source, out_dir, tmp):
 
 
 def build_extra_data(cfg, ext_id, branch, sources, apply_extra, out_dir, tmp, created_by, extension_of=None,
-                     appdata=None, links=None):
+                     appdata=None, links=None, scripts=None):
     """An extension image holding only apply_extra: the user's machine downloads `sources` and apply_extra unpacks them.
-    `links` ({name: target}) are the image's symbolic links into extra/, where apply_extra runs."""
+    `links` ({name: target}) are the image's symbolic links into extra/, where apply_extra runs; `scripts` ({name: file}) are
+    programs the extension offers the app it is mounted in."""
     tree = pathlib.Path(tmp) / f"{ext_id}-tree"
     (tree / "bin").mkdir(parents=True)
     shutil.copy(apply_extra, tree / "bin" / "apply_extra")
     (tree / "bin" / "apply_extra").chmod(0o755)
+    for name, source in (scripts or {}).items():
+        shutil.copy(source, tree / name)
+        (tree / name).chmod(0o755)
     for name, target in (links or {}).items():
         (tree / name).symlink_to(target)
     ref = f"runtime/{ext_id}/{cfg['ARCH']}/{branch}"

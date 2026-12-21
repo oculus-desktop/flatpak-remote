@@ -72,8 +72,9 @@ def image_names(cfg):
     # The Wine, Mono, VLC, GTK 2 and Java extensions that apps declare under add-extensions (published when built).
     names += [f"com.oculusdesktop.Platform.{name}" for name in ("Wine", "Mono", "Vlc", "Gtk2")]
     names += [f"com.oculusdesktop.Platform.{kind}{n}" for kind in ("Jre", "Jdk") for n in (8, 17, 21, 25)]
-    # The optional Proton-GE add-on for Steam (proton-ge/, published when built)
-    names.append("proton-ge-ext")
+    # The Proton-GE and umu that the game launchers share (proton-ge/, umu/; published when built). proton-ge-ext is the
+    # last image of the Steam-only add-on, listed so installs of it are moved across (apps/superseded.yml)
+    names += ["com.oculusdesktop.Gaming.Proton-GE", "com.oculusdesktop.Gaming.Umu", "proton-ge-ext"]
     # Apps in excluded.yml are delisted even though their images are still in the registry
     excluded = yaml.safe_load((ROOT / "apps" / "excluded.yml").read_text()).get("excluded") or []
     gone = {n.lower() for n in excluded}
@@ -125,14 +126,14 @@ KEEP_DATA_MARK = "(saved data is not carried over)"
 
 
 def mark_superseded(results, superseded):
-    """Mark the old entry of each renamed app end-of-life with a rebase to the new one, which makes clients offer the
+    """Mark the old entry of each renamed app or extension end-of-life with a rebase to the new one, which makes clients offer the
     move. An old app whose replacement isn't in the index is left as it is."""
-    apps = {}
+    refs = {}
     for entry in results:
         for image in entry["Images"]:
+            # Apps, and extensions that were renamed (Proton-GE)
             parts = image["Labels"]["org.flatpak.ref"].split("/")
-            if parts[0] == "app":
-                apps[(parts[1], image["Architecture"])] = image
+            refs[(parts[1], image["Architecture"])] = image
     for old, new in superseded.items():
         moves_data = True
         if isinstance(new, dict):
@@ -140,8 +141,8 @@ def mark_superseded(results, superseded):
         message = f"{old} has been renamed to {new}"
         if not moves_data:
             message += " " + KEEP_DATA_MARK
-        for (app_id, arch), image in apps.items():
-            target = apps.get((new, arch))
+        for (app_id, arch), image in refs.items():
+            target = refs.get((new, arch))
             if app_id != old or not target:
                 continue
             # A copy: the entry may be the published one, and the labels are shared with it

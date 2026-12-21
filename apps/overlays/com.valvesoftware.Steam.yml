@@ -3,6 +3,9 @@
 strict: true
 
 set:
+  # The mount point of the shared Proton-GE, made after cleanup (which removes empty directories)
+  cleanup-commands:
+    - mkdir -p /app/share/steam/compatibilitytools.d/Proton-GE
   build-options:
     libdir: /app/lib
   # Later --env entries win over upstream's, which name freedesktop's multiarch directories
@@ -17,6 +20,12 @@ set:
     # with that wait, and the library spins until Steam is restarted
     - --system-talk-name=org.freedesktop.NetworkManager
   add-extensions:
+    # The Proton-GE shared with the other game launchers (docs/adr/0033). Optional here: Steam has Valve's Proton
+    com.oculusdesktop.Gaming.Proton-GE:
+      directory: share/steam/compatibilitytools.d/Proton-GE
+      version: stable
+      no-autodownload: true
+      autodelete: false
     com.oculusdesktop.Platform.Compat.i386:
       directory: lib/i386-linux-gnu
       version: "@OS_VERSION@"

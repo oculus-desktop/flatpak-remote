@@ -34,6 +34,8 @@ set:
   # sandbox cannot be set up (the app is read-only at run time)
   cleanup-commands:
     - mkdir -p /app/extensions/wine /app/extensions/mono /app/extensions/vlc /app/extensions/gtk2 /app/extensions/java/lib/jvm/temurin-8 /app/extensions/java/lib/jvm/temurin-17 /app/extensions/java/lib/jvm/temurin-21 /app/extensions/java/lib/jvm/temurin-25
+    # Mount points of the shared Proton-GE and umu (docs/adr/0033)
+    - mkdir -p /app/share/proton-ge /app/share/umu
   build-options:
     libdir: /app/lib
   finish-args:
@@ -61,6 +63,7 @@ set:
     - --env=JAVA_HOME=/app/extensions/java/lib/jvm/temurin-21
     # Python modules installed under /app, whatever the runtime's Python version is (as in the Steam overlay)
     - --env=PYTHONPATH=/app/lib/python-site
+    # Where Lutris also looks for Proton builds (it finds umu at /app/share/umu by itself)
     - --env=XDG_CONFIG_DIRS=/etc/xdg
     # Fedora's Qt5 (apps/rpm-bundles) is under /app/lib; Qt would look in /usr/lib64/qt5
     - --env=QT_PLUGIN_PATH=/app/lib/qt5/plugins
@@ -70,6 +73,17 @@ set:
     - --env=LIBVA_DRIVERS_PATH=/usr/lib64/codecs/lib/dri:/usr/lib64/dri-intel-vaapi:/usr/lib64/dri-nvidia-vaapi:/usr/lib64/GL/lib/dri:/usr/lib64/dri:/app/lib/i386-linux-gnu/codecs-extra/lib/dri:/usr/lib/dri
     - --env=GBM_BACKENDS_PATH=/usr/lib64/GL/lib/gbm:/usr/lib64/gbm:/app/lib/i386-linux-gnu/GL/lib/gbm:/usr/lib/gbm
   add-extensions:
+    # Shared with openbnet (and Proton-GE with Steam and Nexus too): one copy each, installed with the first app that needs it
+    com.oculusdesktop.Gaming.Proton-GE:
+      directory: share/proton-ge
+      version: stable
+      autodownload: true
+      autodelete: false
+    com.oculusdesktop.Gaming.Umu:
+      directory: share/umu
+      version: "@OS_VERSION@"
+      autodownload: true
+      autodelete: false
     com.oculusdesktop.Platform.Compat.i386:
       directory: lib/i386-linux-gnu
       version: "@OS_VERSION@"

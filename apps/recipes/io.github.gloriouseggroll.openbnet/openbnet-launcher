@@ -1,0 +1,38 @@
+#!/bin/sh
+# Starts openbnet. The multiarch audit library (apps/overlays/_shared/multiarch-audit.c) is loaded for it and everything it
+# starts: without it, no Proton game starts after the first pressure-vessel container has run (docs/adr/0014).
+# OCULUS_MULTIARCH_AUDIT=0 turns it off.
+if [ "${OCULUS_MULTIARCH_AUDIT:-1}" != 0 ]; then
+    # $LIB is the dynamic loader's, not the shell's
+    LD_AUDIT='/app/links/$LIB/liboculus-multiarch.so'"${LD_AUDIT:+:$LD_AUDIT}"
+    export LD_AUDIT
+fi
+# umu's runtime (the Steam Linux Runtime) is kept in the app's own data, at a path its container sees too
+if [ -z "${UMU_FOLDERS_PATH:-}" ] && [ -n "${XDG_DATA_HOME:-}" ]; then
+    UMU_FOLDERS_PATH=$(readlink -f "$XDG_DATA_HOME") && export UMU_FOLDERS_PATH
+fi
+# GE-Proton shared with other launchers. Games start inside Steam's container, where the app's files are at another path, so
+# the tool they are given is a folder in the app's own data (made by the extension, docs/adr/0033).
+if [ -x /app/share/proton-ge/oculus-tool ] && [ -n "${XDG_DATA_HOME:-}" ]; then
+    tools=$(readlink -f "$XDG_DATA_HOME")/oculus-proton
+    /app/share/proton-ge/oculus-tool "$tools/GE-Proton" &&
+        export STEAM_EXTRA_COMPAT_TOOLS_PATHS="$tools${STEAM_EXTRA_COMPAT_TOOLS_PATHS:+:$STEAM_EXTRA_COMPAT_TOOLS_PATHS}"
+fi
+# The GPU, which games inherit. The Dock and the Applications menu choose one and say for whom (OCULUS_GPU_APP). Started
+# any other way (a link, a file, a terminal) whatever GPU variables are here are left over from the starter: use the
+# choice oculus-settings-daemon wrote. A NAME=value line sets a variable, a bare NAME removes it.
+gpu_choice=${XDG_CONFIG_HOME:-}/oculus-gpu.env
+case ${OCULUS_GPU_APP:-} in
+    io.github.gloriouseggroll.openbnet*) ;;
+    *)
+        if [ -r "$gpu_choice" ]; then
+            while IFS= read -r line; do
+                case $line in
+                    *=*) export "${line?}" ;;
+                    ?*) unset "$line" ;;
+                esac
+            done < "$gpu_choice"
+        fi
+        ;;
+esac
+exec openbattlenet "$@"

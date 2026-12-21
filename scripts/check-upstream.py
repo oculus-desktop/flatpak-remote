@@ -154,7 +154,7 @@ def runtime_fingerprint():
     return h.hexdigest()
 
 
-PLAIN_KEYS = {"id", "repo", "git", "manifest", "ref", "default", "notes", "path"}
+PLAIN_KEYS = {"id", "repo", "git", "manifest", "ref", "default", "notes", "path", "upstream", "upstream_ref"}
 
 
 def overlay_hash(app_id):
@@ -197,7 +197,7 @@ def compat_fingerprint(lock_hash):
 
 
 JAVA_EXTENSIONS = tuple(f"{kind}{n}" for kind in ("jre", "jdk") for n in (8, 17, 21, 25))
-EXTENSIONS = ("wine", "mono", "vlc", "gtk2", *JAVA_EXTENSIONS)
+EXTENSIONS = ("wine", "mono", "vlc", "gtk2", "umu", *JAVA_EXTENSIONS)
 
 
 def extension_fingerprint(name, lock_hash):
@@ -234,6 +234,16 @@ def decide(apps, state, resolver, content, force=False, overlay=overlay_hash, bu
             print(f"warning: can't resolve {app['id']}: {e}", file=sys.stderr)
             continue
         key = f"{sha}:{overlay(app['id'])}"
+        extra = {}
+        if app.get("upstream"):
+            # A recipe for a program without releases: a new commit of the program rebuilds it too
+            try:
+                _, head = resolver({"id": app["id"], "repo": app["upstream"], "ref": app["upstream_ref"]})
+            except subprocess.CalledProcessError as e:
+                print(f"warning: can't resolve the upstream of {app['id']}: {e}", file=sys.stderr)
+                continue
+            key += f":{head}"
+            extra["upstream_sha"] = head
         if app.get("rpm_bundle"):
             # Fedora packages built into the app: a new version of one rebuilds it
             bundle = (bundles or {}).get(app["id"])
@@ -251,7 +261,7 @@ def decide(apps, state, resolver, content, force=False, overlay=overlay_hash, bu
             platform_changed = any(libs.get(name, "") != digest for name, digest in used.items())
         stale = not known_failure and (platform_changed or not built)
         if force or stale or app["id"] in state.get("pending", []):
-            todo.append({**app, "tag": tag, "sha": sha, "key": key})
+            todo.append({**app, "tag": tag, "sha": sha, "key": key, **extra})
     return {"runtime_content": content, "apps": todo}
 
 
@@ -344,7 +354,7 @@ def main(argv):
                                     just built; unset when the runtime wasn't rebuilt, then the recorded one is used;
                                     RPM_BUNDLE_HASHES = {app id: lock hash} for apps with rpm_bundle)
     check-upstream.py compat <lock hash>  -> {"compat": bool, "fingerprint": ...}   (rebuild the i386 extension?)
-    check-upstream.py extension <wine|mono|vlc|gtk2|jre<N>|jdk<N>> <lock hash>  -> {"changed": bool, "fingerprint": ...}   (rebuild that
+    check-upstream.py extension <wine|mono|vlc|gtk2|umu|jre<N>|jdk<N>> <lock hash>  -> {"changed": bool, "fingerprint": ...}   (rebuild that
                                     extension? compared with state/extension-<name>.json)
     check-upstream.py record <apps-plan.json> <results dir>   -> updates state/versions.json from the
                                     built-<id> and failed-<id> marker files in the results directory"""

@@ -24,6 +24,12 @@ git clone --quiet -- "$url" "$out"
 git -C "$out" checkout --quiet "$ref"
 git -C "$out" submodule update --init --recursive --quiet || true
 
+# A recipe of ours that follows a program without releases (apps.yml `upstream`) points itself at one commit of it. The script
+# is this repository's, never one that came with the source just fetched.
+if [ -x "$here/../apps/recipes/$id/prepare.sh" ]; then
+    "$here/../apps/recipes/$id/prepare.sh" "$out"
+fi
+
 # Downstream patches for an app live in apps/patches/<id>/*.patch
 if compgen -G "$here/../apps/patches/$id/*.patch" >/dev/null; then
     for p in "$here/../apps/patches/$id/"*.patch; do

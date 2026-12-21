@@ -1,0 +1,19 @@
+diff --git a/crates/openbnet/src/instance.rs b/crates/openbnet/src/instance.rs
+index da947c7..64c8472 100644
+--- a/crates/openbnet/src/instance.rs
++++ b/crates/openbnet/src/instance.rs
+@@ -37,8 +37,12 @@ fn request(said: &[u8]) -> Option<Option<String>> {
+ /// Where the running openbnet listens: the user's runtime folder, which
+ /// only they can reach.
+ fn address() -> Option<PathBuf> {
+-    let runtime = std::env::var_os("XDG_RUNTIME_DIR")?;
+-    Some(PathBuf::from(runtime).join("openbnet.socket"))
++    let mut runtime = PathBuf::from(std::env::var_os("XDG_RUNTIME_DIR")?);
++    // Each start of a Flatpak has its own runtime folder; this part of it is shared between them
++    if let Some(id) = std::env::var_os("FLATPAK_ID").filter(|id| !id.is_empty()) {
++        runtime = runtime.join("app").join(id);
++    }
++    Some(runtime.join("openbnet.socket"))
+ }
+ 
+ /// The running openbnet's listener, taken by [`asks`].

@@ -1,11 +1,13 @@
 """The Wine, Mono, VLC, GTK 2 and Java extensions (wine/, mono/, vlc/, gtk2/, java/): package lists, the Adoptium key pin, when each is rebuilt."""
+import hashlib
 import json
 import pathlib
 import shutil
 import subprocess
+import tempfile
 import unittest
 
-from test_pipeline import CFG, ROOT, gen_index, load, check
+from test_pipeline import CFG, ROOT, gen_index, load, load_path, check
 
 resolve = load("resolve_rpm_bundle", "resolve-rpm-bundle.py")
 JAVA = [(kind, n) for kind in ("jre", "jdk") for n in (8, 17, 21, 25)]
@@ -66,6 +68,82 @@ class PackageListTest(unittest.TestCase):
             self.assertEqual(sorted(wanted), [f"temurin-{n}-{kind}"])
 
 
+class UmuTest(unittest.TestCase):
+    """umu/ is upstream's release, not Fedora packages: it follows umu-launcher's latest one"""
+    resolve = load_path("umu_resolve", ROOT / "umu" / "resolve.py")
+
+    def release(self, tag="1.4.4", digest="sha256:" + "a" * 64, prerelease=False):
+        name = f"umu-launcher-{tag}-zipapp.tar"
+        url = f"https://github.com/Open-Wine-Components/umu-launcher/releases/download/{tag}/{name}"
+        return {"tag_name": tag, "prerelease": prerelease,
+                "assets": [{"name": name, "digest": digest, "browser_download_url": url}]}
+
+    def test_the_lock_is_the_releases_zipapp(self):
+        lock = self.resolve.zipapp(self.release("1.5.0"))
+        self.assertEqual((lock["tag"], lock["sha256"]), ("1.5.0", "a" * 64))
+
+    def test_no_checksum_or_a_prerelease_is_refused(self):
+        for bad in (self.release(digest=None), self.release(prerelease=True), self.release(tag="nightly")):
+            with self.assertRaises(SystemExit):
+                self.resolve.zipapp(bad)
+
+    def test_it_is_published_under_gaming_and_listed(self):
+        self.assertIn("com.oculusdesktop.gaming.umu", gen_index.image_names(CFG))
+        self.assertIn("umu", check.EXTENSIONS)
+
+
+class ProtonToolTest(unittest.TestCase):
+    """The tool folder a launcher gets: at the same path in and out of Steam's container, wherever GE-Proton is."""
+
+    def test_it_runs_the_shared_proton(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = pathlib.Path(tmp)
+            extension = tmp / "ext"
+            (extension / "extra" / "files").mkdir(parents=True)
+            for name in ("toolmanifest.vdf", "compatibilitytool.vdf", "version", "proton"):
+                (extension / "extra" / name).write_text(name)
+            (extension / "extra" / "proton").chmod(0o755)
+            (extension / "oculus-tool").write_bytes((ROOT / "proton-ge" / "oculus-tool").read_bytes())
+            tool = tmp / "data" / "GE-Proton"
+            for _ in range(2):  # every start of the launcher refreshes it
+                subprocess.run(["sh", str(extension / "oculus-tool"), str(tool)], check=True)
+            self.assertEqual((tool / "toolmanifest.vdf").read_text(), "toolmanifest.vdf")
+            self.assertEqual((tool / "files").resolve(), (extension / "extra" / "files").resolve())
+            self.assertIn("/run/parent/app /app", (tool / "proton").read_text())
+
+
+class ProtonGeTest(unittest.TestCase):
+    build = load_path("proton_ge_build", ROOT / "proton-ge" / "build.py")
+
+    def release(self, tag="GE-Proton11-20", suffix="-x86_64", prerelease=False):
+        base = f"https://github.com/GloriousEggroll/proton-ge-custom/releases/download/{tag}/{tag}{suffix}"
+        return {"tag_name": tag, "prerelease": prerelease,
+                "assets": [{"name": f"{tag}{suffix}{ext}", "browser_download_url": base + ext}
+                           for ext in (".tar.gz", ".sha512sum")]}
+
+    def test_the_latest_release_is_taken(self):
+        for suffix in ("-x86_64", ""):
+            tag, tarball, checksum = self.build.release_assets(self.release(suffix=suffix))
+            self.assertEqual(tag, "GE-Proton11-20")
+            self.assertTrue(tarball.endswith(f"{suffix}.tar.gz") and checksum.endswith(".sha512sum"))
+
+    def test_a_prerelease_or_a_release_without_a_checksum_is_refused(self):
+        lone = self.release()
+        lone["assets"] = lone["assets"][:1]
+        for bad in (self.release(prerelease=True), self.release(tag="nightly"), lone):
+            with self.assertRaises(SystemExit):
+                self.build.release_assets(bad)
+
+    def test_a_download_that_does_not_match_its_checksum_is_refused(self):
+        with tempfile.NamedTemporaryFile() as f:
+            f.write(b"proton")
+            f.flush()
+            url = pathlib.Path(f.name).as_uri()
+            self.assertEqual(self.build.measure(url, hashlib.sha512(b"proton").hexdigest())[1], 6)
+            with self.assertRaises(SystemExit):
+                self.build.measure(url, "0" * 128)
+
+
 class AdoptiumKeyTest(unittest.TestCase):
     pinned = env(ROOT / "java" / "adoptium.env")["ADOPTIUM_KEY_FINGERPRINT"]
 
@@ -103,8 +181,8 @@ class RebuildTest(unittest.TestCase):
 
     def test_the_workflow_builds_and_publishes_each(self):
         wf = (ROOT / ".github" / "workflows" / "extensions.yml").read_text()
-        self.assertIn(f"ext: [{', '.join(NAMES)}]", wf)
-        self.assertIn("com.oculusdesktop.Platform.$name", wf)
+        self.assertIn(f"ext: [{', '.join(NAMES)}, umu]", wf)
+        self.assertIn("com.oculusdesktop.$group.$name", wf)
 
 
 if __name__ == "__main__":

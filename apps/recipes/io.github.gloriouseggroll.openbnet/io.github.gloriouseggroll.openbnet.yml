@@ -1,0 +1,160 @@
+# openbnet (OpenBattlenet), GloriousEggroll's unofficial Battle.net launcher, built from source on the Oculus SDK
+# (docs/adr/0033). Games run through the shared umu and Proton-GE extensions.
+# Upstream has no releases: every commit on main is built. prepare.sh writes the commit below and cargo-sources.json
+# (not committed) for the pipeline; the commit here is the one last tried by hand:
+#   UPSTREAM_COMMIT=<sha> apps/recipes/io.github.gloriouseggroll.openbnet/prepare.sh <checkout of this repository>
+app-id: io.github.gloriouseggroll.openbnet
+runtime: com.oculusdesktop.Platform
+runtime-version: '27.0'
+sdk: com.oculusdesktop.Sdk
+sdk-extensions:
+  - org.fedoraproject.Sdk.Extension.rust-stable
+command: openbnet-launcher
+separate-locales: false
+
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=wayland
+  # Games run through XWayland
+  - --socket=x11
+  - --socket=pulseaudio
+  - --device=all
+  # Proton in the Steam Linux Runtime's container, and 32-bit Windows programs
+  - --allow=multiarch
+  - --allow=devel
+  - --allow=per-app-dev-shm
+  # Sign-in is kept in the keyring
+  - --talk-name=org.freedesktop.secrets
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.kde.StatusNotifierWatcher
+  # Not the home folder: games and their Wine prefixes are in ~/Games or on drives. Menu and desktop icons for games are the
+  # only other places the launcher may write. Starting with the desktop goes through the Background portal.
+  - --filesystem=~/Games:create
+  - --filesystem=/run/media
+  - --filesystem=/media
+  - --filesystem=/var/mnt:ro
+  - --filesystem=xdg-data/applications:create
+  - --filesystem=xdg-desktop
+  # Where umu and openbnet look for Proton besides Steam's folders: the shared Proton-GE
+  - --env=XDG_DATA_DIRS=/app/share:/app/lib/i386-linux-gnu/share:/usr/share:/usr/share/runtime/share:/run/host/user-share:/run/host/share:/usr/lib/pressure-vessel/overrides/share
+  - --env=LIBVA_DRIVERS_PATH=/usr/lib64/codecs/lib/dri:/usr/lib64/dri-intel-vaapi:/usr/lib64/dri-nvidia-vaapi:/usr/lib64/GL/lib/dri:/usr/lib64/dri:/app/lib/i386-linux-gnu/codecs-extra/lib/dri:/usr/lib/dri
+  - --env=GBM_BACKENDS_PATH=/usr/lib64/GL/lib/gbm:/usr/lib64/gbm:/app/lib/i386-linux-gnu/GL/lib/gbm:/usr/lib/gbm
+
+add-extensions:
+  # Shared with Lutris (and Proton-GE with Steam and Nexus too): one copy each, installed with the first app that needs it
+  com.oculusdesktop.Gaming.Proton-GE:
+    directory: share/proton-ge
+    version: stable
+    autodownload: true
+    autodelete: false
+  com.oculusdesktop.Gaming.Umu:
+    directory: share/umu
+    version: '27.0'
+    autodownload: true
+    autodelete: false
+  com.oculusdesktop.Platform.Compat.i386:
+    directory: lib/i386-linux-gnu
+    version: '27.0'
+  org.fedoraproject.Platform.GL32:
+    directory: lib/i386-linux-gnu/GL
+    version: f45
+    subdirectories: true
+    no-autodownload: true
+    autodelete: false
+    add-ld-path: lib
+    merge-dirs: lib/gbm;vdpau
+    download-if: active-gl-driver
+    enable-if: active-gl-driver
+    autoprune-unless: active-gl-driver
+  com.oculusdesktop.Platform.openh264.i386:
+    directory: lib/i386-linux-gnu/openh264
+    version: '27.0'
+    add-ld-path: lib
+    autodelete: false
+
+# Made after cleanup, which removes empty directories: without them the extensions cannot be mounted
+cleanup-commands:
+  - mkdir -p /app/share/proton-ge /app/share/umu /app/lib/i386-linux-gnu
+
+cleanup:
+  # The MinGW compiler the Windows helper is built with (oculus-rpm-bundle); nothing of it runs in the app
+  - /mingw
+  - /include
+  - /lib/pkgconfig
+  - '*.a'
+  - '*.la'
+
+modules:
+  - name: dirs
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/lib/i386-linux-gnu /app/lib32 /app/etc /app/links/lib
+      - printf '%s\n' /app/lib32 /app/lib/i386-linux-gnu /app/lib/i386-linux-gnu/pulseaudio > /app/etc/ld.so.conf
+      # The audit library is loaded as /app/links/$LIB/...: lib64 or lib to Fedora's loader, lib/<triplet> to Steam's runtime
+      - ln -s ../lib /app/links/lib64
+      - ln -s ../../lib /app/links/lib/x86_64-linux-gnu
+      - ln -s ../../lib32 /app/links/lib/i386-linux-gnu
+      - ln -s ../../lib32/liboculus-multiarch.so /app/links/lib/liboculus-multiarch.so
+
+  # Without it no Proton game starts once a game's container has run (docs/adr/0014). Loaded by openbnet-launcher.
+  - name: multiarch-audit
+    buildsystem: simple
+    build-commands:
+      - gcc $CFLAGS $LDFLAGS -Wall -Werror -fPIC -shared -o liboculus-multiarch.so multiarch-audit.c
+      - install -Dm755 liboculus-multiarch.so /app/lib/liboculus-multiarch.so
+    sources: &audit-source
+      - type: file
+        path: ../../overlays/_shared/multiarch-audit.c
+  - name: multiarch-audit-32bit
+    buildsystem: simple
+    build-options:
+      cflags: -O2 -m32
+      cflags-override: true
+      ldflags: -m32
+      ldflags-override: true
+    build-commands:
+      - gcc $CFLAGS $LDFLAGS -Wall -Werror -fPIC -shared -o liboculus-multiarch.so multiarch-audit.c
+      - install -Dm755 liboculus-multiarch.so /app/lib32/liboculus-multiarch.so
+    sources: *audit-source
+
+  - name: openbnet
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin:/app/mingw/usr/bin
+      env:
+        CARGO_HOME: /run/build/openbnet/cargo
+        CARGO_NET_OFFLINE: 'true'
+        CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER: x86_64-w64-mingw32-gcc
+    build-commands:
+      # openbnet-webpane is left out: it needs WPE WebKit, which Fedora does not package. openbnet then opens shop pages in
+      # the browser.
+      - cargo build --release --locked --offline -p openbnet -p openbnet-webview -p openbnet-voice
+      - cargo build --release --locked --offline -p openbnet-gamelogin --target x86_64-pc-windows-gnu
+      - install -Dm755 target/release/openbattlenet /app/bin/openbattlenet
+      - install -Dm755 -t /app/libexec/openbnet target/release/openbnet-webview target/release/openbnet-voice
+      - install -Dm644 -t /app/libexec/openbnet target/x86_64-pc-windows-gnu/release/openbnet-gamelogin.exe
+      - install -Dm755 openbnet-launcher /app/bin/openbnet-launcher
+      - install -Dm644 -t /app/share/applications io.github.gloriouseggroll.openbnet.desktop
+      - install -Dm644 -t /app/share/metainfo io.github.gloriouseggroll.openbnet.metainfo.xml
+      - install -Dm644 crates/openbnet/assets/openbattlenet.svg /app/share/icons/hicolor/scalable/apps/io.github.gloriouseggroll.openbnet.svg
+      - install -Dm644 COPYING NOTICE -t /app/share/licenses/openbnet
+    sources:
+      - type: git
+        url: https://github.com/GloriousEggroll/openbnet.git
+        commit: caaf49e3c691373ece207dd539a06aa18d895857
+      - type: patch
+        path: 0001-shared-umu.patch
+      - type: patch
+        path: 0002-shared-proton.patch
+      - type: patch
+        path: 0003-flatpak-desktop-integration.patch
+      - type: patch
+        path: 0004-flatpak-single-instance.patch
+      - type: file
+        path: openbnet-launcher
+      - type: file
+        path: io.github.gloriouseggroll.openbnet.desktop
+      - type: file
+        path: io.github.gloriouseggroll.openbnet.metainfo.xml
+      - cargo-sources.json

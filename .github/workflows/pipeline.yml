@@ -487,8 +487,8 @@ jobs:
             done
           fi
 
-  # An app with an upstream contract (apps/contracts/) follows upstream on its own, so a failure must be seen: the last
-  # good build stays published meanwhile
+  # An app that follows upstream on its own (a contract in apps/contracts/, or a recipe with a prepare.sh) must be seen
+  # when it fails: the last good build stays published meanwhile
   report:
     needs: [apps, publish, service-apps-build, service-apps]
     if: always() && (needs.apps.result == 'failure' || needs.service-apps-build.result == 'failure' || needs.service-apps.result == 'failure')
@@ -509,7 +509,7 @@ jobs:
           for f in results/failed-*; do
             [ -e "$f" ] || continue
             id=${f#results/failed-}
-            [ -e "apps/contracts/$id.yml" ] || continue
+            [ -e "apps/contracts/$id.yml" ] || [ -e "apps/recipes/$id/prepare.sh" ] || continue
             title="Build failing: $id"
             body="The build of $id failed, so the published version no longer follows upstream. Log: $RUN_URL"
             number=$(gh issue list --state open --search "in:title \"$title\"" --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -1)

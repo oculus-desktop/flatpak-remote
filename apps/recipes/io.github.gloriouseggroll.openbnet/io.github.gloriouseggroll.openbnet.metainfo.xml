@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.gloriouseggroll.openbnet</id>
+  <name>OpenBattlenet</name>
+  <summary>Unofficial launcher for Battle.net games</summary>
+  <developer id="io.github.gloriouseggroll"><name>The openbnet contributors</name></developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <url type="homepage">https://github.com/GloriousEggroll/openbnet</url>
+  <url type="bugtracker">https://github.com/GloriousEggroll/openbnet/issues</url>
+  <launchable type="desktop-id">io.github.gloriouseggroll.openbnet.desktop</launchable>
+  <description>
+    <p>
+      Install and play Battle.net games with GE-Proton, without the official client. openbnet is early software and is not
+      made or endorsed by Blizzard Entertainment.
+    </p>
+    <p>
+      In this build shop and promotion pages open in your web browser, games are kept in the Games folder, and Proton-GE and
+      umu are shared with the other game launchers.
+    </p>
+  </description>
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-chat">intense</content_attribute>
+    <content_attribute id="social-audio">intense</content_attribute>
+  </content_rating>
+  <releases>
+    <release version="0.1.0" date="2026-12-20"/>
+  </releases>
+</component>

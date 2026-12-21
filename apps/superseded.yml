@@ -23,3 +23,5 @@ com.github.phase1geo.outliner: io.github.phase1geo.outliner
 com.github.phase1geo.textshine: io.github.phase1geo.textshine
 com.github.ryonakano.louper: {to: io.github.ryonakano.louper, data: false}
 com.github.zelikos.rannum: {to: page.codeberg.elly_code.rollit, data: false}
+# The Steam-only Proton-GE add-on became the Proton-GE every game launcher shares (docs/adr/0033). An extension, not an app.
+com.valvesoftware.Steam.CompatibilityTool.Proton-GE: com.oculusdesktop.Gaming.Proton-GE

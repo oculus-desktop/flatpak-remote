@@ -14,6 +14,8 @@
 #              own apps and direct submissions, not AppCenter rebuilds). Built by itself and signed with the service
 #              key. A third party also needs
 #   reviewed_services: the hash of the policy and programs that were reviewed (README, "Apps with host services")
+#   upstream:  owner/name of the program a recipe builds, when it has no releases to pin by hand: its head on
+#              `upstream_ref` (a branch) is built by apps/recipes/<id>/prepare.sh
 #   notes:     why it is here / what is patched
 #
 # Apps must be free to install (Oculus has no payments). They may be open source or proprietary, but the packaging
@@ -132,6 +134,12 @@ apps:
   - {id: org.xodusgaming.nexus, repo: oculus-desktop/flatpak-remote, manifest: apps/recipes/org.xodusgaming.nexus/org.xodusgaming.nexus.yml,
      path: apps/recipes/org.xodusgaming.nexus, ref: main, default: false, native: true, rpm_bundle: true,
      notes: "game launcher; built from source on the Oculus SDK"}
+  # openbnet, GloriousEggroll's Battle.net launcher (docs/adr/0033): our recipe, upstream's source. Upstream has no releases,
+  # so every new commit on `upstream_ref` is built (the recipe's prepare.sh), as is every change to the recipe.
+  - {id: io.github.gloriouseggroll.openbnet, repo: oculus-desktop/flatpak-remote,
+     manifest: apps/recipes/io.github.gloriouseggroll.openbnet/io.github.gloriouseggroll.openbnet.yml,
+     path: apps/recipes/io.github.gloriouseggroll.openbnet, ref: main, upstream: GloriousEggroll/openbnet, upstream_ref: main,
+     default: false, native: true, rpm_bundle: true, notes: "Battle.net launcher; built from source on the Oculus SDK"}
   # Spotify, Slack and Google Chrome, taken from Flathub's packages and rebuilt on the Oculus runtime (docs/adr/0024). Each
   # is rebuilt when Flathub's master moves; the user's machine downloads the program from its maker (extra data).
   - {id: com.spotify.Client, repo: flathub/com.spotify.Client, manifest: com.spotify.Client.json,

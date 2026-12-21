@@ -36,6 +36,10 @@ def build_app(app, work, out, env, deadline, runner=run, clock=time.monotonic):
     """True when built, False when deliberately skipped. Raises on failure or timeout."""
     src, bundle = work / "src", env.get("RPM_BUNDLES")
     env = dict(env)
+    if app.get("upstream_sha"):
+        env["UPSTREAM_COMMIT"] = app["upstream_sha"]  # for the recipe's prepare.sh
+    else:
+        env.pop("UPSTREAM_COMMIT", None)
     if app.get("rpm_bundle") and bundle:
         env["RPM_BUNDLE_DIR"] = f"{bundle}/{app['id']}"
     if bundle:

@@ -1,0 +1,5 @@
+# openbnet's recipe is apps/recipes/io.github.gloriouseggroll.openbnet/. It also builds apps/overlays/_shared/multiarch-audit.c
+# (named here so that a change to it rebuilds the app).
+
+# Its interface is iced, not the system toolkit: Software shows "Works on Oculus", not "Made for Oculus" (scripts/mark-oci.py)
+works-on-oculus: true

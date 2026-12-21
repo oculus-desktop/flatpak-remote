@@ -71,7 +71,7 @@ class IndexTest(unittest.TestCase):
     def test_steams_extensions_are_listed(self):
         names = gen_index.image_names(CFG)
         for name in ("com.valvesoftware.steam", "com.oculusdesktop.platform.compat.i386", "extra-codecs-i386-ext",
-                     "openh264-i386-ext", "proton-ge-ext"):
+                     "openh264-i386-ext", "proton-ge-ext", "com.oculusdesktop.gaming.proton-ge"):
             self.assertIn(name, names)
 
     def test_every_nvidia_version_has_a_32_bit_image(self):

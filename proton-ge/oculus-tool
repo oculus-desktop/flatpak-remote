@@ -1,0 +1,23 @@
+#!/bin/sh
+# oculus-tool DIR: make DIR a Proton tool that runs this GE-Proton. Steam's container, which umu starts games in, has the
+# app's files at /run/parent/app instead of /app, so a launcher cannot hand it a path under /app. DIR must be in the app's
+# own data, which is at the same path inside and outside.
+set -eu
+dir=$1
+from=$(dirname "$(readlink -f "$0")")/extra
+[ -x "$from/proton" ] || exit 0
+mkdir -p "$dir"
+for file in toolmanifest.vdf compatibilitytool.vdf version; do
+    cp -f "$from/$file" "$dir/$file"
+done
+# Used outside the container (running wine directly); dangling inside it, where `proton` finds its own
+ln -sfn "$from/files" "$dir/files"
+cat > "$dir/proton" <<'SHIM'
+#!/bin/sh
+for app in /run/parent/app /app; do
+    [ -x "$app/share/proton-ge/extra/proton" ] && exec "$app/share/proton-ge/extra/proton" "$@"
+done
+echo "The shared GE-Proton is not installed" >&2
+exit 127
+SHIM
+chmod 755 "$dir/proton"

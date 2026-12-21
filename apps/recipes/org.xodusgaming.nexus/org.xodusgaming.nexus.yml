@@ -43,6 +43,12 @@ finish-args:
   - --env=LD_LIBRARY_PATH=/app/lib/systemd
 
 add-extensions:
+  # The GE-Proton shared with Steam, Lutris and openbnet (docs/adr/0033): a per-game choice, the Nexus Runtime stays the default
+  com.oculusdesktop.Gaming.Proton-GE:
+    directory: share/proton-ge
+    version: stable
+    autodownload: true
+    autodelete: false
   com.oculusdesktop.Platform.Compat.i386:
     directory: lib/i386-linux-gnu
     version: '27.0'
@@ -62,6 +68,11 @@ add-extensions:
     version: '27.0'
     add-ld-path: lib
     autodelete: false
+
+# Made after cleanup, which removes empty directories: without it the extension cannot be mounted
+cleanup-commands:
+  - mkdir -p /app/share/proton-ge /app/share/compatibilitytools.d
+  - ln -sfn ../proton-ge/extra /app/share/compatibilitytools.d/GE-Proton
 
 cleanup:
   - /include
@@ -131,6 +142,8 @@ modules:
         path: flatpak.patch
       - type: patch
         path: games-folder.patch
+      - type: patch
+        path: shared-proton.patch
       # Only to build: Node is not part of the app
       - type: archive
         url: https://nodejs.org/dist/v22.24.0/node-v22.24.0-linux-x64.tar.xz

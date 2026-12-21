@@ -1,2 +1,3 @@
 __pycache__/
 *.pyc
+apps/recipes/io.github.gloriouseggroll.openbnet/cargo-sources.json

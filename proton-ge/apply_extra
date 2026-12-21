@@ -1,6 +1,6 @@
 #!/bin/sh
-# Runs when Flatpak installs the add-on, with GloriousEggroll's release (the extra data) in the current directory, the
-# extension's files/extra/. Steam mounts files/ as compatibilitytools.d/Proton-GE and reads compatibilitytool.vdf there
+# Runs when Flatpak installs the extension, with GloriousEggroll's release (the extra data) in the current directory, the
+# extension's files/extra/. Steam mounts files/ as compatibilitytools.d/Proton-GE (openbnet, Lutris and Nexus use extra/) and reads compatibilitytool.vdf there
 # (a link into extra/), whose install_path says where the tool itself is.
 set -e
 tar --no-same-owner -xzf proton-ge.tar.gz --strip-components=1

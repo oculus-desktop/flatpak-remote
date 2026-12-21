@@ -1,4 +1,4 @@
-name: Wine, Java, Mono, VLC and GTK 2 extensions
+name: Wine, Java, Mono, VLC, GTK 2 and umu extensions
 
 # com.oculusdesktop.Platform.Wine, .Mono, .Vlc, .Gtk2, .Jre<N> and .Jdk<N>: general extensions that apps (Lutris first) declare under add-extensions,
 # as Steam declares Compat.i386. Built from Fedora's RPMs (Java: Adoptium's Temurin RPMs, signature checked against a key
@@ -17,7 +17,7 @@ on:
   push:
     branches: [main]
     paths: [wine/**, mono/**, vlc/**, gtk2/**, java/**, scripts/extension-lib.sh, scripts/resolve-extension.sh, scripts/resolve-rpm-bundle.py,
-            compat-i386/packages.txt, runtime/build-layered.py, nvidia-gl/make-extension.py, config.env,
+            umu/**, compat-i386/packages.txt, runtime/build-layered.py, nvidia-gl/make-extension.py, config.env,
             .github/workflows/extensions.yml]
 
 permissions:
@@ -37,17 +37,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ext: [wine, mono, vlc, gtk2, jre8, jre17, jre21, jre25, jdk8, jdk17, jdk21, jdk25]
+        ext: [wine, mono, vlc, gtk2, jre8, jre17, jre21, jre25, jdk8, jdk17, jdk21, jdk25, umu]
     env:
       FORCE_REBUILD: ${{ inputs.force }}
     steps:
       - uses: actions/checkout@v4
       - name: Resolve the packages
         id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -a; . ./config.env; set +a
           mkdir -p out
-          podman run --rm -v "$PWD:/work:Z" -w /work "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c \
+          podman run --rm -e GH_TOKEN -v "$PWD:/work:Z" -w /work "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c \
             'dnf -y install python3 curl gnupg2 >/dev/null && scripts/resolve-extension.sh ${{ matrix.ext }} out/lock'
           python3 scripts/check-upstream.py extension "${{ matrix.ext }}" "$(cat out/lock/hash)" > out/plan.json
           cat out/plan.json
@@ -68,7 +70,8 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y skopeo
           name=$(echo "${{ matrix.ext }}" | sed 's/^./\U&/')
-          scripts/publish-oci.sh out/ext.oci "com.oculusdesktop.Platform.$name"
+          group=Platform; if [ "$name" = Umu ]; then group=Gaming; fi
+          scripts/publish-oci.sh out/ext.oci "com.oculusdesktop.$group.$name"
       - name: Record the signature and the build
         if: steps.plan.outputs.changed == 'true'
         run: |

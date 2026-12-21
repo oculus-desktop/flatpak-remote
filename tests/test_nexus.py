@@ -44,6 +44,12 @@ class NexusTest(unittest.TestCase):
         self.assertIn("cargo-sources.json", self.modules["nexus-backend"]["sources"])
         self.assertIn("npm-sources.json", self.modules["nexus"]["sources"])
 
+    def test_the_shared_proton_is_offered_where_the_launcher_looks(self):
+        self.assertEqual(self.manifest["add-extensions"]["com.oculusdesktop.Gaming.Proton-GE"]["directory"], "share/proton-ge")
+        self.assertIn("/app/share/compatibilitytools.d/GE-Proton", " ".join(self.manifest["cleanup-commands"]))
+        self.assertIn("NEXUS_SHARED_PROTON=/app/share/compatibilitytools.d/GE-Proton\n", (RECIPE / "nexus-launcher.sh").read_text())
+        self.assertIn({"type": "patch", "path": "shared-proton.patch"}, self.modules["nexus"]["sources"])
+
     def test_it_is_offered_not_preinstalled(self):
         apps = yaml.safe_load((ROOT / "apps" / "apps.yml").read_text())["apps"]
         entry = next(a for a in apps if a["id"] == APP)

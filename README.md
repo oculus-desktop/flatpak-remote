@@ -15,7 +15,8 @@ Users add it with `oculus.flatpakrepo` (generated into the Pages site; the image
 | `extra-codecs/` | Builds the opt-in **Extra Codecs** stub app (listed in Oculus Software) and its extra-data extension that downloads the patent-encumbered RPM Fusion codecs on the user's machine |
 | `android-images/` | Builds the Android image extensions of `com.oculusdesktop.Android`: extra data, fetched by the user's machine from Waydroid's servers (`android-images.yml`) |
 | `compat-i386/` | Builds `com.oculusdesktop.Platform.Compat.i386`, the 32-bit userspace, from Fedora's i686 packages |
-| `proton-ge/` | Builds the optional Proton-GE add-on for Steam (extra data) |
+| `proton-ge/` | Builds `com.oculusdesktop.Gaming.Proton-GE`, the GE-Proton shared by Steam, Lutris, openbnet and Nexus (extra data) |
+| `umu/` | Builds `com.oculusdesktop.Gaming.Umu`, the umu-run shared by Lutris and openbnet |
 | `state/versions.json` | What was last published (the daily job commits it) |
 | `.github/workflows/` | `pipeline.yml` (daily + manual), `pages.yml` (index publish), `nvidia-gl.yml`, `extra-codecs.yml`, `proton-ge.yml` |
 
@@ -146,6 +147,25 @@ preinstalled. Built like Steam: strict overlay, contract, Fedora packages built 
   account, Granite light/dark, an AppStream paragraph. Check they still apply with `LUTRIS_SOURCE=<checkout at the pinned commit>`.
 - `apps/overlays/net.lutris.Lutris/oculus-lutris` starts Lutris with the loader audit library (`apps/overlays/_shared/multiarch-audit.c`,
   shared with Steam); Proton needs it.
+
+## Shared GE-Proton and umu
+Two extensions of `com.oculusdesktop.Platform` (docs ADR 0033), mounted into each app that declares them.
+
+- `com.oculusdesktop.Gaming.Proton-GE` (branch `stable`): GloriousEggroll's latest release, downloaded from GitHub by the
+  user's machine (extra data). `proton-ge.yml` checks daily. It comes with Lutris, openbnet and Nexus; Steam users add it in
+  Software. It replaces `com.valvesoftware.Steam.CompatibilityTool.Proton-GE` (end-of-life with a rebase, `apps/superseded.yml`).
+- `com.oculusdesktop.Gaming.Umu` (branch per Fedora release): upstream's latest umu-run zipapp, built by `extensions.yml`.
+  The Steam Linux Runtime it downloads stays in each app's own data.
+
+## openbnet
+`io.github.gloriouseggroll.openbnet`, a Battle.net launcher, built from source (`apps/recipes/`). Not preinstalled.
+
+- Upstream has no releases, so `apps.yml` follows its `main`: the daily job rebuilds on a new commit, and the recipe's
+  `prepare.sh` points the manifest at it and vendors its crates from `Cargo.lock`. A patch that stops applying fails the
+  build, opens an issue and leaves the last good version published. Patches are kept here and not sent upstream.
+- `openbnet-gamelogin.exe` is compiled with Fedora's MinGW (rpm bundle, removed from the app after building).
+- The shop's web pane is left out (it needs WPE WebKit 2.54, which Fedora doesn't package); shop pages open in the browser.
+- `/var/mnt` is read-only: to install games on a drive mounted there, `flatpak override --user --filesystem=/var/mnt/<drive>`.
 
 ## Firefox and Chromium (Fedora's builds)
 `org.mozilla.firefox` and `org.chromium.Chromium` are Fedora's Flatpaks, republished on the Oculus runtime (docs ADR 0023). Not

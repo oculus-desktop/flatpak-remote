@@ -1,7 +1,7 @@
-name: Proton-GE add-on
+name: Proton-GE
 
-# The optional Proton-GE add-on for Steam. It follows Flathub's: the release and its checksum come from Flathub's
-# manifest and the user's machine downloads it from GitHub (proton-ge/build.py).
+# com.oculusdesktop.Gaming.Proton-GE, shared by Steam, Lutris, openbnet and Nexus. It follows GloriousEggroll's releases;
+# the user's machine downloads the release from GitHub (proton-ge/build.py).
 
 on:
   schedule:
@@ -35,11 +35,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -a; . ./config.env; set +a
           mkdir -p out
-          podman run --rm -v "$PWD:/work:Z" "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c \
-            'dnf -y install python3 python3-gobject python3-pyyaml curl >/dev/null && python3 /work/proton-ge/build.py /work/out'
+          podman run --rm -e GH_TOKEN -v "$PWD:/work:Z" "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" bash -c \
+            'dnf -y install python3 python3-gobject >/dev/null && python3 /work/proton-ge/build.py /work/out'
       - name: Changed since the last publish?
         id: new
         env:
@@ -57,7 +59,7 @@ jobs:
           OCULUS_SIGNING_KEY: ${{ secrets.OCULUS_SIGNING_KEY }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y skopeo
-          scripts/publish-oci.sh out/ext.oci proton-ge-ext
+          scripts/publish-oci.sh out/ext.oci com.oculusdesktop.Gaming.Proton-GE
       - name: Record the signatures
         if: always()
         run: scripts/commit-signatures.sh
@@ -71,7 +73,7 @@ jobs:
           git add state/proton-ge.json
           if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           echo "changed=true" >> "$GITHUB_OUTPUT"
-          git commit -m "Record published Proton-GE add-on"
+          git commit -m "Record published Proton-GE"
           for attempt in 1 2 3 4 5; do
             git pull --rebase --autostash -X theirs origin main && git push && break
             [ "$attempt" = 5 ] && exit 1

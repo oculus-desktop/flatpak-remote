@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="addon">
+  <id>com.oculusdesktop.Gaming.Proton-GE</id>
+  <extends>com.valvesoftware.Steam</extends>
+  <extends>net.lutris.Lutris</extends>
+  <extends>io.github.gloriouseggroll.openbnet</extends>
+  <extends>org.xodusgaming.nexus</extends>
+  <name>Proton-GE</name>
+  <summary>GloriousEggroll's community build of Proton</summary>
+  <developer id="io.github.gloriouseggroll"><name>GloriousEggroll</name></developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary=https://github.com/GloriousEggroll/proton-ge-custom/blob/master/LICENSE</project_license>
+  <url type="homepage">https://github.com/GloriousEggroll/proton-ge-custom</url>
+  <description>
+    <p>Runs Windows games. One copy is shared by Steam, Lutris, openbnet and Nexus Launcher, so it is downloaded once.</p>
+    <p>Unofficial: this is GloriousEggroll's build, not Valve's Proton.</p>
+  </description>
+</component>

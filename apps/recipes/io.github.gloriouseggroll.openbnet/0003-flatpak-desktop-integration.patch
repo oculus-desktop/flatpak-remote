@@ -1,0 +1,145 @@
+diff --git a/crates/openbnet/src/autostart.rs b/crates/openbnet/src/autostart.rs
+index 2d1d41a..0f1deff 100644
+--- a/crates/openbnet/src/autostart.rs
++++ b/crates/openbnet/src/autostart.rs
+@@ -9,7 +9,7 @@ const FILE: &str = "openbattlenet.desktop";
+ 
+ /// The desktop entry that starts `program`.
+ pub fn entry(program: &Path, minimized: bool) -> String {
+-    let program = argument(&program.to_string_lossy());
++    let program = command_line(program);
+     let minimized = if minimized { " --minimized" } else { "" };
+     format!(
+         "[Desktop Entry]\n\
+@@ -23,6 +23,19 @@ pub fn entry(program: &Path, minimized: bool) -> String {
+     )
+ }
+ 
++/// The Flatpak this runs in. Its programs have no path the desktop can run.
++pub fn flatpak() -> Option<String> {
++    std::env::var("FLATPAK_ID").ok().filter(|id| !id.is_empty())
++}
++
++/// What an `Exec` line runs to start `program`.
++pub fn command_line(program: &Path) -> String {
++    match flatpak() {
++        Some(id) => format!("flatpak run {}", argument(&id)),
++        None => argument(&program.to_string_lossy()),
++    }
++}
++
+ /// One argument of an `Exec` line. It is quoted as the line is read, and
+ /// then escaped once more, as any text in a desktop entry.
+ pub fn argument(text: &str) -> String {
+@@ -51,9 +64,36 @@ pub fn argument(text: &str) -> String {
+ pub fn set(enabled: bool, minimized: bool) -> io::Result<()> {
+     let config = config().ok_or_else(|| io::Error::other("there is no home folder"))?;
+     let program = if enabled { Some(program()?) } else { None };
++    // A sandbox's autostart folder is not the desktop's: the portal writes the real entry. The one
++    // written below stays as the record of the setting.
++    if flatpak().is_some() {
++        request_background(enabled, minimized).map_err(io::Error::other)?;
++    }
+     set_in(&config, program.as_deref(), minimized)
+ }
+ 
++fn request_background(autostart: bool, minimized: bool) -> zbus::Result<()> {
++    use zbus::zvariant::Value;
++
++    let mut command = vec!["openbnet-launcher".to_owned()];
++    if minimized {
++        command.push("--minimized".to_owned());
++    }
++    let options = std::collections::HashMap::from([
++        ("autostart", Value::from(autostart)),
++        ("commandline", Value::from(command)),
++        ("reason", Value::from("Start with the desktop")),
++    ]);
++    zbus::blocking::Connection::session()?.call_method(
++        Some("org.freedesktop.portal.Desktop"),
++        "/org/freedesktop/portal/desktop",
++        Some("org.freedesktop.portal.Background"),
++        "RequestBackground",
++        &("", options),
++    )?;
++    Ok(())
++}
++
+ /// Whether openbnet starts with the desktop.
+ pub fn is_enabled() -> bool {
+     config().is_some_and(|config| is_enabled_in(&config))
+diff --git a/crates/openbnet/src/desktop_icon.rs b/crates/openbnet/src/desktop_icon.rs
+index 51412e2..ac4eaa9 100644
+--- a/crates/openbnet/src/desktop_icon.rs
++++ b/crates/openbnet/src/desktop_icon.rs
+@@ -7,7 +7,7 @@ use std::io;
+ use std::os::unix::fs::PermissionsExt;
+ use std::path::{Path, PathBuf};
+ 
+-use crate::autostart::{argument, program};
++use crate::autostart::{command_line, flatpak, program};
+ 
+ /// The folders that such entries go in.
+ #[derive(Debug, Clone, Default, PartialEq, Eq)]
+@@ -24,20 +24,30 @@ impl Places {
+         let desktop = user.as_ref().and_then(|dirs| {
+             dirs.desktop_dir().filter(|desktop| *desktop != dirs.home_dir() && desktop.is_dir())
+         });
+-        let menu = directories::BaseDirs::new().map(|dirs| dirs.data_dir().join("applications"));
++        let menu = directories::BaseDirs::new().map(|dirs| match flatpak() {
++            // The sandbox's data folder is its own; the desktop reads the user's
++            Some(_) => std::env::var_os("HOST_XDG_DATA_HOME")
++                .map_or_else(|| dirs.home_dir().join(".local/share"), PathBuf::from)
++                .join("applications"),
++            None => dirs.data_dir().join("applications"),
++        });
+         Places { desktop: desktop.map(Path::to_owned), menu }
+     }
+ 
+     fn files(&self, product: &str) -> impl Iterator<Item = PathBuf> {
+-        let name = format!("openbattlenet-{product}.desktop");
++        // A Flatpak's entries carry its ID, so that they go with it
++        let name = match flatpak() {
++            Some(id) => format!("{id}.{product}.desktop"),
++            None => format!("openbattlenet-{product}.desktop"),
++        };
+         [&self.desktop, &self.menu].into_iter().flatten().map(move |folder| folder.join(&name))
+     }
+ }
+ 
+ fn entry(program: &Path, product: &str, name: &str, icon: Option<&Path>) -> String {
+-    let program = argument(&program.to_string_lossy());
++    let program = command_line(program);
+     let line = |text: &str| text.replace('\\', r"\\").replace(['\n', '\r'], " ");
+-    let icon = icon.and_then(Path::to_str).map_or("openbattlenet".to_owned(), line);
++    let icon = icon.and_then(Path::to_str).map_or_else(|| flatpak().unwrap_or_else(|| "openbattlenet".to_owned()), line);
+     format!(
+         "[Desktop Entry]\n\
+          Type=Application\n\
+diff --git a/crates/openbnet/src/tray.rs b/crates/openbnet/src/tray.rs
+index 0cb8403..8c24a88 100644
+--- a/crates/openbnet/src/tray.rs
++++ b/crates/openbnet/src/tray.rs
+@@ -65,13 +65,18 @@ impl Drop for Tray {
+ fn offer(events: Events) -> zbus::Result<Tray> {
+     static SHOWN: AtomicU32 = AtomicU32::new(0);
+     let count = SHOWN.fetch_add(1, Ordering::Relaxed) + 1;
+-    let name = format!("org.kde.StatusNotifierItem-{}-{count}", std::process::id());
+     let connection = connection::Builder::session()?
+         .method_timeout(PATIENCE)
+         .serve_at(ITEM_PATH, Item { icon: icon(), events: events.clone() })?
+-        .serve_at(MENU_PATH, Menu { events })?
+-        .name(name.as_str())?
+-        .build()?;
++        .serve_at(MENU_PATH, Menu { events })?;
++    // A Flatpak may not own a name of this pattern: the watcher takes the connection's own name
++    let wanted = format!("org.kde.StatusNotifierItem-{}-{count}", std::process::id());
++    let sandboxed = crate::autostart::flatpak().is_some();
++    let connection = if sandboxed { connection } else { connection.name(wanted.as_str())? }.build()?;
++    let name = match connection.unique_name() {
++        Some(unique) if sandboxed => unique.to_string(),
++        _ => wanted,
++    };
+     let tray = Tray { connection: connection.clone() };
+     std::thread::Builder::new()
+         .name("openbnet-tray".to_owned())

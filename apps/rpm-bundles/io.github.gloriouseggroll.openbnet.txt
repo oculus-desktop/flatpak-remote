@@ -1,0 +1,24 @@
+# The MinGW compiler openbnet's Windows helper (openbnet-gamelogin.exe) is linked with. Unpacked to /app/mingw by
+# io.github.gloriouseggroll.openbnet.sh and removed from the app by the manifest's cleanup: nothing of it runs.
+@noarch
+mingw64-gcc
+mingw64-binutils
+mingw64-crt
+mingw64-headers
+mingw64-winpthreads
+mingw64-winpthreads-static
+
+# Only what compiling needs. Fedora's MinGW packages also pull in its RPM build macros, and those most of a build system.
+-mingw64-filesystem
+-mingw-filesystem-base
+-redhat-rpm-config
+-bash
+-coreutils
+-coreutils-single
+-filesystem
+-setup
+-glibc*
+-gcc
+-libgcc
+-libstdc++
+-zlib*

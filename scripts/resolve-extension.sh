@@ -1,5 +1,5 @@
 #!/bin/bash
-# Resolve the Fedora packages of one extension (wine, mono, vlc, gtk2, jre<N> or jdk<N>) into locks, and fingerprint them.
+# Resolve what one extension (wine, mono, vlc, gtk2, jre<N>, jdk<N> or umu) is made of into locks, and fingerprint them.
 #   resolve-extension.sh <wine|mono|vlc|gtk2|jre<N>|jdk<N>> <out-dir>
 # Runs in a Fedora container (fedora:$FEDORA_RELEASE) with python3 (Java also needs curl and gnupg2). Writes
 #   <out-dir>/lock.json         <name>/packages.txt (java/<name>.txt for Java), x86_64 (and noarch) packages
@@ -12,6 +12,8 @@ root=$(cd "$here/.." && pwd)
 . "$root/config.env"
 name=${1:?usage: resolve-extension.sh <wine|mono|vlc|gtk2|jre<N>|jdk<N>> <out-dir>}
 out=${2:?usage: resolve-extension.sh <wine|mono|vlc|gtk2|jre<N>|jdk<N>> <out-dir>}
+# umu is not Fedora packages: upstream's latest release
+if [ "$name" = umu ]; then exec python3 "$root/umu/resolve.py" "$out"; fi
 case "$name" in
     jre*|jdk*) dir=java list=java/$name.txt ;;
     *) dir=$name list=$name/packages.txt ;;

@@ -1,0 +1,25 @@
+diff --git a/crates/openbnet-runner/src/lib.rs b/crates/openbnet-runner/src/lib.rs
+index 0599a5a..ef4722d 100644
+--- a/crates/openbnet-runner/src/lib.rs
++++ b/crates/openbnet-runner/src/lib.rs
+@@ -26,6 +26,9 @@ pub mod proton;
+ /// Where a distribution package installs `umu-run`.
+ pub const SYSTEM_UMU_RUN: &str = "/usr/bin/umu-run";
+ 
++/// Where the Oculus Flatpak mounts the umu that game launchers share.
++pub const SHARED_UMU_RUN: &str = "/app/share/umu/umu-run";
++
+ /// See [`proton::LATEST_GE`].
+ pub const DEFAULT_PROTON: &str = proton::LATEST_GE;
+ 
+@@ -126,7 +129,9 @@ impl Umu {
+     /// [`SYSTEM_UMU_RUN`] when it exists and is executable; otherwise the
+     /// bundled zipapp, unpacked under `data_dir` on first use.
+     pub fn resolve(data_dir: &Path) -> Result<Umu, Error> {
+-        Umu::resolve_with(Path::new(SYSTEM_UMU_RUN), data_dir)
++        let shared = Path::new(SHARED_UMU_RUN);
++        let system = if is_executable_file(shared) { shared } else { Path::new(SYSTEM_UMU_RUN) };
++        Umu::resolve_with(system, data_dir)
+     }
+ 
+     /// [`Umu::resolve`] with the system location injected, for tests.

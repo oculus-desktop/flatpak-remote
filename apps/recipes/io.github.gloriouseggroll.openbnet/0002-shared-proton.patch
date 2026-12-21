@@ -1,0 +1,24 @@
+diff --git a/crates/openbnet-runner/src/proton.rs b/crates/openbnet-runner/src/proton.rs
+index a9c8bc5..8705c02 100644
+--- a/crates/openbnet-runner/src/proton.rs
++++ b/crates/openbnet-runner/src/proton.rs
+@@ -42,6 +42,10 @@ fn folders(home: &Path) -> Vec<PathBuf> {
+     }
+     folders.push(home.join(".local/share/umu/compatibilitytools"));
+     folders.push(PathBuf::from("/usr/share/steam/compatibilitytools.d"));
++    // As Steam and umu read it: more folders of compatibility tools, such as a Flatpak's
++    if let Some(more) = std::env::var_os("STEAM_EXTRA_COMPAT_TOOLS_PATHS") {
++        folders.extend(std::env::split_paths(&more).filter(|folder| folder.is_absolute()));
++    }
+     folders
+ }
+ 
+@@ -89,6 +93,8 @@ pub fn choose<'a>(installed: &'a [Proton], choice: Option<&str>) -> Option<&'a P
+     let (preferred_family, preferred_version) = split_name(PREFERRED);
+     choice
+         .and_then(|choice| installed.iter().find(|proton| proton.name == choice))
++        // The copy shared between game launchers: a folder without a version in its name
++        .or_else(|| installed.iter().find(|proton| proton.name == LATEST_GE))
+         .or_else(|| {
+             installed.iter().find(|proton| {
+                 let (family, version) = split_name(&proton.name);
