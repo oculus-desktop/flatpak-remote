@@ -3833,8 +3833,33 @@
    "pkgconfig:opengl": "cd11179a17c9a6d8"
   }
  },
- "failed": {},
+ "failed": {
+  "com.anthropic.ClaudeDesktop": {
+   "fp": "c585a60af8b547b0b08f7236373d74afa729a0df205ac77580a4a31fbe928fdb",
+   "key": "774ad524819e02a2b07fea30cabc1903e45683e7:d5cf385e6098"
+  },
+  "com.oculusdesktop.Android": {
+   "fp": "c585a60af8b547b0b08f7236373d74afa729a0df205ac77580a4a31fbe928fdb",
+   "key": "bbb489c652c6b7fcb3794935eee122338b83b5e7:ff357f8714d7"
+  },
+  "com.valvesoftware.Steam": {
+   "fp": "c585a60af8b547b0b08f7236373d74afa729a0df205ac77580a4a31fbe928fdb",
+   "key": "6e7846ff7743da4ae2ea28fbfc7ba117182610e8:931b5908677b:967923c36fcc5017"
+  },
+  "io.github.gloriouseggroll.openbnet": {
+   "fp": "c585a60af8b547b0b08f7236373d74afa729a0df205ac77580a4a31fbe928fdb",
+   "key": "4de39ba412471bcf2e1bad836fee40afeb7a016b:1d87c3b1a4fc:2580f11e75ae73b0777c2c94ed8ca23a1ba4b8f7:1c3f61f14c62607f"
+  },
+  "net.lutris.Lutris": {
+   "fp": "c585a60af8b547b0b08f7236373d74afa729a0df205ac77580a4a31fbe928fdb",
+   "key": "2f1c1e211f52bea4bb467c02c8fadfb16fb35cf6:86f60f3f6b6d:205ccd6d9f423ddf"
+  },
+  "org.xodusgaming.nexus": {
+   "fp": "c585a60af8b547b0b08f7236373d74afa729a0df205ac77580a4a31fbe928fdb",
+   "key": "67d09444058c93fcb2319e18905a9aa86622ccd2:9280bf912c8b:0fb191c2651af5b7"
+  }
+ },
  "pending": [],
- "runtime": "bfe6b4c91942ea3c981ed5f7498c9f69a84d17da8d0a2e9f64b8dcf3ef98c16f",
- "runtime_content": "f67c039f1e224f61a740c044c22f4b98ebe2e612e477df7bedfa0bb2ef753290"
+ "runtime": "c5c80881225286baee435a46e3a47fa29ec84c30bb22e641297261f443e56e8b",
+ "runtime_content": "c585a60af8b547b0b08f7236373d74afa729a0df205ac77580a4a31fbe928fdb"
 }
