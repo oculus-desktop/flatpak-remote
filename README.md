@@ -165,7 +165,7 @@ Two extensions of `com.oculusdesktop.Platform` (docs ADR 0033), mounted into eac
   build, opens an issue and leaves the last good version published. Patches are kept here and not sent upstream.
 - `openbnet-gamelogin.exe` is compiled with Fedora's MinGW (rpm bundle, removed from the app after building).
 - The shop's web pane is left out (it needs WPE WebKit 2.54, which Fedora doesn't package); shop pages open in the browser.
-- `/var/mnt` is read-only: to install games on a drive mounted there, `flatpak override --user --filesystem=/var/mnt/<drive>`.
+- `/var/mnt` is read-only until the user allows a folder on a drive ("Allow writing to a folder…", the app bridge, docs ADR 0016).
 
 ## Firefox and Chromium (Fedora's builds)
 `org.mozilla.firefox` and `org.chromium.Chromium` are Fedora's Flatpaks, republished on the Oculus runtime (docs ADR 0023). Not

@@ -1,0 +1,306 @@
+diff --git a/crates/openbnet/src/app.rs b/crates/openbnet/src/app.rs
+index 3f2b9e2..6ab5be3 100644
+--- a/crates/openbnet/src/app.rs
++++ b/crates/openbnet/src/app.rs
+@@ -903,6 +903,11 @@ pub enum Message {
+         result: Result<Facts, String>,
+     },
+     ChooseFolder,
++    /// Oculus: ask the app bridge for a folder to write to, then restart for it.
++    AllowFolder,
++    FolderAllowed(Result<Option<PathBuf>, String>),
++    RestartForFolder,
++    RestartAsked(Result<(), String>),
+     /// `None` when the folder dialog was cancelled.
+     FolderChosen(Option<PathBuf>),
+     PlaceChecked(PathBuf, Place),
+@@ -1334,6 +1339,8 @@ pub struct App {
+     pub umu: Option<Result<String, String>>,
+     /// A folder dialog is open.
+     pub locating: bool,
++    /// Writable after a restart.
++    pub allowed_folder: Option<PathBuf>,
+     /// Which window shows and what runs; see [`Flow`].
+     pub flow: Flow,
+     /// Steps the ring in the login window has turned.
+@@ -1620,6 +1627,7 @@ impl App {
+             next_toast: 0,
+             umu: None,
+             locating: false,
++            allowed_folder: None,
+             flow: Flow::default(),
+             spins: 0,
+             account: None,
+@@ -4417,6 +4425,14 @@ impl App {
+             Message::Install(product) => self.open_install(product),
+             Message::InstallFacts { product, result } => self.facts_found(product, result),
+             Message::ChooseFolder => self.choose_folder(),
++            Message::AllowFolder => self.allow_folder(),
++            Message::FolderAllowed(answer) => self.folder_allowed(answer),
++            Message::RestartForFolder => self.restart_for_folder(),
++            Message::RestartAsked(Ok(())) => self.handle(Event::Quit),
++            Message::RestartAsked(Err(error)) => {
++                let text = t!("Could not restart: {error}", error = error);
++                self.show_toast(Notice::new(Tone::Error, text))
++            }
+             Message::FolderChosen(folder) => {
+                 self.locating = false;
+                 let name = self.folder_name();
+@@ -6895,6 +6911,7 @@ impl App {
+                     return Task::batch([page, self.connect(), self.refresh_library(), tray, downloads]);
+                 }
+                 let open = self.open_client_window();
++                let resumed = self.resume_install();
+                 // Undocked last time: the friends list in its window again.
+                 let friends = if self.settings.friends_undocked {
+                     self.open_friends_window()
+@@ -6910,6 +6927,7 @@ impl App {
+                     downloads,
+                     toasts,
+                     open,
++                    resumed,
+                     refresh,
+                     social,
+                     self.load_content(),
+@@ -9152,6 +9170,61 @@ impl App {
+         )
+     }
+ 
++    fn allow_folder(&mut self) -> Task<Message> {
++        if self.locating {
++            return Task::none();
++        }
++        self.locating = true;
++        Task::perform(
++            backend::detached(move || Ok(crate::games_drive::add_folder())),
++            |answer| Message::FolderAllowed(answer.and_then(|it| it)),
++        )
++    }
++
++    /// The folder becomes the default one for installs; it can be written to
++    /// from the next start.
++    fn folder_allowed(&mut self, answer: Result<Option<PathBuf>, String>) -> Task<Message> {
++        self.locating = false;
++        match answer {
++            Ok(Some(folder)) => {
++                self.allowed_folder = Some(folder.clone());
++                self.settings.downloading.folder = Some(folder);
++                self.saved_changes()
++            }
++            Ok(None) => Task::none(),
++            Err(error) => {
++                let text = t!("Could not allow the folder: {error}", error = error);
++                self.show_toast(Notice::new(Tone::Error, text))
++            }
++        }
++    }
++
++    fn restart_for_folder(&mut self) -> Task<Message> {
++        if let Some(dialog) = &self.install {
++            crate::games_drive::save_resume(&self.paths.data_dir, dialog.product);
++        }
++        Task::perform(
++            backend::detached(move || Ok(crate::games_drive::restart())),
++            |asked| Message::RestartAsked(asked.and_then(|it| it)),
++        )
++    }
++
++    /// The install dialog that was open before the restart for a new folder.
++    fn resume_install(&mut self) -> Task<Message> {
++        let product = crate::games_drive::take_resume(&self.paths.data_dir);
++        let product = product.and_then(|product| {
++            self.shelf.title_for_product(&product).map(|(_, variant)| variant.product)
++        });
++        let Some(product) = product else { return Task::none() };
++        // Not through open_install: who may have the game is still being asked.
++        self.install = Some(Dialog::new(product));
++        let (transport, region) = (self.transport.clone(), self.settings.region);
++        Task::perform(
++            backend::detached(move || backend::install_facts(&transport, product, region)),
++            move |result| Message::InstallFacts { product, result },
++        )
++    }
++
+     fn choose_folder(&mut self) -> Task<Message> {
+         let Some(dialog) = self.install.as_ref().filter(|dialog| !dialog.fixed) else {
+             return Task::none();
+diff --git a/crates/openbnet/src/games_drive.rs b/crates/openbnet/src/games_drive.rs
+new file mode 100644
+index 0000000..12b21f1
+--- /dev/null
++++ b/crates/openbnet/src/games_drive.rs
+@@ -0,0 +1,106 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++//! Oculus Desktop: making a folder on another drive writable, through the app
++//! bridge.
++//!
++//! The Flatpak sees drives under /var/mnt read-only. The user allows a folder
++//! in a dialog that the Oculus settings daemon shows (`AddGamesFolder`;
++//! openbnet never names the path), which writes an override for this app. A new
++//! mount only exists in a new sandbox, so the bridge is asked to start openbnet
++//! again once it has quit (`RestartApp`).
++
++use std::fs;
++use std::path::{Path, PathBuf};
++use std::sync::OnceLock;
++use std::time::{Duration, SystemTime};
++
++use zbus::blocking::Connection;
++
++const BUS_NAME: &str = "com.oculusdesktop.AppBridge";
++const OBJECT_PATH: &str = "/com/oculusdesktop/AppBridge";
++/// Which install dialog to open again after the restart.
++const RESUME: &str = "resume-install";
++const RESUME_MAX_AGE: Duration = Duration::from_secs(600);
++
++/// Only the Flatpak needs the bridge.
++pub fn available() -> bool {
++    crate::autostart::flatpak().is_some()
++}
++
++/// Kept until openbnet ends: the bridge starts it again when this connection
++/// has gone, which must not be while this openbnet still runs.
++fn connection() -> zbus::Result<&'static Connection> {
++    static CONNECTION: OnceLock<Connection> = OnceLock::new();
++    if let Some(connection) = CONNECTION.get() {
++        return Ok(connection);
++    }
++    let connection = Connection::session()?;
++    Ok(CONNECTION.get_or_init(|| connection))
++}
++
++/// Asks the user for a folder to write to. `None` when they cancelled. Blocks
++/// for as long as the dialog is open.
++pub fn add_folder() -> Result<Option<PathBuf>, String> {
++    let answer = connection().and_then(|connection| {
++        connection.call_method(Some(BUS_NAME), OBJECT_PATH, Some(BUS_NAME), "AddGamesFolder", &())
++    });
++    let folder: String =
++        answer.and_then(|it| it.body().deserialize()).map_err(|error| error.to_string())?;
++    Ok((!folder.is_empty()).then(|| PathBuf::from(folder)))
++}
++
++/// Has the bridge start openbnet again once it has quit.
++pub fn restart() -> Result<(), String> {
++    let words: &[&str] = &[];
++    connection()
++        .and_then(|connection| {
++            connection.call_method(Some(BUS_NAME), OBJECT_PATH, Some(BUS_NAME), "RestartApp", &(words,))
++        })
++        .map(drop)
++        .map_err(|error| error.to_string())
++}
++
++/// Whether a folder can be made at `path`, asked of the nearest one there is.
++pub fn is_writable(path: &Path) -> bool {
++    let there = path.ancestors().find(|folder| folder.exists());
++    there.is_some_and(|folder| {
++        rustix::fs::access(folder, rustix::fs::Access::WRITE_OK | rustix::fs::Access::EXEC_OK)
++            .is_ok()
++    })
++}
++
++pub fn save_resume(data_dir: &Path, product: &str) {
++    if let Err(error) = fs::write(data_dir.join(RESUME), product) {
++        eprintln!("openbnet: the install dialog will not open again: {error}");
++    }
++}
++
++/// The product whose install dialog to open, once.
++pub fn take_resume(data_dir: &Path) -> Option<String> {
++    let file = data_dir.join(RESUME);
++    let written = fs::metadata(&file).and_then(|it| it.modified()).ok()?;
++    let product = fs::read_to_string(&file).ok();
++    let _ = fs::remove_file(&file);
++    let age = SystemTime::now().duration_since(written).ok()?;
++    product.filter(|_| age < RESUME_MAX_AGE)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn the_dialog_is_resumed_once() {
++        let dir = tempfile::tempdir().unwrap();
++        assert_eq!(take_resume(dir.path()), None);
++        save_resume(dir.path(), "wow");
++        assert_eq!(take_resume(dir.path()).as_deref(), Some("wow"));
++        assert_eq!(take_resume(dir.path()), None);
++    }
++
++    #[test]
++    fn a_folder_to_be_made_is_as_writable_as_its_parent() {
++        let dir = tempfile::tempdir().unwrap();
++        assert!(is_writable(&dir.path().join("Games/New")));
++        assert!(!is_writable(Path::new("/proc/no/such")));
++    }
++}
+diff --git a/crates/openbnet/src/main.rs b/crates/openbnet/src/main.rs
+index 05cff29..4307bbf 100644
+--- a/crates/openbnet/src/main.rs
++++ b/crates/openbnet/src/main.rs
+@@ -22,6 +22,7 @@ mod fit;
+ mod frame;
+ mod giphy;
+ mod friends;
++mod games_drive;
+ mod handoff;
+ mod home;
+ mod hover;
+diff --git a/crates/openbnet/src/view/download_settings.rs b/crates/openbnet/src/view/download_settings.rs
+index e740f40..7ba3ee2 100644
+--- a/crates/openbnet/src/view/download_settings.rs
++++ b/crates/openbnet/src/view/download_settings.rs
+@@ -63,6 +63,7 @@ pub(super) fn page(app: &App) -> Element<'_, Message> {
+         column![
+             caption(t!("DEFAULT INSTALL DIRECTORY")).color(theme::TEXT),
+             row![folder, change].spacing(8).align_y(Alignment::Center),
++            crate::games_drive::available().then(|| allow_folder(app)),
+         ]
+         .spacing(6),
+         grey(t!("Scan for Games"), Message::Downloading(Event::Scan)),
+@@ -311,6 +312,26 @@ pub(super) fn scan_dialog(app: &App, state: ScanDialog) -> Element<'_, Message>
+     stack![opaque(mouse_area(scrim).on_press(close())), center(opaque(panel))].into()
+ }
+ 
++/// Oculus: allow a folder on another drive, or restart so that the one allowed
++/// can be written to.
++pub(super) fn allow_folder<'a>(app: &App) -> Element<'a, Message> {
++    match &app.allowed_folder {
++        Some(folder) => {
++            let words = t!("Restart to use {folder}", folder = short(&folder.display().to_string(), 36));
++            button(text(words).size(12).font(bold()))
++                .padding([5, 14])
++                .style(theme::primary)
++                .on_press(Message::RestartForFolder)
++                .into()
++        }
++        None => button(text(t!("Allow writing to a folder…")).size(12).font(bold()))
++            .padding(0)
++            .style(theme::link)
++            .on_press_maybe((!app.locating).then_some(Message::AllowFolder))
++            .into(),
++    }
++}
++
+ fn link<'a>(label: &'a str, message: Option<Message>) -> Element<'a, Message> {
+     button(text(label).size(12).font(bold()))
+         .padding(0)
+diff --git a/crates/openbnet/src/view/install.rs b/crates/openbnet/src/view/install.rs
+index b5e222a..26d3a03 100644
+--- a/crates/openbnet/src/view/install.rs
++++ b/crates/openbnet/src/view/install.rs
+@@ -128,6 +128,12 @@ fn contents<'a>(app: &'a App, dialog: &'a Dialog) -> Element<'a, Message> {
+     .spacing(8);
+     if dialog.fixed {
+         location = location.push(note(t!("All versions of this game share one folder.")));
++    } else if crate::games_drive::available() {
++        if !crate::games_drive::is_writable(&dialog.folder) {
++            let words = t!("OpenBattlenet cannot write here. To use another drive, allow a folder on it.");
++            location = location.push(text(words).size(12).color(theme::WARNING));
++        }
++        location = location.push(super::download_settings::allow_folder(app));
+     }
+     if let Some(warning) = dialog.warning() {
+         location = location.push(text(warning).size(12).color(theme::WARNING));

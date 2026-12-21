@@ -2,7 +2,9 @@
 import contextlib
 import io
 import json
+import pathlib
 import subprocess
+import tempfile
 import unittest
 
 import yaml
@@ -12,6 +14,7 @@ from test_pipeline import ROOT, check, load_path
 APP = "io.github.gloriouseggroll.openbnet"
 RECIPE = ROOT / "apps" / "recipes" / APP
 cargo_sources = load_path("cargo_sources", RECIPE / "cargo-sources.py")
+add_translations = load_path("add_translations", RECIPE / "add-translations.py")
 
 
 class SandboxTest(unittest.TestCase):
@@ -26,7 +29,8 @@ class SandboxTest(unittest.TestCase):
         self.assertEqual(self.values("--filesystem"), {"~/Games:create", "/run/media", "/media", "/var/mnt:ro",
                                                        "xdg-data/applications:create", "xdg-desktop"})
         self.assertEqual(self.values("--talk-name"), {"org.freedesktop.secrets", "org.freedesktop.Notifications",
-                                                      "org.kde.StatusNotifierWatcher"})
+                                                      "org.kde.StatusNotifierWatcher",
+                                                      "com.oculusdesktop.AppBridge"})
         self.assertFalse(self.values("--own-name"))
 
     def test_proton_and_umu_are_the_shared_extensions(self):
@@ -78,6 +82,20 @@ class TrackingTest(unittest.TestCase):
 
     def test_an_unreachable_upstream_is_skipped(self):
         self.assertEqual(self.decide({}, "one", fail=True), [])
+
+
+class TranslationsTest(unittest.TestCase):
+    def test_ours_are_added_and_upstreams_win(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            lang = pathlib.Path(tmp)
+            (lang / "deDE.json").write_text('{"Play": "Spielen", "New": "Neu"}')
+            add_translations.add({"New": {"deDE": "Unseres"}, "Allow": {"deDE": "Erlauben"}}, lang)
+            self.assertEqual(json.loads((lang / "deDE.json").read_text()),
+                             {"Play": "Spielen", "New": "Neu", "Allow": "Erlauben"})
+
+    def test_every_text_is_in_the_same_languages(self):
+        ours = json.loads((RECIPE / "translations.json").read_text())
+        self.assertEqual(len({tuple(sorted(languages)) for languages in ours.values()}), 1)
 
 
 class CargoSourcesTest(unittest.TestCase):

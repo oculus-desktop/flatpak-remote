@@ -28,6 +28,8 @@ finish-args:
   - --talk-name=org.freedesktop.secrets
   - --talk-name=org.freedesktop.Notifications
   - --talk-name=org.kde.StatusNotifierWatcher
+  # Lets the user allow a folder on a second drive (the bridge shows the dialog; the app names no path), ADR 0016
+  - --talk-name=com.oculusdesktop.AppBridge
   # Not the home folder: games and their Wine prefixes are in ~/Games or on drives. Menu and desktop icons for games are the
   # only other places the launcher may write. Starting with the desktop goes through the Background portal.
   - --filesystem=~/Games:create
@@ -129,6 +131,8 @@ modules:
     build-commands:
       # openbnet-webpane is left out: it needs WPE WebKit, which Fedora does not package. openbnet then opens shop pages in
       # the browser.
+      # The texts our patches add, in openbnet's other languages
+      - python3 add-translations.py translations.json crates/openbnet/lang
       - cargo build --release --locked --offline -p openbnet -p openbnet-webview -p openbnet-voice
       - cargo build --release --locked --offline -p openbnet-gamelogin --target x86_64-pc-windows-gnu
       - install -Dm755 target/release/openbattlenet /app/bin/openbattlenet
@@ -151,6 +155,12 @@ modules:
         path: 0003-flatpak-desktop-integration.patch
       - type: patch
         path: 0004-flatpak-single-instance.patch
+      - type: patch
+        path: 0005-add-games-drives-through-the-oculus-app-bridge.patch
+      - type: file
+        path: add-translations.py
+      - type: file
+        path: translations.json
       - type: file
         path: openbnet-launcher
       - type: file
