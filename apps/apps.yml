@@ -42,7 +42,7 @@ apps:
   - {id: com.oculusdesktop.archives,   repo: oculus-desktop/oculus-archives, manifest: com.oculusdesktop.archives.yml, ref: main, default: true,
      native: true, rpm_bundle: true}
   # Fonts, the font manager: our own. Replaces elementary's build of GNOME Font Viewer.
-  - {id: com.oculusdesktop.fonts,      repo: oculus-desktop/oculus-fonts, manifest: com.oculusdesktop.fonts.yml, ref: main, default: false,
+  - {id: com.oculusdesktop.fonts,      repo: oculus-desktop/oculus-fonts, manifest: com.oculusdesktop.fonts.yml, ref: main, default: true,
      native: true}
   # Strata, snapshots of the home folder: our own. Ships services the computer installs (oculus-app-services).
   - {id: com.oculusdesktop.strata,     repo: oculus-desktop/oculus-strata, manifest: com.oculusdesktop.strata.yml, ref: main,
@@ -57,7 +57,7 @@ apps:
   # GNOME apps elementary preinstalls (elementary/default-settings flatpak/appcenter.preinstall)
   - {id: org.gnome.Papers,         repo: elementary/papers,     manifest: org.gnome.papers.json,        ref: main,    default: true, file_exec: true,
      notes: "document viewer; elementary's manifest has no releases, so it tracks main"}
-  - {id: org.gnome.font-viewer,    repo: elementary/font-viewer, manifest: org.gnome.font-viewer.json,  ref: main,    default: true, file_exec: true,
+  - {id: org.gnome.font-viewer,    repo: elementary/font-viewer, manifest: org.gnome.font-viewer.json,  ref: main,    default: false, file_exec: true,
      notes: "elementary's font-viewer flatpak; tracks main (no releases)"}
   # Claude (desktop app + Code tab), taken from FlatPark's package. Proprietary: the app is Flatpak extra-data, downloaded
   # from Anthropic on the user's machine (Oculus stores nothing). Downstream overlay + patch make commands run on the host
