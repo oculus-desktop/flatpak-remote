@@ -57,8 +57,6 @@ apps:
   # GNOME apps elementary preinstalls (elementary/default-settings flatpak/appcenter.preinstall)
   - {id: org.gnome.Papers,         repo: elementary/papers,     manifest: org.gnome.papers.json,        ref: main,    default: true, file_exec: true,
      notes: "document viewer; elementary's manifest has no releases, so it tracks main"}
-  - {id: org.gnome.font-viewer,    repo: elementary/font-viewer, manifest: org.gnome.font-viewer.json,  ref: main,    default: false, file_exec: true,
-     notes: "elementary's font-viewer flatpak; tracks main (no releases)"}
   # Claude (desktop app + Code tab), taken from FlatPark's package. Proprietary: the app is Flatpak extra-data, downloaded
   # from Anthropic on the user's machine (Oculus stores nothing). Downstream overlay + patch make commands run on the host
   # (see apps/overlays/com.anthropic.ClaudeDesktop.yml). `path` limits rebuilds to commits in that registry directory.
