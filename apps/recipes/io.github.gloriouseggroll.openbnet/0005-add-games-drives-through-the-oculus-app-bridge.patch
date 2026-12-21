@@ -1,8 +1,8 @@
 diff --git a/crates/openbnet/src/app.rs b/crates/openbnet/src/app.rs
-index 3f2b9e2..6ab5be3 100644
+index b84a170..0423de4 100644
 --- a/crates/openbnet/src/app.rs
 +++ b/crates/openbnet/src/app.rs
-@@ -903,6 +903,11 @@ pub enum Message {
+@@ -918,6 +918,11 @@ pub enum Message {
          result: Result<Facts, String>,
      },
      ChooseFolder,
@@ -14,24 +14,24 @@ index 3f2b9e2..6ab5be3 100644
      /// `None` when the folder dialog was cancelled.
      FolderChosen(Option<PathBuf>),
      PlaceChecked(PathBuf, Place),
-@@ -1334,6 +1339,8 @@ pub struct App {
-     pub umu: Option<Result<String, String>>,
-     /// A folder dialog is open.
-     pub locating: bool,
+@@ -1352,6 +1357,8 @@ pub struct App {
+     /// What the login server said when asked for the login of a game the
+     /// account has only through Xbox Game Pass, if anything, by title id.
+     pub game_pass: BTreeMap<&'static str, GamePass>,
 +    /// Writable after a restart.
 +    pub allowed_folder: Option<PathBuf>,
      /// Which window shows and what runs; see [`Flow`].
      pub flow: Flow,
      /// Steps the ring in the login window has turned.
-@@ -1620,6 +1627,7 @@ impl App {
-             next_toast: 0,
+@@ -1639,6 +1646,7 @@ impl App {
              umu: None,
              locating: false,
+             game_pass: BTreeMap::new(),
 +            allowed_folder: None,
              flow: Flow::default(),
              spins: 0,
              account: None,
-@@ -4417,6 +4425,14 @@ impl App {
+@@ -4478,6 +4486,14 @@ impl App {
              Message::Install(product) => self.open_install(product),
              Message::InstallFacts { product, result } => self.facts_found(product, result),
              Message::ChooseFolder => self.choose_folder(),
@@ -46,7 +46,7 @@ index 3f2b9e2..6ab5be3 100644
              Message::FolderChosen(folder) => {
                  self.locating = false;
                  let name = self.folder_name();
-@@ -6895,6 +6911,7 @@ impl App {
+@@ -6957,6 +6973,7 @@ impl App {
                      return Task::batch([page, self.connect(), self.refresh_library(), tray, downloads]);
                  }
                  let open = self.open_client_window();
@@ -54,7 +54,7 @@ index 3f2b9e2..6ab5be3 100644
                  // Undocked last time: the friends list in its window again.
                  let friends = if self.settings.friends_undocked {
                      self.open_friends_window()
-@@ -6910,6 +6927,7 @@ impl App {
+@@ -6972,6 +6989,7 @@ impl App {
                      downloads,
                      toasts,
                      open,
@@ -62,7 +62,7 @@ index 3f2b9e2..6ab5be3 100644
                      refresh,
                      social,
                      self.load_content(),
-@@ -9152,6 +9170,61 @@ impl App {
+@@ -9250,6 +9268,61 @@ impl App {
          )
      }
  
