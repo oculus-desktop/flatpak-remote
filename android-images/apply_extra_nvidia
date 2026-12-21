@@ -1,7 +1,7 @@
 #!/bin/sh
 # Runs in the sandbox when Flatpak installs the NVIDIA extension of com.oculusdesktop.Android, in the extension's
 # files/extra/ with waydroid-nvidia's release files: the render server for the host (host/) and the graphics libraries
-# for inside Android (guest/). Only what its Venus mode needs is kept.
+# for inside Android (guest/). Only what its Venus mode needs is kept, and the composer is Oculus's own build.
 set -e
 mkdir host guest licenses unpack
 bsdtar -xf host.tar.zst --no-same-owner --no-same-permissions -C unpack
@@ -16,12 +16,15 @@ bsdtar -xf prebuilts.tar.zst --no-same-owner --no-same-permissions -C unpack
 for f in vendor/lib/hw/vulkan.virtio.so vendor/lib64/hw/vulkan.virtio.so \
          vendor/lib/egl/libEGL_angle.so vendor/lib/egl/libGLESv1_CM_angle.so vendor/lib/egl/libGLESv2_angle.so \
          vendor/lib64/egl/libEGL_angle.so vendor/lib64/egl/libGLESv1_CM_angle.so vendor/lib64/egl/libGLESv2_angle.so \
-         vendor/lib64/libgbm_mesa_wrapper.so vendor/lib64/hw/hwcomposer.waydroid.so system/bin/surfaceflinger; do
+         vendor/lib64/libgbm_mesa_wrapper.so system/bin/surfaceflinger; do
     [ -f "unpack/$f" ] && [ ! -L "unpack/$f" ]
     mkdir -p "guest/$(dirname "$f")"
     install -m644 "unpack/$f" "guest/$f"
 done
 chmod 755 guest/system/bin/surfaceflinger
+# The composer is Oculus's build, in place of the one in the release
+mkdir -p guest/vendor/lib64/hw
+install -m644 hwcomposer.waydroid.so guest/vendor/lib64/hw/hwcomposer.waydroid.so
 bsdtar -xf source.tar.gz --no-same-owner --no-same-permissions -C licenses --strip-components=1 \
     '*/LICENSE' '*/THIRD_PARTY.md'
-rm -rf unpack host.tar.zst guest.tar.zst prebuilts.tar.zst source.tar.gz
+rm -rf unpack host.tar.zst guest.tar.zst prebuilts.tar.zst source.tar.gz hwcomposer.waydroid.so

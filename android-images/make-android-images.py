@@ -47,6 +47,16 @@ NVIDIA_SOURCES = [
     )
 ]
 
+# Oculus's build of its composer (github.com/oculus-desktop/oculus-waydroid-composer): the same source and patches
+# plus ours, which makes an app's window the size of the app. Its version starts with NVIDIA_TAG's
+NVIDIA_SOURCES.append({
+    "file": "hwcomposer.waydroid.so",
+    "url": f"https://github.com/oculus-desktop/oculus-waydroid-composer/releases/download/{NVIDIA_TAG}-1/"
+           "hwcomposer.waydroid.so",
+    "size": 683464,
+    "sha256": "e1be1a575010154f1f1b06a7594516e23d10c12a8d6054c1ba82471e96baff29",
+})
+
 
 def _load(path, name):
     spec = importlib.util.spec_from_file_location(name, path)
