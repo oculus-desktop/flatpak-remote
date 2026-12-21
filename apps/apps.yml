@@ -41,6 +41,9 @@ apps:
   # Archives, the archive tool: our own, over Fedora's 7zip, unar, brotli and lzop (apps/rpm-bundles/com.oculusdesktop.archives.*)
   - {id: com.oculusdesktop.archives,   repo: oculus-desktop/oculus-archives, manifest: com.oculusdesktop.archives.yml, ref: main, default: true,
      native: true, rpm_bundle: true}
+  # Fonts, the font manager: our own. Replaces elementary's build of GNOME Font Viewer.
+  - {id: com.oculusdesktop.fonts,      repo: oculus-desktop/oculus-fonts, manifest: com.oculusdesktop.fonts.yml, ref: main, default: false,
+     native: true}
   # Strata, snapshots of the home folder: our own. Ships services the computer installs (oculus-app-services).
   - {id: com.oculusdesktop.strata,     repo: oculus-desktop/oculus-strata, manifest: com.oculusdesktop.strata.yml, ref: main,
      native: true, host_service: true}
