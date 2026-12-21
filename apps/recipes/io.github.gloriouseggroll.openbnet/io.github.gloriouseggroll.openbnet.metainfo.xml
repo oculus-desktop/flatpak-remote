@@ -24,6 +24,6 @@
     <content_attribute id="social-audio">intense</content_attribute>
   </content_rating>
   <releases>
-    <release version="0.1.0+20261220.2580f11" date="2026-12-20"/>
+    <release version="0.1.0+20261221.e03c27a" date="2026-12-21"/>
   </releases>
 </component>

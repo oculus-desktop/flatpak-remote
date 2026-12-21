@@ -1,0 +1,19 @@
+diff --git a/crates/openbnet-webview/src/main.rs b/crates/openbnet-webview/src/main.rs
+index 57cc198..46a4994 100644
+--- a/crates/openbnet-webview/src/main.rs
++++ b/crates/openbnet-webview/src/main.rs
+@@ -161,6 +161,14 @@ fn main() -> ExitCode {
+         eprintln!("openbnet-webview: cannot open the display: {e}");
+         return ExitCode::FAILURE;
+     }
++    // In a Flatpak, WebKit names its sandboxed page process after the default
++    // application, and Flatpak starts it only under a name that begins with
++    // this app's ID. Without one, sign-in ends before its page shows.
++    let _application = std::env::var("FLATPAK_ID").ok().filter(|id| gio::Application::id_is_valid(id)).map(|id| {
++        let application = gio::Application::new(Some(&id), gio::ApplicationFlags::NON_UNIQUE);
++        application.set_default();
++        application
++    });
+ 
+     let main_loop = glib::MainLoop::new(None, false);
+     let view = build_view(&args.title);

@@ -146,7 +146,7 @@ modules:
     sources:
       - type: git
         url: https://github.com/GloriousEggroll/openbnet.git
-        commit: 2580f11e75ae73b0777c2c94ed8ca23a1ba4b8f7
+        commit: e03c27a965aa87b94069caccdbd1ade84caccccd
       - type: patch
         path: 0001-shared-umu.patch
       - type: patch
@@ -157,6 +157,8 @@ modules:
         path: 0004-flatpak-single-instance.patch
       - type: patch
         path: 0005-add-games-drives-through-the-oculus-app-bridge.patch
+      - type: patch
+        path: 0006-webview-app-id-for-the-flatpak-sandbox.patch
       - type: file
         path: add-translations.py
       - type: file
