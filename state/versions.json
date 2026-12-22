@@ -2,7 +2,7 @@
  "apps": {
   "com.anthropic.ClaudeDesktop": "4542c8de71fa06d8ebad73858470dc9586538633:d5cf385e6098",
   "com.discordapp.Discord": "192a2b9d3aa34979d720e9b04cecf07ec877f2df:b67428353ada",
-  "com.epicgames.launcher": "f1c08735ab16a15434c2c8d9ab3cc1a8b9a0c685:8f50e0fa7601",
+  "com.epicgames.launcher": "f1c08735ab16a15434c2c8d9ab3cc1a8b9a0c685:cbaec86e0efd",
   "com.github.akiraux.akira": "c26a02cb649a7f8de342e57ffdef9b7a60fb128a:46fb31b7605a",
   "com.github.alecaddd.sequeler": "a0ff2796a915c24da3073d71318b29febdf66d1a:414aac005e78",
   "com.github.alecaddd.taxi": "dfcbc62e4d7cb8091106fcc7d5d70a8a26321492:74d8ec0f95a2",
@@ -156,7 +156,7 @@
   "io.github.elly_code.inscriptions": "43308c847e8523e1904819c47d24eeecc07f8541:74d8ec0f95a2",
   "io.github.elly_code.jorts": "1b0d174f2be33a1c9836debbd8dfd821aeaaa78b:74d8ec0f95a2",
   "io.github.flodavid.EspaceLibre": "c60ecf763afdd77a62f094824855b6e7061168ee:74d8ec0f95a2",
-  "io.github.gloriouseggroll.openbnet": "acf4628a5bb54ab76ef148dee38dbd84222ab228:1d87c3b1a4fc:81e46d55e59cd934d3b360f41505bec2f96cb7bc:1c3f61f14c62607f",
+  "io.github.gloriouseggroll.openbnet": "acf4628a5bb54ab76ef148dee38dbd84222ab228:1d87c3b1a4fc:f14a0428a0e74fbc51c1f2aaf84b1cb8291b9543:1c3f61f14c62607f",
   "io.github.jhaygood86.big-purple-remote": "c3b44772349fb036c6599227e6dbba8f47f1c674:74d8ec0f95a2",
   "io.github.jhaygood86.mauborgne": "014426da4594a1d4c0844b149564c69701dfd4ea:5e88534219f5",
   "io.github.leolost2605.detective": "08a375610aad69458cfd0e085f517fa6212c41af:74d8ec0f95a2",
