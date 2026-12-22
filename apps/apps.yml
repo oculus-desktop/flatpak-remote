@@ -159,7 +159,7 @@ apps:
   # through the shared umu and GE-Proton (docs/adr/0033).
   # Its Easy Anti-Cheat service (Fortnite) is an app service the overlay adds (docs/adr/0039-easy-anti-cheat.md).
   - {id: com.epicgames.launcher, repo: flathub/com.epicgames.launcher, manifest: com.epicgames.launcher.yml,
-     ref: master, default: false, host_service: true, service_overlay: true, reviewed_services: fbf31f3d042991688c02aac91136c4cf1e9e8074b11ca64d9d2fe35c6173acf5, notes: "proprietary extra-data; x86_64 only; 32-bit userspace from the Oculus i386 extension"}
+     ref: master, default: false, host_service: true, service_overlay: true, reviewed_services: d179d784db300537a4d7c50663d2157e1e7278c6c06335f72b7978c606e98bc7, notes: "proprietary extra-data; x86_64 only; 32-bit userspace from the Oculus i386 extension"}
   - {id: us.zoom.Zoom, repo: flathub/us.zoom.Zoom, manifest: us.zoom.Zoom.json,
      ref: master, default: false, notes: "proprietary extra-data; x86_64 only"}
   # MongoDB Compass, taken from Flathub's package and rebuilt on the Oculus runtime (docs/adr/0024). Rebuilt when Flathub's

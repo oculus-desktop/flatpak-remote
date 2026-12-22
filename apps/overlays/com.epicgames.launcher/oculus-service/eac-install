@@ -37,7 +37,7 @@ install)
     cp "$work/bin/systemctl" "$work/bin/systemd-sysext"
     chmod 755 "$work/bin/systemctl" "$work/bin/systemd-sysext"
     export PATH="$work/bin:$PATH"
-    users=$(getent passwd | awk -F: '$3 >= 1000 && $3 < 60000 { print $3 }' | sort -un)
+    users=$(getent passwd | awk -F: '$3 >= 1000 && $3 <= 60513 { print $3 }' | sort -un)
     first=$(echo "$users" | head -n 1)
     # The action runs as root of its own sandbox (RootUser=), which is what Epic's program insists on
     uid_option=
