@@ -52,6 +52,51 @@ class AppDir(unittest.TestCase):
         program.chmod(0o755)
 
 
+OVERLAY_APP = {"id": APP, "host_service": True, "service_overlay": True, "repo": "flathub/com.example.App"}
+
+
+class OverlayService(AppDir):
+    """An upstream rebuild whose service files are the overlay's own"""
+
+    def setUp(self):
+        super().setUp()
+        self.overlay = ROOT / "apps" / "overlays" / APP / "oculus-service"
+        self.addCleanup(shutil.rmtree, ROOT / "apps" / "overlays" / APP, True)
+        self.overlay.mkdir(parents=True)
+        self.policy()
+        (self.overlay / "policy.ini").write_bytes((self.app / "files/share/oculus-service/policy.ini").read_bytes())
+        (self.overlay / "sync").write_bytes((self.app / "files/libexec/sync").read_bytes())
+
+    def test_the_overlays_own_files_pass(self):
+        signing.check(APP, self.app, OVERLAY_APP)
+
+    def test_it_needs_host_service(self):
+        with self.assertRaisesRegex(signing.Refused, "without host_service"):
+            signing.check(APP, self.app, {"id": APP, "service_overlay": True})
+
+    def test_a_rebuild_without_the_flag_is_still_refused(self):
+        with self.assertRaisesRegex(signing.Refused, "service_overlay"):
+            signing.check(APP, self.app, {"id": APP, "host_service": True, "repo": "flathub/x"})
+
+    def test_a_policy_that_upstream_changed_is_refused(self):
+        (self.app / "files/share/oculus-service/policy.ini").write_text("[Manifest]\nApp=%s\n" % APP)
+        with self.assertRaisesRegex(signing.Refused, "not the one in apps/overlays"):
+            signing.check(APP, self.app, OVERLAY_APP)
+
+    def test_a_program_that_upstream_changed_is_refused(self):
+        (self.app / "files/libexec/sync").write_text("#!/bin/sh\necho changed\n")
+        with self.assertRaisesRegex(signing.Refused, "not the one in apps/overlays"):
+            signing.check(APP, self.app, OVERLAY_APP)
+
+    def test_more_files_than_the_policy_are_refused(self):
+        (self.app / "files/share/oculus-service/extra.sh").write_text("x")
+        with self.assertRaisesRegex(signing.Refused, "more than policy.ini"):
+            signing.check(APP, self.app, OVERLAY_APP)
+
+    def test_it_is_reviewed_like_a_third_partys(self):
+        self.assertFalse(signing.is_ours(OVERLAY_APP))
+
+
 class Checks(AppDir):
     def test_an_ordinary_app_passes(self):
         self.metadata("org.freedesktop.Notifications=talk")

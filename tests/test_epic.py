@@ -67,12 +67,57 @@ class EpicTest(unittest.TestCase):
         self.assertNotIn("zipapp.tar", str(self.modules()["umu"]["sources"]))
         self.assertEqual(self.modules()["umu"]["sources"][0]["commit"], "98a8fba298911915b7e98cb45018c41d1836603e")
 
+    def test_easy_anti_cheat_is_extra_data_pinned_in_the_signed_policy(self):
+        import re
+        module = self.modules()["oculus-eac"]
+        setup = [s for s in module["sources"] if s["type"] == "extra-data"]
+        self.assertEqual(len(setup), 1)
+        self.assertEqual(setup[0]["filename"], "easyanticheat_eos_setup")
+        self.assertTrue(setup[0]["url"].startswith("https://modules-cdn.eac-prod.on.epicgames.com/"))
+        self.assertEqual(setup[0]["size"], 3797400)
+        policy = (OVERLAY / "oculus-service" / "policy.ini").read_text()
+        # The helper refuses any other file than the one reviewed
+        pinned = re.search(r"(?m)^Arguments=install;([0-9a-f]{64});", policy).group(1)
+        self.assertEqual(pinned, setup[0]["sha256"])
+
+    def test_the_service_policy_is_the_only_thing_that_installs_on_the_computer(self):
+        import configparser
+        policy = configparser.ConfigParser(interpolation=None, delimiters=("=",), strict=False)
+        policy.optionxform = str
+        policy.read(OVERLAY / "oculus-service" / "policy.ini")
+        self.assertEqual(policy["Manifest"]["App"], APP)
+        # No service of the app: the host runs the actions at install and uninstall, and games reach Epic's over an abstract socket
+        self.assertFalse([s for s in policy.sections() if s.startswith("Service ")])
+        self.assertEqual(policy["Policy eac"]["Auth"], "auth_admin")
+        for action in ("install", "uninstall"):
+            self.assertEqual(policy[f"Action {action}"]["Owns"], "/var/lib/easyanticheat_eos")
+        self.assertEqual(policy["Action install"]["When"], "install")
+        # Each person is let in when the launcher starts, without a password, and only for themselves
+        self.assertEqual(policy["Policy eac-user"]["Auth"], "yes")
+        self.assertEqual(policy["Action authorize"]["OnLaunch"], "yes")
+        self.assertEqual(policy["Action authorize"]["Arguments"], "authorize;{caller.uid}")
+        self.assertEqual(policy["Action install"]["Sysext"], "easyanticheat_eos")
+        self.assertEqual(policy["Action install"]["Read"], "{app.extra}")
+        self.assertEqual(policy["Action uninstall"]["When"], "uninstall")
+
+    def test_the_service_files_are_installed_and_the_entry_is_an_overlay_service(self):
+        build = "\n".join(self.modules()["oculus-eac"]["build-commands"])
+        self.assertIn("/app/share/oculus-service/policy.ini", build)
+        self.assertIn("/app/libexec/eac-install", build)
+        apps = {a["id"]: a for a in yaml.safe_load((ROOT / "apps" / "apps.yml").read_text())["apps"]}
+        self.assertTrue(apps[APP]["host_service"] and apps[APP]["service_overlay"])
+        self.assertNotIn("native", apps[APP])
+
     def test_no_drive_is_named_in_the_permissions(self):
         # A drive the user flags "Use For Games" is added by flatpak run itself (docs/adr/0025)
         args = self.manifest["finish-args"]
         filesystems = {a for a in args if a.startswith("--filesystem=")}
         self.assertEqual(filesystems, {"--filesystem=~/Games:create"})
-        self.assertNotIn("--talk-name=com.oculusdesktop.AppBridge", args)
+        # Only for GameProtection: the launcher asks the settings daemon to offer the kernel settings Easy Anti-Cheat needs
+        self.assertIn("--talk-name=com.oculusdesktop.AppBridge", args)
+        # and the service itself needs no permission: no reach to the host's folders, nor to the host's services
+        self.assertEqual([a for a in args if a.startswith("--talk-name=") or a.startswith("--system-talk-name=")],
+                         ["--talk-name=com.oculusdesktop.AppBridge"])
         self.assertNotIn("--filesystem=xdg-data/umu:create", args)
 
     def test_it_is_not_preinstalled_and_follows_flathub(self):
@@ -89,7 +134,7 @@ class EpicTest(unittest.TestCase):
 
 class ScriptsTest(unittest.TestCase):
     def test_the_scripts_parse(self):
-        for name in ("EpicGamesLauncher", "apply_extra.sh"):
+        for name in ("EpicGamesLauncher", "apply_extra.sh", "oculus-service/eac-install"):
             subprocess.run(["sh", "-n", str(OVERLAY / name)], check=True)
         subprocess.run(["bash", "-n", str(ROOT / "apps" / "checks" / f"{APP}.sh")], check=True)
 
@@ -99,6 +144,38 @@ class ScriptsTest(unittest.TestCase):
                        "oculus-gpu.env", "com.epicgames.launcher*", "umu-proton-hook --watch", "liboculus-multiarch.so",
                        "exec -a EpicGamesLauncher"):
             self.assertIn(needle, wrapper)
+
+    def test_the_wrapper_asks_for_game_protection_and_tells_when_the_service_is_missing(self):
+        wrapper = (OVERLAY / "EpicGamesLauncher").read_text()
+        for needle in ("lockdown=integrity", "iommu.passthrough=0", "intel_iommu=on", "sysctl.kernel.kexec_load_disabled=1",
+                       "com.oculusdesktop.AppBridge.GameProtection", "'started'", "@easyanticheat_eos",
+                       "com.oculusdesktop.AppBridge.RunLaunchAction authorize"):
+            self.assertIn(needle, wrapper)
+
+    def _helper(self, args, **env):
+        import os
+        import tempfile
+        return subprocess.run(["sh", str(OVERLAY / "oculus-service" / "eac-install"), *args], capture_output=True,
+                              text=True, env={"PATH": os.environ["PATH"], **env})
+
+    def test_the_helper_refuses_a_setup_program_that_is_not_the_reviewed_one(self):
+        import hashlib
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            setup = pathlib.Path(tmp) / "easyanticheat_eos_setup"
+            setup.write_bytes(b"not epic's")
+            result = self._helper(["install", "0" * 64, str(setup)], OCULUS_STORE=tmp)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("not the reviewed one", result.stderr)
+            self.assertIn(hashlib.sha256(b"not epic's").hexdigest(), result.stderr)
+
+    def test_the_helper_takes_only_its_own_commands(self):
+        self.assertEqual(self._helper(["install", "0" * 64]).returncode, 2)
+        self.assertEqual(self._helper(["authorize"]).returncode, 2)
+        self.assertEqual(self._helper(["authorize", "1000; reboot"]).returncode, 2)
+        self.assertEqual(self._helper(["authorize", "../1"]).returncode, 2)
+        self.assertEqual(self._helper(["format"]).returncode, 2)
+        self.assertEqual(self._helper([]).returncode, 2)
 
     def test_apply_extra_unpacks_a_deb(self):
         import io

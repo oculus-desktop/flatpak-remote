@@ -56,9 +56,16 @@ def entry(app_id, apps=None):
 
 
 def is_service_app(app):
-    if app.get("host_service") and not app.get("native"):
-        raise Refused("host_service needs native: true: an app submitted here with its own recipe, not an AppCenter rebuild")
+    if app.get("service_overlay") and not app.get("host_service"):
+        raise Refused("service_overlay is set without host_service")
+    if app.get("host_service") and not (app.get("native") or app.get("service_overlay")):
+        raise Refused("host_service needs native: true (an app submitted here with its own recipe, not an AppCenter rebuild) "
+                      "or service_overlay: true (the service is a file of this repository's overlay)")
     return bool(app.get("host_service"))
+
+
+def overlay_service(app_id):
+    return ROOT / "apps" / "overlays" / app_id / "oculus-service"
 
 
 def bus_names(metadata):
@@ -79,6 +86,17 @@ def check(app_id, app_dir, app):
         raise Refused(f"ships {SERVICE_DIR} without host_service in apps.yml")
     if flagged and not (service_dir / "policy.ini").is_file():
         raise Refused(f"host_service is set but there is no {SERVICE_DIR}/policy.ini")
+    if flagged and app.get("service_overlay"):
+        # The overlay is the only source: whatever upstream put there would be signed as ours. The policy, and each program
+        # it names, must be the overlay's own file (oculus-service/policy.ini, and oculus-service/<program>)
+        overlay = overlay_service(app_id)
+        if {path.name for path in service_dir.iterdir()} - {"policy.ini", "files.sha256", "files.sig"}:
+            raise Refused(f"{SERVICE_DIR} holds more than policy.ini: an overlay service ships only the overlay's own files")
+        pairs = [(service_dir / "policy.ini", overlay / "policy.ini")]
+        pairs += [(app_dir / "files" / "libexec" / path.name, path) for path in overlay.iterdir() if path.name != "policy.ini"]
+        for built, wanted in pairs:
+            if built.is_symlink() or not built.is_file() or built.read_bytes() != wanted.read_bytes():
+                raise Refused(f"{built.relative_to(app_dir / 'files')} is not the one in apps/overlays/{app_id}/oculus-service/")
     for name, policy in bus_names((app_dir / "metadata").read_text()):
         if name.endswith(".*"):
             prefix = name[:-1]

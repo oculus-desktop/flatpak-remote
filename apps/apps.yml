@@ -11,7 +11,9 @@
 #   native:    true = the app originated at Oculus (not an elementary app or fork): its ID and metadata are used as they
 #              are, with no rebranding or ID renaming (scripts/prepare-app.sh)
 #   host_service: true = installs its own services on the computer (share/oculus-service). Needs native: true (Oculus's
-#              own apps and direct submissions, not AppCenter rebuilds). Built by itself and signed with the service
+#              own apps and direct submissions, not AppCenter rebuilds), or service_overlay: true.
+#   service_overlay: true = an upstream rebuild whose service files are ours: apps/overlays/<id>/oculus-service/. Upstream
+#              itself must not ship share/oculus-service; the policy is always reviewed (reviewed_services). Built by itself and signed with the service
 #              key. A third party also needs
 #   reviewed_services: the hash of the policy and programs that were reviewed (README, "Apps with host services")
 #   upstream:  owner/name of the program a recipe builds, when it has no releases to pin by hand: its head on
@@ -155,8 +157,9 @@ apps:
   # The Epic Games Launcher, taken from Flathub's package and rebuilt on the Oculus runtime (see
   # apps/overlays/com.epicgames.launcher.yml and docs/adr/0036). The user's machine downloads Epic's .deb; games run
   # through the shared umu and GE-Proton (docs/adr/0033).
+  # Its Easy Anti-Cheat service (Fortnite) is an app service the overlay adds (docs/adr/0039-easy-anti-cheat.md).
   - {id: com.epicgames.launcher, repo: flathub/com.epicgames.launcher, manifest: com.epicgames.launcher.yml,
-     ref: master, default: false, notes: "proprietary extra-data; x86_64 only; 32-bit userspace from the Oculus i386 extension"}
+     ref: master, default: false, host_service: true, service_overlay: true, reviewed_services: fbf31f3d042991688c02aac91136c4cf1e9e8074b11ca64d9d2fe35c6173acf5, notes: "proprietary extra-data; x86_64 only; 32-bit userspace from the Oculus i386 extension"}
   - {id: us.zoom.Zoom, repo: flathub/us.zoom.Zoom, manifest: us.zoom.Zoom.json,
      ref: master, default: false, notes: "proprietary extra-data; x86_64 only"}
   # MongoDB Compass, taken from Flathub's package and rebuilt on the Oculus runtime (docs/adr/0024). Rebuilt when Flathub's

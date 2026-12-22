@@ -6,6 +6,10 @@
 # apply_extra unpacks it. The image holds the wrapper, menu entry, metadata, and the menu icons the build takes from the .deb and the egl-umu scripts that run games
 # through umu (Open-Wine-Components/egl-umu, built from its pinned commit; its shim is edited below).
 #
+# Easy Anti-Cheat (Fortnite): the overlay adds an app service (share/oculus-service, docs/adr/0031 and 0039) that installs Epic's
+# service for every game. Epic's installer is a second extra-data file, checked against the sha256 in the signed policy.
+# The service needs no permission here: games reach it over an abstract socket of the shared network.
+#
 # Drives: nothing is named here. A drive the user flags "Use For Games" in Disks settings is added by `flatpak run` itself,
 # wherever it is mounted (docs/adr/0025).
 strict: true
@@ -29,6 +33,9 @@ set:
   finish-args:
     # Games are installed in ~/Games, made when it is missing (a path that does not exist is not shared at all)
     - --filesystem=~/Games:create
+    # Asks the settings daemon to offer game protection (the kernel settings Easy Anti-Cheat needs) when the launcher starts
+    # without them. Only the game launchers in game-launchers.conf may ask; the user decides (docs/adr/0039)
+    - --talk-name=com.oculusdesktop.AppBridge
     # Later --env entries win over upstream's
     - --env=XDG_CONFIG_DIRS=/etc/xdg
     - --env=XDG_DATA_DIRS=/app/share:/app/utils/share:/app/lib/i386-linux-gnu/share:/usr/share:/usr/share/runtime/share:/run/host/user-share:/run/host/share:/usr/lib/pressure-vessel/overrides/share
@@ -163,6 +170,28 @@ add-modules:
         path: EpicGamesLauncher
       - type: file
         path: apply_extra.sh
+  # The Easy Anti-Cheat service: its policy and helper (oculus-app-services installs them on the computer, signed), and Epic's
+  # setup program as extra data. The helper refuses a setup program whose sha256 is not the one in policy.ini (a test keeps
+  # the two the same). Epic changes the file at the unversioned URL now and then: the download then fails until both are bumped.
+  - name: oculus-eac
+    buildsystem: simple
+    build-commands:
+      - install -Dm644 oculus-service/policy.ini /app/share/oculus-service/policy.ini
+      - install -Dm755 oculus-service/eac-install /app/libexec/eac-install
+    sources:
+      - type: file
+        path: oculus-service/policy.ini
+        dest-filename: policy.ini
+        dest: oculus-service
+      - type: file
+        path: oculus-service/eac-install
+        dest-filename: eac-install
+        dest: oculus-service
+      - type: extra-data
+        filename: easyanticheat_eos_setup
+        url: https://modules-cdn.eac-prod.on.epicgames.com/service/linux_x64/easyanticheat_eos_setup
+        sha256: f7ca164b189b88197ed8a7041bae54310f51d859ed26853c83703e1be8d4580c
+        size: 3797400
   # The links the audit library is loaded through (Fedora's loader expands $LIB to lib64 or lib; the Steam Linux Runtime's
   # to lib/<triplet>)
   - name: oculus-integration
@@ -201,6 +230,7 @@ metainfo:
       with: |
         <p>The Epic Games Launcher lets you download, install and play games from the Epic Games Store, and run Windows games through Proton.</p>
         <p>This package is not made by Epic Games. Your computer downloads the launcher from Epic Games when you install it.</p>
+        <p>It also installs Epic's Easy Anti-Cheat service for everyone who uses this computer, which games such as Fortnite need, so an administrator approves the installation. Those games also need Secure Boot, a TPM 2.0 security chip and device memory protection (IOMMU) turned on in the firmware settings, and Game Protection turned on in System Settings, which asks the first time you start the launcher.</p>
 
 # Not built on the system toolkit: Software shows "Works on Oculus", not "Made for Oculus" (scripts/mark-oci.py)
 works-on-oculus: true

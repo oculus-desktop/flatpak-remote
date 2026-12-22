@@ -21,6 +21,17 @@ grep -q 'liboculus-multiarch.so' "$files/bin/EpicGamesLauncher" || { echo "the w
 for lib in lib/liboculus-multiarch.so lib32/liboculus-multiarch.so; do
     [ -s "$files/$lib" ] || { echo "missing: /app/$lib" >&2; exit 1; }
 done
+# The Easy Anti-Cheat service (oculus-app-services): a policy and a script, no program of ours that is compiled, and the setup
+# program's sha256 is the one the extra data is downloaded against
+[ -s "$files/share/oculus-service/policy.ini" ] || { echo "missing: /app/share/oculus-service/policy.ini" >&2; exit 1; }
+[ -x "$files/libexec/eac-install" ] || { echo "missing: /app/libexec/eac-install" >&2; exit 1; }
+head -c 2 "$files/libexec/eac-install" | grep -qx '#!' || { echo "eac-install is not a script" >&2; exit 1; }
+sum=$(sed -n 's/^Arguments=install;\([0-9a-f]\{64\}\);.*/\1/p' "$files/share/oculus-service/policy.ini")
+[ -n "$sum" ] || { echo "the policy does not pin the setup program" >&2; exit 1; }
+if find "$files" -name 'easyanticheat_eos*' | grep -q .; then
+    echo "Epic's Easy Anti-Cheat setup program is in the image: it is extra data" >&2
+    exit 1
+fi
 if [ -e "$files/extra/bin/EpicGamesLauncher" ] || find "$files" -name '*.deb' | grep -q .; then
     echo "Epic's launcher is in the image: it is extra data" >&2
     exit 1

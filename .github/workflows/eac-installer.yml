@@ -1,0 +1,35 @@
+name: Easy Anti-Cheat installer
+
+# Epic serves its Easy Anti-Cheat setup program from an unversioned URL. apps/overlays/com.epicgames.launcher pins its sha256
+# (as extra data and in the signed policy), so a change makes fresh installs fail until the pin is bumped and reviewed.
+# This opens one issue when that happens; nothing is published from here.
+
+on:
+  schedule:
+    - cron: "29 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare
+        id: compare
+        run: |
+          set +e
+          python3 scripts/check-eac-installer.py | tee result.txt
+          echo "status=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+      - name: Open an issue when it changed
+        if: steps.compare.outputs.status == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(gh issue list --state open --label eac-installer --json number --jq '.[0].number')" ]; then
+            gh label create eac-installer --color BFD4F2 --description "Epic changed its Easy Anti-Cheat setup program" 2>/dev/null || true
+            gh issue create --label eac-installer --title "Epic changed the Easy Anti-Cheat setup program" --body "$(printf '%s\n\nBump the url, size and sha256 in apps/overlays/com.epicgames.launcher.yml (module oculus-eac) and the pin in oculus-service/policy.ini, review the new program (README, "Apps with host services"), then update reviewed_services in apps/apps.yml.\n\nUntil then, installing the Epic Games Launcher fails to download it.' "$(cat result.txt)")"
+          fi

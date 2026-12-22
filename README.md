@@ -261,3 +261,16 @@ label) and refuses an app that declares, or runs a script with, something that r
 - The key is the `OCULUS_SERVICE_KEY` secret of the `publish` environment, used for nothing else. Its public half goes
   in `signing/services.gpg` here and in the OS image (`/usr/share/oculus/keys/oculus-services.gpg`).
 - The build fails for any app that ships `share/oculus-service` without the flag, or asks for another app's services.
+
+## Easy Anti-Cheat (Fortnite)
+
+Games that use Easy Anti-Cheat on Linux need two things from the computer (docs/adr/0039-easy-anti-cheat.md):
+
+- **Epic's service**, installed for every game. `com.epicgames.launcher` ships it as an app service (`service_overlay: true` in `apps.yml`: the
+  policy and its helper are files of `apps/overlays/com.epicgames.launcher/oculus-service/`, not upstream's, and are reviewed like a third party's:
+  `reviewed_services`). Epic's setup program is a second extra-data file; the helper `eac-install` refuses any file whose sha256 is not the one in
+  the signed policy, then lets the setup program make a systemd-sysext (`Sysext=`), which the host merges. Epic updates the installed service itself.
+  Epic changes the file at its unversioned URL now and then: `.github/workflows/eac-installer.yml` (weekly, `scripts/check-eac-installer.py`) opens
+  an issue, and until the pin is bumped (overlay, policy, then `reviewed_services`) a fresh install fails to download it.
+- **Kernel settings** (`lockdown=integrity`, IOMMU on, kexec off): the user's choice, offered by the settings daemon when the launcher starts without them
+  (`GameProtection` on the app bridge) and in System Settings > Security & Privacy > Game Protection. Nothing in this repository sets them.

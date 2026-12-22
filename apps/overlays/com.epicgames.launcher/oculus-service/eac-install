@@ -1,0 +1,71 @@
+#!/bin/sh
+# Run as root by oculus-app-services (policy.ini). Epic's Easy Anti-Cheat setup program installs itself and then is the
+# service, so this only checks that it is the file that was reviewed and runs it. Never run from anywhere else.
+#
+#   install SHA256 SETUP   check SETUP against SHA256, install the service for every game and let everyone with an account use it
+#   authorize UID          let UID use the installed service
+#   uninstall              remove the service and everything of it
+set -eu
+umask 022
+state=/var/lib/easyanticheat_eos
+sysext=/var/lib/extensions/easyanticheat_eos.raw
+
+number() {
+    case $1 in
+        '' | *[!0-9]*) echo "not a user number: $1" >&2; exit 2 ;;
+    esac
+}
+
+case ${1:-} in
+install)
+    [ $# = 3 ] || exit 2
+    expected=$2 setup=$3
+    [ -f "$setup" ] && [ ! -h "$setup" ] || { echo "the setup program was not downloaded: $setup" >&2; exit 1; }
+    # What is hashed is what is run: one copy, in a folder only root can change
+    work=$(mktemp -d "${OCULUS_STORE:?}/eac.XXXXXX")
+    trap 'rm -rf "$work"' EXIT
+    cp -- "$setup" "$work/EasyAntiCheat_EOS_Setup"
+    chmod 700 "$work/EasyAntiCheat_EOS_Setup"
+    actual=$(sha256sum "$work/EasyAntiCheat_EOS_Setup" | cut -d' ' -f1)
+    [ "$actual" = "$expected" ] || { echo "Epic's setup program is not the reviewed one (sha256 $actual)" >&2; exit 1; }
+    # People who play: the accounts a person logs in with, which the service lets in by user number (a person added later is let in
+    # the next time a version of the app is put in place)
+    # Epic's program runs systemctl and systemd-sysext itself. Here (a sandbox without the system's services) they can do nothing, and it
+    # stops when they fail: these stand-ins answer for them, and the host merges the system extension and starts the socket when this ends
+    mkdir -p "$work/bin"
+    printf '#!/bin/sh\ncase $1 in --version) echo "systemd 262" ;; esac\nexit 0\n' > "$work/bin/systemctl"
+    cp "$work/bin/systemctl" "$work/bin/systemd-sysext"
+    chmod 755 "$work/bin/systemctl" "$work/bin/systemd-sysext"
+    export PATH="$work/bin:$PATH"
+    users=$(getent passwd | awk -F: '$3 >= 1000 && $3 < 60000 { print $3 }' | sort -un)
+    first=$(echo "$users" | head -n 1)
+    # The action runs as root of its own sandbox (RootUser=), which is what Epic's program insists on
+    uid_option=
+    [ -z "$first" ] || uid_option="--uid=$first"
+    "$work/EasyAntiCheat_EOS_Setup" install standalone --immutable=1 $uid_option
+    # /usr is read-only, so the service is a system extension, which the host merges when this ends
+    [ -s "$sysext" ] || { echo "the setup program did not make the system extension" >&2; exit 1; }
+    for uid in $users; do
+        number "$uid"
+        mkdir -p "$state/authorizedusers"
+        : > "$state/authorizedusers/$uid"
+    done
+    ;;
+authorize)
+    [ $# = 2 ] || exit 2
+    number "$2"
+    # Only an installed service has a state folder, and nothing else of it may be changed from here
+    [ -f "$state/state" ] || { echo "Easy Anti-Cheat is not installed" >&2; exit 1; }
+    mkdir -p "$state/authorizedusers"
+    : > "$state/authorizedusers/$2"
+    ;;
+uninstall)
+    # Removing it takes the system extension and its folder, which the service would also do for "uninstall standalone"
+    rm -f "$sysext"
+    # The folder itself is the host's (Owns=): what is in it goes
+    find "$state" -mindepth 1 -delete 2>/dev/null || true
+    ;;
+*)
+    exit 2
+    ;;
+esac

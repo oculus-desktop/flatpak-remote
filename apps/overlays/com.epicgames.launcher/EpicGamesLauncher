@@ -9,6 +9,35 @@ if [ "${OCULUS_MULTIARCH_AUDIT:-1}" != 0 ]; then
     LD_AUDIT='/app/links/$LIB/liboculus-multiarch.so'"${LD_AUDIT:+:$LD_AUDIT}"
     export LD_AUDIT
 fi
+# Easy Anti-Cheat games (Fortnite) need kernel settings that cost hibernation and unsigned drivers (docs/adr/0039). They are the
+# user's choice: when they are not on, the settings daemon asks, on the host, and restarts the computer if they say yes. The launcher
+# starts as usual otherwise. OCULUS_GAME_PROTECTION=0 never asks.
+if [ "${OCULUS_GAME_PROTECTION:-1}" != 0 ]; then
+    cmdline=" $(cat /proc/cmdline 2>/dev/null) "
+    for setting in lockdown=integrity iommu.passthrough=0 intel_iommu=on sysctl.kernel.kexec_load_disabled=1; do
+        case $cmdline in
+            *" $setting "*) ;;
+            *) protection_missing=1 ;;
+        esac
+    done
+    if [ -n "${protection_missing:-}" ] && command -v gdbus >/dev/null 2>&1; then
+        # Waits for the person to answer, so the time is long; a daemon that is not there answers at once
+        answer=$(timeout 300 gdbus call --session --dest com.oculusdesktop.AppBridge --object-path /com/oculusdesktop/AppBridge \
+            --method com.oculusdesktop.AppBridge.GameProtection 2>/dev/null || true)
+        # The computer is restarting
+        case $answer in *"'started'"*) exit 0 ;; esac
+    fi
+fi
+# Easy Anti-Cheat's service (installed with this app, approved by an administrator): systemd keeps its socket, which is an
+# abstract one that the games reach over the shared network
+if ! grep -q '@easyanticheat_eos' /proc/net/unix 2>/dev/null; then
+    echo "Easy Anti-Cheat is not installed for this computer yet, so Fortnite and other games that use it can't start. Ask an administrator to approve this app's access in Software, then restart the launcher." >&2
+elif command -v gdbus >/dev/null 2>&1; then
+    # The service lets in each person by user number. Whoever starts the launcher is let in (it takes no password and changes
+    # nothing but that), before a game asks
+    timeout 60 gdbus call --session --dest com.oculusdesktop.AppBridge --object-path /com/oculusdesktop/AppBridge \
+        --method com.oculusdesktop.AppBridge.RunLaunchAction authorize >/dev/null 2>&1 &
+fi
 # umu keeps its runtime (the Steam Linux Runtime) and the Proton builds it downloads here, in the app's own data: games start
 # in a container that sees this folder at the same path
 data=$(readlink -f "${XDG_DATA_HOME:-$HOME/.local/share}")
