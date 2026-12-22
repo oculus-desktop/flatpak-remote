@@ -1,0 +1,35 @@
+diff --git a/crates/openbnet-webview/Cargo.toml b/crates/openbnet-webview/Cargo.toml
+index a44129a..1e607d9 100644
+--- a/crates/openbnet-webview/Cargo.toml
++++ b/crates/openbnet-webview/Cargo.toml
+@@ -16,7 +16,7 @@ futures-channel = "0.3"
+ # Only for the feature: gtk4 0.11.5 puts `Accessible` behind `v4_10`, and
+ # webkit6 0.6.1 does not compile without it. The code uses webkit6's
+ # re-exports of gtk, glib and gio so there is one copy of each.
+-gtk4 = { version = "0.11", features = ["v4_10"] }
++gtk4 = { version = "0.11", features = ["v4_14"] }
+ serde.workspace = true
+ serde_json.workspace = true
+ webkit6 = { version = "0.6.1", features = ["v2_42"] }
+diff --git a/crates/openbnet-webview/src/main.rs b/crates/openbnet-webview/src/main.rs
+index 46a4994..c74afae 100644
+--- a/crates/openbnet-webview/src/main.rs
++++ b/crates/openbnet-webview/src/main.rs
+@@ -183,11 +183,14 @@ fn main() -> ExitCode {
+     }
+     // The official client draws its login without regard to the desktop's
+     // scale, and so does openbnet with all pages.
+-    let scaled = gdk::Display::default()
++    let scale = gdk::Display::default()
+         .and_then(|display| display.monitors().item(0))
+         .and_downcast::<gdk::Monitor>()
+-        .is_some_and(|monitor| monitor.scale_factor() > 1);
+-    let zoom = if scaled { 2.0 / 3.0 } else { 1.0 };
++        .map_or(1.0, |monitor| monitor.scale());
++    // Only a whole scale of 2 or more makes it smaller. `scale_factor` rounds
++    // 133% up to 2, which made the window two thirds of its size on a laptop
++    // that is not even sharp enough to need it: 215 by 380 of 1920 by 1200.
++    let zoom = if scale >= 2.0 { 2.0 / 3.0 } else { 1.0 };
+     view.set_zoom_level(PAGE_ZOOM * zoom);
+     let window = gtk::Window::builder()
+         .title(&args.title)
