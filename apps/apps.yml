@@ -149,6 +149,11 @@ apps:
      ref: master, default: false, notes: "proprietary extra-data"}
   - {id: com.google.Chrome, repo: flathub/com.google.Chrome, manifest: com.google.Chrome.yaml,
      ref: master, default: false, notes: "proprietary extra-data; warns supervised accounts, policy bound by flatpak run"}
+  # The Epic Games Launcher, taken from Flathub's package and rebuilt on the Oculus runtime (see
+  # apps/overlays/com.epicgames.launcher.yml and docs/adr/0036). The user's machine downloads Epic's .deb; games run
+  # through the shared umu and GE-Proton (docs/adr/0033).
+  - {id: com.epicgames.launcher, repo: flathub/com.epicgames.launcher, manifest: com.epicgames.launcher.yml,
+     ref: master, default: false, notes: "proprietary extra-data; x86_64 only; 32-bit userspace from the Oculus i386 extension"}
   - {id: us.zoom.Zoom, repo: flathub/us.zoom.Zoom, manifest: us.zoom.Zoom.json,
      ref: master, default: false, notes: "proprietary extra-data; x86_64 only"}
   # MongoDB Compass, taken from Flathub's package and rebuilt on the Oculus runtime (docs/adr/0024). Rebuilt when Flathub's

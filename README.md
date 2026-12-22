@@ -136,7 +136,7 @@ itself). Don't add a zypak module to an app; remove an upstream one in its overl
 preinstalled. Built like Steam: strict overlay, contract, Fedora packages built in, 32-bit userspace from `Compat.i386`.
 
 - `apps/overlays/net.lutris.Lutris.yml`: drops `org.freedesktop.Flatpak`, the screen saver name and `--filesystem=home`; adds `~/Games`,
-  `/run/media`, `/media`, `/var/mnt` (read-only: a folder is made writable by the user through the app bridge, ADR 0016), read-only Downloads, `xdg-data/{applications,icons}:create` and only Steam's `steamapps` (read-only); declares
+  drives flagged "Use For Games" in Disks settings (added by `flatpak run`, ADR 0036), read-only Downloads, `xdg-data/{applications,icons}:create` and only Steam's `steamapps` (read-only); declares
   the Wine, Mono, VLC, GTK 2 and Java extensions. The overlay key `remove-items` (see `scripts/retarget-manifest.py`) removes exact list entries.
 - `apps/contracts/net.lutris.Lutris.yml` also records every upstream permission (`watch-finish-args`), so a permission Flathub adds fails
   the build until reviewed. `tests/test_lutris.py` asserts the narrowed result.
@@ -147,6 +147,17 @@ preinstalled. Built like Steam: strict overlay, contract, Fedora packages built 
   account, Granite light/dark, an AppStream paragraph. Check they still apply with `LUTRIS_SOURCE=<checkout at the pinned commit>`.
 - `apps/overlays/net.lutris.Lutris/oculus-lutris` starts Lutris with the loader audit library (`apps/overlays/_shared/multiarch-audit.c`,
   shared with Steam); Proton needs it.
+
+## Game drives
+A partition the user flags "Use For Games" in Disks settings is available to every launcher in `/usr/share/oculus/game-launchers.conf`
+(Steam, Lutris, Nexus Launcher, openbnet, the Epic Games Launcher), wherever it is mounted. The patched `flatpak run` adds it at each
+start, so an app names no drive in its permissions and carries no patch for it (ADR 0036, 0025). A launcher that is already open has to be restarted.
+
+## Epic Games Launcher
+Flathub's package on the Oculus runtime (`apps/overlays/com.epicgames.launcher.yml`, ADR 0036). Epic's `.deb` is extra data: `apply_extra`
+(`apps/overlays/com.epicgames.launcher/`) unpacks it on the user's machine into `/app/extra`, linked from `/app/bin/egl-bin` and `/app/lib/epic-games-launcher`.
+Games run through the `egl-umu` shim (pinned commit, edited in the overlay) with the shared umu and GE-Proton (ADR 0033). The menu icons are taken from the `.deb` at build time, not kept here. Same 32-bit
+extensions and GPU choice as Steam and Lutris. x86_64 only.
 
 ## Shared GE-Proton and umu
 Two extensions of `com.oculusdesktop.Platform` (docs ADR 0033), mounted into each app that declares them.
@@ -165,7 +176,7 @@ Two extensions of `com.oculusdesktop.Platform` (docs ADR 0033), mounted into eac
   build, opens an issue and leaves the last good version published. Patches are kept here and not sent upstream.
 - `openbnet-gamelogin.exe` is compiled with Fedora's MinGW (rpm bundle, removed from the app after building).
 - The shop's web pane is left out (it needs WPE WebKit 2.54, which Fedora doesn't package); shop pages open in the browser.
-- `/var/mnt` is read-only until the user allows a folder on a drive ("Allow writing to a folder…", the app bridge, docs ADR 0016).
+- A second drive is in the sandbox only when the user flags it "Use For Games" in Disks settings (ADR 0036); a launcher that is already open must be restarted.
 
 ## Firefox and Chromium (Fedora's builds)
 `org.mozilla.firefox` and `org.chromium.Chromium` are Fedora's Flatpaks, republished on the Oculus runtime (docs ADR 0023). Not

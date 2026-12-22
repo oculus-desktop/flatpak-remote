@@ -1,0 +1,49 @@
+#!/bin/sh
+# Starts the Epic Games Launcher (/app/bin/egl-bin, filled by apply_extra) with the umu hook watching its Proton runtimes, so
+# Windows games run through umu-run (the shared extension, docs/adr/0033) instead of the GE-Proton the launcher would download.
+# The multiarch audit library (apps/overlays/_shared/multiarch-audit.c) is loaded for it and everything it starts: without
+# it, no Proton game starts after the first pressure-vessel container has run (docs/adr/0014).
+# OCULUS_MULTIARCH_AUDIT=0 turns it off.
+if [ "${OCULUS_MULTIARCH_AUDIT:-1}" != 0 ]; then
+    # $LIB is the dynamic loader's, not the shell's
+    LD_AUDIT='/app/links/$LIB/liboculus-multiarch.so'"${LD_AUDIT:+:$LD_AUDIT}"
+    export LD_AUDIT
+fi
+# umu keeps its runtime (the Steam Linux Runtime) and the Proton builds it downloads here, in the app's own data: games start
+# in a container that sees this folder at the same path
+data=$(readlink -f "${XDG_DATA_HOME:-$HOME/.local/share}")
+UMU_FOLDERS_PATH=${UMU_FOLDERS_PATH:-$data/com.epicgames.eglv2/compat/umu}
+export UMU_FOLDERS_PATH
+mkdir -p "$UMU_FOLDERS_PATH"
+# GE-Proton shared with the other launchers. The container the games start in has the app's files at another path, so the
+# Proton given to umu is a folder in the app's own data (made by the extension's oculus-tool). PROTONPATH set by the user wins.
+if [ -x /app/share/proton-ge/oculus-tool ]; then
+    tools=$data/oculus-proton
+    if /app/share/proton-ge/oculus-tool "$tools/GE-Proton"; then
+        STEAM_EXTRA_COMPAT_TOOLS_PATHS="$tools${STEAM_EXTRA_COMPAT_TOOLS_PATHS:+:$STEAM_EXTRA_COMPAT_TOOLS_PATHS}"
+        export STEAM_EXTRA_COMPAT_TOOLS_PATHS
+        [ -n "${PROTONPATH:-}" ] || [ ! -x "$tools/GE-Proton/proton" ] || PROTONPATH=$tools/GE-Proton
+        export PROTONPATH
+    fi
+fi
+# The GPU, which games inherit. The Dock and the Applications menu choose one and say for whom (OCULUS_GPU_APP). Started
+# any other way (a link, a file, a terminal) whatever GPU variables are here are left over from the starter: use the
+# choice oculus-settings-daemon wrote. A NAME=value line sets a variable, a bare NAME removes it.
+gpu_choice=${XDG_CONFIG_HOME:-}/oculus-gpu.env
+case ${OCULUS_GPU_APP:-} in
+    com.epicgames.launcher*) ;;
+    *)
+        if [ -r "$gpu_choice" ]; then
+            while IFS= read -r line; do
+                case $line in
+                    *=*) export "${line?}" ;;
+                    ?*) unset "$line" ;;
+                esac
+            done < "$gpu_choice"
+        fi
+        ;;
+esac
+# The hook (egl-umu) puts the umu shim in place of every Proton the launcher has, for as long as the launcher runs
+/app/libexec/epic-games-launcher/umu-proton-hook --watch $$ </dev/null >/dev/null 2>&1 &
+# argv[0] stays EpicGamesLauncher so the window class matches the desktop entry
+exec -a EpicGamesLauncher /app/bin/egl-bin "$@"

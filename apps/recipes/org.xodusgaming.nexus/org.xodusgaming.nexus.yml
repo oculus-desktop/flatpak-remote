@@ -27,15 +27,9 @@ finish-args:
   - --talk-name=org.freedesktop.secrets
   - --talk-name=org.freedesktop.Notifications
   - --talk-name=org.kde.StatusNotifierWatcher
-  # Lets the user allow a folder on a second drive (the bridge shows the dialog; the app names no path), ADR 0016
-  - --talk-name=com.oculusdesktop.AppBridge
-  # Not the home folder: games live in ~/Games or on removable drives, and menu and desktop entries are the only other
-  # places the launcher may write
+  # Not the home folder: games live in ~/Games, and menu and desktop entries are the only other places the launcher may
+  # write. Drives the user flags "Use For Games" in Disks settings are added by `flatpak run` itself (docs/adr/0025).
   - --filesystem=~/Games/Xodus Nexus:create
-  - --filesystem=/run/media
-  - --filesystem=/media
-  # Second drives (docs/adr/0025), read-only until the user grants a folder (the app bridge's AddGamesFolder, ADR 0016)
-  - --filesystem=/var/mnt:ro
   - --filesystem=xdg-data/applications:create
   - --filesystem=xdg-desktop
   - --persist=.local/share/xodus-nexus
@@ -140,8 +134,6 @@ modules:
         commit: c239c3fd4c38582d66fb148ccb13317581b40af4
       - type: patch
         path: flatpak.patch
-      - type: patch
-        path: games-folder.patch
       - type: patch
         path: shared-proton.patch
       # Only to build: Node is not part of the app

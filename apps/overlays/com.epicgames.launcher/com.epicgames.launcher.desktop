@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Epic Games Launcher
+Comment=Download, install, and play games from the Epic Games Store
+Exec=EpicGamesLauncher %u
+Icon=com.epicgames.launcher
+Terminal=false
+Categories=Game;
+StartupWMClass=EpicGamesLauncher
+MimeType=x-scheme-handler/com.epicgames.launcher;
+PrefersNonDefaultGPU=true

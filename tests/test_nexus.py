@@ -22,11 +22,10 @@ class NexusTest(unittest.TestCase):
 
     def test_no_home_and_no_way_to_the_host(self):
         filesystems = {a.split("=", 1)[1] for a in self.args if a.startswith("--filesystem=")}
-        self.assertEqual(filesystems, {"~/Games/Xodus Nexus:create", "/run/media", "/media", "/var/mnt:ro",
-                                       "xdg-data/applications:create", "xdg-desktop"})
+        self.assertEqual(filesystems, {"~/Games/Xodus Nexus:create", "xdg-data/applications:create", "xdg-desktop"})
         talk = {a.split("=", 1)[1] for a in self.args if a.startswith("--talk-name=")}
         self.assertEqual(talk, {"org.freedesktop.secrets", "org.freedesktop.Notifications",
-                                "org.kde.StatusNotifierWatcher", "com.oculusdesktop.AppBridge"})
+                                "org.kde.StatusNotifierWatcher"})
         self.assertFalse([a for a in self.args if a.startswith(("--socket=session-bus", "--socket=system-bus"))])
 
     def test_the_bundled_backend_describes_the_source_that_is_built(self):

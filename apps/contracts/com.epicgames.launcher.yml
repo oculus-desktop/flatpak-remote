@@ -1,0 +1,40 @@
+# What apps/overlays/com.epicgames.launcher.yml was written against (scripts/check-contract.py). Permissions are watched, so
+# that one upstream adds is reviewed before it ships. Version updates only change sources, so they pass.
+watch-modules:
+- EpicGamesLauncher
+- umu
+watch-finish-args: true
+expect:
+  permissions:
+  - --allow=devel
+  - --allow=multiarch
+  - --device-if=all:!has-input-device
+  - --device=dri
+  - --device=input
+  - --filesystem=xdg-data/umu:create
+  - --filesystem=xdg-run/tray-icon:create
+  - --share=ipc
+  - --share=network
+  - --socket=pulseaudio
+  - --socket=wayland
+  - --socket=x11
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --unset-env=APPDIR
+  - --unset-env=APPIMAGE
+  modules:
+  - libappindicator
+  - intltool
+  - dbus-glib
+  - libdbusmenu
+  - libindicator
+  - EpicGamesLauncher
+  - umu
+  sdk-extensions: []
+  add-extensions:
+  - org.freedesktop.Platform.Compat.i386
+  - org.freedesktop.Platform.GL32
+  - org.freedesktop.Platform.VAAPI.Intel.i386
+  env: {}
+  module-hashes:
+    EpicGamesLauncher: 00393248f0196332
+    umu: 852bcd7096d434fe

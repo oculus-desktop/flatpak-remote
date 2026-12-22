@@ -1,0 +1,206 @@
+# Flathub's Epic Games Launcher rebuilt on the Oculus runtime (docs/adr/0036). Built like Steam and Lutris
+# (apps/overlays/com.valvesoftware.Steam.yml, net.lutris.Lutris.yml): 32-bit userspace and drivers from the Oculus i386
+# extensions, and umu and GE-Proton from the extensions shared between the game launchers (docs/adr/0033).
+#
+# Epic's terms do not allow us to redistribute the launcher, so the user's machine downloads Epic's .deb (extra data) and
+# apply_extra unpacks it. The image holds the wrapper, menu entry, metadata, and the menu icons the build takes from the .deb and the egl-umu scripts that run games
+# through umu (Open-Wine-Components/egl-umu, built from its pinned commit; its shim is edited below).
+#
+# Drives: nothing is named here. A drive the user flags "Use For Games" in Disks settings is added by `flatpak run` itself,
+# wherever it is mounted (docs/adr/0025).
+strict: true
+
+remove-keys:
+  - add-extensions/org.freedesktop.Platform.Compat.i386
+  - add-extensions/org.freedesktop.Platform.GL32
+  - add-extensions/org.freedesktop.Platform.VAAPI.Intel.i386
+
+remove-items:
+  finish-args:
+    # umu's folders are the app's own (EpicGamesLauncher wrapper)
+    - --filesystem=xdg-data/umu:create
+
+set:
+  # The mount points of the shared Proton-GE and umu, made after cleanup (which removes empty directories)
+  cleanup-commands:
+    - mkdir -p /app/share/proton-ge /app/share/umu
+  build-options:
+    libdir: /app/lib
+  finish-args:
+    # Games are installed in ~/Games, made when it is missing (a path that does not exist is not shared at all)
+    - --filesystem=~/Games:create
+    # Later --env entries win over upstream's
+    - --env=XDG_CONFIG_DIRS=/etc/xdg
+    - --env=XDG_DATA_DIRS=/app/share:/app/utils/share:/app/lib/i386-linux-gnu/share:/usr/share:/usr/share/runtime/share:/run/host/user-share:/run/host/share:/usr/lib/pressure-vessel/overrides/share
+    - --env=GST_PLUGIN_SYSTEM_PATH=/app/lib/gstreamer-1.0:/app/lib32/gstreamer-1.0:/usr/lib64/codecs/lib/gstreamer-1.0:/app/lib/i386-linux-gnu/codecs-extra/lib/gstreamer-1.0:/usr/lib64/gstreamer-1.0:/app/lib/i386-linux-gnu/gstreamer-1.0
+    - --env=LIBVA_DRIVERS_PATH=/usr/lib64/codecs/lib/dri:/usr/lib64/dri-intel-vaapi:/usr/lib64/dri-nvidia-vaapi:/usr/lib64/GL/lib/dri:/usr/lib64/dri:/app/lib/i386-linux-gnu/codecs-extra/lib/dri:/usr/lib/dri
+    - --env=GBM_BACKENDS_PATH=/usr/lib64/GL/lib/gbm:/usr/lib64/gbm:/app/lib/i386-linux-gnu/GL/lib/gbm:/usr/lib/gbm
+  add-extensions:
+    com.oculusdesktop.Gaming.Proton-GE:
+      directory: share/proton-ge
+      version: stable
+      autodownload: true
+      autodelete: false
+    com.oculusdesktop.Gaming.Umu:
+      directory: share/umu
+      version: "@OS_VERSION@"
+      autodownload: true
+      autodelete: false
+    com.oculusdesktop.Platform.Compat.i386:
+      directory: lib/i386-linux-gnu
+      version: "@OS_VERSION@"
+    org.fedoraproject.Platform.GL32:
+      directory: lib/i386-linux-gnu/GL
+      version: f@FEDORA_RELEASE@
+      subdirectories: true
+      no-autodownload: true
+      autodelete: false
+      add-ld-path: lib
+      merge-dirs: lib/gbm;vdpau
+      download-if: active-gl-driver
+      enable-if: active-gl-driver
+      autoprune-unless: active-gl-driver
+    com.oculusdesktop.Platform.openh264.i386:
+      directory: lib/i386-linux-gnu/openh264
+      version: "@OS_VERSION@"
+      add-ld-path: lib
+      autodelete: false
+    # Opt-in, installed by the Extra Codecs app
+    com.oculusdesktop.Platform.Codecs.ExtraCodecs.i386:
+      directory: lib/i386-linux-gnu/codecs-extra
+      version: f@FEDORA_RELEASE@
+      add-ld-path: lib
+      no-autodownload: true
+      autodelete: false
+
+extra-data:
+  EpicGamesLauncher:
+    filename: EpicGamesLauncher-x86_64.deb
+    # Not dropped: the build also fetches the .deb (pinned by sha256, as upstream does), only to take the menu icons from it
+
+modules:
+  EpicGamesLauncher:
+    replace:
+      build-commands:
+        - |
+          set -e
+          install -Dm644 com.epicgames.launcher.metainfo.xml /app/share/metainfo/com.epicgames.launcher.metainfo.xml
+          # The launcher's own menu icons, from the .deb the build fetches: they are not kept in our repository, and the
+          # .deb itself is not in the image (the user's machine downloads it)
+          mkdir deb-extract
+          python3 - <<'PY'
+          import io, os, tarfile
+          with open("EpicGamesLauncher-x86_64.deb", "rb") as deb:
+              assert deb.read(8) == b"!<arch>\n"
+              while True:
+                  header = deb.read(60)
+                  assert len(header) == 60, "no data.tar in the .deb"
+                  name, size = header[:16].decode().strip().rstrip("/"), int(header[48:58])
+                  body = deb.read(size + size % 2)[:size]
+                  if name.startswith("data.tar"):
+                      break
+          with tarfile.open(fileobj=io.BytesIO(body)) as tar:
+              icons = [m for m in tar if m.isfile() and os.path.normpath(m.name).startswith("usr/share/icons/")]
+              tar.extractall("deb-extract", members=icons, filter="data")
+          PY
+          found=0
+          for icon in deb-extract/usr/share/icons/hicolor/*/apps/EpicGamesLauncher.png; do
+            size=$(basename "$(dirname "$(dirname "$icon")")")
+            install -Dm644 "$icon" "/app/share/icons/hicolor/$size/apps/com.epicgames.launcher.png"
+            found=1
+          done
+          [ "$found" = 1 ]
+
+  # Without the zipapp, which umu is from the shared extension; without the wrapper, which is ours (EpicGamesLauncher). Only
+  # the egl-umu scripts that make the launcher's Proton runtimes run umu are kept, edited to find umu and Proton as the
+  # other launchers do. A script that no longer has what is edited fails the build.
+  umu:
+    replace:
+      sources:
+        - type: git
+          url: https://github.com/Open-Wine-Components/egl-umu.git
+          commit: 98a8fba298911915b7e98cb45018c41d1836603e
+          dest: egl-umu
+      build-commands:
+        - |
+          set -e
+          # Proton build umu uses unless EGL_PROTON_PIN or PROTONPATH say otherwise, downloaded when missing: the RPM's default
+          pin=$(sed -n 's/^%global protonpin[[:space:]]*//p' egl-umu/rpm/epic-games-launcher.spec)
+          printf '%s\n' "$pin" | grep -qE '^(UMU-Proton-|GE-Proton)[0-9A-Za-z.-]+$'
+          for f in umu-proton-shim umu-proton-hook umu-proton-fetch; do
+            install -Dm755 egl-umu/rpm/$f /app/libexec/epic-games-launcher/$f
+          done
+          cd /app/libexec/epic-games-launcher
+          sed -i -e 's|/usr/libexec/epic-games-launcher|/app/libexec/epic-games-launcher|g' \
+                 -e 's|/usr/share/epic-games-launcher|/app/share/epic-games-launcher|g' \
+                 -e "s|@EGL_DEFAULT_PIN@|$pin|g" *
+          # umu is the shared extension's: its zipapp (python3 -S, as the shim runs it) and no /usr/bin/umu-run
+          grep -qx 'umu=/usr/bin/umu-run' umu-proton-shim
+          grep -q '^zipapp=' umu-proton-shim
+          sed -i -e 's|^umu=/usr/bin/umu-run$|umu=/app/share/umu/umu-run|' \
+                 -e 's|^zipapp=.*|zipapp=/app/share/umu/umu-run|' umu-proton-shim
+          if grep -rn '@EGL_DEFAULT_PIN@\|/usr/libexec/epic\|/usr/share/epic\|^umu=/usr' .; then exit 1; fi
+
+  # libappindicator (the tray icon library) is kept as Flathub builds it: the Platform has libayatana-appindicator, not the
+  # libappindicator3.so.1 the launcher loads
+
+add-modules:
+  # Starts the launcher, and the files of the menu entry. What apply_extra unpacks on the user's machine is linked in.
+  - name: oculus-epic
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/bin /app/lib
+      - install -Dm644 com.epicgames.launcher.desktop /app/share/applications/com.epicgames.launcher.desktop
+      - install -Dm755 EpicGamesLauncher /app/bin/EpicGamesLauncher
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      # Filled by apply_extra on the user's machine
+      - ln -s ../extra/bin/EpicGamesLauncher /app/bin/egl-bin
+      - ln -s ../extra/lib/epic-games-launcher /app/lib/epic-games-launcher
+    sources:
+      - type: file
+        path: com.epicgames.launcher.desktop
+      - type: file
+        path: EpicGamesLauncher
+      - type: file
+        path: apply_extra.sh
+  # The links the audit library is loaded through (Fedora's loader expands $LIB to lib64 or lib; the Steam Linux Runtime's
+  # to lib/<triplet>)
+  - name: oculus-integration
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/lib32 /app/lib/i386-linux-gnu /app/links/lib
+      - ln -s ../lib /app/links/lib64
+      - ln -s ../../lib /app/links/lib/x86_64-linux-gnu
+      - ln -s ../../lib32 /app/links/lib/i386-linux-gnu
+      - ln -s ../../lib32/liboculus-multiarch.so /app/links/lib/liboculus-multiarch.so
+  # Without it no Proton game starts once a game's container has run (see the source). Loaded by the EpicGamesLauncher wrapper.
+  - name: multiarch-audit
+    buildsystem: simple
+    build-commands:
+      - gcc $CFLAGS $LDFLAGS -Wall -Werror -fPIC -shared -o liboculus-multiarch.so multiarch-audit.c
+      - install -Dm755 liboculus-multiarch.so /app/lib/liboculus-multiarch.so
+    sources: &audit-source
+      - type: file
+        path: multiarch-audit.c
+  - name: multiarch-audit-32bit
+    buildsystem: simple
+    build-options:
+      libdir: /app/lib32
+      cflags: -O2 -m32
+      cflags-override: true
+      ldflags: -m32
+      ldflags-override: true
+    build-commands:
+      - gcc $CFLAGS $LDFLAGS -Wall -Werror -fPIC -shared -o liboculus-multiarch.so multiarch-audit.c
+      - install -Dm755 liboculus-multiarch.so /app/lib32/liboculus-multiarch.so
+    sources: *audit-source
+
+metainfo:
+  description:
+    - match: "The Epic Games Launcher is the gateway"
+      with: |
+        <p>The Epic Games Launcher lets you download, install and play games from the Epic Games Store, and run Windows games through Proton.</p>
+        <p>This package is not made by Epic Games. Your computer downloads the launcher from Epic Games when you install it.</p>
+
+# Not built on the system toolkit: Software shows "Works on Oculus", not "Made for Oculus" (scripts/mark-oci.py)
+works-on-oculus: true

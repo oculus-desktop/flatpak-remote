@@ -28,7 +28,7 @@ resolve = load("resolve_rpm_bundle", "resolve-rpm-bundle.py")
 
 # The only places Lutris may read or write outside its own data; anything else goes through the file chooser portal
 FILESYSTEMS = {
-    "~/Games:create", "/run/media", "/media", "/var/mnt:ro", "xdg-download:ro", "xdg-data/applications:create", "xdg-data/icons:create",
+    "~/Games:create", "xdg-download:ro", "xdg-data/applications:create", "xdg-data/icons:create",
     "~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps:ro",
     "xdg-run/gamescope-0:ro", "~/.config/MangoHud:ro", "~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps:ro",
     "xdg-run/app/com.discordapp.Discord:create", "xdg-run/app/com.discordapp.DiscordCanary:create",
@@ -96,8 +96,10 @@ class SandboxTest(unittest.TestCase):
 
     def test_the_narrowed_filesystems_are_there(self):
         filesystems = set(finish_args(self.manifest, "--filesystem="))
-        self.assertTrue({"~/Games:create", "/run/media", "/media", "/var/mnt:ro", "xdg-download:ro", "xdg-data/applications:create",
+        self.assertTrue({"~/Games:create", "xdg-download:ro", "xdg-data/applications:create",
                          "xdg-data/icons:create"} <= filesystems)
+        # Drives are not named: flatpak run adds the ones flagged for games (docs/adr/0025)
+        self.assertFalse({"/run/media", "/media", "/var/mnt", "/var/mnt:ro"} & filesystems)
 
     def test_only_the_steam_games_of_steams_data(self):
         steam = [f for f in finish_args(self.manifest, "--filesystem=") if "com.valvesoftware.Steam" in f]
@@ -255,16 +257,13 @@ class RetargetTest(unittest.TestCase):
         lutris = next(m for m in retarget.walk_modules(self.manifest["modules"]) if m["name"] == "lutris")
         applied = sorted(pathlib.Path(s["path"]) for s in lutris["sources"] if s.get("type") == "patch")
         self.assertEqual(applied, PATCHES)
-        self.assertEqual(len(PATCHES), 5)
+        self.assertEqual(len(PATCHES), 4)
 
-    def test_the_games_folder_patch_names_no_path_and_asks_only_for_its_own_restart(self):
-        patch = next(p for p in PATCHES if "games-folders" in p.name).read_text()
-        # The folder is the user's choice in the daemon's dialog (ADR 0016): Lutris sends no parameters
-        self.assertIn('"AddGamesFolder", None,', patch)
-        self.assertIn('"RestartApp"', patch)
-        # ... and the only arguments it restarts with are an install URL, never an option
-        self.assertIn('args = ["lutris:install/%s" % installer.game_slug]', patch)
-        self.assertNotIn("--filesystem", patch)
+    def test_no_patch_asks_the_bridge_for_a_games_folder(self):
+        for patch in PATCHES:
+            text = patch.read_text()
+            self.assertNotIn("AddGamesFolder", text, patch.name)
+            self.assertNotIn("RestartApp", text, patch.name)
 
     def test_32_bit_modules_use_fedoras_gcc(self):
         for m in retarget.walk_modules(self.manifest["modules"]):
