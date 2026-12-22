@@ -170,3 +170,7 @@ apps:
   # Fedora (apps/rpm-bundles/org.tigervnc.vncviewer.*). Rebuilt when Flathub's master moves or those packages change.
   - {id: org.tigervnc.vncviewer, repo: flathub/org.tigervnc.vncviewer, manifest: org.tigervnc.vncviewer.yml,
      ref: master, default: false, rpm_bundle: true, notes: "VNC viewer built from source; FLTK and PAM from Fedora"}
+  # Quadra (runs the macOS Roblox Player and Studio through Rosemary), taken from Flathub's package and rebuilt on the Oculus
+  # runtime. Not preinstalled. The app downloads Rosemary and Roblox itself (see apps/overlays/org.quadrahq.Quadra.yml).
+  - {id: org.quadrahq.Quadra, repo: flathub/org.quadrahq.Quadra, manifest: org.quadrahq.Quadra.yml,
+     ref: master, default: false, notes: "Roblox launcher; discrete GPU by default"}

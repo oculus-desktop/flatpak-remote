@@ -127,6 +127,12 @@ preinstalled. TigerVNC itself is built from source (GPL-2.0). The FLTK and PAM t
 Fedora's packages instead (`apps/rpm-bundles/org.tigervnc.vncviewer.*`), so a Fedora update to them rebuilds the app.
 FLTK must stay in the 1.3 series TigerVNC supports (`fltk1.3`); the build fails if it does not.
 
+## Quadra
+`org.quadrahq.Quadra` is Flathub's package built on the Oculus Platform, with Flathub's permissions. It runs the macOS Roblox
+Player and Studio through Rosemary, which it downloads itself, as it does Roblox. Not preinstalled.
+`apps/overlays/org.quadrahq.Quadra/oculus-quadra` puts it on the GPU that oculus-settings-daemon chose when a link or a
+file starts it.
+
 ## zypak
 Chromium and Electron apps use the Platform's zypak (`packages/specs/oculus-zypak`, which follows upstream's releases by
 itself). Don't add a zypak module to an app; remove an upstream one in its overlay.

@@ -1,0 +1,23 @@
+# Flathub's Quadra rebuilt on the Oculus runtime, with Flathub's permissions. The one change: it runs on the discrete GPU
+# unless the user chooses otherwise, also when a roblox:// link starts it.
+strict: true
+
+set:
+  command: oculus-quadra
+
+modules:
+  quadra:
+    set:
+      build-commands:
+        # The binaries stay in /app/bin under their own names: Quadra looks for quadra-web-window beside itself
+        - sed -i 's/^Exec=quadra\b/Exec=oculus-quadra/' /app/share/applications/org.quadrahq.Quadra.desktop
+        - desktop-file-edit --set-key=PrefersNonDefaultGPU --set-value=true /app/share/applications/org.quadrahq.Quadra.desktop
+
+add-modules:
+  - name: oculus-quadra
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 oculus-quadra -t /app/bin
+    sources:
+      - type: file
+        path: oculus-quadra
