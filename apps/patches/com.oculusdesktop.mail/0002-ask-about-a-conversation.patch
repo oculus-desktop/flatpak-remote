@@ -1,5 +1,5 @@
 diff --git a/src/MessageList/MessageList.vala b/src/MessageList/MessageList.vala
-index dd2b8359..9443c322 100644
+index dd2b8359..16cfd3c1 100644
 --- a/src/MessageList/MessageList.vala
 +++ b/src/MessageList/MessageList.vala
 @@ -12,6 +12,11 @@ public class Mail.MessageList : Gtk.Box {
@@ -14,7 +14,7 @@ index dd2b8359..9443c322 100644
  
      construct {
          message_list = new ListStore (typeof (MessageListItem));
-@@ -127,9 +132,69 @@ public class Mail.MessageList : Gtk.Box {
+@@ -127,9 +132,70 @@ public class Mail.MessageList : Gtk.Box {
              ((Gtk.Container) scrolled_child).set_focus_vadjustment (new Gtk.Adjustment (0, 0, 0, 0, 0, 0));
          }
  
@@ -27,6 +27,7 @@ index dd2b8359..9443c322 100644
 +        ask_panel = new Marble.AskPanel () {
 +            hint = _("Ask about this conversation…"),
 +            read_only = true,
++            width_request = 320,
 +            system_prompt = ASK_PROMPT
 +        };
 +        ask_panel.add_quick_ask (_("Summarize"), _("Summarize this conversation in a few sentences."), false);
@@ -40,7 +41,7 @@ index dd2b8359..9443c322 100644
 +        var ask_revealer = new Gtk.Revealer () {
 +            child = ask_panel,
 +            transition_type = SLIDE_LEFT,
-+            width_request = 320
++            hexpand = false
 +        };
 +        ask_toggle.bind_property ("active", ask_revealer, "reveal-child");
 +

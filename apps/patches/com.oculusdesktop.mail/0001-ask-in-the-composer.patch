@@ -21,7 +21,7 @@ index fc3ab4e4..44fcc9c6 100644
  ]
  
 diff --git a/src/Composer.vala b/src/Composer.vala
-index 01ab6f31..1288131c 100644
+index 01ab6f31..f2150b22 100644
 --- a/src/Composer.vala
 +++ b/src/Composer.vala
 @@ -36,6 +36,12 @@ public class Mail.Composer : Hdy.ApplicationWindow {
@@ -64,7 +64,7 @@ index 01ab6f31..1288131c 100644
 +        var ask_revealer = new Gtk.Revealer () {
 +            child = ask_panel,
 +            transition_type = SLIDE_LEFT,
-+            width_request = 320
++            hexpand = false
 +        };
 +        ask_button.bind_property ("active", ask_revealer, "reveal-child");
 +
@@ -97,7 +97,7 @@ index 01ab6f31..1288131c 100644
          main_box.add (attachment_box);
          main_box.add (action_bar);
  
-@@ -982,6 +1020,56 @@ public class Mail.Composer : Hdy.ApplicationWindow {
+@@ -982,6 +1020,57 @@ public class Mail.Composer : Hdy.ApplicationWindow {
          activate_action (ACTION_INSERT_SIGNATURE, session.get_signature_uid_for_sender (sender));
      }
  
@@ -106,6 +106,7 @@ index 01ab6f31..1288131c 100644
 +            hint = _("Ask about your message…"),
 +            accept_label = _("Insert"),
 +            needs_context = true,
++            width_request = 320,
 +            no_context_message = _("Select the text you want to change first."),
 +            system_prompt = ASK_REWRITE_PROMPT
 +        };
