@@ -101,6 +101,14 @@ apps:
   # oculus-marquee).
   - {id: com.oculusdesktop.Marquee, repo: oculus-desktop/oculus-marquee, manifest: com.oculusdesktop.Marquee.yml, ref: main, default: false, native: true,
      notes: "Oculus-native YouTube client with parental controls; records watched videos in the activity history"}
+  # AI creative apps (ADR 0039). They start only while AI is turned on (Settings, AI) and make everything with the model
+  # service on this computer; each tracks main and rebuilds on a merge (flatpak-dispatch.yml in its repo). Not preinstalled.
+  - {id: com.oculusdesktop.Drift, repo: oculus-desktop/oculus-drift, manifest: com.oculusdesktop.Drift.yml, ref: main, default: false, native: true,
+     notes: "Drift: endless music in a mood you pick, made on this computer"}
+  - {id: com.oculusdesktop.Atelier, repo: oculus-desktop/oculus-atelier, manifest: com.oculusdesktop.Atelier.yml, ref: main, default: false, native: true,
+     notes: "Atelier: pictures from a description, made on this computer"}
+  - {id: com.oculusdesktop.Cabinet, repo: oculus-desktop/oculus-cabinet, manifest: com.oculusdesktop.Cabinet.yml, ref: main, default: false, native: true,
+     notes: "Cabinet: small games, and an AI agent that makes new ones"}
   # Stamp: mail, contacts and calendar over Evolution Data Server, with our Granite and elementary HIG patches on top of
   # gitlab.gnome.org/jbrummer/stamp. Not preinstalled yet. Tracks main.
   - {id: com.oculusdesktop.stamp, repo: oculus-desktop/oculus-stamp, manifest: com.oculusdesktop.stamp.yml, ref: main, default: false, native: true,
