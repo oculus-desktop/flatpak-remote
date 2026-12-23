@@ -6,7 +6,10 @@ source-ref: master
 # built on Marble (the Granite 6 build). It talks to the model service that runs on this computer over its socket,
 # and nothing else, so the app gets that one permission and no more. Search in plain words (a button next to the filter) and
 # hints for conversations that may need a reply (a button in the bar under the list) use the same socket: the model never
-# sees mail for the search, sees one message at a time for the hints, has no tools, and nothing it says changes any mail.
+# sees mail for the search, sees one message at a time for the hints, and has no tools there. In the Ask panels it has Marble's
+# tools (0005): reading and searching mail, and drafting, moving, labelling and marking read, each as a card that waits for the
+# person's click. There is no send, forward or delete; a draft only opens Mail's own composer. Mail read through a tool or a
+# panel is marked private when it is encrypted, so the model service keeps it on this computer (X-Oculus-Private, Marble 1.4.0).
 # Everything is hidden while AI is off (Marble 1.1.0, AiGate).
 set:
   finish-args:
@@ -22,4 +25,4 @@ add-modules:
     sources:
       - type: git
         url: https://github.com/oculus-desktop/oculus-marble.git
-        commit: 2eba0d8d3e27077bbb7dd2446ceebb70453020b9
+        commit: 0c229b8f055be216a5d1a873204e1444336cdad1
