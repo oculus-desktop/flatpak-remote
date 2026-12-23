@@ -8,6 +8,10 @@ oculus-granite6
 oculus-granite6-devel
 oculus-granite9
 oculus-granite9-devel
+oculus-marble-core
+oculus-marble-core-devel
+oculus-marble9
+oculus-marble9-devel
 libghostty-gtk
 libghostty-vt
 libghostty-vt-devel
