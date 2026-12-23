@@ -55,7 +55,8 @@ apps:
      native: true, host_service: true}
   # Containers, a Podman manager: our own. Talks to the person's rootless Podman socket; not preinstalled until it has run on real hardware.
   - {id: com.oculusdesktop.containers, repo: oculus-desktop/oculus-containers, manifest: com.oculusdesktop.containers.yml, ref: main,
-     default: false, native: true}  # Oculus Web: our rolling fork of GNOME Web (Epiphany) on Granite 9 and the Oculus Platform, with elementary's patches, the
+     default: false, native: true}
+  # Oculus Web: our rolling fork of GNOME Web (Epiphany) on Granite 9 and the Oculus Platform, with elementary's patches, the
   # parental-control blocked page, activity history and the Ask pane carried in the repo. Replaces org.gnome.Epiphany
   # (apps/superseded.yml). Tracks main: a merge dispatches `app-updated` (flatpak-dispatch.yml in oculus-web) and rebuilds it.
   - {id: com.oculusdesktop.web, repo: oculus-desktop/oculus-web, manifest: com.oculusdesktop.web.yml, ref: main, default: true, native: true,
