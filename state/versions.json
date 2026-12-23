@@ -133,7 +133,7 @@
   "com.oculusdesktop.photos": "82607e02d19b14dd7c4cbbd7696651ee4310d365:d7aaa510f3cd",
   "com.oculusdesktop.quill": "a10c31e00ba357a28d92a88446d9e598bcf44358:8f96ff333bc4",
   "com.oculusdesktop.screenshot": "dd38d033988ad473c67b5a1840268017b666de20:74d8ec0f95a2",
-  "com.oculusdesktop.stamp": "5dc1a8e32813340806a4b9b659a6fea8c248335c:8f96ff333bc4",
+  "com.oculusdesktop.stamp": "3b4529d64421701a72b74ee2b49908a00da1c6f6:8f96ff333bc4",
   "com.oculusdesktop.strata": "b8b640966cf932d2d445ec877f58c35273997ecc:ff357f8714d7",
   "com.oculusdesktop.tasks": "66de9fcad9ced705c77a8998fc53e7e7bc23180e:5165c2f08dd5",
   "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:77affbd68b39",
@@ -2710,6 +2710,7 @@
    "pkgconfig:gstreamer-1.0": "226ec4bd6c629937",
    "pkgconfig:gtk4": "215c67ee933bb259",
    "pkgconfig:gweather4": "36c841fa8e6ab5f0",
+   "pkgconfig:json-glib-1.0": "402e32413d24a7f2",
    "pkgconfig:libadwaita-1": "52499630798821ca",
    "pkgconfig:libebook-1.2": "20797e22fc5537dc",
    "pkgconfig:libebook-contacts-1.2": "aa4984da83f9118b",
@@ -4065,7 +4066,7 @@
  "failed": {
   "com.oculusdesktop.code": {
    "fp": "42a28289b7fa6784e81843254224b4138c990242f0a4358b299dd93bd2586887",
-   "key": "22f3c95a43f2023d970f52de7853443bcc830fa3:1af3f66c37a3"
+   "key": "3abea38896ef28e18290434261e0967ea0b5f460:1af3f66c37a3"
   },
   "com.oculusdesktop.mail": {
    "fp": "42a28289b7fa6784e81843254224b4138c990242f0a4358b299dd93bd2586887",
