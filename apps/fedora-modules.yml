@@ -59,3 +59,7 @@ popplerdata: [{packages: [poppler-data], same-minor: true}]
 exempi:      [{packages: [exempi, exempi-devel], same-minor: true}]
 djvulibre:   [{packages: [djvulibre, djvulibre-devel]}]
 libportal:   [{packages: [libportal, libportal-devel, libportal-gtk4, libportal-gtk4-devel]}]
+# Mail. Evolution Data Server comes with its own libical and intltool modules, which go with it.
+evolution-data-server: [{packages: [evolution-data-server, evolution-data-server-devel]}]
+folks:       [{packages: [folks, folks-devel]}]
+libhandy:    [{packages: [libhandy, libhandy-devel]}]
