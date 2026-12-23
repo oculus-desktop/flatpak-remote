@@ -890,6 +890,7 @@ libportal-gtk4 0.11.0
 libproxy 0.5.12
 libproxy-bin 0.5.12
 libpsl 0.23.1
+libpwquality 1.4.5
 libquadmath 16.2.1
 librabbitmq 0.18.1
 libraqm 0.10.1
@@ -1059,6 +1060,10 @@ oculus-granite 7.9.0
 oculus-granite6 6.3.0
 oculus-granite9 9.0.0
 oculus-icons 27.0
+oculus-marble-core 1.0.0
+oculus-marble6 1.0.0
+oculus-marble7 1.0.0
+oculus-marble9 1.0.0
 oculus-stylesheet 27.0
 onnx-libs 1.21.0
 onnxruntime 1.26.0

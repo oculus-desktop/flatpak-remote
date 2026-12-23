@@ -1255,6 +1255,8 @@ libproxy-bin 0.5.12
 libproxy-devel 0.5.12
 libpsl 0.23.1
 libpsl-devel 0.23.1
+libpwquality 1.4.5
+libpwquality-devel 1.4.5
 libquadmath 16.2.1
 libquadmath-devel 16.2.1
 librabbitmq 0.18.1
@@ -1532,6 +1534,14 @@ oculus-granite6-devel 6.3.0
 oculus-granite9 9.0.0
 oculus-granite9-devel 9.0.0
 oculus-icons 27.0
+oculus-marble-core 1.0.0
+oculus-marble-core-devel 1.0.0
+oculus-marble6 1.0.0
+oculus-marble6-devel 1.0.0
+oculus-marble7 1.0.0
+oculus-marble7-devel 1.0.0
+oculus-marble9 1.0.0
+oculus-marble9-devel 1.0.0
 oculus-stylesheet 27.0
 oniguruma 6.9.10
 oniguruma-devel 6.9.10
