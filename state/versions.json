@@ -127,7 +127,7 @@
   "com.oculusdesktop.containers": "7c1b3de6ec18acef56896670f47737d1d688329c:8f96ff333bc4",
   "com.oculusdesktop.fonts": "ee224d11e096ca5b5ea5f816e26ddc30b0a3551d:8f96ff333bc4",
   "com.oculusdesktop.lectern": "85a18c358c0626e5bad66762ca99d733e47aba34:8f96ff333bc4",
-  "com.oculusdesktop.mail": "698f80e5d6a4956fc54f77e2c63133b3ee658dbb:ef03153b5fcb",
+  "com.oculusdesktop.mail": "698f80e5d6a4956fc54f77e2c63133b3ee658dbb:834a871e23d5",
   "com.oculusdesktop.maps": "30e12aa067d32a018a4c3f7c027084a2ff89073c:27699ed3f041",
   "com.oculusdesktop.music": "4872ce74afc183305e8bd232691e720f26dcad61:d7aaa510f3cd",
   "com.oculusdesktop.photos": "82607e02d19b14dd7c4cbbd7696651ee4310d365:d7aaa510f3cd",
@@ -160,7 +160,7 @@
   "io.github.elly_code.inscriptions": "43308c847e8523e1904819c47d24eeecc07f8541:74d8ec0f95a2",
   "io.github.elly_code.jorts": "1b0d174f2be33a1c9836debbd8dfd821aeaaa78b:74d8ec0f95a2",
   "io.github.flodavid.EspaceLibre": "c60ecf763afdd77a62f094824855b6e7061168ee:74d8ec0f95a2",
-  "io.github.gloriouseggroll.openbnet": "f0c92b76ee5b9e28541eb0a790fa97a53708002f:1d87c3b1a4fc:30d7f7c7d4d3ddcde7ce24596a9f7234a5aa29e7:1c3f61f14c62607f",
+  "io.github.gloriouseggroll.openbnet": "f0c92b76ee5b9e28541eb0a790fa97a53708002f:1d87c3b1a4fc:ac814c96ad1dc61048312c8ee6dd7c9c5d195175:1c3f61f14c62607f",
   "io.github.jhaygood86.big-purple-remote": "c3b44772349fb036c6599227e6dbba8f47f1c674:74d8ec0f95a2",
   "io.github.jhaygood86.mauborgne": "014426da4594a1d4c0844b149564c69701dfd4ea:5e88534219f5",
   "io.github.leolost2605.detective": "08a375610aad69458cfd0e085f517fa6212c41af:74d8ec0f95a2",
@@ -2498,6 +2498,7 @@
    "pkgconfig:libportal-gtk3": "dc1b2c900edfca7c",
    "pkgconfig:libsoup-3.0": "dc033e2fe34f35d0",
    "pkgconfig:marble-6": "06771a65138c7795",
+   "pkgconfig:marble-core-1": "0772c9c71564f590",
    "pkgconfig:webkit2gtk-4.1": "134099f9d28b0197",
    "pkgconfig:webkit2gtk-web-extension-4.1": "e95c6b76288c83c9"
   },
@@ -4065,13 +4066,8 @@
    "pkgconfig:opengl": "cd11179a17c9a6d8"
   }
  },
- "failed": {
-  "com.oculusdesktop.mail": {
-   "fp": "5338b2b1e086b687f7371f8ecb738d4dde2c8dd7e46813505cdb23f98db51b36",
-   "key": "698f80e5d6a4956fc54f77e2c63133b3ee658dbb:d956d70d7704"
-  }
- },
+ "failed": {},
  "pending": [],
- "runtime": "9773520d7e03aa6133dbb211ed5828edd37c4fcf5a4885b285f8721575a41141",
+ "runtime": "214c48086d0bb8528716198aeda2a60ce6126833ca4a2376a6cbfdc929f5b72d",
  "runtime_content": "5338b2b1e086b687f7371f8ecb738d4dde2c8dd7e46813505cdb23f98db51b36"
 }
