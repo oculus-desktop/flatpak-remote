@@ -8,6 +8,8 @@ source-ref: master
 set:
   finish-args:
     - --filesystem=xdg-run/oculus-models
+    # Lets the AI gate start the model service when the setting is on
+    - --talk-name=com.oculusdesktop.Models1
 add-modules:
   # Marble comes with the Oculus Platform once it has been rebuilt with it; until then it is built here.
   - name: oculus-marble
@@ -17,4 +19,4 @@ add-modules:
     sources:
       - type: git
         url: https://github.com/oculus-desktop/oculus-marble.git
-        commit: 2e8b1a9e1d2b6beed625e9b4c53d7d85a033254d
+        commit: 2eba0d8d3e27077bbb7dd2446ceebb70453020b9

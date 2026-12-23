@@ -1,5 +1,5 @@
 diff --git a/src/MessageList/MessageList.vala b/src/MessageList/MessageList.vala
-index dd2b8359..a3ef6675 100644
+index dd2b8359..9443c322 100644
 --- a/src/MessageList/MessageList.vala
 +++ b/src/MessageList/MessageList.vala
 @@ -12,6 +12,11 @@ public class Mail.MessageList : Gtk.Box {
@@ -14,7 +14,7 @@ index dd2b8359..a3ef6675 100644
  
      construct {
          message_list = new ListStore (typeof (MessageListItem));
-@@ -127,9 +132,55 @@ public class Mail.MessageList : Gtk.Box {
+@@ -127,9 +132,69 @@ public class Mail.MessageList : Gtk.Box {
              ((Gtk.Container) scrolled_child).set_focus_vadjustment (new Gtk.Adjustment (0, 0, 0, 0, 0, 0));
          }
  
@@ -44,9 +44,23 @@ index dd2b8359..a3ef6675 100644
 +        };
 +        ask_toggle.bind_property ("active", ask_revealer, "reveal-child");
 +
++        // With AI off nothing of Ask is shown: the button, the panel and the divider next to it are all hidden (no_show_all
++        // stops show_all () from bringing them back), and an open panel is closed.
++        var ask_separator = new Gtk.Separator (VERTICAL);
++        var ask_gate = Marble.AiGate.get_default ();
++        foreach (var ask_widget in new Gtk.Widget[] { ask_toggle, ask_separator, ask_revealer }) {
++            ask_widget.no_show_all = true;
++            ask_gate.bind_property ("available", ask_widget, "visible", BindingFlags.SYNC_CREATE);
++        }
++        ask_gate.notify["available"].connect (() => {
++            if (!ask_gate.available) {
++                ask_toggle.active = false;
++            }
++        });
++
 +        var body_box = new Gtk.Box (HORIZONTAL, 0);
 +        body_box.pack_start (scrolled_window, true, true, 0);
-+        body_box.pack_start (new Gtk.Separator (VERTICAL), false, false, 0);
++        body_box.pack_start (ask_separator, false, false, 0);
 +        body_box.pack_start (ask_revealer, false, false, 0);
 +
          orientation = VERTICAL;

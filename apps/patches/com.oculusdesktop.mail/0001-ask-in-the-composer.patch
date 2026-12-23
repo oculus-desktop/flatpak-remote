@@ -1,25 +1,27 @@
 diff --git a/meson.build b/meson.build
-index fc3ab4e4..59b4db97 100644
+index fc3ab4e4..44fcc9c6 100644
 --- a/meson.build
 +++ b/meson.build
-@@ -28,6 +28,7 @@ webkit2_web_extension_dep = dependency('webkit2gtk-web-extension-4.1')
+@@ -28,6 +28,8 @@ webkit2_web_extension_dep = dependency('webkit2gtk-web-extension-4.1')
  libportal_dep = dependency('libportal')
  libportal_gtk_dep = dependency('libportal-gtk3')
  folks_dep = dependency('folks')
 +marble_dep = dependency('marble-6')
++marble_core_dep = dependency('marble-core-1')
  m_dep = meson.get_compiler('c').find_library('m')
  
  webkit2_extension_path = join_paths(get_option('prefix'), get_option('libdir'), meson.project_name(), 'webkit2')
-@@ -45,6 +46,7 @@ dependencies = [
+@@ -45,6 +47,8 @@ dependencies = [
      libportal_gtk_dep,
      webkit2_dep,
      folks_dep,
 +    marble_dep,
++    marble_core_dep,
      m_dep
  ]
  
 diff --git a/src/Composer.vala b/src/Composer.vala
-index 01ab6f31..23692b07 100644
+index 01ab6f31..1288131c 100644
 --- a/src/Composer.vala
 +++ b/src/Composer.vala
 @@ -36,6 +36,12 @@ public class Mail.Composer : Hdy.ApplicationWindow {
@@ -54,7 +56,7 @@ index 01ab6f31..23692b07 100644
          action_bar.pack_end (send);
  
          var view_overlay = new Gtk.Overlay () {
-@@ -285,12 +296,25 @@ public class Mail.Composer : Hdy.ApplicationWindow {
+@@ -285,12 +296,39 @@ public class Mail.Composer : Hdy.ApplicationWindow {
          message_url_overlay = new Granite.Widgets.OverlayBar (view_overlay);
          message_url_overlay.no_show_all = true;
  
@@ -66,9 +68,23 @@ index 01ab6f31..23692b07 100644
 +        };
 +        ask_button.bind_property ("active", ask_revealer, "reveal-child");
 +
++        // With AI off nothing of Ask is shown: the button, the panel and the divider next to it are all hidden (no_show_all
++        // stops show_all () from bringing them back), and an open panel is closed.
++        var ask_separator = new Gtk.Separator (VERTICAL);
++        var ask_gate = Marble.AiGate.get_default ();
++        foreach (var ask_widget in new Gtk.Widget[] { ask_button, ask_separator, ask_revealer }) {
++            ask_widget.no_show_all = true;
++            ask_gate.bind_property ("available", ask_widget, "visible", BindingFlags.SYNC_CREATE);
++        }
++        ask_gate.notify["available"].connect (() => {
++            if (!ask_gate.available) {
++                ask_button.active = false;
++            }
++        });
++
 +        var editor_box = new Gtk.Box (HORIZONTAL, 0);
 +        editor_box.pack_start (view_overlay, true, true, 0);
-+        editor_box.pack_start (new Gtk.Separator (VERTICAL), false, false, 0);
++        editor_box.pack_start (ask_separator, false, false, 0);
 +        editor_box.pack_start (ask_revealer, false, false, 0);
 +
          var main_box = new Gtk.Box (VERTICAL, 0);
@@ -81,7 +97,7 @@ index 01ab6f31..23692b07 100644
          main_box.add (attachment_box);
          main_box.add (action_bar);
  
-@@ -982,6 +1006,56 @@ public class Mail.Composer : Hdy.ApplicationWindow {
+@@ -982,6 +1020,56 @@ public class Mail.Composer : Hdy.ApplicationWindow {
          activate_action (ACTION_INSERT_SIGNATURE, session.get_signature_uid_for_sender (sender));
      }
  
