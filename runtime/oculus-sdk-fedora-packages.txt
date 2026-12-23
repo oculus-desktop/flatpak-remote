@@ -123,3 +123,6 @@ libspelling-devel
 # AppIndicator tray icons, GTK 3 (runtime + -devel), see oculus-platform-fedora-packages.txt
 libayatana-appindicator-gtk3
 libayatana-appindicator-gtk3-devel
+# libpwquality (runtime + -devel), see oculus-platform-fedora-packages.txt
+libpwquality
+libpwquality-devel

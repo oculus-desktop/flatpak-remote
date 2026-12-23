@@ -74,3 +74,5 @@ libspelling
 # Tray icons (AppIndicator, GTK 3) for Electron and GTK apps: libayatana-appindicator3.so.1 with libayatana-indicator, libayatana-ido and libdbusmenu.
 # Apps used to build their own copies (Spotify) or bundle Fedora's (Lutris); the Electron BaseApp had one too
 libayatana-appindicator-gtk3
+# libpwquality: Oculus Web (Epiphany) checks new passwords with it
+libpwquality
