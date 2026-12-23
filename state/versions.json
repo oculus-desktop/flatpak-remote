@@ -186,7 +186,7 @@
   "page.codeberg.elly_code.unboxing": "a9812524b2893eb8b538ded31b6d7fcdfccd89cd:74d8ec0f95a2",
   "us.zoom.Zoom": "5c06a9e286a89aa99a4a2e74cf1a0d846f40d847:757cf05692f8"
  },
- "compat_i386": "dce7f41a3455eb80",
+ "compat_i386": "9acaaeabdae2c1e0",
  "deps": {
   "com.anthropic.ClaudeDesktop": {
    "libc.so.6": "1a5ca50598f2e498"
@@ -3923,6 +3923,6 @@
  },
  "failed": {},
  "pending": [],
- "runtime": "b9cd845a5fd675cf66939cb7cdf508fbaf89a787eb6d859b168cc6ee342cc622",
+ "runtime": "ffa1837f7659f6b948557def24265696bd5c30a32bf8a33effe625d3587809fb",
  "runtime_content": "2700d3afeb6e8514249982835641af46f12236b01df0efa49631de849c3aba26"
 }
