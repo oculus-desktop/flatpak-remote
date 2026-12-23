@@ -27,7 +27,7 @@ skopeo copy "docker://registry.fedoraproject.org/f$FEDORA_RELEASE/$base:latest" 
 VERSIONS_OUT="$out.versions" LIBS_OUT="$out.libs" RUNTIME_KIND="$kind" "$here/make-delta.sh" "$work/base" "$here/oculus-$kind-packages.txt" "$work/delta"
 
 # Fail early if the Oculus pieces didn't make it in
-for lib in 'libgranite-7.so.7' 'libgranite.so.6' 'libgranite-9.so.*' 'libmarble-core-1.so.*' 'libmarble-6.so.*' 'libmarble-9.so.*' 'libpwquality.so.*'; do
+for lib in 'libgranite-7.so.7' 'libgranite.so.6' 'libgranite-9.so.*' 'libmarble-core-1.so.*' 'libmarble-6.so.*' 'libmarble-7.so.*' 'libmarble-9.so.*' 'libpwquality.so.*'; do
     compgen -G "$work/delta/files/lib64/$lib" >/dev/null || { echo "$lib is missing from the $kind delta" >&2; exit 1; }
 done
 

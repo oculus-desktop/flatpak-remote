@@ -8,6 +8,7 @@ oculus-granite9
 # Oculus widgets shared by apps, and the client for the model service (packages/specs/oculus-marble)
 oculus-marble-core
 oculus-marble6
+oculus-marble7
 oculus-marble9
 # GTK 4 terminal widget on libghostty-vt (Oculus Terminal, Oculus Code)
 libghostty-gtk

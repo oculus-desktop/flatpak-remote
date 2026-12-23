@@ -12,6 +12,8 @@ oculus-marble-core
 oculus-marble-core-devel
 oculus-marble6
 oculus-marble6-devel
+oculus-marble7
+oculus-marble7-devel
 oculus-marble9
 oculus-marble9-devel
 libghostty-gtk
