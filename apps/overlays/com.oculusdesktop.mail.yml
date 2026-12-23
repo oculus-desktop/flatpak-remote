@@ -4,7 +4,10 @@ source-ref: master
 
 # Ask (AI help), from apps/patches/com.oculusdesktop.mail/: a panel in the composer and one in the conversation view,
 # built on Marble (the Granite 6 build). It talks to the model service that runs on this computer over its socket,
-# and nothing else, so the app gets that one permission and no more.
+# and nothing else, so the app gets that one permission and no more. Search in plain words (a button next to the filter) and
+# hints for conversations that may need a reply (a button in the bar under the list) use the same socket: the model never
+# sees mail for the search, sees one message at a time for the hints, has no tools, and nothing it says changes any mail.
+# Everything is hidden while AI is off (Marble 1.1.0, AiGate).
 set:
   finish-args:
     - --filesystem=xdg-run/oculus-models
