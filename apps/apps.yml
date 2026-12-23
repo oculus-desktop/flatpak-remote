@@ -55,10 +55,11 @@ apps:
      native: true, host_service: true}
   # Containers, a Podman manager: our own. Talks to the person's rootless Podman socket; not preinstalled until it has run on real hardware.
   - {id: com.oculusdesktop.containers, repo: oculus-desktop/oculus-containers, manifest: com.oculusdesktop.containers.yml, ref: main,
-     default: false, native: true}
-  # The browser: elementary's patched Epiphany. Needs the patches in that repo to apply cleanly.
-  - {id: org.gnome.Epiphany,       repo: elementary/browser,    manifest: org.gnome.epiphany.json,      ref: main,    default: true,
-     notes: "elementary Epiphany with patches"}
+     default: false, native: true}  # Oculus Web: our rolling fork of GNOME Web (Epiphany) on Granite 9 and the Oculus Platform, with elementary's patches, the
+  # parental-control blocked page, activity history and the Ask pane carried in the repo. Replaces org.gnome.Epiphany
+  # (apps/superseded.yml). Tracks main: a merge dispatches `app-updated` (flatpak-dispatch.yml in oculus-web) and rebuilds it.
+  - {id: com.oculusdesktop.web, repo: oculus-desktop/oculus-web, manifest: com.oculusdesktop.web.yml, ref: main, default: true, native: true,
+     notes: "Oculus Web: Epiphany fork on Granite 9 with an Ask pane for the local model"}
   # GNOME apps elementary preinstalls (elementary/default-settings flatpak/appcenter.preinstall)
   - {id: org.gnome.Papers,         repo: elementary/papers,     manifest: org.gnome.papers.json,        ref: main,    default: true, file_exec: true,
      notes: "document viewer; elementary's manifest has no releases, so it tracks main"}
