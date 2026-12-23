@@ -1,0 +1,72 @@
+Game icons claim their windows (StartupWMClass), so that the desktop shows a game under its own name and icon.
+
+diff --git a/crates/openbnet/src/app.rs b/crates/openbnet/src/app.rs
+index 25fae13..6ed9445 100644
+--- a/crates/openbnet/src/app.rs
++++ b/crates/openbnet/src/app.rs
+@@ -1761,6 +1761,10 @@ impl App {
+         app.apply_limits();
+         // It may have been switched off in the desktop's own settings.
+         app.settings.client.autostart = crate::autostart::is_enabled();
++        crate::desktop_icon::claim_windows(
++            &crate::desktop_icon::Places::discover(),
++            app.settings.installs.keys().map(String::as_str),
++        );
+ 
+         let check = app.read_installs();
+ 
+diff --git a/crates/openbnet/src/desktop_icon.rs b/crates/openbnet/src/desktop_icon.rs
+index ac4eaa9..e20b01b 100644
+--- a/crates/openbnet/src/desktop_icon.rs
++++ b/crates/openbnet/src/desktop_icon.rs
+@@ -55,11 +55,32 @@ fn entry(program: &Path, product: &str, name: &str, icon: Option<&Path>) -> Stri
+          Exec={program} --play {product}\n\
+          Icon={icon}\n\
+          Terminal=false\n\
+-         Categories=Game;\n",
+-        line(name)
++         Categories=Game;\n\
++         {}\n",
++        line(name),
++        window_class(product)
+     )
+ }
+ 
++/// Says which windows are the game's, so that the desktop shows them as the
++/// game and not as this launcher: Proton names a window after the game's umu id.
++fn window_class(product: &str) -> String {
++    format!("StartupWMClass=steam_app_{product}")
++}
++
++/// Adds that to icons made without it.
++pub fn claim_windows<'a>(places: &Places, products: impl IntoIterator<Item = &'a str>) {
++    for product in products {
++        for file in places.files(product) {
++            let Ok(text) = std::fs::read_to_string(&file) else { continue };
++            if !text.lines().any(|it| it.starts_with("StartupWMClass=")) {
++                let line = window_class(product);
++                let _ = std::fs::write(&file, format!("{}\n{line}\n", text.trim_end()));
++            }
++        }
++    }
++}
++
+ /// Makes the icons of a game in `places`.
+ pub fn make(places: &Places, product: &str, name: &str, icon: Option<&Path>) -> io::Result<()> {
+     make_for(&program()?, places, product, name, icon)
+@@ -127,8 +148,15 @@ mod tests {
+             assert!(has("Name=Diablo IV Hidden=true"), "{text}");
+             assert!(has("Exec=\"/opt/open bnet\" --play fenris"), "{text}");
+             assert!(has(&format!("Icon={}", picture.display())), "{text}");
++            assert!(has("StartupWMClass=steam_app_fenris"), "{text}");
+             assert_eq!(std::fs::metadata(file).unwrap().permissions().mode() & 0o111, 0o111);
+         }
++        // One made before windows were claimed gets the line once.
++        std::fs::write(&files[0], "[Desktop Entry]\nName=Diablo IV\n").unwrap();
++        claim_windows(&places, ["fenris", "wowf"]);
++        claim_windows(&places, ["fenris"]);
++        let text = std::fs::read_to_string(&files[0]).unwrap();
++        assert_eq!(text, "[Desktop Entry]\nName=Diablo IV\nStartupWMClass=steam_app_fenris\n");
+         std::fs::write(places.desktop.as_ref().unwrap().join("mine.desktop"), "").unwrap();
+         remove(&places, "fenris");
+         assert!(files.iter().all(|file| !file.exists()));
