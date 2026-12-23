@@ -112,7 +112,7 @@
   "com.manexim.home": "3342e88301109815bd0714b7150490afeac29e89:74d8ec0f95a2",
   "com.mongodb.Compass": "1e30950098097a6d6662574d48858becd60338c7:068d69c583fb",
   "com.oculusdesktop.Android": "bbb489c652c6b7fcb3794935eee122338b83b5e7:ff357f8714d7",
-  "com.oculusdesktop.Atelier": "df3e2339080c5d6b5fb84731498cde1e0462bc65:8f96ff333bc4",
+  "com.oculusdesktop.Atelier": "b9af4ccefa760e0e17d629d0d9881960f9088a5b:8f96ff333bc4",
   "com.oculusdesktop.Cabinet": "fa0fb9fa8135dca58f92c607594157c82a6bfe58:8f96ff333bc4",
   "com.oculusdesktop.Drift": "3a9c6d98b71316665a7d313d6a370444e394396d:8f96ff333bc4",
   "com.oculusdesktop.Lighting": "cc769762df159564810b7e2c8fa5106e3e0b4f8d:8f96ff333bc4",
@@ -133,7 +133,7 @@
   "com.oculusdesktop.photos": "82607e02d19b14dd7c4cbbd7696651ee4310d365:d7aaa510f3cd",
   "com.oculusdesktop.quill": "a10c31e00ba357a28d92a88446d9e598bcf44358:8f96ff333bc4",
   "com.oculusdesktop.screenshot": "dd38d033988ad473c67b5a1840268017b666de20:74d8ec0f95a2",
-  "com.oculusdesktop.stamp": "059b0c693ace933d391ed262ce63abaa78b23010:8f96ff333bc4",
+  "com.oculusdesktop.stamp": "5dc1a8e32813340806a4b9b659a6fea8c248335c:8f96ff333bc4",
   "com.oculusdesktop.strata": "b8b640966cf932d2d445ec877f58c35273997ecc:ff357f8714d7",
   "com.oculusdesktop.tasks": "66de9fcad9ced705c77a8998fc53e7e7bc23180e:5165c2f08dd5",
   "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:77affbd68b39",
@@ -2686,6 +2686,8 @@
    "libjavascriptcoregtk-6.0.so.1": "be45848f3b21dafe",
    "libjson-glib-1.0.so.0": "ea2c5b5c4a24824b",
    "libm.so.6": "3244b7de99364c5c",
+   "libmarble-7.so.1": "4d4418936b84bcc5",
+   "libmarble-core-1.so.1": "a61f7385d64b62f5",
    "libnss3.so": "2aad04f723550ed5",
    "libpango-1.0.so.0": "4b3e962630ed49a7",
    "libportal-gtk4.so.1": "0293a2853173072a",
@@ -2721,6 +2723,8 @@
    "pkgconfig:libportal-gtk4": "f554643389015b02",
    "pkgconfig:libpsl": "f906cc871c8dd23b",
    "pkgconfig:libsoup-3.0": "dc033e2fe34f35d0",
+   "pkgconfig:marble-7": "3111da01d882a956",
+   "pkgconfig:marble-core-1": "0772c9c71564f590",
    "pkgconfig:nss": "fc250f368bce3c35",
    "pkgconfig:webkitgtk-6.0": "37248a860db082b2",
    "pkgconfig:webkitgtk-web-process-extension-6.0": "172b1e7e414c9bbb"
@@ -4060,11 +4064,15 @@
  },
  "failed": {
   "com.oculusdesktop.code": {
-   "fp": "795847b29fc6a4b933fa7ff122aa4af2578c169af5d0644a8b67b69a33560fd2",
+   "fp": "42a28289b7fa6784e81843254224b4138c990242f0a4358b299dd93bd2586887",
    "key": "22f3c95a43f2023d970f52de7853443bcc830fa3:1af3f66c37a3"
+  },
+  "com.oculusdesktop.mail": {
+   "fp": "42a28289b7fa6784e81843254224b4138c990242f0a4358b299dd93bd2586887",
+   "key": "698f80e5d6a4956fc54f77e2c63133b3ee658dbb:be883d985a01"
   }
  },
  "pending": [],
- "runtime": "f959fb78a17623f00c54b20c00f3a0fdf6fe5b05d2963eb3e63dc33755e2915b",
- "runtime_content": "795847b29fc6a4b933fa7ff122aa4af2578c169af5d0644a8b67b69a33560fd2"
+ "runtime": "ec94d0c317bc2380935e4af33404952f55122f2a685cea0f727d04682adec47d",
+ "runtime_content": "42a28289b7fa6784e81843254224b4138c990242f0a4358b299dd93bd2586887"
 }
