@@ -20,3 +20,6 @@ malcontent-libs
 zypak
 # Fedora Rawhide's GLib, rebuilt (packages/specs/oculus-glib2), for XDG Intents
 glib2
+# Fedora's GStreamer base libraries and plugins, rebuilt (packages/specs/oculus-gstreamer1-plugins-base): Fedora's
+# GL colour conversion crashes NVIDIA's driver when a WebKitGTK app plays video
+gstreamer1-plugins-base

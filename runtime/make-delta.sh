@@ -54,6 +54,11 @@ if grep -qx glib2 "$packages" && ! compgen -G "$work/rpms/glib2-[0-9]*.oculus*.r
     echo "glib2 isn't the Oculus build (is it in the Pantheon repo yet?)" >&2
     exit 1
 fi
+# The same for gstreamer1-plugins-base: Fedora's build brings back the NVIDIA video crash
+if grep -qx gstreamer1-plugins-base "$packages" && ! compgen -G "$work/rpms/gstreamer1-plugins-base-[0-9]*.oculus*.rpm" >/dev/null; then
+    echo "gstreamer1-plugins-base isn't the Oculus build (is it in the Pantheon repo yet?)" >&2
+    exit 1
+fi
 # Extra Fedora packages for this runtime kind (e.g. -devel libraries in the SDK). Resolved against the base's own rpmdb,
 # so only what the runtime lacks is downloaded.
 fedora_list="$here/oculus-${RUNTIME_KIND:-platform}-fedora-packages.txt"
