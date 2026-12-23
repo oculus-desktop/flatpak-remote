@@ -1,3 +1,20 @@
 # Release 8.0.1 uses the EDS 3.56 API (get_vee_uid_folder, CamelFolderThreadNode fields), which Fedora's evolution-data-server
 # 3.62 changed. The default branch already handles the newer API, so mail is built from it. Approved by the maintainer.
 source-ref: master
+
+# Ask (AI help), from apps/patches/com.oculusdesktop.mail/: a panel in the composer and one in the conversation view,
+# built on Marble (the Granite 6 build). It talks to the model service that runs on this computer over its socket,
+# and nothing else, so the app gets that one permission and no more.
+set:
+  finish-args:
+    - --filesystem=xdg-run/oculus-models
+add-modules:
+  # Marble comes with the Oculus Platform once it has been rebuilt with it; until then it is built here.
+  - name: oculus-marble
+    buildsystem: meson
+    config-opts:
+      - -Dgranite=6
+    sources:
+      - type: git
+        url: https://github.com/oculus-desktop/oculus-marble.git
+        commit: 2e8b1a9e1d2b6beed625e9b4c53d7d85a033254d
