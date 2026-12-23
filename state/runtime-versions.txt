@@ -626,7 +626,7 @@ gstreamer1-plugins-bad-free 1.28.10
 gstreamer1-plugins-bad-free-devel 1.28.10
 gstreamer1-plugins-bad-free-extras 1.28.10
 gstreamer1-plugins-bad-free-libs 1.28.10
-gstreamer1-plugins-base 1.28.9
+gstreamer1-plugins-base 1.28.10
 gstreamer1-plugins-base-devel 1.28.9
 gstreamer1-plugins-good 1.28.10
 gstreamer1-plugins-good-extras 1.28.10
