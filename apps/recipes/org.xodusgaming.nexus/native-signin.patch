@@ -307,10 +307,10 @@ index e2ca9d2..1014b03 100644
  mod core_browser_pipe;
 diff --git a/src/oculus.rs b/src/oculus.rs
 new file mode 100644
-index 0000000..4716669
+index 0000000..7176322
 --- /dev/null
 +++ b/src/oculus.rs
-@@ -0,0 +1,247 @@
+@@ -0,0 +1,257 @@
 +//! Oculus Desktop's Flatpak: what differs from the AppImage. The backend is built into the app, updates come with the
 +//! app, and Microsoft sign-in runs in our own WebKitGTK window (nexus-signin), as no installed browser can be driven
 +//! from inside the sandbox.
@@ -341,6 +341,16 @@ index 0000000..4716669
 +
 +pub(crate) fn can_sign_in() -> bool {
 +    std::path::Path::new(SIGNIN).is_file()
++}
++
++/// The core starts with an empty environment. These are what the sandbox needs of it: where the sound server and ALSA's
++/// configuration are (games are silent without them) and where the desktop keeps menu entries.
++pub(crate) fn forward_sandbox(command: &mut Command) {
++    for key in ["PULSE_SERVER", "PULSE_CLIENTCONFIG", "ALSA_CONFIG_PATH", "ALSA_CONFIG_DIR", "HOST_XDG_DATA_HOME"] {
++        if let Some(value) = std::env::var_os(key) {
++            command.env(key, value);
++        }
++    }
 +}
 +
 +/// Where the desktop keeps menu entries: the sandbox's XDG_DATA_HOME is the app's own
@@ -571,3 +581,15 @@ index 7eb7c4e..5ee3687 100644
                      Ok(handle) => {
                          let _ = status_tx.send(TrayCapability::Published);
                          // Serve D-Bus on this worker for the process lifetime.
+diff --git a/src/wire.rs b/src/wire.rs
+index 9d654c8..ff962b5 100644
+--- a/src/wire.rs
++++ b/src/wire.rs
+@@ -201,6 +201,7 @@ pub fn spawn_core(profile: &Path) -> Result<(Arc<Wire>, Child), WireError> {
+     crate::core_login::forward_display(&mut command);
+     crate::app_paths::forward_core(&mut command);
+     crate::core::forward_trash_home(&mut command);
++    crate::oculus::forward_sandbox(&mut command);
+     let mut child = command.spawn().map_err(|error| WireError::Io(error.to_string()))?;
+     let stdin = child.stdin.take().ok_or_else(|| WireError::Io("no stdin pipe".into()))?;
+     let stdout = child.stdout.take().ok_or_else(|| WireError::Io("no stdout pipe".into()))?;
