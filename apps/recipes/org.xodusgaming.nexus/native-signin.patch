@@ -255,6 +255,30 @@ index ff0e758..6b9ede1 100644
      let Some(p) = selected()? else {
          return Ok(None);
      };
+diff --git a/src/core_play.rs b/src/core_play.rs
+index c81fec5..c59178f 100644
+--- a/src/core_play.rs
++++ b/src/core_play.rs
+@@ -25,13 +25,18 @@ const RUNTIME_KEY: &str = "NEXUS_RUST_PROTON_ROOT";
+ // Ordinary shared Play must include pre-launch cloud checks and post-game
+ // finalization. Runtime readiness alone is not a safe user-save lifecycle.
+ const SHARED_FINALIZATION_READY: bool = true;
+-const KEYS: [&str; 6] = [
++const KEYS: [&str; 10] = [
+     "DISPLAY",
+     "WAYLAND_DISPLAY",
+     "XAUTHORITY",
+     "XDG_RUNTIME_DIR",
+     "DBUS_SESSION_BUS_ADDRESS",
+     "LIBGL_ALWAYS_SOFTWARE",
++    // Flatpak says where the sound server and ALSA's configuration are; without these games are silent
++    "PULSE_SERVER",
++    "PULSE_CLIENTCONFIG",
++    "ALSA_CONFIG_PATH",
++    "ALSA_CONFIG_DIR",
+ ];
+ 
+ pub(crate) fn forward_configuration(command: &mut Command) {
 diff --git a/src/game_shortcuts.rs b/src/game_shortcuts.rs
 index 03dc7b7..d2a5a48 100644
 --- a/src/game_shortcuts.rs
