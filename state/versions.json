@@ -117,7 +117,7 @@
   "com.oculusdesktop.Drift": "44e0e3f622aad96cfbe3b9eb0d61b09688c7da4a:07055b06b2fa",
   "com.oculusdesktop.Lighting": "9f1756f5bba9fb69dd95151a5c84422a73b4a031:07055b06b2fa",
   "com.oculusdesktop.Marquee": "2898fc084bc4bff50d8c695a0d02d1df6845f53a:07055b06b2fa",
-  "com.oculusdesktop.archives": "9dbbd192e8899f7cf5f1d791cd165692527e577b:f1c09f1b0f00:eb511ca0f6894344",
+  "com.oculusdesktop.archives": "9dbbd192e8899f7cf5f1d791cd165692527e577b:db6cf38583ef:eb511ca0f6894344",
   "com.oculusdesktop.calculator": "08c2caa38508fda046530e69eb5e6b11e2292393:0084ed480be4",
   "com.oculusdesktop.calendar": "7aec852b8468de16e97a70f9659ebb940d45e882:609d9e54e3cd",
   "com.oculusdesktop.camera": "0f92c02238d75584094f7e6b319719c93f676da2:ecf6916dc1f4",
@@ -140,7 +140,7 @@
   "com.oculusdesktop.web": "0363a850d33293594414ba7b7945b2ec36a24b88:07055b06b2fa",
   "com.slack.Slack": "e10098ca09a454bbbb9b658f92516e53abc1ecbc:da22c870736c",
   "com.spotify.Client": "a3afae117b3403923846053fac2bdfbc43a20a7d:46bee400d42b",
-  "com.valvesoftware.Steam": "6e7846ff7743da4ae2ea28fbfc7ba117182610e8:931b5908677b:967923c36fcc5017",
+  "com.valvesoftware.Steam": "6e7846ff7743da4ae2ea28fbfc7ba117182610e8:4a38f1048494:967923c36fcc5017",
   "dev.mysh.valapad": "3503a075b343fda4cc04313666fd8f0849d3997c:0084ed480be4",
   "hr.from.josipantolis.life": "bff09fff3c58ded5dca3f4d1e70270f42aee6df8:0084ed480be4",
   "hr.from.josipantolis.sage": "c38afe025c3cdc485d6c90ecd462b1aede96d3c0:0084ed480be4",
@@ -153,14 +153,14 @@
   "io.github.ellie_commons.jorts": "673b7cfa8417ea1ce4b898ec6b78fee43a7a8ae4:74d8ec0f95a2",
   "io.github.ellie_commons.reminduck": "58f564ae70739b280d170ebe5c1c4e69ec844785:74d8ec0f95a2",
   "io.github.ellie_commons.rollit": "7a88ab1ac0377dbefa5687aff735a420db4ddd6d:74d8ec0f95a2",
-  "io.github.ellie_commons.sequeler": "260c62841dff8d453d54e9743dcda443b54bd4b1:af15016b021b:547a24aee515f16f",
+  "io.github.ellie_commons.sequeler": "260c62841dff8d453d54e9743dcda443b54bd4b1:960f85c6fbc5:547a24aee515f16f",
   "io.github.ellie_commons.taxi": "98820d29c556083ffbac69ff70b8d4177be6fb66:0084ed480be4",
   "io.github.ellie_commons.tomato": "61dde94c3251b1c7104b1aec40332ca5e8358614:0084ed480be4",
   "io.github.elly_code.cherrypick": "29c909250132e4dda023bec9b0a139a3c5cb1738:74d8ec0f95a2",
   "io.github.elly_code.inscriptions": "43308c847e8523e1904819c47d24eeecc07f8541:74d8ec0f95a2",
   "io.github.elly_code.jorts": "1b0d174f2be33a1c9836debbd8dfd821aeaaa78b:74d8ec0f95a2",
   "io.github.flodavid.EspaceLibre": "c60ecf763afdd77a62f094824855b6e7061168ee:0084ed480be4",
-  "io.github.gloriouseggroll.openbnet": "f0c92b76ee5b9e28541eb0a790fa97a53708002f:1d87c3b1a4fc:22661cdd2769f200ad6c2d70c0e29143fddc81e6:1c3f61f14c62607f",
+  "io.github.gloriouseggroll.openbnet": "f0c92b76ee5b9e28541eb0a790fa97a53708002f:1672832748d4:22661cdd2769f200ad6c2d70c0e29143fddc81e6:1c3f61f14c62607f",
   "io.github.jhaygood86.big-purple-remote": "c3b44772349fb036c6599227e6dbba8f47f1c674:0084ed480be4",
   "io.github.jhaygood86.mauborgne": "014426da4594a1d4c0844b149564c69701dfd4ea:9ae03fa533c7",
   "io.github.leolost2605.detective": "08a375610aad69458cfd0e085f517fa6212c41af:0084ed480be4",
@@ -174,14 +174,14 @@
   "io.github.wpkelso.slate": "3ec9c75d1e47cf5e000cdb12475aa01cf2bdb71f:0084ed480be4",
   "io.github.xchan14.larawan": "948d415b68fd6c05ca03884ed726804aa11b6350:fcdad1f48301",
   "io.github.z0o0p.alohomora": "59d8017d1c45b5b68bd139addae587d9ac00829e:0084ed480be4",
-  "net.lutris.Lutris": "2f1c1e211f52bea4bb467c02c8fadfb16fb35cf6:8a100f9bbf46:205ccd6d9f423ddf",
-  "org.flatpak.Builder": "810aab0544ffc0fae806061be63274f8dac7673e:b9b9b1043127:be37827ec8648de4",
+  "net.lutris.Lutris": "2f1c1e211f52bea4bb467c02c8fadfb16fb35cf6:f155c571dabb:205ccd6d9f423ddf",
+  "org.flatpak.Builder": "810aab0544ffc0fae806061be63274f8dac7673e:2e82ff50f824:be37827ec8648de4",
   "org.gnome.Epiphany": "c053062051f4fbeabc8f69df4192e405d489ff82:fddbdf439041",
   "org.gnome.Papers": "2d1517d351038563ffd9f6ccc79f7324367054cd:beb5963ea38a",
   "org.quadrahq.Quadra": "45454054ad61745729122ea660fcef282b4c487c:edabf575046d",
   "org.small_tech.comet": "5df0e03200984ff073685c54e5edd48e0349f5ad:0084ed480be4",
-  "org.tigervnc.vncviewer": "3b85bace02501b9b2193524cd1e41ddcb3ec5ac8:45758bba7372:32f257b3f7841676",
-  "org.xodusgaming.nexus": "acf4628a5bb54ab76ef148dee38dbd84222ab228:9280bf912c8b:0fb191c2651af5b7",
+  "org.tigervnc.vncviewer": "3b85bace02501b9b2193524cd1e41ddcb3ec5ac8:d108e49e9f4e:32f257b3f7841676",
+  "org.xodusgaming.nexus": "acf4628a5bb54ab76ef148dee38dbd84222ab228:64f5b9f4b7b6:0fb191c2651af5b7",
   "page.codeberg.elly_code.cherrypick": "604d9182dbf5ef0b1d2fd2ec5a01bdf30d1c18cd:0084ed480be4",
   "page.codeberg.elly_code.inscriptions": "6f5016cfb5f304df13bc5318111525da407179ba:0084ed480be4",
   "page.codeberg.elly_code.jorts": "fd89fdc2949d33377390de5e4808d3ad7ae67d98:0084ed480be4",
@@ -4073,6 +4073,14 @@
   }
  },
  "failed": {
+  "com.github.bluesabre.darkbar": {
+   "fp": "cc1ad2ffc70902f286b7ac6d3901e6c1f7e98880128085a932b6fc3e943894ac",
+   "key": "304b282bf50565badab0ac152f3ae66665e97840:d5f2f1f69ad0"
+  },
+  "com.github.rajsolai.textsnatcher": {
+   "fp": "cc1ad2ffc70902f286b7ac6d3901e6c1f7e98880128085a932b6fc3e943894ac",
+   "key": "7192ac12cf875e2ee5337792436456a1d8a86243:bb8ba6317b07"
+  },
   "com.github.subhadeepjasu.ensembles": {
    "fp": "cc1ad2ffc70902f286b7ac6d3901e6c1f7e98880128085a932b6fc3e943894ac",
    "key": "56517f1e3f0f50d37377ecbbb02084fa7b077cb9:8ead858bd388"
