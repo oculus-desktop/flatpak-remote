@@ -133,7 +133,7 @@
   "com.oculusdesktop.photos": "82607e02d19b14dd7c4cbbd7696651ee4310d365:d7aaa510f3cd",
   "com.oculusdesktop.quill": "43d948b7fbfc77a239cf71193c65f2b74e8fff60:8f96ff333bc4",
   "com.oculusdesktop.screenshot": "dd38d033988ad473c67b5a1840268017b666de20:74d8ec0f95a2",
-  "com.oculusdesktop.stamp": "150f966eb8f167addc05c2def7d41aeed90e68bf:8f96ff333bc4",
+  "com.oculusdesktop.stamp": "b85a7b6819557cb99c63b2e799d2d8ee8f687abc:8f96ff333bc4",
   "com.oculusdesktop.strata": "b8b640966cf932d2d445ec877f58c35273997ecc:ff357f8714d7",
   "com.oculusdesktop.tasks": "66de9fcad9ced705c77a8998fc53e7e7bc23180e:5165c2f08dd5",
   "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:77affbd68b39",
@@ -2035,7 +2035,7 @@
    "libgranite-9.so.9": "9702d0d60139bf55",
    "libgtk-4.so.1": "df072dc97a441178",
    "libjson-glib-1.0.so.0": "ea2c5b5c4a24824b",
-   "libmarble-core-1.so.1": "886413792703193e",
+   "libmarble-core-1.so.1": "92075638607cc31b",
    "libsoup-3.0.so.0": "f8ef37fe2e3dcb5a",
    "pkgconfig:gio-2.0": "f82c8a7710f47420",
    "pkgconfig:glib-2.0": "70bad9dc742c575f",
@@ -2044,7 +2044,7 @@
    "pkgconfig:gtk4": "215c67ee933bb259",
    "pkgconfig:json-glib-1.0": "402e32413d24a7f2",
    "pkgconfig:libsoup-3.0": "dc033e2fe34f35d0",
-   "pkgconfig:marble-core-1": "0772c9c71564f590"
+   "pkgconfig:marble-core-1": "e52f8e6aca325b39"
   },
   "com.oculusdesktop.Cabinet": {
    "libc.so.6": "1a5ca50598f2e498",
@@ -2054,7 +2054,7 @@
    "libgranite-9.so.9": "9702d0d60139bf55",
    "libgtk-4.so.1": "df072dc97a441178",
    "libjson-glib-1.0.so.0": "ea2c5b5c4a24824b",
-   "libmarble-core-1.so.1": "886413792703193e",
+   "libmarble-core-1.so.1": "92075638607cc31b",
    "libsoup-3.0.so.0": "f8ef37fe2e3dcb5a",
    "libwebkitgtk-6.0.so.4": "b5704497655690ec",
    "pkgconfig:gio-2.0": "f82c8a7710f47420",
@@ -2064,7 +2064,7 @@
    "pkgconfig:gtk4": "215c67ee933bb259",
    "pkgconfig:json-glib-1.0": "402e32413d24a7f2",
    "pkgconfig:libsoup-3.0": "dc033e2fe34f35d0",
-   "pkgconfig:marble-core-1": "0772c9c71564f590",
+   "pkgconfig:marble-core-1": "e52f8e6aca325b39",
    "pkgconfig:webkitgtk-6.0": "37248a860db082b2"
   },
   "com.oculusdesktop.Drift": {
@@ -2076,7 +2076,7 @@
    "libgstreamer-1.0.so.0": "431c24a44ad311fc",
    "libgtk-4.so.1": "df072dc97a441178",
    "libjson-glib-1.0.so.0": "ea2c5b5c4a24824b",
-   "libmarble-core-1.so.1": "886413792703193e",
+   "libmarble-core-1.so.1": "92075638607cc31b",
    "libsoup-3.0.so.0": "f8ef37fe2e3dcb5a",
    "pkgconfig:gio-2.0": "f82c8a7710f47420",
    "pkgconfig:glib-2.0": "70bad9dc742c575f",
@@ -2086,7 +2086,7 @@
    "pkgconfig:gtk4": "215c67ee933bb259",
    "pkgconfig:json-glib-1.0": "402e32413d24a7f2",
    "pkgconfig:libsoup-3.0": "dc033e2fe34f35d0",
-   "pkgconfig:marble-core-1": "0772c9c71564f590"
+   "pkgconfig:marble-core-1": "e52f8e6aca325b39"
   },
   "com.oculusdesktop.Lighting": {
    "libadwaita-1.so.0": "ea4adf30f1a35669",
@@ -2308,8 +2308,8 @@
    "libgtk-4.so.1": "df072dc97a441178",
    "libjson-glib-1.0.so.0": "ea2c5b5c4a24824b",
    "libm.so.6": "3244b7de99364c5c",
-   "libmarble-9.so.1": "54ae54b9bedb5627",
-   "libmarble-core-1.so.1": "886413792703193e",
+   "libmarble-9.so.1": "7d2b3dd5023878d1",
+   "libmarble-core-1.so.1": "92075638607cc31b",
    "libpango-1.0.so.0": "4b3e962630ed49a7",
    "libpangocairo-1.0.so.0": "97dc8502ff0bf9c7",
    "libpoppler-glib.so.8": "5e1225ef27375727",
@@ -2322,7 +2322,7 @@
    "pkgconfig:json-glib-1.0": "402e32413d24a7f2",
    "pkgconfig:libadwaita-1": "52499630798821ca",
    "pkgconfig:marble-9": "82e37e0e666a49a8",
-   "pkgconfig:marble-core-1": "0772c9c71564f590",
+   "pkgconfig:marble-core-1": "e52f8e6aca325b39",
    "pkgconfig:pangocairo": "c6d0d1b9f3d87cfd",
    "pkgconfig:poppler-glib": "dcc2258af352dd59"
   },
@@ -2343,7 +2343,7 @@
    "libgtk-4.so.1": "df072dc97a441178",
    "libgtksourceview-5.so.0": "4776fc7e9b527e49",
    "libjson-glib-1.0.so.0": "ea2c5b5c4a24824b",
-   "libmarble-core-1.so.1": "886413792703193e",
+   "libmarble-core-1.so.1": "92075638607cc31b",
    "libpango-1.0.so.0": "4b3e962630ed49a7",
    "libpangocairo-1.0.so.0": "97dc8502ff0bf9c7",
    "libpangoft2-1.0.so.0": "1776c7052b4fd12c",
@@ -2369,7 +2369,7 @@
    "pkgconfig:libsoup-3.0": "dc033e2fe34f35d0",
    "pkgconfig:libspelling-1": "21ff9b12af1af13c",
    "pkgconfig:libvala-0.56": "bcaf0eb7426f3418",
-   "pkgconfig:marble-core-1": "0772c9c71564f590",
+   "pkgconfig:marble-core-1": "e52f8e6aca325b39",
    "pkgconfig:pangoft2": "25e7506fd2febd94"
   },
   "com.oculusdesktop.containers": {
@@ -2436,8 +2436,8 @@
    "libgtk-4.so.1": "df072dc97a441178",
    "libjson-glib-1.0.so.0": "ea2c5b5c4a24824b",
    "libm.so.6": "3244b7de99364c5c",
-   "libmarble-9.so.1": "54ae54b9bedb5627",
-   "libmarble-core-1.so.1": "886413792703193e",
+   "libmarble-9.so.1": "7d2b3dd5023878d1",
+   "libmarble-core-1.so.1": "92075638607cc31b",
    "libmythes-1.2.so.0": "8b69b7accf6cf2f3",
    "libpango-1.0.so.0": "4b3e962630ed49a7",
    "libpangocairo-1.0.so.0": "97dc8502ff0bf9c7",
@@ -2454,7 +2454,7 @@
    "pkgconfig:json-glib-1.0": "402e32413d24a7f2",
    "pkgconfig:libadwaita-1": "52499630798821ca",
    "pkgconfig:marble-9": "82e37e0e666a49a8",
-   "pkgconfig:marble-core-1": "0772c9c71564f590",
+   "pkgconfig:marble-core-1": "e52f8e6aca325b39",
    "pkgconfig:mythes": "48a60d89be74983b",
    "pkgconfig:pangocairo": "c6d0d1b9f3d87cfd",
    "pkgconfig:poppler-glib": "dcc2258af352dd59"
@@ -2498,7 +2498,7 @@
    "pkgconfig:libportal-gtk3": "dc1b2c900edfca7c",
    "pkgconfig:libsoup-3.0": "dc033e2fe34f35d0",
    "pkgconfig:marble-6": "81687aed485f7558",
-   "pkgconfig:marble-core-1": "0772c9c71564f590",
+   "pkgconfig:marble-core-1": "e52f8e6aca325b39",
    "pkgconfig:webkit2gtk-4.1": "134099f9d28b0197",
    "pkgconfig:webkit2gtk-web-extension-4.1": "e95c6b76288c83c9"
   },
@@ -2622,8 +2622,8 @@
    "libgtk-4.so.1": "df072dc97a441178",
    "libjson-glib-1.0.so.0": "ea2c5b5c4a24824b",
    "libm.so.6": "3244b7de99364c5c",
-   "libmarble-9.so.1": "54ae54b9bedb5627",
-   "libmarble-core-1.so.1": "886413792703193e",
+   "libmarble-9.so.1": "7d2b3dd5023878d1",
+   "libmarble-core-1.so.1": "92075638607cc31b",
    "libpango-1.0.so.0": "4b3e962630ed49a7",
    "libpangocairo-1.0.so.0": "97dc8502ff0bf9c7",
    "libpoppler-glib.so.8": "5e1225ef27375727",
@@ -2636,7 +2636,7 @@
    "pkgconfig:json-glib-1.0": "402e32413d24a7f2",
    "pkgconfig:libadwaita-1": "52499630798821ca",
    "pkgconfig:marble-9": "82e37e0e666a49a8",
-   "pkgconfig:marble-core-1": "0772c9c71564f590",
+   "pkgconfig:marble-core-1": "e52f8e6aca325b39",
    "pkgconfig:pangocairo": "c6d0d1b9f3d87cfd",
    "pkgconfig:poppler-glib": "dcc2258af352dd59"
   },
@@ -2689,8 +2689,8 @@
    "libjavascriptcoregtk-6.0.so.1": "be45848f3b21dafe",
    "libjson-glib-1.0.so.0": "ea2c5b5c4a24824b",
    "libm.so.6": "3244b7de99364c5c",
-   "libmarble-7.so.1": "220f058c37e6c881",
-   "libmarble-core-1.so.1": "886413792703193e",
+   "libmarble-7.so.1": "3c71ef21cec99e9e",
+   "libmarble-core-1.so.1": "92075638607cc31b",
    "libnss3.so": "2aad04f723550ed5",
    "libpango-1.0.so.0": "4b3e962630ed49a7",
    "libportal-gtk4.so.1": "0293a2853173072a",
@@ -2729,7 +2729,7 @@
    "pkgconfig:libpsl": "f906cc871c8dd23b",
    "pkgconfig:libsoup-3.0": "dc033e2fe34f35d0",
    "pkgconfig:marble-7": "3111da01d882a956",
-   "pkgconfig:marble-core-1": "0772c9c71564f590",
+   "pkgconfig:marble-core-1": "e52f8e6aca325b39",
    "pkgconfig:nss": "fc250f368bce3c35",
    "pkgconfig:webkitgtk-6.0": "37248a860db082b2",
    "pkgconfig:webkitgtk-web-process-extension-6.0": "172b1e7e414c9bbb"
@@ -2835,8 +2835,8 @@
    "libjavascriptcoregtk-6.0.so.1": "be45848f3b21dafe",
    "libjson-glib-1.0.so.0": "ea2c5b5c4a24824b",
    "libm.so.6": "3244b7de99364c5c",
-   "libmarble-9.so.1": "54ae54b9bedb5627",
-   "libmarble-core-1.so.1": "886413792703193e",
+   "libmarble-9.so.1": "7d2b3dd5023878d1",
+   "libmarble-core-1.so.1": "92075638607cc31b",
    "libnettle.so.9": "a82e9188b4b28799",
    "libpango-1.0.so.0": "4b3e962630ed49a7",
    "libportal-gtk4.so.1": "0293a2853173072a",
@@ -4069,6 +4069,6 @@
  },
  "failed": {},
  "pending": [],
- "runtime": "6e1e0fd730be6fe7137f949a461ac66504bab394c2d26ab5055b82318dac3918",
- "runtime_content": "e90bddc38836954ab344c859cbcacd58d82db15db61c368673d2a5e7fc707f8f"
+ "runtime": "999b3beeee095e2ec1ba6c04de18254e2a9ae6349381839f4097fd79f4470af4",
+ "runtime_content": "d5b35b12b0d8dd0a3790324708e323ebe93bf0d991c72b5dbf0cc89fcdb4d1ab"
 }
