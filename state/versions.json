@@ -94,7 +94,7 @@
   "com.github.sgpthomas.hourglass": "ca83d793c68ddc759f8d85ac1490edaef57e9465:0084ed480be4",
   "com.github.skarva.lockbox": "a4739deb0616e5d4c925a1ca7df1c22e147f49d1:97a4be8e0ab5",
   "com.github.subhadeepjasu.enigma": "60d2413f36bed1b9eb468deb9806ed10d9073afd:0084ed480be4",
-  "com.github.subhadeepjasu.ensembles": "56517f1e3f0f50d37377ecbbb02084fa7b077cb9:a002f599289f",
+  "com.github.subhadeepjasu.ensembles": "56517f1e3f0f50d37377ecbbb02084fa7b077cb9:8ead858bd388",
   "com.github.subhadeepjasu.pebbles": "1b79ef93240b0666948e8ca8318708119eec96d7:6b81fc2f7777",
   "com.github.suzie97.communique": "5c093b21c9f1a9aaec0dd62d912ac217df91c5cb:41cfb5009776",
   "com.github.syfds.soundy": "8087d981311f17b78cb9886cb45025d44265e213:4628d95a053b",
@@ -4072,20 +4072,7 @@
    "pkgconfig:opengl": "cd11179a17c9a6d8"
   }
  },
- "failed": {
-  "com.github.bluesabre.darkbar": {
-   "fp": "cc1ad2ffc70902f286b7ac6d3901e6c1f7e98880128085a932b6fc3e943894ac",
-   "key": "304b282bf50565badab0ac152f3ae66665e97840:d5f2f1f69ad0"
-  },
-  "com.github.rajsolai.textsnatcher": {
-   "fp": "cc1ad2ffc70902f286b7ac6d3901e6c1f7e98880128085a932b6fc3e943894ac",
-   "key": "7192ac12cf875e2ee5337792436456a1d8a86243:bb8ba6317b07"
-  },
-  "com.github.subhadeepjasu.ensembles": {
-   "fp": "cc1ad2ffc70902f286b7ac6d3901e6c1f7e98880128085a932b6fc3e943894ac",
-   "key": "56517f1e3f0f50d37377ecbbb02084fa7b077cb9:8ead858bd388"
-  }
- },
+ "failed": {},
  "pending": [],
  "runtime": "45745f81124919aa9607d67b93b61ec7beb5a37459c7a58f4861c131b2dfd20c",
  "runtime_content": "cc1ad2ffc70902f286b7ac6d3901e6c1f7e98880128085a932b6fc3e943894ac"
