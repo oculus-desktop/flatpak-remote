@@ -1541,7 +1541,7 @@ libsndfile.so.1
 libsndfile.so.1.0.37
 libsocket-blocking-private-samba.so
 libsodium.so.26
-libsodium.so.26.4.0
+libsodium.so.26.5.0
 libsoftokn3.so
 libsord-0.so.0
 libsord-0.so.0.16.22
@@ -1639,7 +1639,7 @@ libtdb-wrap-private-samba.so
 libtdb.so.1
 libtdb.so.1.4.15
 libtesseract.so.5.5
-libtesseract.so.5.5.5
+libtesseract.so.5.5.6
 libtevent-util.so.0
 libtevent-util.so.0.0.1
 libtevent.so.0
