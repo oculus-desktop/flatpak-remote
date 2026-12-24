@@ -1060,10 +1060,10 @@ oculus-granite 7.9.0
 oculus-granite6 6.3.0
 oculus-granite9 9.0.0
 oculus-icons 27.0
-oculus-marble-core 1.4.2
-oculus-marble6 1.4.2
-oculus-marble7 1.4.2
-oculus-marble9 1.4.2
+oculus-marble-core 1.4.4
+oculus-marble6 1.4.4
+oculus-marble7 1.4.4
+oculus-marble9 1.4.4
 oculus-stylesheet 27.0
 onnx-libs 1.21.0
 onnxruntime 1.26.0
