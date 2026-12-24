@@ -1,4 +1,6 @@
-# libical's test suite doesn't compile with GCC 14+ (incompatible pointer types); the tests aren't needed
+# Use the runtime's libical, never a bundled one. libecal and libedataserver from the runtime already load Fedora's
+# libical into the process; a second major version exports the same symbol names over different structs, and the app
+# segfaults cloning a component (icalcomponent_clone reads a libical 3 struct as libical 4)
 modules:
   libical:
-    config-opts: ["-DLIBICAL_BUILD_TESTING=OFF"]
+    remove: true
