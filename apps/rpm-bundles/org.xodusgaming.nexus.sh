@@ -14,15 +14,5 @@ done
 
 find root -perm /6000 -exec chmod ug-s {} +
 
-mkdir -p /app/bin /app/lib/systemd
-# Only busctl out of systemd, with the private library it needs
-cp -a root/usr/bin/busctl /app/bin/
-cp -a root/usr/lib64/systemd/libsystemd-shared-*.so /app/lib/systemd/
-rm -rf root/usr/lib64/systemd
+mkdir -p /app/lib
 for entry in root/usr/lib64/*; do cp -a "$entry" /app/lib/; done
-
-# A library neither bundled here nor in the runtime would only show when the launcher runs it
-if LD_LIBRARY_PATH=/app/lib:/app/lib/systemd ldd /app/bin/busctl | grep 'not found'; then
-    echo "missing libraries for busctl: add their packages to org.xodusgaming.nexus.txt" >&2
-    exit 1
-fi

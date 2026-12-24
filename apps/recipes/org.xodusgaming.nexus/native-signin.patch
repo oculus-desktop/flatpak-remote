@@ -1,0 +1,549 @@
+Oculus Desktop: the Nexus launcher in a Flatpak (see apps/recipes/org.xodusgaming.nexus). The backend is built into the
+app, updates come with it, Microsoft sign-in runs in nexus-signin (WebKitGTK), and shortcuts start the Flatpak.
+
+diff --git a/src/app.rs b/src/app.rs
+index 95041d7..fe44c9b 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -245,7 +245,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
+     };
+     // App::new selects a backend; the Wayland/X11 identity is applied on show.
+     slint::set_xdg_app_id(crate::platform::guide_shortcut::APP_ID)?;
+-    if crate::app_paths::APPIMAGE && !isolated && crate::app_paths::shortcut_entry().is_ok() {
++    if !crate::oculus::packaged() && crate::app_paths::APPIMAGE && !isolated && crate::app_paths::shortcut_entry().is_ok() {
+         if let Err(error) = crate::platform::guide_shortcut::ensure_desktop_entry() {
+             eprintln!("[nexus] Could not register the AppImage icon: {}",error.kind());
+         }
+diff --git a/src/app_paths.rs b/src/app_paths.rs
+index 7f92d28..4e4b363 100644
+--- a/src/app_paths.rs
++++ b/src/app_paths.rs
+@@ -467,6 +467,10 @@ pub(crate) fn shortcut_entry() -> io::Result<PathBuf> {
+     }
+     let bad =
+         || invalid("Save the Nexus AppImage to a permanent location before creating shortcuts");
++    if crate::oculus::packaged() {
++        // Written by nexus-launcher.sh; the same path inside the sandbox and on the host
++        return Ok(selected_data_home().join("nexus-host-launch"));
++    }
+     let path = std::env::var_os("APPIMAGE")
+         .and_then(absolute)
+         .ok_or_else(bad)?
+diff --git a/src/controller.rs b/src/controller.rs
+index 356ec5a..afb3e2b 100644
+--- a/src/controller.rs
++++ b/src/controller.rs
+@@ -1494,11 +1494,13 @@ impl Controller {
+             None=>false,
+         }
+     }
+-    fn begin_signin_browser(&mut self,ui:&App,args:Vec<Value>) {
+-        match crate::platform::browser_chooser::Chooser::start(self.lang.code()) {
+-            Ok(chooser)=>self.browser_chooser=Some((chooser,args)),
+-            Err(_)=>self.toast(ui,"error",&self.lang.text("The native application chooser could not start.")),
++    fn begin_signin_browser(&mut self,ui:&App,wire:&Wire,args:Vec<Value>) {
++        if !self.current_signin_scope(&args) {
++            self.toast(ui,"error",&self.lang.text("The active accounts changed before player sign-in."));
++            return;
+         }
++        let purpose=if matches!(args.first(),Some(Value::Bool(true))) {"login-player"}else{"login"};
++        if let Err(reason)=self.send(ui,wire,"login",args,purpose) {self.toast(ui,"error",&reason);}
+         self.paint(ui);
+     }
+     pub(crate) fn save_signin_browser(&mut self,ui:&App,wire:&Wire,browser:&str,args:Vec<Value>) {
+@@ -1514,7 +1516,7 @@ impl Controller {
+     fn send_account_action(&mut self, ui: &App, wire: &Wire, method: &str) {
+         if method == "login" {
+             let args=if AuthVm::from_json(&self.snapshot).stored==Some(true) {vec![json!({"reauthenticate":true})]}else{Vec::new()};
+-            self.begin_signin_browser(ui,args);
++            self.begin_signin_browser(ui,wire,args);
+             return;
+         }
+         if method == "account-refresh" { self.check_local_provider(ui, wire); }
+@@ -4269,7 +4271,7 @@ impl Controller {
+             "settings-account-sign-out" if ready=>self.request_signout(ui,false),
+             "settings-player-sign-out" if ready=>self.request_signout(ui,true),
+             "settings-player-sign-in" if ready && !self.account_busy()=>{
+-                if let Some(args)=self.player_signin_args() {self.begin_signin_browser(ui,args);}
++                if let Some(args)=self.player_signin_args() {self.begin_signin_browser(ui,wire,args);}
+             }
+             "settings-offline-refresh" if ready=>self.check_offline_permissions(ui,wire),
+             "settings-offline-toggle" if ready && matches!(value,"true"|"false")=>self.confirm_offline_permissions(ui,value=="true"),
+diff --git a/src/core.rs b/src/core.rs
+index ac3dc17..99a5f00 100644
+--- a/src/core.rs
++++ b/src/core.rs
+@@ -357,9 +357,13 @@ fn snapshot_view(profile: &Path, include_hidden: bool) -> io::Result<Value> {
+     let market = crate::core_market::configured(directory.as_ref(), owner, settings)?;
+     let limit = crate::core_download_limit::configured(directory.as_ref(), owner, settings);
+     let (libraries,library_setup)=crate::core_game_libraries::projection_with_setup(profile,directory.as_ref(),owner)?;
+-    let install_root=crate::core_game_libraries::default_path(&libraries).ok_or_else(||invalid("Default library is unavailable"))?;
++    let mut install_root=crate::core_game_libraries::default_path(&libraries).ok_or_else(||invalid("Default library is unavailable"))?.to_owned();
+     let completed=library_setup || settings["firstRunCompleted"]==true
+         || directory.as_ref().map(|d|setup_completed(d,owner)).transpose()?.unwrap_or(false);
++    if !completed && crate::oculus::packaged() {
++        let games=std::env::var_os("HOME").map(|home|PathBuf::from(home).join("Games/Xodus Nexus")).filter(|path|path.is_dir());
++        if let Some(games)=games.as_ref().and_then(|path|path.to_str()) {install_root=games.to_owned();}
++    }
+     Ok(json!({
+         "settings": { "firstRunCompleted":completed, "installRoot":install_root,
+              "interfaceLanguage": language, "market": market, "closeToTray":ui_preferences.get("closeToTray").or_else(|| settings.get("closeToTray")).and_then(Value::as_bool).unwrap_or(false),
+diff --git a/src/core_backend_release.rs b/src/core_backend_release.rs
+index 2ed92cf..f8dccfd 100644
+--- a/src/core_backend_release.rs
++++ b/src/core_backend_release.rs
+@@ -200,6 +200,7 @@ fn lookup(
+     launcher: &str,
+     mut read: impl FnMut(&str, u64) -> io::Result<Vec<u8>>,
+ ) -> io::Result<Option<Reviewed>> {
++    if crate::oculus::packaged() { return Ok(None); }
+     let raw = read(LIST, LIST_CAP)?;
+     let list: Vec<Value> =
+         serde_json::from_slice(&raw).map_err(|_| invalid("Invalid GitHub backend release list"))?;
+@@ -258,6 +259,7 @@ fn first_install_with(read: impl FnMut(&str, u64) -> io::Result<Vec<u8>>) -> io:
+ pub(crate) fn plan(current:Option<&str>,read:impl FnMut(&str,u64)->io::Result<Vec<u8>>)->(Value,Option<InstallTarget>) {
+     let mut row=json!({"id":"backend","component":"backend","label":"Nexus Backend","state":"deferred","currentVersion":current});
+     if !cfg!(all(target_os="linux",target_arch="x86_64")) {row["reason"]="This system does not support the native backend release.".into();return (row,None);}
++    if crate::oculus::packaged() {row["state"]="unchanged".into();row["reason"]=crate::oculus::UPDATES.into();return (row,None);}
+     let result=lookup(env!("CARGO_PKG_VERSION"),read);
+     let mut target=None;
+     let reason=match result{
+diff --git a/src/core_browser_view.rs b/src/core_browser_view.rs
+index 40a15f1..5b9c554 100644
+--- a/src/core_browser_view.rs
++++ b/src/core_browser_view.rs
+@@ -11,7 +11,7 @@ fn unavailable() -> io::Error { io::Error::other("The private sign-in page could
+ // This is the same narrow host bridge as the Electron reference, not application
+ // business logic or a WebAuthn shim. Passwords, cookies and passkey material never
+ // cross the channel. Only the provider's hosted result and getContext invocation do.
+-const BRIDGE: &str = r#"((name) => {
++pub(crate) const BRIDGE: &str = r#"((name) => {
+  if(window !== window.top || location.protocol !== 'https:' || location.port ||
+  !['login.live.com','account.live.com','login.microsoftonline.com','login.microsoft.com','account.microsoft.com','sisu.xboxlive.com'].includes(location.hostname)) return;
+  const channel=globalThis[name];
+diff --git a/src/core_game_libraries.rs b/src/core_game_libraries.rs
+index 083dc57..3b94061 100644
+--- a/src/core_game_libraries.rs
++++ b/src/core_game_libraries.rs
+@@ -56,6 +56,9 @@ fn path(value: &Value) -> io::Result<PathBuf> {
+     Ok(normalized)
+ }
+ fn safe_external(p: &Path, profile: &Path) -> io::Result<()> {
++    if p.starts_with("/run/user") || p.starts_with("/run/flatpak") {
++        return Err(invalid("Nexus cannot use this drive yet. Turn on Use For Games for it in System Settings > Disks, then restart Nexus."));
++    }
+     let code = crate::app_paths::application_root()?;
+     let private = crate::app_paths::instance_data_directory()?;
+     if [code.as_path(), private.as_path(), profile]
+diff --git a/src/core_launcher_release.rs b/src/core_launcher_release.rs
+index 753ccbe..8d1194b 100644
+--- a/src/core_launcher_release.rs
++++ b/src/core_launcher_release.rs
+@@ -91,7 +91,7 @@ fn lookup_format(
+     appimage: bool,
+     mut read: impl FnMut(&str, u64) -> io::Result<Vec<u8>>,
+ ) -> io::Result<Option<InstallTarget>> {
+-    if !cfg!(all(target_os = "linux", target_arch = "x86_64")) {
++    if crate::oculus::packaged() || !cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+         return Ok(None);
+     }
+     let bytes = read(LIST, 2_000_000)?;
+@@ -197,7 +197,8 @@ pub(crate) fn plan_install(
+             }
+         }
+     };
+-    row["reason"] = message.into();
++    row["reason"] = if crate::oculus::packaged() { crate::oculus::UPDATES } else { message }.into();
++    if crate::oculus::packaged() { row["state"] = "unchanged".into(); }
+     (row, target)
+ }
+ pub(crate) fn stage(
+diff --git a/src/core_login.rs b/src/core_login.rs
+index 5376bab..8b494e6 100644
+--- a/src/core_login.rs
++++ b/src/core_login.rs
+@@ -2,7 +2,7 @@
+ //! Only non-sensitive status and the account/Library projections reach Slint.
+ use std::{io, path::{Path,PathBuf}, process::Command, sync::{Arc,atomic::{AtomicBool,Ordering},mpsc}, thread, time::{Duration,Instant}};
+ use serde_json::{json,Value};
+-use crate::{core_auth_attempt::{Attempt,Settlement},core_browser_view::BrowserView,core_signer::Signer};
++use crate::{core_auth_attempt::{Attempt,Settlement},core_signer::Signer};
+ 
+ pub(crate) fn forward_display(command:&mut Command) {
+     for key in ["DISPLAY","WAYLAND_DISPLAY","XAUTHORITY","XDG_RUNTIME_DIR","DBUS_SESSION_BUS_ADDRESS","HOME","XDG_DATA_HOME","XDG_CONFIG_HOME"] {
+@@ -11,10 +11,10 @@ pub(crate) fn forward_display(command:&mut Command) {
+ }
+ pub(crate) fn can_offer()->bool {
+     (std::env::var_os("DISPLAY").is_some()||std::env::var_os("WAYLAND_DISPLAY").is_some())
+-        && crate::core_login_browser::any_supported()
++        && (crate::oculus::can_sign_in() || crate::core_login_browser::any_supported())
+ }
+ pub(crate) fn available(profile:&Path)->bool {
+-    can_offer() && backend_available() && crate::core_login_browser::resolve(profile).is_ok()
++    can_offer() && backend_available() && (crate::oculus::packaged() || crate::core_login_browser::resolve(profile).is_ok())
+ }
+ pub(crate) fn backend_available()->bool {
+     !crate::app_paths::APPIMAGE || crate::core_managed_backend::versions().is_ok_and(|v|v.is_some())
+@@ -147,18 +147,6 @@ pub(crate) fn scratch_for_browser(runtime:&Path,browser:&crate::core_login_brows
+     }
+ }
+ fn run(profile:&PathBuf,market:&str,locale:&str,cancel:&AtomicBool,tx:&mpsc::Sender<Event>,intent:&Intent)->Result<Completed,&'static str> {
+-    let browser=crate::core_login_browser::resolve(profile).map_err(|_|"The selected sign-in browser is unavailable.")?;
+-    // Chromium's process-singleton socket is AF_UNIX and must fit sun_path.
+-    // The isolated source/profile paths are too long, including for TMPDIR.
+-    // Use the owner's short runtime directory; this is not persistent storage.
+-    let runtime=std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from)
+-        .ok_or("The desktop runtime directory is unavailable.")?;
+-    let scratch=scratch_for_browser(&runtime,&browser)
+-        .map_err(|_|"The private browser profile could not be created.")?;
+-    {
+-        use std::os::unix::ffi::OsStrExt;
+-        if !browser.is_firefox()&&scratch.path().as_os_str().as_bytes().len()>48 {return Err("The browser runtime path is too long.");}
+-    }
+     if cancel.load(Ordering::Acquire){return Err("Sign-in cancelled.");}
+     let signer=match intent {
+         Intent::Player(expected)=>Signer::start_player(profile,expected,cancel,locale),
+@@ -170,9 +158,7 @@ fn run(profile:&PathBuf,market:&str,locale:&str,cancel:&AtomicBool,tx:&mpsc::Sen
+     else if intent.player() && e.to_string()=="Could not prepare automatic Xbox player saving." {
+         "Could not prepare automatic Xbox player saving. The Store and active Xbox accounts were not switched."
+     }else{"The native Xodus sign-in could not start."})?;
+-    let display=["DISPLAY","WAYLAND_DISPLAY","XAUTHORITY","XDG_RUNTIME_DIR","DBUS_SESSION_BUS_ADDRESS"].into_iter()
+-        .filter_map(|key|std::env::var(key).ok().map(|value|(key.to_owned(),value))).collect();
+-    let view=BrowserView::new(scratch.path().to_owned(),display,browser);
++    let view=crate::oculus::SigninView::new();
+     let mut attempt=Attempt::new(signer,view);
+     let _=tx.send(Event::Note("Waiting for Microsoft. Complete sign-in in the Nexus browser window."));
+     let deadline=Instant::now()+Duration::from_secs(600);
+diff --git a/src/core_managed_backend.rs b/src/core_managed_backend.rs
+index ff0e758..6b9ede1 100644
+--- a/src/core_managed_backend.rs
++++ b/src/core_managed_backend.rs
+@@ -198,6 +198,7 @@ fn capture(profile: &Path) -> io::Result<Option<Selected>> {
+     package(&root, &pointer.active, owner).map(Some)
+ }
+ pub(crate) fn initialize(profile: &Path) {
++    if crate::oculus::packaged() { return; }
+     let selection = capture(profile).map_err(|e| e.to_string());
+     if crate::app_paths::APPIMAGE && matches!(selection, Ok(None)) {
+         return;
+@@ -205,7 +206,7 @@ pub(crate) fn initialize(profile: &Path) {
+     let _ = SESSION.set(selection);
+ }
+ pub(crate) fn needs_first_install() -> bool {
+-    crate::app_paths::APPIMAGE && SESSION.get().is_none()
++    !crate::oculus::packaged() && crate::app_paths::APPIMAGE && SESSION.get().is_none()
+ }
+ pub(crate) struct FirstInstall {
+     cancel: std::sync::Arc<AtomicBool>,
+@@ -281,6 +282,9 @@ fn selected() -> io::Result<Option<&'static Selected>> {
+     }
+ }
+ pub(crate) fn versions() -> io::Result<Option<(&'static str, &'static str)>> {
++    if crate::oculus::packaged() {
++        return Ok(Some((crate::oculus::BACKEND_VERSION, crate::oculus::BACKEND_SDK)));
++    }
+     Ok(selected()?.map(|p| (p.receipt.version.as_str(), p.receipt.sdk.as_str())))
+ }
+ pub(crate) fn folder() -> io::Result<Value> {
+@@ -291,6 +295,9 @@ pub(crate) fn folder() -> io::Result<Value> {
+ }
+ 
+ pub(crate) fn member(name: &str, owner: u32) -> io::Result<Option<File>> {
++    if crate::oculus::packaged() {
++        return crate::oculus::backend_member(name).map(Some);
++    }
+     let Some(p) = selected()? else {
+         return Ok(None);
+     };
+diff --git a/src/game_shortcuts.rs b/src/game_shortcuts.rs
+index 03dc7b7..d2a5a48 100644
+--- a/src/game_shortcuts.rs
++++ b/src/game_shortcuts.rs
+@@ -559,6 +559,9 @@ pub(crate) fn destination(kind: &str) -> io::Result<PathBuf> {
+         .filter(|p| p.is_absolute())
+         .ok_or_else(|| invalid("Desktop HOME is unavailable."))?;
+     match kind {
++        "applications" if crate::oculus::packaged() => crate::oculus::host_data_home()
++            .map(|data| data.join("applications"))
++            .ok_or_else(|| invalid("Desktop application directory unavailable")),
+         "applications" => Ok(std::env::var_os("XDG_DATA_HOME")
+             .map(PathBuf::from)
+             .filter(|p| p.is_absolute())
+diff --git a/src/main.rs b/src/main.rs
+index e2ca9d2..1014b03 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -40,6 +40,7 @@ mod core_auth_attempt;
+ mod core_auth_protocol;
+ 
+ mod core_login;
++mod oculus;
+ mod core_login_browser;
+ // The hosted Xodus protocol uses a dedicated Chromium process, never Electron.
+ mod core_browser_pipe;
+diff --git a/src/oculus.rs b/src/oculus.rs
+new file mode 100644
+index 0000000..4716669
+--- /dev/null
++++ b/src/oculus.rs
+@@ -0,0 +1,247 @@
++//! Oculus Desktop's Flatpak: what differs from the AppImage. The backend is built into the app, updates come with the
++//! app, and Microsoft sign-in runs in our own WebKitGTK window (nexus-signin), as no installed browser can be driven
++//! from inside the sandbox.
++use std::{collections::BTreeMap, fs::File, io::{self, BufRead, BufReader, Read, Write}, path::PathBuf,
++    process::{Child, ChildStdin, Command, Stdio}, sync::mpsc, time::{Duration, Instant}};
++use serde_json::{json, Value};
++use url::Url;
++
++use crate::{core_auth_attempt::AuthView, core_auth_protocol::{trusted_url, Session}};
++
++/// The bundled backend and the SDK it was made from (the recipe's test holds these to its pinned source)
++pub(crate) const BACKEND_VERSION: &str = "0.2.24";
++pub(crate) const BACKEND_SDK: &str = "0.2.15";
++const BACKEND: &str = "/app/libexec/nexus-backend";
++const SIGNIN: &str = "/app/bin/nexus-signin";
++pub(crate) const UPDATES: &str = "Updates arrive with Nexus Launcher in Software.";
++
++pub(crate) fn packaged() -> bool {
++    !cfg!(test) && std::path::Path::new("/.flatpak-info").exists()
++}
++
++pub(crate) fn backend_member(name: &str) -> io::Result<File> {
++    match name {
++        "xodus-cli" | "xodus-service" => File::open(PathBuf::from(BACKEND).join(name)),
++        _ => Err(io::Error::new(io::ErrorKind::NotFound, "Not a backend program")),
++    }
++}
++
++pub(crate) fn can_sign_in() -> bool {
++    std::path::Path::new(SIGNIN).is_file()
++}
++
++/// Where the desktop keeps menu entries: the sandbox's XDG_DATA_HOME is the app's own
++pub(crate) fn host_data_home() -> Option<PathBuf> {
++    std::env::var_os("HOST_XDG_DATA_HOME").map(PathBuf::from)
++        .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/share")))
++        .filter(|path| path.is_absolute())
++}
++
++// A sign-in payload is bounded by the protocol; a line also carries its JSON escaping
++const PAYLOAD_LIMIT: usize = 65_536;
++const LINE_LIMIT: u64 = 6 * PAYLOAD_LIMIT as u64 + 1024;
++const CONTEXT_ARGS: &str = r#"{"PrivatePropertyBag":1,"PasswordlessConnect":1,"PreferAssociate":1,"ChromelessUI":0}"#;
++
++fn failed() -> io::Error {
++    io::Error::other("The private sign-in window closed")
++}
++
++pub(crate) struct SigninView {
++    program: PathBuf,
++    arguments: Vec<String>,
++    child: Option<(Child, ChildStdin, mpsc::Receiver<io::Result<Value>>)>,
++    leg: Option<u64>,
++    // Where the leg's page last spoke from: what is run in the page goes there or nowhere
++    origin: Option<String>,
++}
++
++impl SigninView {
++    pub(crate) fn new() -> Self {
++        Self::with_program(PathBuf::from(SIGNIN), Vec::new())
++    }
++
++    fn with_program(program: PathBuf, arguments: Vec<String>) -> Self {
++        Self { program, arguments, child: None, leg: None, origin: None }
++    }
++
++    fn start(&mut self) -> io::Result<()> {
++        let mut command = Command::new(&self.program);
++        command.args(&self.arguments).env_clear().env("PATH", "/usr/bin:/bin")
++            .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
++        for key in ["DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS", "HOME",
++                    "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_DATA_DIRS", "XDG_CURRENT_DESKTOP",
++                    "XDG_SESSION_TYPE", "LANG", "LANGUAGE", "LC_ALL", "GDK_BACKEND", "GSK_RENDERER",
++                    "__EGL_VENDOR_LIBRARY_FILENAMES", "__GLX_VENDOR_LIBRARY_NAME", "__NV_PRIME_RENDER_OFFLOAD",
++                    "DRI_PRIME"] {
++            if let Some(value) = std::env::var_os(key) {
++                command.env(key, value);
++            }
++        }
++        let mut child = command.spawn()?;
++        let input = child.stdin.take().ok_or_else(failed)?;
++        let mut output = BufReader::new(child.stdout.take().ok_or_else(failed)?);
++        let (sender, events) = mpsc::sync_channel(8);
++        std::thread::Builder::new().name("signin-window".into()).spawn(move || loop {
++            let mut line = Vec::new();
++            let record = Read::take(&mut output, LINE_LIMIT).read_until(b'\n', &mut line).and_then(|_| {
++                if line.pop() != Some(b'\n') { return Err(failed()); }
++                serde_json::from_slice(&line).map_err(|_| failed())
++            });
++            let last = record.is_err();
++            if sender.send(record).is_err() || last { break; }
++        })?;
++        self.child = Some((child, input, events));
++        Ok(())
++    }
++
++    fn command(&mut self, command: &Value) -> io::Result<()> {
++        let input = &mut self.child.as_mut().ok_or_else(failed)?.1;
++        let mut line = serde_json::to_vec(command).map_err(|_| failed())?;
++        line.push(b'\n');
++        input.write_all(&line)?;
++        input.flush()
++    }
++}
++
++/// Upstream's page bridge, calling the window's CHANNEL where Chromium had a named binding
++fn bridge() -> String {
++    crate::core_browser_view::BRIDGE
++        .replace("const channel=globalThis[name];", "const channel=CHANNEL;")
++        .replace("(__NAME__)", "()")
++        .replace("((name) =>", "(() =>")
++}
++
++impl AuthView for SigninView {
++    fn open(&mut self, id: u64, url: Url, headers: BTreeMap<String, String>) -> io::Result<()> {
++        if self.leg.is_some() || trusted_url(url.as_str()).is_none() { return Err(failed()); }
++        if self.child.is_none() { self.start()?; }
++        self.leg = Some(id);
++        self.origin = None;
++        self.command(&json!({"type":"open","leg":id,"url":url.as_str(),"headers":headers,"script":bridge()}))
++    }
++
++    fn context(&mut self, id: u64, context: String) -> io::Result<()> {
++        if self.leg != Some(id) { return Err(failed()); }
++        let Some(origin) = self.origin.clone() else { return Ok(()) };
++        let message = json!({"type":"callback","value":{"name":"CloudExperienceHost.getContext",
++            "args":["CloudExperienceHost","TokenBroker","TokenBroker", CONTEXT_ARGS], "context":context}}).to_string();
++        let script = format!("if (window === window.top && location.origin === {}) {{ globalThis[\"CloudExperienceHost.Bridge.dispatchMessage\"]({}); }}",
++            serde_json::to_string(&origin)?, serde_json::to_string(&message)?);
++        self.command(&json!({"type":"eval","leg":id,"origin":origin,"script":script}))
++    }
++
++    fn close_leg(&mut self, id: u64) -> io::Result<()> {
++        if self.leg.take() != Some(id) { return Err(failed()); }
++        self.origin = None;
++        self.command(&json!({"type":"close","leg":id}))
++    }
++
++    fn poll_reply(&mut self, signer: &Session) -> io::Result<Option<Value>> {
++        let Some((_, _, events)) = self.child.as_ref() else { return Ok(None) };
++        let message = match events.try_recv() {
++            Ok(message) => message?,
++            Err(mpsc::TryRecvError::Empty) => return Ok(None),
++            Err(mpsc::TryRecvError::Disconnected) => return Err(failed()),
++        };
++        // Anything said for a leg that has been closed is dropped
++        let Some(leg) = self.leg.filter(|leg| message["leg"].as_u64() == Some(*leg)) else { return Ok(None) };
++        let (Some(origin), Some(payload)) = (message["origin"].as_str(), message["payload"].as_str()) else {
++            return Ok(None);
++        };
++        if message["type"] != "message" || payload.len() > PAYLOAD_LIMIT
++            || trusted_url(&format!("{origin}/")).is_none() {
++            return Ok(None);
++        }
++        self.origin = Some(origin.to_owned());
++        signer.ipc(leg, payload).map(Some)
++    }
++
++    fn dispose(&mut self) -> io::Result<()> {
++        self.leg = None;
++        let Some((mut child, input, events)) = self.child.take() else { return Ok(()) };
++        drop(input);
++        drop(events);
++        let deadline = Instant::now() + Duration::from_secs(3);
++        loop {
++            if child.try_wait()?.is_some() { return Ok(()); }
++            if Instant::now() >= deadline {
++                child.kill()?;
++                child.wait()?;
++                return Ok(());
++            }
++            std::thread::sleep(Duration::from_millis(15));
++        }
++    }
++}
++
++impl Drop for SigninView {
++    fn drop(&mut self) { let _ = self.dispose(); }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::{core_auth_attempt::{Attempt, Settlement}, core_signer::Signer};
++
++    #[test]
++    fn the_bridge_is_upstreams_with_our_channel() {
++        let script = bridge();
++        assert!(script.contains("const channel=CHANNEL;"));
++        assert!(!script.contains("__NAME__") && !script.contains("globalThis[name]"));
++    }
++
++    /// Upstream's synthetic signer against a window that answers as Microsoft's page would, both legs
++    #[test]
++    fn two_legs_complete_through_the_window_protocol() {
++        let mut signer = Command::new("/bin/sh");
++        signer.env_clear().args(["-c", r#"
++            headers='{"hostapp":"x"}'
++            printf '%s\n' 'NEXUS_AUTH_V1 {"type":"ready","version":1}'
++            IFS= read -r hello || exit 1
++            printf '%s\n' 'NEXUS_AUTH_V1 {"type":"open","session":1,"url":"https://login.live.com/one?x=1","headers":{"hostapp":"x"}}'
++            IFS= read -r invoke || exit 2
++            case "$invoke" in *invoke-one*) ;; *) exit 3 ;; esac
++            printf '%s\n' 'NEXUS_AUTH_V1 {"type":"context","session":1,"context":"c1"}'
++            IFS= read -r landing || exit 4
++            case "$landing" in *landing-one*) ;; *) exit 5 ;; esac
++            printf '%s\n' 'NEXUS_AUTH_V1 {"type":"close","session":1}'
++            printf '%s\n' 'NEXUS_AUTH_V1 {"type":"open","session":2,"url":"https://login.live.com/two?x=1","headers":{"hostapp":"y"}}'
++            IFS= read -r final || exit 6
++            case "$final" in *landing-two*) ;; *) exit 7 ;; esac
++            printf '%s\n' 'NEXUS_AUTH_V1 {"type":"close","session":2}'
++        "#]);
++        // The window: an answer to each load and each script run, one foreign origin and one stale leg to be ignored
++        let window = r#"
++            say() { printf '{"type":"message","leg":%s,"origin":"%s","payload":"%s"}\n' "$1" "$2" "$3"; }
++            IFS= read -r open
++            case "$open" in *'"type":"open"'*'/one?x=1'*) ;; *) exit 1 ;; esac
++            say 1 https://evil.invalid evil
++            say 7 https://login.live.com stale
++            say 1 https://login.live.com invoke-one
++            IFS= read -r run
++            case "$run" in *dispatchMessage*c1*) ;; *) exit 1 ;; esac
++            say 1 https://login.live.com landing-one
++            IFS= read -r close
++            IFS= read -r open
++            case "$open" in *'/two?x=1'*) ;; *) exit 1 ;; esac
++            say 1 https://login.live.com stale
++            say 2 https://login.live.com landing-two
++            while IFS= read -r line; do :; done
++        "#;
++        let view = SigninView::with_program("/bin/sh".into(), vec!["-c".into(), window.into()]);
++        let mut attempt = Attempt::new(Signer::test_child(&mut signer).unwrap(), view);
++        let deadline = Instant::now() + Duration::from_secs(15);
++        loop {
++            if let Some(result) = attempt.poll() {
++                assert_eq!(result, Settlement::TransportComplete);
++                break;
++            }
++            if Instant::now() >= deadline {
++                attempt.cancel();
++                attempt.reap_disposable_test_signer().unwrap();
++                panic!("The two legs did not settle");
++            }
++            std::thread::sleep(Duration::from_millis(5));
++        }
++    }
++}
+diff --git a/src/platform/tray.rs b/src/platform/tray.rs
+index 7eb7c4e..5ee3687 100644
+--- a/src/platform/tray.rs
++++ b/src/platform/tray.rs
+@@ -189,7 +189,7 @@ impl TrayHandle {
+                     return;
+                 }
+                 use ksni::blocking::TrayMethods as _;
+-                match tray.spawn() {
++                match tray.disable_dbus_name(crate::oculus::packaged()).spawn() {
+                     Ok(handle) => {
+                         let _ = status_tx.send(TrayCapability::Published);
+                         // Serve D-Bus on this worker for the process lifetime.

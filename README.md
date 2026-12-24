@@ -15,7 +15,7 @@ Users add it with `oculus.flatpakrepo` (generated into the Pages site; the image
 | `extra-codecs/` | Builds the opt-in **Extra Codecs** stub app (listed in Oculus Software) and its extra-data extension that downloads the patent-encumbered RPM Fusion codecs on the user's machine |
 | `android-images/` | Builds the Android image extensions of `com.oculusdesktop.Android`: extra data, fetched by the user's machine from Waydroid's servers (`android-images.yml`) |
 | `compat-i386/` | Builds `com.oculusdesktop.Platform.Compat.i386`, the 32-bit userspace, from Fedora's i686 packages |
-| `proton-ge/` | Builds `com.oculusdesktop.Gaming.Proton-GE`, the GE-Proton shared by Steam, Lutris, openbnet and Nexus (extra data) |
+| `proton-ge/` | Builds `com.oculusdesktop.Gaming.Proton-GE`, the GE-Proton shared by Steam, Lutris and openbnet (extra data) |
 | `umu/` | Builds `com.oculusdesktop.Gaming.Umu`, the umu-run shared by Lutris and openbnet |
 | `state/versions.json` | What was last published (the daily job commits it) |
 | `.github/workflows/` | `pipeline.yml` (daily + manual), `pages.yml` (index publish), `nvidia-gl.yml`, `extra-codecs.yml`, `proton-ge.yml` |
@@ -165,11 +165,16 @@ Flathub's package on the Oculus runtime (`apps/overlays/com.epicgames.launcher.y
 Games run through the `egl-umu` shim (pinned commit, edited in the overlay) with the shared umu and GE-Proton (ADR 0033). The menu icons are taken from the `.deb` at build time, not kept here. Same 32-bit
 extensions and GPU choice as Steam and Lutris. x86_64 only.
 
+## Nexus Launcher
+`apps/recipes/org.xodusgaming.nexus`: upstream's native launcher and its backend, built from source. `native-signin.patch` uses the
+built-in backend, turns off self-updates, and signs in to Microsoft with `signin/nexus-signin.vala`, a WebKitGTK window, as a sandbox
+cannot drive an installed browser (passkeys do not work in it).
+
 ## Shared GE-Proton and umu
 Two extensions of `com.oculusdesktop.Platform` (docs ADR 0033), mounted into each app that declares them.
 
 - `com.oculusdesktop.Gaming.Proton-GE` (branch `stable`): GloriousEggroll's latest release, downloaded from GitHub by the
-  user's machine (extra data). `proton-ge.yml` checks daily. It comes with Lutris, openbnet and Nexus; Steam users add it in
+  user's machine (extra data). `proton-ge.yml` checks daily. It comes with Lutris and openbnet; Steam users add it in
   Software. It replaces `com.valvesoftware.Steam.CompatibilityTool.Proton-GE` (end-of-life with a rebase, `apps/superseded.yml`).
 - `com.oculusdesktop.Gaming.Umu` (branch per Fedora release): upstream's latest umu-run zipapp, built by `extensions.yml`.
   The Steam Linux Runtime it downloads stays in each app's own data.

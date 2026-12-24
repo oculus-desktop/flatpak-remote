@@ -1,6 +1,6 @@
 name: Proton-GE
 
-# com.oculusdesktop.Gaming.Proton-GE, shared by Steam, Lutris, openbnet and Nexus. It follows GloriousEggroll's releases;
+# com.oculusdesktop.Gaming.Proton-GE, shared by Steam, Lutris and openbnet. It follows GloriousEggroll's releases;
 # the user's machine downloads the release from GitHub (proton-ge/build.py).
 
 on:

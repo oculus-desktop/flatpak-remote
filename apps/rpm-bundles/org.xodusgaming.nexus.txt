@@ -1,15 +1,12 @@
-# Fedora packages built into Nexus Launcher: what it or its games use and the runtime lacks. Installed by
+# Fedora packages built into Nexus Launcher: what its games use and the runtime lacks. Installed by
 # org.xodusgaming.nexus.sh; their dependencies that the runtime lacks come along (scripts/resolve-rpm-bundle.py).
 
-# busctl: the launcher asks over D-Bus whether the keyring is there
-systemd
-systemd-shared
 # Wine's speech recognition (vosk) and smart card libraries
 blas
 lapack
 pcsc-lite-libs
 
-# systemd is only wanted for busctl, not for what runs a system
+# pcsc-lite-libs' dependencies on a running system
 -bash
 -coreutils
 -coreutils-single
@@ -17,11 +14,9 @@ pcsc-lite-libs
 -setup
 -shadow-utils
 -dbus*
--systemd-pam
--systemd-standalone*
+-systemd*
 -polkit
 -util-linux*
 -kmod*
 -pam
 -pam-libs
--systemd-sysusers

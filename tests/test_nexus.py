@@ -1,5 +1,4 @@
 """Nexus Launcher on the Oculus remote: the recipe keeps its narrow sandbox, and its pins agree with each other."""
-import json
 import re
 import unittest
 
@@ -24,30 +23,35 @@ class NexusTest(unittest.TestCase):
         filesystems = {a.split("=", 1)[1] for a in self.args if a.startswith("--filesystem=")}
         self.assertEqual(filesystems, {"~/Games/Xodus Nexus:create", "xdg-data/applications:create", "xdg-desktop"})
         talk = {a.split("=", 1)[1] for a in self.args if a.startswith("--talk-name=")}
-        self.assertEqual(talk, {"org.freedesktop.secrets", "org.freedesktop.Notifications",
-                                "org.kde.StatusNotifierWatcher"})
+        self.assertEqual(talk, {"org.freedesktop.Notifications", "org.kde.StatusNotifierWatcher"})
         self.assertFalse([a for a in self.args if a.startswith(("--socket=session-bus", "--socket=system-bus"))])
 
-    def test_the_bundled_backend_describes_the_source_that_is_built(self):
-        info = json.loads((RECIPE / "bundled.json").read_text())
-        source = self.git("nexus-backend")
-        self.assertEqual(source["commit"], info["commit"])
-        self.assertEqual(source["tag"], f"backend-v{info['version']}")
+    def test_the_launcher_is_told_the_backend_that_is_built(self):
+        patch = (RECIPE / "native-signin.patch").read_text()
+        version = re.search(r'BACKEND_VERSION: &str = "([^"]+)"', patch).group(1)
+        self.assertEqual(self.git("nexus-backend")["tag"], f"nexus-backend-v{version}")
 
     def test_the_metainfo_names_the_release_that_is_built(self):
         metainfo = (RECIPE / f"{APP}.metainfo.xml").read_text()
         newest = re.search(r'<release version="([^"]+)"', metainfo).group(1)
-        self.assertEqual(self.git("nexus")["tag"], f"v{newest}")
+        self.assertEqual(self.git("nexus")["tag"], f"native-v{newest}")
 
     def test_the_generated_sources_are_included(self):
         self.assertIn("cargo-sources.json", self.modules["nexus-backend"]["sources"])
-        self.assertIn("npm-sources.json", self.modules["nexus"]["sources"])
+        self.assertIn("launcher-sources.json", self.modules["nexus"]["sources"])
 
-    def test_the_shared_proton_is_offered_where_the_launcher_looks(self):
-        self.assertEqual(self.manifest["add-extensions"]["com.oculusdesktop.Gaming.Proton-GE"]["directory"], "share/proton-ge")
-        self.assertIn("/app/share/compatibilitytools.d/GE-Proton", " ".join(self.manifest["cleanup-commands"]))
-        self.assertIn("NEXUS_SHARED_PROTON=/app/share/compatibilitytools.d/GE-Proton\n", (RECIPE / "nexus-launcher.sh").read_text())
-        self.assertIn({"type": "patch", "path": "shared-proton.patch"}, self.modules["nexus"]["sources"])
+    def test_the_sign_in_window_is_built_and_used(self):
+        self.assertIn({"type": "file", "path": "signin/nexus-signin.vala"}, self.modules["nexus-signin"]["sources"])
+        self.assertIn({"type": "patch", "path": "native-signin.patch"}, self.modules["nexus"]["sources"])
+        self.assertIn('const SIGNIN: &str = "/app/bin/nexus-signin";', (RECIPE / "native-signin.patch").read_text())
+
+    def test_the_sign_in_window_goes_nowhere_else(self):
+        # The same hosts upstream trusts (core_auth_protocol.rs)
+        source = (RECIPE / "signin" / "nexus-signin.vala").read_text()
+        hosts = source.split("HOSTS = {", 1)[1].split("}", 1)[0]
+        self.assertEqual(set(re.findall(r'"([^"]+)"', hosts)), {
+            "login.live.com", "account.live.com", "login.microsoftonline.com", "login.microsoft.com",
+            "account.microsoft.com", "sisu.xboxlive.com"})
 
     def test_it_is_offered_not_preinstalled(self):
         apps = yaml.safe_load((ROOT / "apps" / "apps.yml").read_text())["apps"]

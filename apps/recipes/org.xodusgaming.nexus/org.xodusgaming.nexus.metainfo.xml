@@ -24,6 +24,9 @@
     <content_attribute id="money-purchasing">intense</content_attribute>
   </content_rating>
   <releases>
+    <release version="0.6.4" date="2026-12-24">
+      <description><p>A new native launcher. Sign in with your Microsoft account once more, and add installed games again with Import.</p></description>
+    </release>
     <release version="0.5.1" date="2026-12-12"/>
   </releases>
 </component>

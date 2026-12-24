@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build com.oculusdesktop.Gaming.Proton-GE, the GloriousEggroll Proton that Steam, Lutris, openbnet and Nexus share.
+"""Build com.oculusdesktop.Gaming.Proton-GE, the GloriousEggroll Proton that Steam, Lutris and openbnet share.
 
 usage: build.py <out-dir>
 Follows GloriousEggroll's latest release. The release is downloaded here only to check it against its published sha512 and
