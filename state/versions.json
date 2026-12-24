@@ -114,7 +114,7 @@
   "com.oculusdesktop.Android": "bbb489c652c6b7fcb3794935eee122338b83b5e7:ff357f8714d7",
   "com.oculusdesktop.Atelier": "7c92942c372206563a0497c65742dc8ab8facce4:8f96ff333bc4",
   "com.oculusdesktop.Cabinet": "779c139bc5a9231112da26e49cf9ceb20174d970:8f96ff333bc4",
-  "com.oculusdesktop.Drift": "849d9c919dcfa5339a886b9d703be83d233247f4:8f96ff333bc4",
+  "com.oculusdesktop.Drift": "a5c516f042b14fe3a3031cf5be1ca5324e1c91f6:8f96ff333bc4",
   "com.oculusdesktop.Lighting": "cc769762df159564810b7e2c8fa5106e3e0b4f8d:8f96ff333bc4",
   "com.oculusdesktop.Marquee": "796993a2270a32d9c4efc985a285b966bd1a4797:8f96ff333bc4",
   "com.oculusdesktop.archives": "da49df55996bfd5b52ff3884f3ff8f6e22c1d651:f1c09f1b0f00:eb511ca0f6894344",
@@ -2069,6 +2069,7 @@
   },
   "com.oculusdesktop.Drift": {
    "libc.so.6": "1a5ca50598f2e498",
+   "libcairo.so.2": "d89988171869bc7a",
    "libgio-2.0.so.0": "7ea7303cd62b0e4a",
    "libglib-2.0.so.0": "96292bb0df286f4f",
    "libgobject-2.0.so.0": "398b2cde78d43d32",
@@ -4069,6 +4070,6 @@
  },
  "failed": {},
  "pending": [],
- "runtime": "af2739870b7e5f49df68ded04c17cf548d19a62f0d3cbe5f766ae4d8e3b7a86a",
- "runtime_content": "d5b35b12b0d8dd0a3790324708e323ebe93bf0d991c72b5dbf0cc89fcdb4d1ab"
+ "runtime": "6218d40f3e99547f9a6bd20f17b33ce9f299811f8ce7a4502e573624ed8503ec",
+ "runtime_content": "0bf6ccd1e22690bfb2585228d5c8cf049df281bb057678347d780194592bd6b4"
 }
