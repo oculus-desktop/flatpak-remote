@@ -61,7 +61,11 @@ def publish_oci(oci, app_id):
     subprocess.run([str(ROOT / "scripts" / "publish-oci.sh"), str(oci), app_id], check=True)
 
 
-def publish(plan, artifacts, results, push=publish_oci):
+def publish_debug(archive):
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "publish-debug.py"), str(archive)], check=True)
+
+
+def publish(plan, artifacts, results, push=publish_oci, symbols=publish_debug):
     """Returns the list of problems."""
     results.mkdir(parents=True, exist_ok=True)
     problems = []
@@ -77,6 +81,9 @@ def publish(plan, artifacts, results, push=publish_oci):
             try:
                 if oci.is_dir():  # absent for an approved skip
                     check_image(oci, app_id)
+                    # Symbols first: an app that is out can always be debugged
+                    if (lane / f"debug-{app_id}.tar").is_file():
+                        symbols(lane / f"debug-{app_id}.tar")
                     push(oci, app_id)
             except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as e:
                 problems.append(f"{app_id}: {e}")

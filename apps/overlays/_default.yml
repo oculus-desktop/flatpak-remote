@@ -6,3 +6,6 @@ set:
     env:
       # Old vendored CMake projects fail on CMake 4 without this (it only relaxes a version check)
       CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+      # Line numbers for Rust code in crash reports: a release build has no debuginfo otherwise (flatpak-builder splits
+      # it off and the publish job puts it in the registry, so apps grow no larger)
+      CARGO_PROFILE_RELEASE_DEBUG: "1"

@@ -268,6 +268,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
+      - name: Tools for the debug symbols (add-minidebuginfo.sh)
+        run: command -v nm objcopy xz >/dev/null || dnf -y -q install binutils xz
       - name: Create a machine-id (dbus-daemon needs one)
         run: |
           mkdir -p /var/lib/dbus
@@ -312,13 +314,16 @@ jobs:
         with: {name: apps-plan, path: .}
       - uses: actions/download-artifact@v4
         with: {pattern: "lane-*", merge-multiple: true, path: apps-out}
+      - uses: actions/checkout@v4
+        with: {repository: oculus-desktop/oculus-debuginfod, ref: 27.0-1, path: debuginfod, persist-credentials: false}
       - name: Push the OCI images to ghcr.io
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OCULUS_SIGNING_KEY: ${{ secrets.OCULUS_SIGNING_KEY }}
+          DEBUGINFOD_TOOL: ${{ github.workspace }}/debuginfod
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y skopeo
+          sudo apt-get update -qq && sudo apt-get install -y skopeo zstd
           python3 scripts/publish-lanes.py apps-plan.json apps-out results
       - name: Record the signatures
         if: always()
@@ -342,6 +347,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
+      - name: Tools for the debug symbols (add-minidebuginfo.sh)
+        run: command -v nm objcopy xz >/dev/null || dnf -y -q install binutils xz
       - name: Create a machine-id (dbus-daemon needs one)
         run: |
           mkdir -p /var/lib/dbus
@@ -410,12 +417,15 @@ jobs:
           OCULUS_PROVIDES: ${{ github.workspace }}/provides
           OCULUS_SERVICE_KEY: ${{ secrets.OCULUS_SERVICE_KEY }}
         run: OCULUS_APP_ACCESS=$PWD/app-services/build/src/cli/oculus-app-access python3 scripts/sign-service.py sign apps-plan.json upload/lane-0
+      - uses: actions/checkout@v4
+        with: {repository: oculus-desktop/oculus-debuginfod, ref: 27.0-1, path: debuginfod, persist-credentials: false}
       - name: Push the OCI images to ghcr.io
         if: always()
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OCULUS_SIGNING_KEY: ${{ secrets.OCULUS_SIGNING_KEY }}
+          DEBUGINFOD_TOOL: ${{ github.workspace }}/debuginfod
         run: python3 scripts/publish-lanes.py apps-plan.json upload results services
       - name: Record the signatures
         if: always()

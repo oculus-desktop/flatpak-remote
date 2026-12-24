@@ -34,6 +34,20 @@ fi
 python3 "$here/app-deps.py" "$tmp/app/files" "$(dirname "$out")/deps-$id" ${state:+"$state"} \
     || { echo "::warning::can't tell which libraries $id uses; any runtime change will rebuild it"; rm -f "$(dirname "$out")/deps-$id"; }
 
+# Function names into the binaries, and the debug symbols set aside for publishing (next to the image, as debug-<id>.tar).
+# An app with none of its own binaries (Fedora RPMs, which Fedora's debuginfod covers) has no Debug ref worth keeping.
+if ostree --repo="$repo" rev-parse "runtime/$id.Debug/$ARCH/stable" >/dev/null 2>&1; then
+    ostree --repo="$repo" checkout --user-mode "runtime/$id.Debug/$ARCH/stable" "$tmp/debug"
+    status=0
+    "$here/add-minidebuginfo.sh" "$tmp/app" "$tmp/debug" "$(dirname "$out")/debug-$id.tar" || status=$?
+    if [ "$status" = 0 ]; then
+        # The image is made from the changed files
+        flatpak build-export --arch="$ARCH" "$repo" "$tmp/app" stable
+    elif [ "$status" != 3 ]; then
+        exit "$status"
+    fi
+fi
+
 # Services installed on the host: only declared apps may ship them, and they reach only their own
 python3 "$here/sign-service.py" check "$id" "$tmp/app"
 # Such an app is exported and signed by the publishing job (sign-service.py sign): a build job holds no key

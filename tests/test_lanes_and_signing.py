@@ -179,9 +179,10 @@ class PublishLanesTest(unittest.TestCase):
         (directory / f"built-{app_id}").touch()
         oci_bundle(directory / f"{app_id}.oci", ref or f"app/{app_id}/x86_64/stable", **kw)
 
-    def publish(self):
+    def publish(self, symbols=None):
         return publisher.publish(self.plan, self.tmp / "in", self.tmp / "results",
-                                 push=lambda oci, app_id: self.pushed.append(app_id))
+                                 push=lambda oci, app_id: self.pushed.append(app_id),
+                                 symbols=symbols or (lambda archive: self.pushed.append(archive.name)))
 
     def results(self):
         return sorted(p.name for p in (self.tmp / "results").iterdir())
@@ -192,6 +193,23 @@ class PublishLanesTest(unittest.TestCase):
         self.assertEqual(self.publish(), [])
         self.assertEqual(self.pushed, ["x.y.a", "x.y.b"])
         self.assertEqual(self.results(), ["built-x.y.a", "built-x.y.b"])
+
+    def test_debug_symbols_go_out_before_the_app(self):
+        self.lane(0, "x.y.a")
+        (self.tmp / "in" / "lane-0" / "debug-x.y.a.tar").touch()
+        self.assertEqual(self.publish(), [])
+        self.assertEqual(self.pushed, ["debug-x.y.a.tar", "x.y.a"])
+
+    def test_an_app_whose_symbols_cannot_be_published_stays_pending(self):
+        self.lane(0, "x.y.a")
+        (self.tmp / "in" / "lane-0" / "debug-x.y.a.tar").touch()
+
+        def refuse(archive):
+            raise subprocess.CalledProcessError(1, "publish-debug.py")
+
+        self.assertEqual(len(self.publish(symbols=refuse)), 1)
+        self.assertEqual(self.pushed, [])
+        self.assertEqual(self.results(), [])
 
     def test_a_lane_cannot_publish_another_lanes_app_or_the_sdk(self):
         self.lane(0, "x.y.b")
