@@ -115,7 +115,7 @@
   "com.oculusdesktop.Atelier": "87b633c6d331829ca19f826cfb474dc189d5a1bd:07055b06b2fa",
   "com.oculusdesktop.Cabinet": "824419575a551b207fdc56f17c15bb078efb99cf:07055b06b2fa",
   "com.oculusdesktop.Drift": "44e0e3f622aad96cfbe3b9eb0d61b09688c7da4a:07055b06b2fa",
-  "com.oculusdesktop.Lighting": "9f1756f5bba9fb69dd95151a5c84422a73b4a031:07055b06b2fa",
+  "com.oculusdesktop.Lighting": "70d520f1faff17159f7ed27159d0dcb39852d3d7:07055b06b2fa",
   "com.oculusdesktop.Marquee": "2898fc084bc4bff50d8c695a0d02d1df6845f53a:07055b06b2fa",
   "com.oculusdesktop.archives": "9dbbd192e8899f7cf5f1d791cd165692527e577b:db6cf38583ef:eb511ca0f6894344",
   "com.oculusdesktop.calculator": "08c2caa38508fda046530e69eb5e6b11e2292393:0084ed480be4",
@@ -4051,6 +4051,6 @@
  },
  "failed": {},
  "pending": [],
- "runtime": "4b68f0585512f2cc860f58c023cc99068d3d82a280a9fc7ae759a1cf4085040f",
+ "runtime": "7d2d3e709ea47f61bf0592be737ce3b6c3073a1d1696556e754217cc35a05843",
  "runtime_content": "9b61747871679456ff1b0051b22991992429807ef0144474d69fdd85c0517a92"
 }
