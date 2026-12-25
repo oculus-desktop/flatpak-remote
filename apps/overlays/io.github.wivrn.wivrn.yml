@@ -1,5 +1,5 @@
 # WiVRn (the OpenXR streaming server for standalone headsets), from Flathub's package and rebuilt on the Oculus
-# runtime (docs/adr/0042). Server only: System Settings > VR Headset is its interface, over D-Bus.
+# runtime (docs/adr/0046). Server only: System Settings > VR Headset is its interface, over D-Bus.
 strict: true
 
 set:
@@ -178,7 +178,7 @@ append-modules:
         path: io.github.wivrn.wivrn.svg
 
   # Virtual keyboard, mouse and gamepad for the headset's input: the policy and service that oculus-app-services installs
-  # on the computer, signed (input-service.patch makes WiVRn use it; docs/adr/0031 and 0042)
+  # on the computer, signed (input-service.patch makes WiVRn use it; docs/adr/0031 and 0046)
   - name: oculus-input
     buildsystem: simple
     build-commands:

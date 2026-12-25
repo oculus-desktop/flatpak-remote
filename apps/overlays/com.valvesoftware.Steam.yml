@@ -19,7 +19,7 @@ set:
     # Sign-in waits for NetworkManager's state, and gives up after 10s without it. A slow first logon then loses the race
     # with that wait, and the library spins until Steam is restarted
     - --system-talk-name=org.freedesktop.NetworkManager
-    # WiVRn, the VR streaming server (docs/adr/0042): its socket, the files that make it the active OpenXR and OpenVR
+    # WiVRn, the VR streaming server (docs/adr/0046): its socket, the files that make it the active OpenXR and OpenVR
     # runtime, and the app's folder those files point into. Flatpak leaves out what doesn't exist
     - --filesystem=xdg-run/wivrn:ro
     - --filesystem=xdg-config/openxr:ro

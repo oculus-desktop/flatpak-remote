@@ -1,4 +1,4 @@
-Publish the headset's battery on D-Bus, for System Settings > VR Headset (docs/adr/0042). The server already receives it.
+Publish the headset's battery on D-Bus, for System Settings > VR Headset (docs/adr/0046). The server already receives it.
 Remove when upstream WiVRn publishes it.
 
 diff --git a/dbus/io.github.wivrn.Server.xml b/dbus/io.github.wivrn.Server.xml

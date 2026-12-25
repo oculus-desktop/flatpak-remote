@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build the apps with host services in a Fedora container that has the Oculus build of Flatpak, so that their manifests
-# may use what only it has (--hidraw=vr, docs/adr/0042). The other lanes use Flathub's container and stock Flatpak.
+# may use what only it has (--hidraw=vr, docs/adr/0046). The other lanes use Flathub's container and stock Flatpak.
 # Usage, inside fedora:$FEDORA_RELEASE with the checkout at /work and the Pantheon repo at /repo:
 #   build-service-lane.sh <apps-plan.json> <out dir>
 set -euo pipefail
