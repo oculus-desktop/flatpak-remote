@@ -1,37 +1,22 @@
 #!/bin/bash
 # Compute the Oculus delta on top of Fedora's runtime layer.
-#   make-delta.sh <base-oci-dir> <packages-file> <out-delta-dir>
-# Unpacks Fedora's (single) runtime layer, installs the Oculus packages over it with dnf (Fedora's rpmdb is in
-# the layer, so only packages the base lacks are installed), and keeps just the files that are new or changed.
+#   make-delta.sh <base-oci-dir> <packages-file> <out-delta-dir> <out-updates-dir>
+# Unpacks Fedora's (single) runtime layer, brings its packages up to date and installs the Oculus packages over it
+# (Fedora's rpmdb is in the layer, so dnf knows what's there), and keeps just the files that are new or changed:
+# Fedora's updates in <out-updates-dir>, what Oculus adds on top of them in <out-delta-dir>.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/../config.env"
 
-base=${1:?usage: make-delta.sh <base-oci-dir> <packages-file> <out-delta-dir>}
+base=${1:?usage: make-delta.sh <base-oci-dir> <packages-file> <out-delta-dir> <out-updates-dir>}
 packages=${2:?}
 out=${3:?}
+updates_out=${4:?}
 pantheon_repo=${PANTHEON_REPO:-/repo}
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-mkdir -p "$work/base" "$work/root"
-
-# The base image has exactly one layer (Fedora builds it that way); refuse to guess otherwise
-layers=$(python3 -c "
-import json,sys
-d='$base'
-idx=json.load(open(d+'/index.json'))
-m=json.load(open(d+'/blobs/'+idx['manifests'][0]['digest'].replace(':','/')))
-print('\n'.join(l['digest'] for l in m['layers']))")
-[ "$(echo "$layers" | wc -l)" -eq 1 ] || { echo "expected a single base layer, got: $layers" >&2; exit 1; }
-tar -xzf "$base/blobs/${layers/:/\/}" -C "$work/base"
-
-# Install into a root whose /usr is the Fedora runtime's files/ and whose /etc is usr/etc
-cp -a "$work/base/files" "$work/root/usr"
-ln -s usr/etc "$work/root/etc"
-# Some packages list files under /lib (libgcc): the same directory as /usr/lib, as on a real system
-ln -s usr/lib "$work/root/lib"
-ln -s usr/lib64 "$work/root/lib64"
+"$here/unpack-base.sh" "$base" "$work"
 
 repo_opts=()
 if [ -d "$pantheon_repo" ]; then
@@ -59,7 +44,37 @@ if grep -qx gstreamer1-plugins-base "$packages" && ! compgen -G "$work/rpms/gstr
     echo "gstreamer1-plugins-base isn't the Oculus build (is it in the Pantheon repo yet?)" >&2
     exit 1
 fi
-# Extra Fedora packages for this runtime kind (e.g. -devel libraries in the SDK). Resolved against the base's own rpmdb,
+# rpm creates a package's users even with --noscripts, which fails in this tree (samba-common): skip that too
+rpm_install() { rpm --root="$work/root" --define '__systemd_sysusers /bin/true' --nodeps --noscripts --nosignature "$@"; }
+
+# Fedora's base images lag its repositories: update every package in them, as `dnf upgrade` would. The Pantheon
+# packages are left out by name, so Fedora's builds of them never replace ours. The updates get their own layer.
+ours=$(rpm -qp --qf '%{NAME},' "$work"/rpms/*.rpm)
+mkdir -p "$work/updates"
+dnf -y upgrade --use-host-config --releasever="$FEDORA_RELEASE" --installroot="$work/root" \
+    --setopt=install_weak_deps=False --exclude="${ours%,}" --destdir="$work/updates"
+# A glibc update brings every language pack with it: gigabytes, as hardlinked locale files are copied one by one.
+# The base's own stay.
+rm -f "$work"/updates/glibc-all-langpacks-*.rpm "$work"/updates/glibc-langpack-*.rpm
+if compgen -G "$work/updates/*.rpm" >/dev/null; then
+    rpm_install -Uvh "$work"/updates/*.rpm
+fi
+# dnf skips an update whose dependencies it can't meet: say which, so the build log shows what stayed behind
+behind=$(dnf -q repoquery --use-host-config --releasever="$FEDORA_RELEASE" --installroot="$work/root" --upgrades \
+    --latest-limit=1 --exclude="${ours}glibc-all-langpacks,glibc-langpack-*" --queryformat '%{name}-%{evr}.%{arch}\n')
+[ -z "$behind" ] || printf 'warning: still behind Fedora:\n%s\n' "$behind" >&2
+# glibc's iconv cache is filled by a scriptlet: the update leaves it empty
+iconvconfig --prefix="$work/root"
+# The same could happen to any file a scriptlet writes
+(cd "$work/base/files" && find . -type f -size +0) | while IFS= read -r f; do
+    if [ -f "$work/root/usr/$f" ] && [ ! -s "$work/root/usr/$f" ]; then
+        echo "warning: the update emptied /usr/${f#./}" >&2
+    fi
+done
+# The updated runtime, before anything of ours: what the Oculus layer is compared with
+cp -a "$work/root/usr" "$work/updated"
+
+# Extra Fedora packages for this runtime kind (e.g. -devel libraries in the SDK). Resolved against the updated base's rpmdb,
 # so only what the runtime lacks is downloaded.
 fedora_list="$here/oculus-${RUNTIME_KIND:-platform}-fedora-packages.txt"
 if [ -f "$fedora_list" ] && grep -qv '^\s*#\|^\s*$' "$fedora_list"; then
@@ -80,8 +95,7 @@ if [ -f "$i686_list" ]; then
     dnf -y download --resolve --use-host-config --releasever="$FEDORA_RELEASE" --installroot="$work/root" \
         --arch=i686 --arch=noarch --destdir="$work/rpms" $(grep -hv '^\s*#\|^\s*$' "$i686_list")
 fi
-# Fedora's runtime images can lag a glibc update. The downloads above then bring the newer glibc, and with it every
-# language pack: gigabytes in the delta, as hardlinked locale files are copied one by one. The base's own stay.
+# The downloads above can bring language packs too; as above, the base's own stay
 rm -f "$work"/rpms/glibc-all-langpacks-*.rpm "$work"/rpms/glibc-langpack-*.rpm
 # Packages the base already has at this exact version (listed explicitly, so dnf still downloaded them) are left alone,
 # but only if the base really has their libraries: Fedora's SDK image can record a package in its rpmdb while the files
@@ -102,7 +116,7 @@ for f in "$work"/rpms/*.rpm; do
         fi
     fi
 done
-rpm --root="$work/root" --nodeps --noscripts --nosignature "${replace[@]:0:1}" -Uvh "$work"/rpms/*.rpm
+rpm_install "${replace[@]:0:1}" -Uvh "$work"/rpms/*.rpm
 
 # Scriptlets were skipped, so recompile the GSettings schema cache here: packages like evolution-data-server add schemas
 # that apps can't load (GLib aborts "Settings schema ... is not installed") until gschemas.compiled lists them
@@ -133,10 +147,11 @@ if [ -n "${LIBS_OUT:-}" ]; then
     python3 "$here/list-libs.py" "$work/root/usr" "$LIBS_OUT"
 fi
 
-mkdir -p "$out/files"
-python3 "$here/tree-delta.py" "$work/base/files" "$work/root/usr" "$out/files"
+mkdir -p "$out/files" "$updates_out/files"
+python3 "$here/tree-delta.py" "$work/base/files" "$work/updated" "$updates_out/files"
+python3 "$here/tree-delta.py" "$work/updated" "$work/root/usr" "$out/files"
 
-# Every shared library the delta's binaries need must exist in Fedora's runtime or in the delta
+# Every shared library the new binaries need must exist in Fedora's runtime or in one of our layers
 missing=0
 while IFS= read -r elf; do
     for lib in $(readelf -d "$elf" 2>/dev/null | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p'); do
@@ -145,7 +160,9 @@ while IFS= read -r elf; do
             missing=1
         fi
     done
-done < <(find "$out/files" -type f \( -name '*.so*' -o -perm -u+x \) -exec sh -c 'for f; do head -c4 "$f" | grep -q "ELF" && echo "$f"; done' sh {} +)
+done < <(find "$updates_out/files" "$out/files" -type f \( -name '*.so*' -o -perm -u+x \) -exec sh -c 'for f; do head -c4 "$f" | grep -q "ELF" && echo "$f"; done' sh {} +)
 [ "$missing" -eq 0 ] || exit 1
 
-echo "delta: $(find "$out/files" -type f | wc -l) files, $(du -sh "$out" | cut -f1)"
+for tree in "$updates_out" "$out"; do
+    echo "$(basename "$tree"): $(find "$tree/files" -type f | wc -l) files, $(du -sh "$tree" | cut -f1)"
+done

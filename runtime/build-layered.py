@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Assemble a layered Flatpak OCI image: Fedora's runtime layer(s) unchanged, plus one Oculus layer.
+"""Assemble a layered Flatpak OCI image: Fedora's runtime layer(s) unchanged, an optional Fedora Updates layer, and
+one Oculus layer.
 
-usage: build-layered.py <base-oci-dir> <delta-tree> <name> <version> <out-oci-dir>
+usage: build-layered.py <base-oci-dir> <delta-tree> <name> <version> <out-oci-dir> [<updates-tree>]
 
   base-oci-dir  OCI layout of Fedora's runtime image (skopeo copy docker://... oci:<dir>)
   delta-tree    directory holding only the files that are new or changed relative to the base, laid out
                 like the base layer (files/...). Whiteouts are not supported (runtime layers only add or replace).
   name          runtime ID, com.oculusdesktop.Platform or com.oculusdesktop.Sdk
   version       runtime branch (the OS version, 27.0)
+  updates-tree  Fedora's updates to the base, laid out like delta-tree; they go in a layer of their own, under ours
 
 The runtime's `metadata` is the base's with only the [Runtime] name/runtime/sdk lines rewritten, so extension
 points and environment follow Fedora automatically.
@@ -119,15 +121,16 @@ def base_metadata(base_dir, layers):
 
 
 def delta_layer(tree, metadata_text):
-    """Return (gzip bytes, diff_id) of a tar with the delta tree and the new metadata file."""
+    """Return (gzip bytes, diff_id) of a tar with a delta tree and, when given, the new metadata file."""
     raw = io.BytesIO()
     with tarfile.open(fileobj=raw, mode="w", format=tarfile.PAX_FORMAT) as tar:
-        info = tarfile.TarInfo("metadata")
-        data = metadata_text.encode()
-        info.size = len(data)
-        info.mode = 0o644
-        info.mtime = 0
-        tar.addfile(info, io.BytesIO(data))
+        if metadata_text is not None:
+            info = tarfile.TarInfo("metadata")
+            data = metadata_text.encode()
+            info.size = len(data)
+            info.mode = 0o644
+            info.mtime = 0
+            tar.addfile(info, io.BytesIO(data))
         for path in sorted(pathlib.Path(tree).rglob("*")):
             arcname = path.relative_to(tree).as_posix()
             ti = tar.gettarinfo(str(path), arcname)
@@ -147,7 +150,7 @@ def delta_layer(tree, metadata_text):
     return buf.getvalue(), diff_id
 
 
-def build(base_dir, tree, name, version, out_dir, arch="x86_64"):
+def build(base_dir, tree, name, version, out_dir, arch="x86_64", updates=None):
     ref = f"runtime/{name}/{arch}/{version}"
     base_index = read_json(pathlib.Path(base_dir) / "index.json")
     base_manifest = read_json(blob_path(base_dir, base_index["manifests"][0]["digest"]))
@@ -170,9 +173,16 @@ def build(base_dir, tree, name, version, out_dir, arch="x86_64"):
     metadata_text = retarget_metadata(base_text, name, version, arch)
     if name == "com.oculusdesktop.Sdk":
         metadata_text += sdk_extension_points(base_text, sdk_extension_names())
-    gz, diff_id = delta_layer(tree, metadata_text)
-    digest, size = add_blob(out, gz)
-    layers.append({"mediaType": MT_LAYER, "digest": digest, "size": size})
+    added = []  # (history name, diff_id) of each layer on top of the base's
+    trees = [("oculus layer", tree, metadata_text)]
+    # Fedora's updates go under our layer, which stays the same size whatever Fedora changes; none, no layer
+    if updates and any(pathlib.Path(updates).rglob("*/*")):
+        trees.insert(0, ("fedora updates layer", updates, None))
+    for history, layer_tree, layer_metadata in trees:
+        gz, diff_id = delta_layer(layer_tree, layer_metadata)
+        digest, size = add_blob(out, gz)
+        layers.append({"mediaType": MT_LAYER, "digest": digest, "size": size})
+        added.append((history, diff_id))
 
     config = json.loads(json.dumps(base_config))
     labels = config.setdefault("config", {}).setdefault("Labels", {})
@@ -187,11 +197,13 @@ def build(base_dir, tree, name, version, out_dir, arch="x86_64"):
     labels["org.flatpak.commit-metadata.ostree.ref-binding"] = ref_binding_label(ref)
     for key in ("io.github.containers.DeltaUrl",):
         labels.pop(key, None)
-    config.setdefault("rootfs", {"type": "layers", "diff_ids": []})["diff_ids"].append(diff_id)
-    config["history"] = [{"created_by": "fedora base layer"}] * (len(layers) - 1) + [{"created_by": "oculus layer"}]
+    config.setdefault("rootfs", {"type": "layers", "diff_ids": []})["diff_ids"] += [diff_id for _, diff_id in added]
+    config["history"] = ([{"created_by": "fedora base layer"}] * (len(layers) - len(added))
+                         + [{"created_by": history} for history, _ in added])
 
-    # What apps are built against: Fedora's base layers plus our (deterministic) layer, whatever the build timestamps say
-    content = hashlib.sha256("\n".join([l["digest"] for l in layers[:-1]] + [diff_id]).encode()).hexdigest()
+    # What apps are built against: Fedora's base layers plus our (deterministic) layers, whatever the build timestamps say
+    content = hashlib.sha256("\n".join([l["digest"] for l in layers[:-len(added)]]
+                                       + [diff_id for _, diff_id in added]).encode()).hexdigest()
     out.with_name(out.name + ".content-hash").write_text(content + "\n")
 
     config_digest, config_size = add_blob(out, json.dumps(config).encode())
@@ -211,10 +223,10 @@ def build(base_dir, tree, name, version, out_dir, arch="x86_64"):
 
 
 def main(argv):
-    if len(argv) != 6:
+    if len(argv) not in (6, 7):
         print(__doc__, file=sys.stderr)
         return 2
-    print(build(*argv[1:]))
+    print(build(*argv[1:6], updates=argv[6] if len(argv) == 7 else None))
     return 0
 
 

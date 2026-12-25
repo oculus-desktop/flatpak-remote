@@ -28,3 +28,4 @@ glib2-devel
 # Fedora's GStreamer base libraries and plugins, rebuilt (packages/specs/oculus-gstreamer1-plugins-base): Fedora's
 # GL colour conversion crashes NVIDIA's driver when a WebKitGTK app plays video
 gstreamer1-plugins-base
+gstreamer1-plugins-base-devel

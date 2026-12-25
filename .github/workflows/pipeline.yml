@@ -54,12 +54,8 @@ jobs:
         id: rpms
         run: |
           set -a; . ./config.env; set +a
-          pk=$(cat runtime/oculus-*-fedora-packages.txt | grep -v '^#' | tr -d '!' | sort -u | tr '\n' ' ')
-          podman run --rm registry.fedoraproject.org/fedora:$FEDORA_RELEASE sh -c "
-            dnf repoquery -q --releasever=$FEDORA_RELEASE --arch=x86_64 --arch=noarch --latest-limit=1 --queryformat '%{name}-%{evr}.%{arch}\n' $pk
-            dnf repoquery -q --releasever=$FEDORA_RELEASE --arch=x86_64 --arch=noarch --latest-limit=1 --recursive --providers-of=requires --queryformat '%{name}-%{evr}.%{arch}\n' $pk
-            dnf repoquery -q --releasever=$FEDORA_RELEASE --arch=i686 --latest-limit=1 --queryformat '%{name}-%{evr}.%{arch}\n' $(cat runtime/oculus-*-i686-packages.txt | grep -v '^#' | tr '\n' ' ')
-          " | sort -u > fedora-rpms.txt
+          podman run --rm -v "$PWD:/work:Z" registry.fedoraproject.org/fedora:$FEDORA_RELEASE bash -c \
+            'dnf -y install skopeo python3 >/dev/null && /work/runtime/fedora-versions.sh' > fedora-rpms.txt
           wc -l fedora-rpms.txt
           echo "hash=$(sha256sum fedora-rpms.txt | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - id: plan
@@ -105,7 +101,24 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y skopeo
           name=com.oculusdesktop.Platform
           [ "${{ matrix.kind }}" = sdk ] && name=com.oculusdesktop.Sdk
-          scripts/publish-oci.sh out/runtime.oci "$name"
+          echo "RUNTIME_NAME=$name" >> "$GITHUB_ENV"
+          # What machines have now, before it is replaced: the deltas are made against it. Without it there are none
+          set -a; . ./config.env; set +a
+          skopeo copy "docker://$REGISTRY_HOST/$REGISTRY_NS/${name,,}:latest" oci:out/previous.oci:latest || rm -rf out/previous.oci
+          DIGEST_OUT=$PWD/out/digest scripts/publish-oci.sh out/runtime.oci "$name"
+      # Never holds up a release: without a delta, machines download the layers in full
+      - name: Publish deltas from the previous ${{ matrix.kind }} runtime
+        continue-on-error: true
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -d out/previous.oci ] || exit 0
+          mkdir -p out/tar-diff
+          curl -fsSL -o out/tar-diff.tar.gz https://github.com/containers/tar-diff/releases/download/v0.6.2/tar-diff_0.6.2_Linux_x86_64.tar.gz
+          echo "41cbe3b25260d3b2b754c5d75f7542e00b5dec5e3a6db895f53227f4eee43d5c  out/tar-diff.tar.gz" | sha256sum -c
+          tar -xzf out/tar-diff.tar.gz -C out/tar-diff
+          TAR_DIFF_DIR=$PWD/out/tar-diff python3 scripts/publish-deltas.py out/previous.oci out/runtime.oci "$RUNTIME_NAME" "$(cat out/digest)"
       - uses: actions/upload-artifact@v4
         with:
           name: "runtime-hash-${{ matrix.kind }}"

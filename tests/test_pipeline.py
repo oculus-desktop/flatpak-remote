@@ -375,6 +375,39 @@ class LayeredImageTest(unittest.TestCase):
         (root / "index.json").write_text(json.dumps({"manifests": [{"digest": mdigest, "size": msize}]}))
         return layer_digest
 
+    def test_fedora_updates_get_their_own_layer_under_ours(self):
+        import tarfile, tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = pathlib.Path(tmp)
+            base_layer = self.make_base(tmp / "base")
+            (tmp / "updates" / "files" / "lib64").mkdir(parents=True)
+            (tmp / "updates" / "files" / "lib64" / "libssl.so.4").write_bytes(b"newer")
+            (tmp / "delta" / "files").mkdir(parents=True)
+
+            def build(out):
+                digest = build_layered.build(tmp / "base", tmp / "delta", "com.oculusdesktop.Platform", "27.0",
+                                             tmp / out, updates=tmp / "updates")
+                return json.loads(build_layered.blob_path(tmp / out, digest).read_text())
+
+            manifest = build("out")
+            self.assertEqual(manifest["layers"][0]["digest"], base_layer)
+            self.assertEqual(len(manifest["layers"]), 3)
+            with tarfile.open(build_layered.blob_path(tmp / "out", manifest["layers"][1]["digest"])) as tar:
+                self.assertNotIn("metadata", tar.getnames())
+                self.assertIn("files/lib64/libssl.so.4", tar.getnames())
+            config = json.loads(build_layered.blob_path(tmp / "out", manifest["config"]["digest"]).read_text())
+            self.assertEqual(len(config["rootfs"]["diff_ids"]), 3)
+            self.assertEqual([h["created_by"] for h in config["history"]][1:], ["fedora updates layer", "oculus layer"])
+            content = (tmp / "out.content-hash").read_text()
+
+            # A change of ours leaves the updates layer as it was; a change of Fedora's changes what apps build against
+            (tmp / "delta" / "files" / "ours").write_bytes(b"x")
+            again = build("out2")
+            self.assertEqual(again["layers"][1]["digest"], manifest["layers"][1]["digest"])
+            (tmp / "updates" / "files" / "lib64" / "libssl.so.4").write_bytes(b"newest")
+            build("out3")
+            self.assertNotEqual((tmp / "out3.content-hash").read_text(), content)
+
     def test_base_layer_is_kept_and_oculus_layer_added(self):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
