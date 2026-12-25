@@ -134,7 +134,7 @@
   "com.oculusdesktop.quill": "bf5b724995aaa269ff63ffe0ec62338d9ed917a6:07055b06b2fa",
   "com.oculusdesktop.screenshot": "dd38d033988ad473c67b5a1840268017b666de20:0084ed480be4",
   "com.oculusdesktop.stamp": "a967db388b64b3f3c813c337845492674e731562:07055b06b2fa",
-  "com.oculusdesktop.strata": "077fed65e7e81913dd103d82e05b84eea83bf101:3b2f7f4a78bd",
+  "com.oculusdesktop.strata": "aad7d470643db2fccfa6dc77c358177303aafbc6:3b2f7f4a78bd",
   "com.oculusdesktop.tasks": "66de9fcad9ced705c77a8998fc53e7e7bc23180e:751c27b43851",
   "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:8bf47fb73d14",
   "com.oculusdesktop.web": "53686d73f3dbcbf77479e7dac13b5096166276b8:07055b06b2fa",
@@ -171,6 +171,7 @@
   "io.github.ryonakano.louper": "5408e03125be08ed4ff95e38b94291c867b50151:0084ed480be4",
   "io.github.stsdc.gadget_clock": "90d4b3ecd2b8bba9eebb40777eaf2ba908d7b197:db2ca5aaa5f6",
   "io.github.teamcons.unboxing": "10fee35d2bd79f41705ba2f9a6293f1294bdd153:74d8ec0f95a2",
+  "io.github.wivrn.wivrn": "3778dd266340bace670be7fb35daec3839afcecf:f31e1e90785a",
   "io.github.wpkelso.slate": "3ec9c75d1e47cf5e000cdb12475aa01cf2bdb71f:0084ed480be4",
   "io.github.xchan14.larawan": "948d415b68fd6c05ca03884ed726804aa11b6350:fcdad1f48301",
   "io.github.z0o0p.alohomora": "59d8017d1c45b5b68bd139addae587d9ac00829e:0084ed480be4",
@@ -3550,6 +3551,36 @@
    "pkgconfig:polkit-gobject-1": "c2c8b329f7acbd89",
    "pkgconfig:sqlite3": "138380ce5c2c76fa"
   },
+  "io.github.wivrn.wivrn": {
+   "ld-linux-x86-64.so.2": "8369872922d30be8",
+   "libGLU.so.1": "73c8b928cc9505a6",
+   "libGLX.so.0": "c218f297ac5dd710",
+   "libOpenGL.so.0": "cb95c8bf78f50159",
+   "libX11.so.6": "1d2e454493d37a1e",
+   "libarchive.so.13": "d02c764cbec33e5f",
+   "libc.so.6": "1c4ece44dbbcedb2",
+   "libcairo.so.2": "d89988171869bc7a",
+   "libcrypto.so.4": "a0487cac9dcb9643",
+   "libdbus-1.so.3": "7019553d7c11e56f",
+   "libdrm.so.2": "d122dee648037896",
+   "libgcc_s.so.1": "91e0dd0a46dcb5ab",
+   "libgio-2.0.so.0": "7ea7303cd62b0e4a",
+   "libglib-2.0.so.0": "96292bb0df286f4f",
+   "libgobject-2.0.so.0": "398b2cde78d43d32",
+   "libm.so.6": "ca0506c905983263",
+   "libnotify.so.4": "1d27ca6c15c4d522",
+   "libpipewire-0.3.so.0": "339a8af32eeda6ec",
+   "libpng16.so.16": "fd35e695df31e880",
+   "librsvg-2.so.2": "82924a54cac03e33",
+   "libstdc++.so.6": "baa3610188cd93ce",
+   "libsystemd.so.0": "0ee74df555a9c174",
+   "libva-drm.so.2": "50b75ba2032a02f6",
+   "libva-x11.so.2": "1f86dff1f06d6a51",
+   "libva.so.2": "2cd1d4893704cefc",
+   "libvdpau.so.1": "0485b9977bef45cb",
+   "libvulkan.so.1": "d5fd34e8b0dd6e67",
+   "libz.so.1": "bcc97bb783dd4986"
+  },
   "io.github.wpkelso.slate": {
    "libc.so.6": "1c4ece44dbbcedb2",
    "libgio-2.0.so.0": "7ea7303cd62b0e4a",
@@ -4057,10 +4088,6 @@
    "fp": "f8ba15eb6f1c4fca4348d0888a614cde74534cacecdad7155967fe4937da0351",
    "key": "7192ac12cf875e2ee5337792436456a1d8a86243:bb8ba6317b07"
   },
-  "io.github.wivrn.wivrn": {
-   "fp": "6ca7276944206ec3f70b7c0dce90fdeb87b070288c40063fbb367b7adb5f9815",
-   "key": "3778dd266340bace670be7fb35daec3839afcecf:f31e1e90785a"
-  },
   "page.codeberg.elly_code.inscriptions": {
    "fp": "f8ba15eb6f1c4fca4348d0888a614cde74534cacecdad7155967fe4937da0351",
    "key": "6f5016cfb5f304df13bc5318111525da407179ba:0084ed480be4"
@@ -4070,11 +4097,7 @@
    "key": "66c23ee3960abc5c561f13b2a8a9a0500c8b3685:1a92c5ad63ab"
   }
  },
- "pending": [
-  "com.oculusdesktop.Android",
-  "com.oculusdesktop.strata",
-  "io.github.wivrn.wivrn"
- ],
+ "pending": [],
  "runtime": "4c0c31f5b64478ce05dca5b3f8c7b3830d5baf368fadb5c19e1c2f816c06d24e",
  "runtime_content": "110a9adec273b420f8aaf6806b392b30acfb2599a5017b0c672d9f0a0dacd53e"
 }
