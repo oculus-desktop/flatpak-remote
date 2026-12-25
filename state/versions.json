@@ -1,6 +1,6 @@
 {
  "apps": {
-  "com.anthropic.ClaudeDesktop": "86c03322899c6f4c165057fc6e78f3ad896248cc:1a53a5a58a6e",
+  "com.anthropic.ClaudeDesktop": "5fd7877dd45cf7b777f0306d97b0573c14497ba3:1a53a5a58a6e",
   "com.discordapp.Discord": "287f45fc496ac3a5df84f336abdfa19d66311d2f:d3121754b49d",
   "com.epicgames.launcher": "f1c08735ab16a15434c2c8d9ab3cc1a8b9a0c685:a52af9f8cdf0",
   "com.github.akiraux.akira": "c26a02cb649a7f8de342e57ffdef9b7a60fb128a:2dc0a1ada4ff",
@@ -133,7 +133,7 @@
   "com.oculusdesktop.photos": "82607e02d19b14dd7c4cbbd7696651ee4310d365:257032a4a6aa",
   "com.oculusdesktop.quill": "bf5b724995aaa269ff63ffe0ec62338d9ed917a6:07055b06b2fa",
   "com.oculusdesktop.screenshot": "dd38d033988ad473c67b5a1840268017b666de20:0084ed480be4",
-  "com.oculusdesktop.stamp": "b85a7b6819557cb99c63b2e799d2d8ee8f687abc:07055b06b2fa",
+  "com.oculusdesktop.stamp": "0ca2d497b3dee5dc4e14bb871e884318fa91f950:07055b06b2fa",
   "com.oculusdesktop.strata": "077fed65e7e81913dd103d82e05b84eea83bf101:3b2f7f4a78bd",
   "com.oculusdesktop.tasks": "66de9fcad9ced705c77a8998fc53e7e7bc23180e:751c27b43851",
   "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:8bf47fb73d14",
@@ -2695,8 +2695,8 @@
    "libjavascriptcoregtk-6.0.so.1": "56a7ca65a329d903",
    "libjson-glib-1.0.so.0": "ea2c5b5c4a24824b",
    "libm.so.6": "ca0506c905983263",
-   "libmarble-7.so.1": "7afdc92b198bb575",
-   "libmarble-core-1.so.1": "a4497ec45b41c67c",
+   "libmarble-7.so.1": "d37159c462c3e3d6",
+   "libmarble-core-1.so.1": "6533fce4fce4a67c",
    "libnss3.so": "2aad04f723550ed5",
    "libpango-1.0.so.0": "4b3e962630ed49a7",
    "libportal-gtk4.so.1": "0293a2853173072a",
@@ -4057,10 +4057,6 @@
    "fp": "f8ba15eb6f1c4fca4348d0888a614cde74534cacecdad7155967fe4937da0351",
    "key": "7192ac12cf875e2ee5337792436456a1d8a86243:bb8ba6317b07"
   },
-  "com.oculusdesktop.stamp": {
-   "fp": "5586f64625e81973d32c5c5c261b7d2beae21a0aac0d2ca896212fd046d0fc79",
-   "key": "c58916e6f2ece456bbad3b96fe87a83bb2e03ffd:07055b06b2fa"
-  },
   "page.codeberg.elly_code.inscriptions": {
    "fp": "f8ba15eb6f1c4fca4348d0888a614cde74534cacecdad7155967fe4937da0351",
    "key": "6f5016cfb5f304df13bc5318111525da407179ba:0084ed480be4"
@@ -4071,6 +4067,6 @@
   }
  },
  "pending": [],
- "runtime": "caea203bb01ec0f90175a967e41551424f17c8da50d2dbb3baeb26efa92e92e7",
+ "runtime": "917627008c3a669123756ad81763d4f07ce338661604f1f01121aa469c5e458e",
  "runtime_content": "5586f64625e81973d32c5c5c261b7d2beae21a0aac0d2ca896212fd046d0fc79"
 }
