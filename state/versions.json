@@ -123,7 +123,7 @@
   "com.oculusdesktop.camera": "0f92c02238d75584094f7e6b319719c93f676da2:ecf6916dc1f4",
   "com.oculusdesktop.capnet-assist": "75117f3a6ba52a137e42e137a45038885ee11151:0084ed480be4",
   "com.oculusdesktop.cellmere": "0ce8022c98d0252c576ea62ae1a6244d5b6b5dcd:07055b06b2fa",
-  "com.oculusdesktop.code": "ae29ba86b041a2e13fed7e1d2b28618f3885adf9:ccd031661152",
+  "com.oculusdesktop.code": "b5b3e4806d2bb3c365525e74f6fef0635a560fcf:ccd031661152",
   "com.oculusdesktop.containers": "ce76abc833684d4808658e01bf78f087286cb93b:07055b06b2fa",
   "com.oculusdesktop.fonts": "ac8422729e7b5982f5398e9a7c9bea348ccde282:07055b06b2fa",
   "com.oculusdesktop.lectern": "354758133ef1ed6ea3d05b417c41d1b9c6fbd716:07055b06b2fa",
@@ -133,7 +133,7 @@
   "com.oculusdesktop.photos": "82607e02d19b14dd7c4cbbd7696651ee4310d365:257032a4a6aa",
   "com.oculusdesktop.quill": "bf5b724995aaa269ff63ffe0ec62338d9ed917a6:07055b06b2fa",
   "com.oculusdesktop.screenshot": "dd38d033988ad473c67b5a1840268017b666de20:0084ed480be4",
-  "com.oculusdesktop.stamp": "0ca2d497b3dee5dc4e14bb871e884318fa91f950:07055b06b2fa",
+  "com.oculusdesktop.stamp": "a166e0030b62be45339e7846ca34ba333522c562:07055b06b2fa",
   "com.oculusdesktop.strata": "077fed65e7e81913dd103d82e05b84eea83bf101:3b2f7f4a78bd",
   "com.oculusdesktop.tasks": "66de9fcad9ced705c77a8998fc53e7e7bc23180e:751c27b43851",
   "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:8bf47fb73d14",
@@ -4067,6 +4067,6 @@
   }
  },
  "pending": [],
- "runtime": "917627008c3a669123756ad81763d4f07ce338661604f1f01121aa469c5e458e",
+ "runtime": "923ab11d4cb2f10c7516eeeadbe911c8f780aea7117427722d90e02db1588bb6",
  "runtime_content": "5586f64625e81973d32c5c5c261b7d2beae21a0aac0d2ca896212fd046d0fc79"
 }
