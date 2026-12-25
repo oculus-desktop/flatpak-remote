@@ -4070,7 +4070,10 @@
    "key": "66c23ee3960abc5c561f13b2a8a9a0500c8b3685:1a92c5ad63ab"
   }
  },
- "pending": [],
+ "pending": [
+  "com.oculusdesktop.Android",
+  "io.github.wivrn.wivrn"
+ ],
  "runtime": "1fd95df494aec620d0b07b5c1966c177c232940115d74f675a54cdf4a0b32e6c",
  "runtime_content": "6ca7276944206ec3f70b7c0dce90fdeb87b070288c40063fbb367b7adb5f9815"
 }
