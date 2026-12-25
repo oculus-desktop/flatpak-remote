@@ -26,6 +26,19 @@ class DeltaDocumentsTest(unittest.TestCase):
                            l["annotations"]["io.github.containers.delta.to"]) for l in manifest["layers"]],
                          [("sha256:oldtop", "sha256:layer0"), ("sha256:oldtop", "sha256:layer1")])
 
+    def test_earlier_images_are_kept_newest_first(self):
+        published = {"annotations": {"io.github.containers.delta.target": "v4",
+                                     "com.oculusdesktop.delta.sources": "v3,v2,v1"}}
+        self.assertEqual(publish_deltas.source_digests("v5", ["v4"], published), ["v4", "v3", "v2", "v1"])
+        self.assertEqual(publish_deltas.source_digests("v6", ["v5"], published), ["v5", "v4", "v3", "v2"])
+
+    def test_earlier_images_without_a_record_or_after_a_missed_run(self):
+        self.assertEqual(publish_deltas.source_digests("v2", ["v1"], None), ["v1"])
+        # Made again for the same image, with more to start from
+        published = {"annotations": {"io.github.containers.delta.target": "v4"}}
+        self.assertEqual(publish_deltas.source_digests("v4", ["v3", "v2", "v3"], published), ["v3", "v2"])
+        self.assertEqual(publish_deltas.source_digests("v4", [], None), [])
+
     def test_empty_files_are_not_used_as_sources(self):
         with tempfile.TemporaryDirectory() as tmp:
             files = pathlib.Path(tmp, "files")

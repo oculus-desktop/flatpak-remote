@@ -18,8 +18,6 @@ trap 'rm -f "$digest"' EXIT
 # Without the key in skopeo's environment: it has no use for it
 env -u OCULUS_SIGNING_KEY skopeo copy --digestfile "$digest" --dest-creds "${GHCR_USER:-oculus-desktop}:$GHCR_TOKEN" \
     "oci:$1" "docker://$REGISTRY_HOST/$REGISTRY_NS/$name:latest"
-# For the caller that needs to name what was pushed (publish-deltas.py)
-[ -z "${DIGEST_OUT:-}" ] || cp "$digest" "$DIGEST_OUT"
 if [ -n "${OCULUS_SIGNING_KEY:-}" ]; then
     python3 "$here/sign-image.py" "$name" "$(cat "$digest")"
 fi

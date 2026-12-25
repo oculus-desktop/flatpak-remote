@@ -77,6 +77,9 @@ jobs:
     if: needs.detect.outputs.runtime == 'true'
     runs-on: ubuntu-24.04
     environment: publish
+    outputs:
+      platform: ${{ steps.previous.outputs.platform }}
+      sdk: ${{ steps.previous.outputs.sdk }}
     strategy:
       fail-fast: false
       matrix:
@@ -102,23 +105,14 @@ jobs:
           name=com.oculusdesktop.Platform
           [ "${{ matrix.kind }}" = sdk ] && name=com.oculusdesktop.Sdk
           echo "RUNTIME_NAME=$name" >> "$GITHUB_ENV"
-          # What machines have now, before it is replaced: the deltas are made against it. Without it there are none
+          # What machines have now, before it is replaced: the deltas job makes deltas from it
           set -a; . ./config.env; set +a
-          skopeo copy "docker://$REGISTRY_HOST/$REGISTRY_NS/${name,,}:latest" oci:out/previous.oci:latest || rm -rf out/previous.oci
-          DIGEST_OUT=$PWD/out/digest scripts/publish-oci.sh out/runtime.oci "$name"
-      # Never holds up a release: without a delta, machines download the layers in full
-      - name: Publish deltas from the previous ${{ matrix.kind }} runtime
-        continue-on-error: true
-        env:
-          GHCR_USER: ${{ github.actor }}
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          [ -d out/previous.oci ] || exit 0
-          mkdir -p out/tar-diff
-          curl -fsSL -o out/tar-diff.tar.gz https://github.com/containers/tar-diff/releases/download/v0.6.2/tar-diff_0.6.2_Linux_x86_64.tar.gz
-          echo "41cbe3b25260d3b2b754c5d75f7542e00b5dec5e3a6db895f53227f4eee43d5c  out/tar-diff.tar.gz" | sha256sum -c
-          tar -xzf out/tar-diff.tar.gz -C out/tar-diff
-          TAR_DIFF_DIR=$PWD/out/tar-diff python3 scripts/publish-deltas.py out/previous.oci out/runtime.oci "$RUNTIME_NAME" "$(cat out/digest)"
+          if skopeo inspect --raw "docker://$REGISTRY_HOST/$REGISTRY_NS/${name,,}:latest" > out/previous.json; then
+            echo "PREVIOUS=sha256:$(sha256sum out/previous.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+          fi
+          scripts/publish-oci.sh out/runtime.oci "$name"
+      - id: previous
+        run: echo "${{ matrix.kind }}=$PREVIOUS" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: "runtime-hash-${{ matrix.kind }}"
@@ -136,6 +130,15 @@ jobs:
       - name: Record the signatures
         if: always()
         run: scripts/commit-signatures.sh
+
+  # Beside the rest of the run: nothing waits for the deltas
+  deltas:
+    needs: [detect, runtime]
+    if: "!cancelled() && needs.detect.outputs.runtime == 'true'"
+    uses: ./.github/workflows/runtime-deltas.yml
+    with:
+      platform: ${{ needs.runtime.outputs.platform }}
+      sdk: ${{ needs.runtime.outputs.sdk }}
 
   index-runtime:
     needs: [detect, runtime]

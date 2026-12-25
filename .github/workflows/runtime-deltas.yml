@@ -1,0 +1,50 @@
+# Deltas from earlier Platform and SDK images to the published ones, so machines download only what changed (README.md).
+# The pipeline calls this after publishing a runtime; by hand, to add earlier images to what is published now.
+name: Runtime deltas
+
+on:
+  workflow_call:
+    inputs:
+      platform: {type: string, required: false, default: ""}
+      sdk: {type: string, required: false, default: ""}
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Digests of earlier Platform images, newest first, space separated
+        default: ""
+      sdk:
+        description: Digests of earlier SDK images, newest first, space separated
+        default: ""
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {kind: platform, name: com.oculusdesktop.Platform}
+          - {kind: sdk, name: com.oculusdesktop.Sdk}
+    # One writer of the _deltaindex tag at a time
+    concurrency:
+      group: runtime-deltas-${{ matrix.kind }}
+    steps:
+      - uses: actions/checkout@v4
+      # Never fails a release: without a delta, machines download the layers in full
+      - name: Publish deltas to the ${{ matrix.kind }} runtime
+        continue-on-error: true
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EARLIER: ${{ inputs[matrix.kind] }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y skopeo
+          mkdir -p out/tar-diff
+          curl -fsSL -o out/tar-diff.tar.gz https://github.com/containers/tar-diff/releases/download/v0.6.2/tar-diff_0.6.2_Linux_x86_64.tar.gz
+          echo "41cbe3b25260d3b2b754c5d75f7542e00b5dec5e3a6db895f53227f4eee43d5c  out/tar-diff.tar.gz" | sha256sum -c
+          tar -xzf out/tar-diff.tar.gz -C out/tar-diff
+          TAR_DIFF_DIR=$PWD/out/tar-diff python3 scripts/publish-deltas.py "${{ matrix.name }}" $EARLIER

@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Publish Flatpak deltas for a newly pushed image, so machines on the previous one download only what changed.
+"""Publish Flatpak deltas for the image that is :latest, so machines on an earlier one download only what changed.
 
-usage: publish-deltas.py <previous.oci> <new.oci> <image-name> <sha256:digest of the pushed new image>
-  previous.oci  the image that was published before, fetched with skopeo before the new one was pushed
+usage: publish-deltas.py <image-name> [sha256:digest of an earlier image...]
+  The digests name images published before, newest first: at least the one :latest has just replaced. The ones the
+  deltas published last time were made from are kept, up to KEEP earlier images in all.
 Environment: GHCR_USER, GHCR_TOKEN (as publish-oci.sh); TAR_DIFF_DIR, holding tar-diff and tar-patch
 (containers/tar-diff); REGISTRY_URL to use another registry than config.env's.
 
 Flatpak looks for the deltas in the image's repository under the tag _deltaindex: an index naming, for the new image's
-digest, a manifest with one tar-diff per layer, from the previous image to that layer. It rebuilds each layer from the
-files it has installed, and a delta that fails to apply fails the whole update, with no fallback to the full layer. So
-every delta is applied here first, to the previous image's files, and published only if that gives back its layer.
+digest, a manifest with one tar-diff per layer and per earlier image. It takes those made from the image it has
+installed and rebuilds each layer from its files, and a delta that fails to apply fails the whole update, with no
+fallback to the full layer. So every delta is applied here first, to the earlier image's files, and published only if
+that gives back its layer.
 """
 import base64
 import hashlib
@@ -31,6 +33,8 @@ MT_CONFIG = "application/vnd.redhat.delta.config.v1+json"
 MT_TARDIFF = "application/vnd.redhat.tar-diff"
 MAGIC = b"tardf1\n\0"  # the only format Flatpak reads
 TARGET = "io.github.containers.delta.target"
+SOURCES = "com.oculusdesktop.delta.sources"  # ours: the earlier images' digests, for the next run
+KEEP = 4  # earlier images to make deltas from; each one costs a few minutes of the publishing run
 
 
 def sha256(path):
@@ -72,6 +76,13 @@ def empty_files(root):
                   if os.path.isfile(path := os.path.join(directory, name)) and not os.path.getsize(path))
 
 
+def source_digests(target, given, published):
+    """The earlier images to make deltas from, newest first. `published` is last time's delta manifest, or None."""
+    notes = (published or {}).get("annotations", {})
+    kept = [notes.get(TARGET, ""), *notes.get(SOURCES, "").split(",")]
+    return [digest for digest in dict.fromkeys([*given, *kept]) if digest and digest != target][:KEEP]
+
+
 def make_deltas(previous, new, tools, work):
     """[(path, from diff_id, to diff_id)] for the layers of `new` whose delta is smaller and checks out."""
     old_layers, old_ids = read_image(previous)
@@ -81,6 +92,7 @@ def make_deltas(previous, new, tools, work):
     sources = [str(blob_path(previous, layer["digest"])) for layer in old_layers]
     options = ["--source-prefix=files/", *(f"--ignore-source-prefix={path}" for path in empty_files(installed))]
     deltas = []
+    print(f"from the image ending in {old_ids[-1][:19]}:", flush=True)
     for number, (layer, diff_id) in enumerate(zip(new_layers, new_ids)):
         delta = os.path.join(work, f"{number}.tardiff")
         rebuilt = os.path.join(work, "rebuilt.tar")
@@ -141,33 +153,40 @@ class Registry:
         with urllib.request.urlopen(request, timeout=60) as response:
             return "Bearer " + json.load(response)["token"]
 
-    def call(self, method, url, data=None, content_type=None):
+    def call(self, method, url, data=None, content_type=None, accept=None):
         for attempt in (1, 2):
             request = urllib.request.Request(url, data=data, method=method)
             if content_type:
                 request.add_header("Content-Type", content_type)
+            if accept:
+                request.add_header("Accept", accept)
             if self.authorization:
                 # Not sent on to the storage a redirect may point at
                 request.add_unredirected_header("Authorization", self.authorization)
             try:
                 with urllib.request.urlopen(request, timeout=600) as response:
-                    return response.status, response.headers
+                    return response.status, response.headers, response.read()
             except urllib.error.HTTPError as e:
                 if e.code == 401 and attempt == 1:
                     self.authorization = self.token(e.headers["WWW-Authenticate"])
                     continue
-                if e.code == 404 and method == "HEAD":
-                    return 404, e.headers
+                if e.code == 404 and method in ("HEAD", "GET"):
+                    return 404, e.headers, b""
                 raise
 
     def blob(self, data):
         digest = "sha256:" + hashlib.sha256(data).hexdigest()
         if self.call("HEAD", f"{self.base}/blobs/{digest}")[0] == 404:
-            _, headers = self.call("POST", f"{self.base}/blobs/uploads/", data=b"")
+            _, headers, _ = self.call("POST", f"{self.base}/blobs/uploads/", data=b"")
             location = urllib.parse.urljoin(self.base, headers["Location"])
             location += ("&" if "?" in location else "?") + urllib.parse.urlencode({"digest": digest})
             self.call("PUT", location, data=data, content_type="application/octet-stream")
         return digest, len(data)
+
+    def get_manifest(self, reference, media_type):
+        """The manifest's bytes, or None if there is none."""
+        status, _, body = self.call("GET", f"{self.base}/manifests/{reference}", accept=media_type)
+        return None if status == 404 else body
 
     def manifest(self, document, reference=None):
         data = json.dumps(document).encode()
@@ -176,24 +195,66 @@ class Registry:
         return digest, len(data)
 
 
+def published_deltas(registry):
+    """The delta manifest published last time, or None."""
+    index = registry.get_manifest("_deltaindex", MT_INDEX)
+    if index is None:
+        return None
+    manifest = registry.get_manifest(json.loads(index)["manifests"][0]["digest"], MT_MANIFEST)
+    return manifest and json.loads(manifest)
+
+
+def fetch(url, repository, digest, out):
+    """The image as an OCI layout in `out`; False if it can't be had."""
+    registry = urllib.parse.urlsplit(url)
+    options = ["--src-tls-verify=false"] if registry.scheme == "http" else []
+    if os.environ.get("GHCR_TOKEN"):
+        options.append(f"--src-creds={os.environ.get('GHCR_USER') or 'oculus-desktop'}:{os.environ['GHCR_TOKEN']}")
+    return subprocess.run(["skopeo", "copy", "--quiet", *options,
+                           f"docker://{registry.netloc}/{repository}@{digest}", f"oci:{out}:latest"]).returncode == 0
+
+
 def main(argv):
-    if len(argv) != 5:
+    if len(argv) < 2:
         print(__doc__, file=sys.stderr)
         return 2
-    previous, new, name, target = argv[1:]
+    name, given = argv[1], argv[2:]
     cfg = dict(line.split("=", 1) for line in (ROOT / "config.env").read_text().splitlines()
                if "=" in line and not line.startswith("#"))
-    registry = Registry(os.environ.get("REGISTRY_URL") or f"https://{cfg['REGISTRY_HOST']}",
-                        f"{cfg['REGISTRY_NS']}/{name.lower()}", os.environ.get("GHCR_USER"), os.environ.get("GHCR_TOKEN"))
+    url = os.environ.get("REGISTRY_URL") or f"https://{cfg['REGISTRY_HOST']}"
+    repository = f"{cfg['REGISTRY_NS']}/{name.lower()}"
+    registry = Registry(url, repository, os.environ.get("GHCR_USER"), os.environ.get("GHCR_TOKEN"))
+    latest = registry.get_manifest("latest", MT_MANIFEST)
+    if latest is None:
+        raise SystemExit(f"{name} has no published image")
+    target = "sha256:" + hashlib.sha256(latest).hexdigest()
+    used, seen, pushed = [], set(), []
     with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/var/tmp") as work:
-        deltas = make_deltas(previous, new, os.environ["TAR_DIFF_DIR"], work)
-        if not deltas:
-            print("no delta worth publishing")
-            return 0
-        pushed = [(*registry.blob(pathlib.Path(path).read_bytes()), old, to) for path, old, to in deltas]
-    digest, size = registry.manifest(delta_manifest(target, registry.blob(b"{}"), pushed))
+        new = os.path.join(work, "new.oci")
+        if not fetch(url, repository, target, new):
+            raise SystemExit(f"can't fetch {name}@{target}")
+        for digest in source_digests(target, given, published_deltas(registry)):
+            # One earlier image at a time: an SDK's files and layers take several gigabytes
+            with tempfile.TemporaryDirectory(dir=work) as step:
+                old = os.path.join(step, "old.oci")
+                if not fetch(url, repository, digest, old):
+                    print(f"::warning::can't fetch {digest}: no deltas from it")
+                    continue
+                used.append(digest)
+                top = read_image(old)[1][-1]
+                if top in seen:  # Flatpak can't tell the two apart, and has its deltas already
+                    continue
+                seen.add(top)
+                pushed += [(*registry.blob(pathlib.Path(delta).read_bytes()), source, to)
+                           for delta, source, to in make_deltas(old, new, os.environ["TAR_DIFF_DIR"], step)]
+    if not pushed:
+        print("no delta worth publishing")
+        return 0
+    manifest = delta_manifest(target, registry.blob(b"{}"), pushed)
+    manifest["annotations"][SOURCES] = ",".join(used)
+    digest, size = registry.manifest(manifest)
     registry.manifest(delta_index(target, digest, size), "_deltaindex")
-    print(f"published {len(pushed)} deltas for {name}@{target}")
+    print(f"published {len(pushed)} deltas from {len(used)} earlier images for {name}@{target}")
     return 0
 
 
