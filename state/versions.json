@@ -111,7 +111,7 @@
   "com.manexim.codecard": "01518f10faf634f2d8dd7878f1604e6a314c5577:0084ed480be4",
   "com.manexim.home": "3342e88301109815bd0714b7150490afeac29e89:0084ed480be4",
   "com.mongodb.Compass": "14f2533d7d25600e8d6463e892350ab333dd025a:ea7a7fbc52ad",
-  "com.oculusdesktop.Android": "9b2df24706cd362b40fe103fe862767d5281586d:3b2f7f4a78bd",
+  "com.oculusdesktop.Android": "963ff9ad16fc323c1987abd71212bbe015f170f6:3b2f7f4a78bd",
   "com.oculusdesktop.Atelier": "7489ac8ca0e6ac08148eb697ed121ed61554c9e3:07055b06b2fa",
   "com.oculusdesktop.Cabinet": "2e45d3f02aea9827866fc33db5992928fdb8c036:07055b06b2fa",
   "com.oculusdesktop.Drift": "765fdd4b2fb5290d4c61998280a365a53b11ba0a:07055b06b2fa",
@@ -125,7 +125,7 @@
   "com.oculusdesktop.cellmere": "0ce8022c98d0252c576ea62ae1a6244d5b6b5dcd:07055b06b2fa",
   "com.oculusdesktop.code": "8973ba8bdb07a63f41cf22169ed9f4d1c6e12111:ccd031661152",
   "com.oculusdesktop.containers": "ce76abc833684d4808658e01bf78f087286cb93b:07055b06b2fa",
-  "com.oculusdesktop.fonts": "ac8422729e7b5982f5398e9a7c9bea348ccde282:07055b06b2fa",
+  "com.oculusdesktop.fonts": "9e8a53fdc5dc8dd2b4bb9bf37effabe1c3346830:07055b06b2fa",
   "com.oculusdesktop.lectern": "2dc343d40e56fa5f9882940d0f6d2a1f76ebca1e:07055b06b2fa",
   "com.oculusdesktop.mail": "698f80e5d6a4956fc54f77e2c63133b3ee658dbb:2ae06e3d530f",
   "com.oculusdesktop.maps": "30e12aa067d32a018a4c3f7c027084a2ff89073c:0041435a116a",
@@ -140,7 +140,7 @@
   "com.oculusdesktop.web": "53686d73f3dbcbf77479e7dac13b5096166276b8:07055b06b2fa",
   "com.slack.Slack": "e10098ca09a454bbbb9b658f92516e53abc1ecbc:da22c870736c",
   "com.spotify.Client": "a3afae117b3403923846053fac2bdfbc43a20a7d:46bee400d42b",
-  "com.valvesoftware.Steam": "6e7846ff7743da4ae2ea28fbfc7ba117182610e8:4a38f1048494:967923c36fcc5017",
+  "com.valvesoftware.Steam": "6e7846ff7743da4ae2ea28fbfc7ba117182610e8:9b6fdcc7d162:967923c36fcc5017",
   "dev.mysh.valapad": "3503a075b343fda4cc04313666fd8f0849d3997c:0084ed480be4",
   "hr.from.josipantolis.life": "bff09fff3c58ded5dca3f4d1e70270f42aee6df8:0084ed480be4",
   "hr.from.josipantolis.sage": "c38afe025c3cdc485d6c90ecd462b1aede96d3c0:0084ed480be4",
@@ -4057,6 +4057,10 @@
    "fp": "f8ba15eb6f1c4fca4348d0888a614cde74534cacecdad7155967fe4937da0351",
    "key": "7192ac12cf875e2ee5337792436456a1d8a86243:bb8ba6317b07"
   },
+  "io.github.wivrn.wivrn": {
+   "fp": "6ca7276944206ec3f70b7c0dce90fdeb87b070288c40063fbb367b7adb5f9815",
+   "key": "3778dd266340bace670be7fb35daec3839afcecf:f31e1e90785a"
+  },
   "page.codeberg.elly_code.inscriptions": {
    "fp": "f8ba15eb6f1c4fca4348d0888a614cde74534cacecdad7155967fe4937da0351",
    "key": "6f5016cfb5f304df13bc5318111525da407179ba:0084ed480be4"
@@ -4067,6 +4071,6 @@
   }
  },
  "pending": [],
- "runtime": "895d0f9971b23769ca6376de673eab7fb3f45b61671de6304871dfbc83f11ea3",
+ "runtime": "1fd95df494aec620d0b07b5c1966c177c232940115d74f675a54cdf4a0b32e6c",
  "runtime_content": "6ca7276944206ec3f70b7c0dce90fdeb87b070288c40063fbb367b7adb5f9815"
 }
