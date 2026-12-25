@@ -1,0 +1,202 @@
+diff --git a/server/driver/wivrn_uinput.cpp b/server/driver/wivrn_uinput.cpp
+index b441c9f..812a533 100644
+--- a/server/driver/wivrn_uinput.cpp
++++ b/server/driver/wivrn_uinput.cpp
+@@ -9,7 +9,11 @@
+ #include <cstdio>
+ #include <cstring>
+ 
+-#include <fcntl.h>
++#include <string>
++
++#include <gio/gio.h>
++#include <gio/gunixfdlist.h>
++
+ #include <sys/ioctl.h>
+ #include <sys/time.h>
+ #include <system_error>
+@@ -20,18 +24,44 @@
+ 
+ namespace
+ {
+-wivrn::fd_base open_uinput_or_throw(int flags = O_WRONLY)
++// The sandbox has no /dev/uinput. A service of this app makes the three devices and hands over their descriptors
++// (share/oculus-service), for someone at the computer who was allowed to
++wivrn::fd_base open_from_service(const char * kind)
+ {
+-	constexpr std::array paths = {"/dev/uinput", "/dev/input/uinput"};
+-	for (const char * p: paths)
++	GError * error = nullptr;
++	GUnixFDList * fds = nullptr;
++	GVariant * reply = nullptr;
++	gint handle = -1;
++	int fd = -1;
++	GDBusConnection * bus = g_bus_get_sync(G_BUS_TYPE_SYSTEM, nullptr, &error);
++	if (bus)
++		reply = g_dbus_connection_call_with_unix_fd_list_sync(
++		        bus,
++		        "com.oculusdesktop.Services.io.github.wivrn.wivrn.input",
++		        "/com/oculusdesktop/Input",
++		        "com.oculusdesktop.Services.io.github.wivrn.wivrn.input",
++		        "Open",
++		        g_variant_new("(s)", kind),
++		        G_VARIANT_TYPE("(h)"),
++		        G_DBUS_CALL_FLAGS_NONE,
++		        30000,
++		        nullptr,
++		        &fds,
++		        nullptr,
++		        &error);
++	if (reply and fds)
+ 	{
+-		int fd = ::open(p, flags | O_NONBLOCK);
+-		if (fd >= 0)
+-			return fd;
+-		if (errno != ENOENT) // exists but inaccessible
+-			throw std::system_error(errno, std::generic_category(), "error while opening uinput");
++		g_variant_get(reply, "(h)", &handle);
++		fd = g_unix_fd_list_get(fds, handle, &error);
+ 	}
+-	throw std::runtime_error("no uinput device found");
++	std::string message = error ? error->message : "the input service sent no device";
++	g_clear_error(&error);
++	g_clear_pointer(&reply, g_variant_unref);
++	g_clear_object(&fds);
++	g_clear_object(&bus);
++	if (fd < 0)
++		throw std::runtime_error("error while creating the virtual " + std::string(kind) + ": " + message);
++	return fd;
+ }
+ 
+ void write_or_throw(int fd, const void * buf, size_t n)
+@@ -43,20 +73,6 @@ void write_or_throw(int fd, const void * buf, size_t n)
+ 		throw std::runtime_error("byte count mismatch while writing to uinput");
+ }
+ 
+-void fill_ids(uinput_user_dev & uidev, uint16_t vendor, uint16_t product) noexcept
+-{
+-	std::memset(&uidev, 0, sizeof(uidev));
+-	uidev.id.bustype = 0x03;
+-	uidev.id.vendor = vendor;
+-	uidev.id.product = product;
+-	uidev.id.version = 5;
+-}
+-
+-void fill_ids(uinput_user_dev & uidev, uint16_t product) noexcept
+-{
+-	fill_ids(uidev, 0x4711, product);
+-}
+-
+ void emit_ev(int fd, uint16_t type, uint16_t code, int32_t value)
+ {
+ 	struct input_event ev;
+@@ -73,19 +89,6 @@ void syn(int fd)
+ 	emit_ev(fd, EV_SYN, SYN_REPORT, 0);
+ }
+ 
+-void ioctl_or_throw(int fd, unsigned long op)
+-{
+-	auto n = ioctl(fd, op);
+-	if (n < 0)
+-		throw std::system_error(errno, std::generic_category(), "ioctl error");
+-}
+-void ioctl_or_throw(int fd, unsigned long op, unsigned long int arg)
+-{
+-	auto n = ioctl(fd, op, arg);
+-	if (n < 0)
+-		throw std::system_error(errno, std::generic_category(), "ioctl error");
+-}
+-
+ } // namespace
+ 
+ void wivrn_uinput::handle_input(wivrn::from_headset::hid::input & e)
+@@ -299,86 +302,15 @@ void wivrn_uinput::mouse_scroll(int16_t vertical, int16_t horizontal)
+ 
+ void wivrn_uinput::init_keyboard()
+ {
+-	kbd_fd = open_uinput_or_throw();
+-	int fd = kbd_fd.get_fd();
+-
+-	ioctl_or_throw(fd, UI_SET_EVBIT, EV_KEY);
+-	ioctl_or_throw(fd, UI_SET_EVBIT, EV_REP);
+-
+-	// enable all KEY_* to allow arbitrary key codes
+-	for (int code = 1; code <= KEY_MAX; ++code)
+-		ioctl_or_throw(fd, UI_SET_KEYBIT, code);
+-
+-	uinput_user_dev uidev;
+-	fill_ids(uidev, 0x0840);
+-	std::snprintf(uidev.name, sizeof(uidev.name), "WiVRn Keyboard");
+-	write_or_throw(fd, &uidev, sizeof(uidev));
+-	ioctl_or_throw(fd, UI_DEV_CREATE);
++	kbd_fd = open_from_service("keyboard");
+ }
+ 
+ void wivrn_uinput::init_mouse()
+ {
+-	mouse_fd = open_uinput_or_throw();
+-	int fd = mouse_fd.get_fd();
+-
+-	ioctl_or_throw(fd, UI_SET_EVBIT, EV_KEY);
+-	ioctl_or_throw(fd, UI_SET_EVBIT, EV_REL);
+-
+-	// buttons
+-	ioctl_or_throw(fd, UI_SET_KEYBIT, BTN_LEFT);
+-	ioctl_or_throw(fd, UI_SET_KEYBIT, BTN_RIGHT);
+-	ioctl_or_throw(fd, UI_SET_KEYBIT, BTN_MIDDLE);
+-
+-	// relative motion + wheels
+-	ioctl_or_throw(fd, UI_SET_RELBIT, REL_X);
+-	ioctl_or_throw(fd, UI_SET_RELBIT, REL_Y);
+-	ioctl_or_throw(fd, UI_SET_RELBIT, REL_WHEEL);
+-	ioctl_or_throw(fd, UI_SET_RELBIT, REL_HWHEEL);
+-
+-	uinput_user_dev uidev;
+-	fill_ids(uidev, 0x0839);
+-	std::snprintf(uidev.name, sizeof(uidev.name), "WiVRn Mouse");
+-	write_or_throw(fd, &uidev, sizeof(uidev));
+-	ioctl_or_throw(fd, UI_DEV_CREATE);
++	mouse_fd = open_from_service("mouse");
+ }
+ 
+ void wivrn_uinput::init_gamepad()
+ {
+-	// O_RDWR to read force-feedback (rumble) back from the device
+-	gamepad_fd = open_uinput_or_throw(O_RDWR);
+-	int fd = gamepad_fd.get_fd();
+-
+-	ioctl_or_throw(fd, UI_SET_EVBIT, EV_KEY);
+-	ioctl_or_throw(fd, UI_SET_EVBIT, EV_ABS);
+-	ioctl_or_throw(fd, UI_SET_EVBIT, EV_FF);
+-	ioctl_or_throw(fd, UI_SET_FFBIT, FF_RUMBLE);
+-
+-	// BTN_GAMEPAD (== BTN_SOUTH) is required or SDL ignores the device
+-	for (int code: {BTN_SOUTH, BTN_EAST, BTN_NORTH, BTN_WEST, BTN_TL, BTN_TR, BTN_SELECT, BTN_START, BTN_MODE, BTN_THUMBL, BTN_THUMBR})
+-		ioctl_or_throw(fd, UI_SET_KEYBIT, code);
+-
+-	for (int code: {ABS_X, ABS_Y, ABS_RX, ABS_RY, ABS_Z, ABS_RZ, ABS_HAT0X, ABS_HAT0Y})
+-		ioctl_or_throw(fd, UI_SET_ABSBIT, code);
+-
+-	uinput_user_dev uidev;
+-	// Microsoft X-Box vendor/product so Steam Input also recognizes it by GUID
+-	fill_ids(uidev, 0x045e, 0x028e);
+-	uidev.ff_effects_max = ff_effects_max;
+-	std::snprintf(uidev.name, sizeof(uidev.name), "WiVRn Gamepad");
+-
+-	const auto set_abs = [&](int code, int32_t min, int32_t max, int32_t fuzz, int32_t flat) {
+-		uidev.absmin[code] = min;
+-		uidev.absmax[code] = max;
+-		uidev.absfuzz[code] = fuzz;
+-		uidev.absflat[code] = flat;
+-	};
+-	for (int code: {ABS_X, ABS_Y, ABS_RX, ABS_RY})
+-		set_abs(code, -32768, 32767, 16, 128);
+-	set_abs(ABS_Z, 0, 255, 0, 0);
+-	set_abs(ABS_RZ, 0, 255, 0, 0);
+-	set_abs(ABS_HAT0X, -1, 1, 0, 0);
+-	set_abs(ABS_HAT0Y, -1, 1, 0, 0);
+-
+-	write_or_throw(fd, &uidev, sizeof(uidev));
+-	ioctl_or_throw(fd, UI_DEV_CREATE);
++	gamepad_fd = open_from_service("gamepad");
+ }

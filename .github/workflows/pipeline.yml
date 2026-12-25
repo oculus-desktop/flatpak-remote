@@ -357,23 +357,9 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: read
-    container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-24.08
-      options: --privileged
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
-      - name: Tools for the debug symbols (add-minidebuginfo.sh)
-        run: command -v nm objcopy xz >/dev/null || dnf -y -q install binutils xz
-      - name: Create a machine-id (dbus-daemon needs one)
-        run: |
-          mkdir -p /var/lib/dbus
-          [ -s /etc/machine-id ] || tr -d - < /proc/sys/kernel/random/uuid > /etc/machine-id
-          ln -sf /etc/machine-id /var/lib/dbus/machine-id
-      - name: Start a session bus
-        run: |
-          addr=$(dbus-daemon --session --fork --print-address)
-          echo "DBUS_SESSION_BUS_ADDRESS=$addr" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v4
         with: {name: apps-plan, path: .}
       - uses: actions/download-artifact@v4
@@ -382,14 +368,18 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {name: rpm-bundles, path: rpm-bundles}
         continue-on-error: true
-      - name: Add the Oculus remote
-        run: flatpak remote-add --if-not-exists oculus https://flatpakrepo.oculusdesktop.com/oculus.flatpakrepo
+      # A Fedora container with the Oculus build of Flatpak from the Pantheon repo: WiVRn's manifest needs it
       - name: Build
         run: |
-          if [ -s sdk-runtime/runtime.oci.versions ]; then export SDK_VERSIONS=$PWD/sdk-runtime/runtime.oci.versions
-          elif [ -s state/runtime-versions.txt ]; then export SDK_VERSIONS=$PWD/state/runtime-versions.txt; fi
-          export RPM_BUNDLES=$PWD/rpm-bundles
-          python3 scripts/build-lane.py apps-plan.json services upload/lane-0
+          set -a; . ./config.env; set +a
+          podman create --name repo "$PANTHEON_REPO_IMAGE" /bin/true
+          podman cp repo:/repo ./pantheon-repo
+          versions=
+          if [ -s sdk-runtime/runtime.oci.versions ]; then versions=/work/sdk-runtime/runtime.oci.versions
+          elif [ -s state/runtime-versions.txt ]; then versions=/work/state/runtime-versions.txt; fi
+          podman run --rm --privileged -v "$PWD:/work:Z" -v "$PWD/pantheon-repo/repo:/repo:ro,Z" -w /work \
+            ${versions:+-e SDK_VERSIONS=$versions} -e RPM_BUNDLES=/work/rpm-bundles \
+            "registry.fedoraproject.org/fedora:$FEDORA_RELEASE" scripts/build-service-lane.sh apps-plan.json upload/lane-0
       - uses: actions/upload-artifact@v4
         if: always()
         with:

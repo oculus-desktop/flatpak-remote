@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=WiVRn
+Comment=Set up a VR headset
+Exec=xdg-open settings://input/vr
+Icon=io.github.wivrn.wivrn
+Categories=Game;Network;
+NoDisplay=true

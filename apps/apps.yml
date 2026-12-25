@@ -122,6 +122,11 @@ apps:
   - {id: com.valvesoftware.Steam, repo: flathub/com.valvesoftware.Steam, manifest: com.valvesoftware.Steam.yml,
      ref: master, default: false, rpm_bundle: true,
      notes: "proprietary extra-data; 32-bit userspace from the Oculus i386 extension"}
+  # WiVRn, the OpenXR streaming server for Meta Quest and other standalone headsets, from Flathub's package, server only
+  # (see apps/overlays/io.github.wivrn.wivrn.yml and docs/adr/0042). Its protocol has to match the headset app's exactly.
+  - {id: io.github.wivrn.wivrn, repo: flathub/io.github.wivrn.wivrn, manifest: io.github.wivrn.wivrn.yml,
+     ref: master, default: false, host_service: true, service_overlay: true, reviewed_services: 13c8eb445a1cba7615891c4357fa2283b50501be50d860c3c8df90f9223443e1,
+     notes: "VR streaming server; set up in System Settings > VR Headset"}
   # Discord, taken from Flathub's package and rebuilt on the Oculus runtime; the user's machine downloads Discord itself
   # (see apps/overlays/com.discordapp.Discord.yml and docs/adr/0019). Still the Electron client: Discord's Rust client has
   # no Linux release.

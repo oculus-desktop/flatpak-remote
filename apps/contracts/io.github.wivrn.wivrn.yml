@@ -1,0 +1,63 @@
+# What apps/overlays/io.github.wivrn.wivrn.yml was written against (scripts/check-contract.py). A difference fails the
+# build: the last good build stays published until someone has checked the overlay.
+watch-modules:
+- toolchain
+- opencomposite
+- xrizer
+- wivrn-library
+- wivrn
+watch-finish-args: true
+expect:
+  permissions:
+  - --device=dri
+  - --filesystem=host-etc
+  - --filesystem=host-os:ro
+  - --filesystem=xdg-config/openvr:create
+  - --filesystem=xdg-config/openxr:create
+  - --filesystem=xdg-data/Steam:ro
+  - --filesystem=xdg-data/applications:ro
+  - --filesystem=xdg-data/dev.slimevr.SlimeVR
+  - --filesystem=xdg-run/.flatpak/dev.slimevr.SlimeVR
+  - --filesystem=xdg-run/SlimeVRInput
+  - --filesystem=xdg-run/SlimeVRRpc
+  - --filesystem=xdg-run/pipewire-0
+  - --filesystem=xdg-run/wivrn:create
+  - --filesystem=~/.steam:ro
+  - --filesystem=~/.var/app/com.valvesoftware.Steam:ro
+  - --own-name=io.github.wivrn.Server
+  - --share=ipc
+  - --share=network
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --system-talk-name=org.fedoraproject.FirewallD1
+  - --system-talk-name=org.fedoraproject.FirewallD1.config
+  - --system-talk-name=org.freedesktop.Avahi
+  - --system-talk-name=org.freedesktop.hostname1
+  - --system-talk-name=org.freedesktop.login1
+  - --talk-name=org.freedesktop.Flatpak
+  - --talk-name=org.kde.StatusNotifierWatcher
+  modules:
+  - crosstool
+  - rsync
+  - toolchain
+  - libavahi-client
+  - x264
+  - ffmpeg-libdrm
+  - eigen3
+  - nlohmann_json
+  - cli11
+  - opencomposite
+  - xrizer
+  - wivrn-library
+  - wivrn
+  sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+  - org.freedesktop.Sdk.Extension.llvm20
+  add-extensions: []
+  env: {}
+  module-hashes:
+    toolchain: 6cd36b228f9d4620
+    opencomposite: 2bc3727f436eab4c
+    xrizer: 663aaef18d362692
+    wivrn-library: e35ea487cc74ef39
+    wivrn: 76def8e43c998f79

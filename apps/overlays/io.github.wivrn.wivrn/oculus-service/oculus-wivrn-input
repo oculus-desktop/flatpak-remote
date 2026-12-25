@@ -1,0 +1,122 @@
+#!/usr/bin/python3
+"""Makes the virtual keyboard, mouse and game controller a headset's input goes to, and hands WiVRn their descriptors.
+
+Only these three can be made, described as WiVRn's own code describes them (server/driver/wivrn_uinput.cpp). Once made, a
+descriptor can only send that device's events (and read the controller's rumble). The device goes when WiVRn closes it.
+"""
+import fcntl
+import os
+import struct
+
+from gi.repository import Gio, GLib
+
+NAME = 'com.oculusdesktop.Services.io.github.wivrn.wivrn.input'
+PATH = '/com/oculusdesktop/Input'
+XML = '''<node><interface name="com.oculusdesktop.Services.io.github.wivrn.wivrn.input">
+<method name="Open"><arg type="s" name="kind" direction="in"/><arg type="h" name="device" direction="out"/></method>
+</interface></node>'''
+
+# linux/uinput.h and linux/input-event-codes.h
+UI_DEV_CREATE = 0x5501
+UI_SET_EVBIT, UI_SET_KEYBIT, UI_SET_RELBIT, UI_SET_ABSBIT, UI_SET_FFBIT = (0x40045500 + n for n in (100, 101, 102, 103, 107))
+EV_KEY, EV_REL, EV_ABS, EV_REP, EV_FF = 0x01, 0x02, 0x03, 0x14, 0x15
+FF_RUMBLE = 0x50
+KEY_MAX = 0x2ff
+ABS_COUNT = 0x40
+
+STICK = (-32768, 32767, 16, 128)   # minimum, maximum, fuzz, flat
+TRIGGER = (0, 255, 0, 0)
+HAT = (-1, 1, 0, 0)
+
+DEVICES = {
+    'keyboard': {
+        'name': 'WiVRn Keyboard', 'id': (0x4711, 0x0840),
+        'events': (EV_KEY, EV_REP),
+        'keys': range(1, KEY_MAX + 1),
+    },
+    'mouse': {
+        'name': 'WiVRn Mouse', 'id': (0x4711, 0x0839),
+        'events': (EV_KEY, EV_REL),
+        'keys': (0x110, 0x111, 0x112),   # left, right, middle
+        'relative': (0x00, 0x01, 0x08, 0x06),   # x, y, wheel, horizontal wheel
+    },
+    'gamepad': {
+        # An Xbox 360 controller's IDs, so that Steam Input knows it
+        'name': 'WiVRn Gamepad', 'id': (0x045e, 0x028e),
+        'events': (EV_KEY, EV_ABS, EV_FF),
+        'keys': (0x130, 0x131, 0x133, 0x134, 0x136, 0x137, 0x13a, 0x13b, 0x13c, 0x13d, 0x13e),
+        'absolute': {0x00: STICK, 0x01: STICK, 0x03: STICK, 0x04: STICK, 0x02: TRIGGER, 0x05: TRIGGER,
+                     0x10: HAT, 0x11: HAT},
+        'rumble': 16,
+    },
+}
+
+
+def create(kind):
+    device = DEVICES[kind]
+    fd = os.open('/dev/uinput', os.O_RDWR | os.O_NONBLOCK)
+    try:
+        for event in device['events']:
+            fcntl.ioctl(fd, UI_SET_EVBIT, event)
+        for code in device['keys']:
+            fcntl.ioctl(fd, UI_SET_KEYBIT, code)
+        for code in device.get('relative', ()):
+            fcntl.ioctl(fd, UI_SET_RELBIT, code)
+        # struct uinput_user_dev: the name, the IDs, then maximum, minimum, fuzz and flat of every axis
+        axes = [[0] * ABS_COUNT for _ in range(4)]
+        for code, (minimum, maximum, fuzz, flat) in device.get('absolute', {}).items():
+            fcntl.ioctl(fd, UI_SET_ABSBIT, code)
+            axes[0][code], axes[1][code], axes[2][code], axes[3][code] = maximum, minimum, fuzz, flat
+        if device.get('rumble'):
+            fcntl.ioctl(fd, UI_SET_FFBIT, FF_RUMBLE)
+        vendor, product = device['id']
+        os.write(fd, struct.pack('=80sHHHHI%di' % (4 * ABS_COUNT), device['name'].encode(), 0x03, vendor, product, 5,
+                                 device.get('rumble', 0), *(value for axis in axes for value in axis)))
+        fcntl.ioctl(fd, UI_DEV_CREATE)
+    except OSError:
+        os.close(fd)
+        raise
+    return fd
+
+
+def main():
+    loop = GLib.MainLoop()
+    bus = Gio.bus_get_sync(Gio.BusType.SYSTEM)
+    idle = [0]
+
+    def rest():
+        if idle[0]:
+            GLib.source_remove(idle[0])
+        # Nothing is kept: the descriptors are WiVRn's once handed over
+        idle[0] = GLib.timeout_add_seconds(60, loop.quit)
+
+    def call(connection, sender, path, interface, method, parameters, invocation):
+        rest()
+        kind = parameters.unpack()[0]
+        if kind not in DEVICES:
+            invocation.return_dbus_error('org.freedesktop.DBus.Error.InvalidArgs', 'No such device')
+            return
+        try:
+            connection.call_sync('com.oculusdesktop.AppServices', '/com/oculusdesktop/AppServices',
+                                 'com.oculusdesktop.AppServices', 'CheckCaller',
+                                 GLib.Variant('(ss)', (sender, 'input')), None, Gio.DBusCallFlags.NONE, 30000, None)
+            fd = create(kind)
+        except GLib.Error as e:
+            invocation.return_dbus_error('org.freedesktop.DBus.Error.AccessDenied', e.message)
+            return
+        except OSError as e:
+            invocation.return_dbus_error('org.freedesktop.DBus.Error.Failed', str(e))
+            return
+        passed = Gio.UnixFDList.new()
+        handle = passed.append(fd)
+        os.close(fd)
+        invocation.return_value_with_unix_fd_list(GLib.Variant('(h)', (handle,)), passed)
+
+    bus.register_object(PATH, Gio.DBusNodeInfo.new_for_xml(XML).interfaces[0], call, None, None)
+    Gio.bus_own_name_on_connection(bus, NAME, Gio.BusNameOwnerFlags.NONE, None, lambda *a: loop.quit())
+    rest()
+    loop.run()
+
+
+if __name__ == '__main__':
+    main()

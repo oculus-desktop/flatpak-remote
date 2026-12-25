@@ -622,6 +622,14 @@ class OverlayTest(unittest.TestCase):
         self.assertEqual(added["sources"][0]["path"], str((self.dir / "x.y" / "helper.sh").resolve()))
         self.assertNotIn("path", added["sources"][1])
 
+    def test_appended_modules_come_last_and_find_their_source_lists(self):
+        (self.dir / "x.y").mkdir(exist_ok=True)
+        (self.dir / "x.y" / "crates.json").write_text("[]")
+        (self.dir / "x.y.yml").write_text("append-modules:\n  - name: tool\n    sources: [crates.json]\n")
+        out, _ = self.rt.build(self.manifest(), "27.0", "x.y", self.dir)
+        self.assertEqual(out["modules"][-1]["name"], "tool")
+        self.assertEqual(out["modules"][-1]["sources"], [str((self.dir / "x.y" / "crates.json").resolve())])
+
     def test_nothing_is_skipped_automatically(self):
         for version in ("5", "6", "7.1", "8.2"):
             out, reason = self.rt.build(self.manifest(**{"runtime-version": version}), "27.0", overlays_dir=self.dir)

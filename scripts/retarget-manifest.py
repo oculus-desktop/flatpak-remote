@@ -35,6 +35,7 @@ Overlays live in apps/overlays/: `_default.yml` applies to every app, `<app-id>.
                                  app's other bundled code needs the old API)
   add-modules: [{...}, ...]      modules inserted before the app's own modules; their relative `file`/`dir`/`patch`
                                  source paths are files in apps/overlays/<app-id>/, or else in apps/overlays/_shared/
+  append-modules: [{...}, ...]   the same, after the app's own modules: changing one then leaves the earlier ones cached
 """
 import copy
 import json
@@ -202,6 +203,11 @@ def apply_overlay(manifest, overlay, patch_dir):
             # Relative file/dir/patch sources of an added module are files kept next to the overlay (apps/overlays/<app-id>/)
             absolutize_sources(m, patch_dir.resolve())
         manifest["modules"] = added + list(manifest.get("modules", []))
+    if overlay.get("append-modules"):
+        appended = copy.deepcopy(overlay["append-modules"])
+        for m in appended:
+            absolutize_sources(m, patch_dir.resolve())
+        manifest["modules"] = list(manifest.get("modules", [])) + appended
     return manifest
 
 
@@ -367,6 +373,10 @@ PATH_SOURCES = {"file", "dir", "patch", "script", "archive", "shell"}
 
 def absolutize_sources(module, base):
     """Make a module's relative source paths absolute, so the module can move out of its directory."""
+    # a source given as a file name is a list of sources kept in that file (e.g. vendored crates)
+    if module.get("sources"):
+        module["sources"] = [str((base / s).resolve()) if isinstance(s, str) and (base / s).is_file() else s
+                             for s in module["sources"]]
     for src in module.get("sources", []):
         if isinstance(src, dict) and src.get("type", "") in PATH_SOURCES and src.get("path") \
                 and not os.path.isabs(src["path"]):

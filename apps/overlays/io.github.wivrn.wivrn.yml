@@ -1,0 +1,193 @@
+# WiVRn (the OpenXR streaming server for standalone headsets), from Flathub's package and rebuilt on the Oculus
+# runtime (docs/adr/0042). Server only: System Settings > VR Headset is its interface, over D-Bus.
+strict: true
+
+set:
+  command: wivrn-server
+  finish-args:
+    # The app's own service, which makes the headset's virtual keyboard, mouse and gamepad (oculus-service below)
+    - --system-talk-name=com.oculusdesktop.Services.io.github.wivrn.wivrn.input
+    # SteamVR's tracked devices: only the hidraw nodes the OS's udev rule marks as VR hardware. Needs the Oculus
+    # Flatpak, which the service lane builds with (scripts/build-service-lane.sh)
+    - --hidraw=vr
+    # SteamVR's lighthouse driver, from Flatpak Steam. It looks for Steam at ~/.steam/root, which oculus-vr-server
+    # (oculus-settings-vr) makes a link in the app's own copy of ~/.steam. Only these parts of Steam's folder: the rest of
+    # its config holds the account's sign-in
+    - --persist=.steam
+    - --filesystem=~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common/SteamVR:ro
+    - --filesystem=~/.var/app/com.valvesoftware.Steam/.local/share/Steam/config/lighthouse:ro
+    - --filesystem=~/.var/app/com.valvesoftware.Steam/.local/share/Steam/config/chaperone_info.vrchap:ro
+
+# The dashboard's windows, tray icon, application list and firewall check, and running programs on the computer
+remove-items:
+  finish-args:
+    - --socket=fallback-x11
+    - --socket=wayland
+    - --filesystem=host-os:ro
+    - --filesystem=xdg-data/applications:ro
+    - --filesystem=xdg-data/Steam:ro
+    - --filesystem=~/.steam:ro
+    - --filesystem=~/.var/app/com.valvesoftware.Steam:ro
+    - --filesystem=host-etc
+    - --system-talk-name=org.fedoraproject.FirewallD1
+    - --system-talk-name=org.fedoraproject.FirewallD1.config
+    - --talk-name=org.kde.StatusNotifierWatcher
+    - --talk-name=org.freedesktop.Flatpak
+
+modules:
+  # The old toolchain only builds other modules here, and the SDK has no static C library for it to link itself with
+  toolchain:
+    replace:
+      build-commands:
+        - sed -i -e '/^CT_WANTS_STATIC_LINK/d' -e 's/^CT_CC_GCC_STATIC_LIBSTDCXX=y/# CT_CC_GCC_STATIC_LIBSTDCXX is not set/' .config
+        # The toolchain is GCC 11, whose sources don't compile with the SDK compiler's newer default standards. An
+        # explicit -std of the toolchain's own comes later on the command line and wins
+        - |
+          mkdir old-std
+          for name in gcc cc; do printf '#!/bin/sh\nexec /usr/bin/gcc -std=gnu17 "$@"\n' > old-std/$name; done
+          for name in g++ c++; do printf '#!/bin/sh\nexec /usr/bin/g++ -std=gnu++17 "$@"\n' > old-std/$name; done
+          chmod 755 old-std/*
+        - env -u CXXFLAGS -u CFLAGS -u CPLUS_INCLUDE_PATH -u C_INCLUDE_PATH -u LD_LIBRARY_PATH PATH="$PWD/old-std:$PATH" CT_PREFIX=/app TAR_OPTIONS=--no-same-owner ct-ng build
+
+  # H.264 software encoding is patent-encumbered: the computer's graphics hardware encodes instead
+  x264: {remove: true}
+
+  # FFmpeg's assembly does not link with the link-time optimization of the SDK's compiler flags
+  ffmpeg-libdrm:
+    set:
+      build-options:
+        cflags: -fno-lto
+        ldflags: -fno-lto
+
+  # These are built with their own old toolchain, so games' containers can load them. They look for system libraries in
+  # Debian's directories, which are Fedora's /usr/lib64
+  opencomposite:
+    set:
+      build-options:
+        # Only these: the SDK's own flags load plugins of its compiler, which the old toolchain doesn't have
+        cflags-override: true
+        cxxflags-override: true
+        ldflags-override: true
+        cflags: -O2 -g -idirafter/usr/include
+        cxxflags: -O2 -g -idirafter/usr/include
+        arch:
+          x86_64:
+            ldflags: -L/usr/lib64 -Wl,--warn-unresolved-symbols
+  xrizer:
+    set:
+      build-options:
+        # Only these: the SDK's own flags load plugins of its compiler, which the old toolchain doesn't have
+        cflags-override: true
+        cxxflags-override: true
+        ldflags-override: true
+        cflags: -O2 -g -idirafter/usr/include
+        cxxflags: -O2 -g -idirafter/usr/include
+        env:
+          # The extension's own libclang, with its headers: bindgen otherwise loads the SDK's, which looks for them elsewhere
+          LIBCLANG_PATH: /usr/lib/sdk/llvm20/lib64
+          # and the LLVM it links to
+          LD_LIBRARY_PATH: /usr/lib/sdk/llvm20/lib64:/app/lib64:/app/lib
+          # which looks for them under lib64, where they aren't
+          BINDGEN_EXTRA_CLANG_ARGS: -resource-dir=/usr/lib/sdk/llvm20/lib/clang/20
+        arch:
+          x86_64:
+            ldflags: -L/usr/lib64 -Wl,--warn-unresolved-symbols
+  wivrn-library:
+    set:
+      build-options:
+        # Only these: the SDK's own flags load plugins of its compiler, which the old toolchain doesn't have
+        cflags-override: true
+        cxxflags-override: true
+        ldflags-override: true
+        cflags: -O2 -g -idirafter/usr/include -Wp,-U_FORTIFY_SOURCE -Wp,-D_FORTIFY_SOURCE=2
+        cxxflags: -O2 -g -idirafter/usr/include -Wp,-U_FORTIFY_SOURCE -Wp,-D_FORTIFY_SOURCE=2
+        arch:
+          x86_64:
+            ldflags: -L/usr/lib64 -Wl,--warn-unresolved-symbols
+            cflags: -idirafter/usr/include
+            cxxflags: -idirafter/usr/include
+
+  wivrn:
+    patches: [battery-dbus.patch, input-service.patch]
+    remove-config-opts:
+      - -DWIVRN_BUILD_DASHBOARD=ON
+      - -DWIVRN_USE_X264=ON
+      - -DWIVRN_FEATURE_STEAMVR_LIGHTHOUSE=OFF
+    config-opts:
+      - -DWIVRN_BUILD_DASHBOARD=OFF
+      - -DWIVRN_USE_X264=OFF
+      # SteamVR's own controllers and trackers, through its lighthouse driver
+      - -DWIVRN_FEATURE_STEAMVR_LIGHTHOUSE=ON
+    set:
+      # The dashboard's build installs the listing, so it is installed here; the icon is our own, below
+      post-install:
+        - |
+          set -e
+          mkdir -p /app/share/metainfo
+          sed -e '/<screenshots>/,/<\/screenshots>/d' -e '/x264/d' -e '/WayVR/d' \
+              -e 's|<name>WiVRn server</name>|<name>WiVRn</name>|' \
+              -e '0,/<description>/s|<description>|<description><p>Set it up in System Settings, under VR Headset.</p>|' \
+              dashboard/io.github.wivrn.wivrn.metainfo.xml > /app/share/metainfo/io.github.wivrn.wivrn.metainfo.xml
+
+# After WiVRn's own modules, so changing one of these doesn't rebuild its cross toolchain
+append-modules:
+  # motoc lines SteamVR's tracked devices up with the headset (System Settings' Calibrate); it is an OpenXR program,
+  # which needs the loader
+  - name: openxr-loader
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DDYNAMIC_LOADER=ON
+      - -DBUILD_TESTS=OFF
+      - -DBUILD_API_LAYERS=OFF
+    sources:
+      - type: git
+        url: https://github.com/KhronosGroup/OpenXR-SDK.git
+        tag: release-1.1.65
+        commit: 24a1f2b92d212501a2b1b8d30ffd53abf55fcfa8
+
+  - name: motoc
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin
+      env:
+        CARGO_HOME: /run/build/motoc/cargo
+        RUSTFLAGS: -L /app/lib64 -L /app/lib
+    build-commands:
+      - cargo --offline build --release -p motoc
+      - install -Dm755 -t /app/bin target/release/motoc
+    sources:
+      - type: git
+        url: https://github.com/galister/motoc.git
+        tag: v0.4.0
+        commit: 1dd93d29e9d722a91431d365ece3e3d980376459
+      # The crates of its Cargo.lock
+      - motoc-sources.json
+
+  # Opening the app from Software opens its settings page
+  - name: oculus-launcher
+    buildsystem: simple
+    build-commands:
+      - install -Dm644 -t /app/share/applications io.github.wivrn.wivrn.desktop
+      - install -Dm644 -t /app/share/icons/hicolor/scalable/apps io.github.wivrn.wivrn.svg
+    sources:
+      - type: file
+        path: io.github.wivrn.wivrn.desktop
+      # The VR headset icon System Settings shows (oculus-settings-vr)
+      - type: file
+        path: io.github.wivrn.wivrn.svg
+
+  # Virtual keyboard, mouse and gamepad for the headset's input: the policy and service that oculus-app-services installs
+  # on the computer, signed (input-service.patch makes WiVRn use it; docs/adr/0031 and 0042)
+  - name: oculus-input
+    buildsystem: simple
+    build-commands:
+      - install -Dm644 oculus-service/policy.ini /app/share/oculus-service/policy.ini
+      - install -Dm755 oculus-service/oculus-wivrn-input /app/libexec/oculus-wivrn-input
+    sources:
+      - type: file
+        path: oculus-service/policy.ini
+        dest: oculus-service
+      - type: file
+        path: oculus-service/oculus-wivrn-input
+        dest: oculus-service

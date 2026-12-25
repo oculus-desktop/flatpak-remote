@@ -1,0 +1,75 @@
+Publish the headset's battery on D-Bus, for System Settings > VR Headset (docs/adr/0042). The server already receives it.
+Remove when upstream WiVRn publishes it.
+
+diff --git a/dbus/io.github.wivrn.Server.xml b/dbus/io.github.wivrn.Server.xml
+index 530e112..ae96c15 100644
+--- a/dbus/io.github.wivrn.Server.xml
++++ b/dbus/io.github.wivrn.Server.xml
+@@ -61,6 +61,9 @@
+ 		<property name="FaceTracking"          type="b" access="read"/>
+ 		<property name="SupportedCodecs"       type="as" access="read"/>
+ 		<property name="SystemName"            type="s" access="read"/>
++		<!-- The headset's battery, 0 to 1, or -1 while unknown -->
++		<property name="BatteryLevel"          type="d" access="read"/>
++		<property name="BatteryCharging"       type="b" access="read"/>
+ 
+ 		<property name="Pin"                   type="s" access="read"/>
+ 		<property name="KnownKeys"             type="a(ssx)" access="read">
+diff --git a/server/driver/wivrn_session.cpp b/server/driver/wivrn_session.cpp
+index 907d4e6..bd4fe3c 100644
+--- a/server/driver/wivrn_session.cpp
++++ b/server/driver/wivrn_session.cpp
+@@ -822,6 +822,8 @@ void wivrn_session::operator()(from_headset::feedback && feedback)
+ void wivrn_session::operator()(from_headset::battery && battery)
+ {
+ 	hmd.update_battery(battery);
++	if (battery.device == device_id::HEAD)
++		wivrn_ipc_socket_monado->send(auto(battery));
+ 	left_controller.update_battery(battery);
+ 	left_hand_interaction.update_battery(battery);
+ 	right_controller.update_battery(battery);
+diff --git a/server/main.cpp b/server/main.cpp
+index 8c4a7bf..abbe536 100644
+--- a/server/main.cpp
++++ b/server/main.cpp
+@@ -545,6 +545,10 @@ gboolean control_received(gint fd, GIOCondition condition, gpointer user_data)
+ 				                   }
+ 			                   }
+ 		                   },
++		                   [&](const wivrn::from_headset::battery & battery) {
++			                   wivrn_server_set_battery_level(dbus_server, battery.charge.value_or(-1));
++			                   wivrn_server_set_battery_charging(dbus_server, battery.charging);
++		                   },
+ 		                   [&](const from_monado::headset_connected &) {
+ 			                   stop_publishing();
+ 			                   inhibitor.emplace();
+@@ -553,6 +557,9 @@ gboolean control_received(gint fd, GIOCondition condition, gpointer user_data)
+ 		                   [&](const from_monado::headset_disconnected &) {
+ 			                   start_publishing();
+ 			                   inhibitor.reset();
++			                   // Unknown until the next headset reports it
++			                   wivrn_server_set_battery_level(dbus_server, -1);
++			                   wivrn_server_set_battery_charging(dbus_server, false);
+ 			                   wivrn_server_set_headset_connected(dbus_server, false);
+ 			                   wivrn_server_set_client_tab(dbus_server, "");
+ 		                   },
+@@ -840,6 +847,7 @@ void on_name_acquired(GDBusConnection * connection, const gchar * name, gpointer
+ 	}
+ 
+ 	dbus_server = wivrn_server_skeleton_new();
++	wivrn_server_set_battery_level(dbus_server, -1);
+ 
+ 	g_signal_connect(dbus_server,
+ 	                 "handle-disconnect",
+diff --git a/server/wivrn_ipc.h b/server/wivrn_ipc.h
+index 6d17370..bbda636 100644
+--- a/server/wivrn_ipc.h
++++ b/server/wivrn_ipc.h
+@@ -53,6 +53,7 @@ using packets = std::variant<
+         wivrn::from_headset::settings_changed,
+         wivrn::from_headset::start_app,
+         wivrn::from_headset::stream_tab_changed,
++        wivrn::from_headset::battery,
+         headset_connected,
+         headset_disconnected,
+         server_error>;

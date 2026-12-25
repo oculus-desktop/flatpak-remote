@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A VR headset, in the style of the elementary device icons. Copyright 2026 Oculus Desktop, GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="strap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#95a3ab"/><stop offset="1" stop-color="#485a6c"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c3c5c9"/>
+    </linearGradient>
+    <linearGradient id="visor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#485a6c"/><stop offset="1" stop-color="#1f2a36"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8cd5ff" stop-opacity="0.75"/><stop offset="0.6" stop-color="#3689e6" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="100" rx="50" ry="7" fill="#000000" opacity="0.12"/>
+  <!-- head strap -->
+  <path d="M 20 56 C 20 14, 108 14, 108 56" fill="none" stroke="#273445" stroke-width="15" stroke-linecap="round"/>
+  <path d="M 20 56 C 20 14, 108 14, 108 56" fill="none" stroke="url(#strap)" stroke-width="10" stroke-linecap="round"/>
+  <!-- body, with the notch for the nose -->
+  <path d="M 30 42 H 98 C 112 42, 120 50, 120 66 C 120 86, 112 96, 96 96 C 84 96, 80 92, 75 85 C 69 77, 59 77, 53 85
+           C 48 92, 44 96, 32 96 C 16 96, 8 86, 8 66 C 8 50, 16 42, 30 42 Z"
+        fill="url(#body)" stroke="#667885" stroke-width="3" stroke-linejoin="round"/>
+  <!-- front -->
+  <path d="M 32 51 H 96 C 106 51, 111 56, 111 66 C 111 80, 105 87, 95 87 C 87 87, 85 83, 80 77 C 72 67, 56 67, 48 77
+           C 43 83, 41 87, 33 87 C 23 87, 17 80, 17 66 C 17 56, 22 51, 32 51 Z" fill="url(#visor)"/>
+  <path d="M 32 54 H 70 C 58 60, 42 68, 24 78 C 21 74, 20 70, 20 66 C 20 58, 24 54, 32 54 Z" fill="url(#shine)"/>
+  <!-- side mounts of the strap, and the status light -->
+  <rect x="5" y="58" width="9" height="20" rx="4" fill="url(#strap)" stroke="#273445" stroke-width="2"/>
+  <rect x="114" y="58" width="9" height="20" rx="4" fill="url(#strap)" stroke="#273445" stroke-width="2"/>
+  <rect x="57" y="56" width="14" height="4" rx="2" fill="#8cd5ff"/>
+</svg>
