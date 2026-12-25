@@ -84,6 +84,24 @@ def resolve_git(app):
     return ref, sha
 
 
+def newest_green(repo, branch):
+    """The newest commit of `branch` whose Test workflow passed on a push or a run by hand. Our own apps are only built
+    from such a commit; pull request runs don't count. CalledProcessError when there is none."""
+    runs = gh(f"repos/{repo}/actions/workflows/test.yml/runs?branch={branch}&status=success&per_page=100")["workflow_runs"]
+    green = {r["head_sha"] for r in runs if r["event"] in ("push", "workflow_dispatch")
+             and r["head_repository"]["full_name"].lower() == repo.lower()}
+    for commit in gh(f"repos/{repo}/commits?sha={branch}&per_page=100"):
+        if commit["sha"] in green:
+            return commit["sha"]
+    raise subprocess.CalledProcessError(1, f"green commit of {repo}", stderr=f"no commit of {branch} has passed its tests")
+
+
+def needs_green(repo, ref):
+    """Our own app repos, followed by branch. This repo's own recipes have no Test workflow."""
+    owner, _, name = repo.partition("/")
+    return owner == "oculus-desktop" and name != "flatpak-remote" and ref != "release" and not COMMIT.fullmatch(ref)
+
+
 def resolve(app):
     """Return (tag, sha) of the upstream source to build."""
     if "git" in app:
@@ -100,6 +118,8 @@ def resolve(app):
         if not commits:
             raise subprocess.CalledProcessError(1, f"gh api commits path={app['path']}", stderr="no commit touches the path")
         return app["ref"], commits[0]["sha"]
+    if needs_green(repo, app["ref"]):
+        return app["ref"], newest_green(repo, app["ref"])
     sha = gh(f"repos/{repo}/commits/{app['ref']}")["sha"]
     return app["ref"], sha
 
@@ -353,6 +373,7 @@ def main(argv):
     check-upstream.py apps      -> {"runtime_content": ..., "apps": [...]}   (RUNTIME_CONTENT = hash of the runtimes
                                     just built; unset when the runtime wasn't rebuilt, then the recorded one is used;
                                     RPM_BUNDLE_HASHES = {app id: lock hash} for apps with rpm_bundle)
+    check-upstream.py green <owner/repo> <branch>  -> the newest commit of the branch that passed its tests
     check-upstream.py compat <lock hash>  -> {"compat": bool, "fingerprint": ...}   (rebuild the i386 extension?)
     check-upstream.py extension <wine|mono|vlc|gtk2|umu|jre<N>|jdk<N>> <lock hash>  -> {"changed": bool, "fingerprint": ...}   (rebuild that
                                     extension? compared with state/extension-<name>.json)
@@ -362,6 +383,9 @@ def main(argv):
     state_file = ROOT / "state" / "versions.json"
     state = json.loads(state_file.read_text()) if state_file.exists() else {}
     force = os.environ.get("FORCE_REBUILD") == "true"
+    if stage == "green" and len(argv) == 4:
+        print(newest_green(argv[2], argv[3]))
+        return 0
     if stage == "runtime":
         out = runtime_plan(state, runtime_fingerprint(), force)
     elif stage == "apps":

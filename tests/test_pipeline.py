@@ -3,6 +3,7 @@ import json
 import pathlib
 import subprocess
 import unittest
+from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -234,6 +235,39 @@ class ExtraCodecsTest(unittest.TestCase):
                            env={**os.environ, "PATH": f"{d / 'bin'}:{os.environ['PATH']}"})
             self.assertTrue((run / "lib" / "libavcodec.so.62").exists())       # lib/ffmpeg/* moved up to lib/
             self.assertFalse((run / "x264-libs.rpm").exists())                  # the downloaded RPMs are removed
+
+
+class GreenCommitTest(unittest.TestCase):
+    """Our own apps are built from the newest commit of main that passed its tests."""
+
+    def resolve(self, runs, commits=("c3", "c2", "c1"), repo="oculus-desktop/oculus-fonts"):
+        def gh(path):
+            if "/actions/" in path:
+                return {"workflow_runs": [{"head_sha": sha, "event": event, "head_repository": {"full_name": source}}
+                                          for sha, event, source in runs]}
+            if "/commits?" in path:
+                return [{"sha": sha} for sha in commits]
+            return {"sha": commits[0]}
+
+        with mock.patch.object(check, "gh", gh):
+            return check.resolve({"id": "a", "repo": repo, "ref": "main"})[1]
+
+    def test_a_red_or_untested_head_is_passed_over(self):
+        ours = "oculus-desktop/oculus-fonts"
+        self.assertEqual(self.resolve([("c1", "push", ours), ("c2", "workflow_dispatch", ours)]), "c2")
+
+    def test_pull_request_runs_do_not_count(self):
+        runs = [("c3", "pull_request", "oculus-desktop/oculus-fonts"), ("c2", "push", "someone/oculus-fonts"),
+                ("c1", "push", "oculus-desktop/oculus-fonts")]
+        self.assertEqual(self.resolve(runs), "c1")
+
+    def test_nothing_green_builds_nothing(self):
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.resolve([])
+
+    def test_other_peoples_apps_and_our_recipes_follow_the_head(self):
+        self.assertEqual(self.resolve([], repo="elementary/code"), "c3")
+        self.assertEqual(self.resolve([], repo="oculus-desktop/flatpak-remote"), "c3")
 
 
 class UpstreamTest(unittest.TestCase):

@@ -405,8 +405,16 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
+      # The newest commit of it that passed its tests
+      - name: Find the green app-services commit
+        id: services
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip install pyyaml
+          echo "ref=$(python3 scripts/check-upstream.py green oculus-desktop/oculus-app-services main)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
-        with: {repository: oculus-desktop/oculus-app-services, path: app-services, persist-credentials: false}
+        with: {repository: oculus-desktop/oculus-app-services, ref: "${{ steps.services.outputs.ref }}", path: app-services, persist-credentials: false}
       - name: Build the tool that reads the apps' policies
         run: |
           sudo apt-get update -qq
