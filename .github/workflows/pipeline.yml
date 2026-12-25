@@ -373,6 +373,7 @@ jobs:
         run: |
           set -a; . ./config.env; set +a
           podman create --name repo "$PANTHEON_REPO_IMAGE" /bin/true
+          mkdir -p pantheon-repo
           podman cp repo:/repo ./pantheon-repo
           versions=
           if [ -s sdk-runtime/runtime.oci.versions ]; then versions=/work/sdk-runtime/runtime.oci.versions

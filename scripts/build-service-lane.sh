@@ -8,10 +8,11 @@ set -euo pipefail
 plan=${1:?usage: build-service-lane.sh <apps-plan.json> <out dir>}
 out=${2:?}
 
+# Everything, Flatpak included, comes with the Pantheon repo ahead of Fedora's, so the Oculus build is what gets installed
+printf '[oculus-pantheon]\nname=Oculus Pantheon\nbaseurl=file:///repo\nenabled=1\ngpgcheck=0\npriority=10\n' \
+    > /etc/yum.repos.d/oculus-pantheon.repo
 dnf -y -q install flatpak flatpak-builder xorg-x11-server-Xvfb xorg-x11-xauth dbus-daemon python3 python3-pyyaml \
     binutils xz zstd bzip2 unzip patch git git-lfs rsync jq elfutils ostree skopeo which
-dnf -y -q upgrade --repofrompath=oculus-pantheon,file:///repo --setopt=oculus-pantheon.gpgcheck=0 \
-    --from-repo=oculus-pantheon flatpak flatpak-libs flatpak-session-helper flatpak-selinux
 # Stock Flatpak would build the manifest and silently drop what it doesn't know
 rpm -q --qf '%{RELEASE}' flatpak | grep -q oculus || { echo "::error::flatpak isn't the Oculus build (is it in the Pantheon repo yet?)"; exit 1; }
 flatpak build-finish --help | grep -q -- --hidraw || { echo "::error::this flatpak has no --hidraw"; exit 1; }
