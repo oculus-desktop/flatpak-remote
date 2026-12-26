@@ -140,7 +140,7 @@
   "com.oculusdesktop.web": "d06cefb3e81df6960368567a641d6a620696309c:07055b06b2fa",
   "com.slack.Slack": "e10098ca09a454bbbb9b658f92516e53abc1ecbc:da22c870736c",
   "com.spotify.Client": "a3afae117b3403923846053fac2bdfbc43a20a7d:46bee400d42b",
-  "com.valvesoftware.Steam": "6e7846ff7743da4ae2ea28fbfc7ba117182610e8:9b6fdcc7d162:967923c36fcc5017",
+  "com.valvesoftware.Steam": "6e7846ff7743da4ae2ea28fbfc7ba117182610e8:9b6fdcc7d162:192998c14d502016",
   "dev.mysh.valapad": "3503a075b343fda4cc04313666fd8f0849d3997c:0084ed480be4",
   "hr.from.josipantolis.life": "bff09fff3c58ded5dca3f4d1e70270f42aee6df8:0084ed480be4",
   "hr.from.josipantolis.sage": "c38afe025c3cdc485d6c90ecd462b1aede96d3c0:0084ed480be4",
@@ -4096,9 +4096,9 @@
    "fp": "f8ba15eb6f1c4fca4348d0888a614cde74534cacecdad7155967fe4937da0351",
    "key": "7192ac12cf875e2ee5337792436456a1d8a86243:bb8ba6317b07"
   },
-  "com.valvesoftware.Steam": {
+  "page.codeberg.elly_code.inscriptions": {
    "fp": "ca9024cc89df24e0b1c44e46ba84fbd8d06a82403cd361996dc361da14d8c578",
-   "key": "6e7846ff7743da4ae2ea28fbfc7ba117182610e8:9b6fdcc7d162:192998c14d502016"
+   "key": "6f5016cfb5f304df13bc5318111525da407179ba:0084ed480be4"
   }
  },
  "pending": [],
