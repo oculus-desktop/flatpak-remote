@@ -137,7 +137,7 @@
   "com.oculusdesktop.strata": "aad7d470643db2fccfa6dc77c358177303aafbc6:3b2f7f4a78bd",
   "com.oculusdesktop.tasks": "66de9fcad9ced705c77a8998fc53e7e7bc23180e:751c27b43851",
   "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:8bf47fb73d14",
-  "com.oculusdesktop.web": "10015ec5df7ef8fdc4a3aacc2e10d5dfd0e440b6:07055b06b2fa",
+  "com.oculusdesktop.web": "0aadabab4d18e7d05348478dafa9b13c4c8cade5:07055b06b2fa",
   "com.slack.Slack": "e10098ca09a454bbbb9b658f92516e53abc1ecbc:da22c870736c",
   "com.spotify.Client": "a3afae117b3403923846053fac2bdfbc43a20a7d:46bee400d42b",
   "com.valvesoftware.Steam": "6e7846ff7743da4ae2ea28fbfc7ba117182610e8:9b6fdcc7d162:967923c36fcc5017",
@@ -2865,6 +2865,7 @@
    "pkgconfig:gstreamer-1.0": "cbb15156557e01c1",
    "pkgconfig:gtk4": "215c67ee933bb259",
    "pkgconfig:gtk4-unix-print": "88963e8d79503cf6",
+   "pkgconfig:gtk4-wayland": "c2cd4f5e4b429d07",
    "pkgconfig:iso-codes": "c96c6831e40dda88",
    "pkgconfig:json-glib-1.0": "402e32413d24a7f2",
    "pkgconfig:libadwaita-1": "52499630798821ca",
@@ -4108,6 +4109,6 @@
   }
  },
  "pending": [],
- "runtime": "01c6a096fa719cc7b42d936dd84efd747a5ac0cbaefc6e4c9b57e0b678bca71c",
+ "runtime": "65b7b2d26493af07431ca2fcc03d9737680ac8bae51e04e46a51a2cbd04cf1e7",
  "runtime_content": "01f0524e1c96fcba7084587f85c8fc11bdc7424aa6ac4ef5ec05ebe98279bec1"
 }
