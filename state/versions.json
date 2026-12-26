@@ -127,7 +127,7 @@
   "com.oculusdesktop.containers": "cb5633c2e312caffc8105388a1e4bccea69519f3:07055b06b2fa",
   "com.oculusdesktop.fonts": "9e8a53fdc5dc8dd2b4bb9bf37effabe1c3346830:07055b06b2fa",
   "com.oculusdesktop.lectern": "7e5f9ea0791a1fd367a0c4f085f4ea7ccf9ca089:07055b06b2fa",
-  "com.oculusdesktop.mail": "45dda0134bedc7ca64282ec5a3e2d6911452677a:07055b06b2fa",
+  "com.oculusdesktop.mail": "2d70f43dcec84b636ab2cef2c3c646333c6fdbeb:07055b06b2fa",
   "com.oculusdesktop.maps": "30e12aa067d32a018a4c3f7c027084a2ff89073c:0041435a116a",
   "com.oculusdesktop.music": "4872ce74afc183305e8bd232691e720f26dcad61:257032a4a6aa",
   "com.oculusdesktop.photos": "82607e02d19b14dd7c4cbbd7696651ee4310d365:257032a4a6aa",
@@ -4105,6 +4105,6 @@
   }
  },
  "pending": [],
- "runtime": "64fa188bcd4b712f213a875054fb60494099d75a279874436b409ac68152e886",
+ "runtime": "f4789a4b595e8b214aef61d3fc41457f0286295fc1dabd8c19423b0849822410",
  "runtime_content": "886a4cf5ae483fb8a781a39dce49c57d4524fc16fd97d89b6bbd8e666345a105"
 }
