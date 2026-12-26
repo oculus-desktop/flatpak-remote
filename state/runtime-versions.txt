@@ -1606,7 +1606,7 @@ perl-AutoLoader 5.74
 perl-AutoSplit 5.74
 perl-B 1.92
 perl-Benchmark 1.27
-perl-CPAN 2.41
+perl-CPAN 2.43
 perl-CPAN-Meta 2.150015
 perl-CPAN-Meta-Requirements 2.145
 perl-CPAN-Meta-YAML 0.022
