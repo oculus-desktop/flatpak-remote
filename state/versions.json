@@ -111,7 +111,7 @@
   "com.manexim.codecard": "01518f10faf634f2d8dd7878f1604e6a314c5577:0084ed480be4",
   "com.manexim.home": "3342e88301109815bd0714b7150490afeac29e89:0084ed480be4",
   "com.mongodb.Compass": "14f2533d7d25600e8d6463e892350ab333dd025a:ea7a7fbc52ad",
-  "com.oculusdesktop.Android": "963ff9ad16fc323c1987abd71212bbe015f170f6:3b2f7f4a78bd",
+  "com.oculusdesktop.Android": "1914c6b27245879ed518a22fdf1f96a8b18a2848:3b2f7f4a78bd",
   "com.oculusdesktop.Atelier": "1bfc893d311e5c1d639728af91c41c2695081540:07055b06b2fa",
   "com.oculusdesktop.Cabinet": "00308b2b4f49b3c03d9ff70041497244b9e3c654:07055b06b2fa",
   "com.oculusdesktop.Drift": "9b5f768d8959ec136b3f9967dfcb468f410629c5:07055b06b2fa",
@@ -126,7 +126,7 @@
   "com.oculusdesktop.code": "eaee44422632adcf0e449dab33db62b7cea57c17:ccd031661152",
   "com.oculusdesktop.containers": "cb5633c2e312caffc8105388a1e4bccea69519f3:07055b06b2fa",
   "com.oculusdesktop.fonts": "9e8a53fdc5dc8dd2b4bb9bf37effabe1c3346830:07055b06b2fa",
-  "com.oculusdesktop.lectern": "2dc343d40e56fa5f9882940d0f6d2a1f76ebca1e:07055b06b2fa",
+  "com.oculusdesktop.lectern": "7e5f9ea0791a1fd367a0c4f085f4ea7ccf9ca089:07055b06b2fa",
   "com.oculusdesktop.mail": "45dda0134bedc7ca64282ec5a3e2d6911452677a:07055b06b2fa",
   "com.oculusdesktop.maps": "30e12aa067d32a018a4c3f7c027084a2ff89073c:0041435a116a",
   "com.oculusdesktop.music": "4872ce74afc183305e8bd232691e720f26dcad61:257032a4a6aa",
@@ -134,7 +134,7 @@
   "com.oculusdesktop.quill": "bcb994c379406a6f991c9e4f6b038adafc0f38aa:07055b06b2fa",
   "com.oculusdesktop.screenshot": "dd38d033988ad473c67b5a1840268017b666de20:0084ed480be4",
   "com.oculusdesktop.stamp": "1b22822ea931317a81be893d8438df4b4ff6f51a:07055b06b2fa",
-  "com.oculusdesktop.strata": "aad7d470643db2fccfa6dc77c358177303aafbc6:3b2f7f4a78bd",
+  "com.oculusdesktop.strata": "d2ce419bd4dab7d6d8d55053f821cdad597fc0be:3b2f7f4a78bd",
   "com.oculusdesktop.tasks": "66de9fcad9ced705c77a8998fc53e7e7bc23180e:751c27b43851",
   "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:8bf47fb73d14",
   "com.oculusdesktop.web": "9df4ce51047da26e142317853e618ed95831c63e:07055b06b2fa",
@@ -4105,6 +4105,6 @@
   }
  },
  "pending": [],
- "runtime": "6aeb850cc773fb52962ff63c602f7e25c738fac377354374c93c15d679bdc177",
+ "runtime": "8ee74bb918e7118bd8b6269b53865c3785db4abb5d6e69d479f1c63853a21094",
  "runtime_content": "01f0524e1c96fcba7084587f85c8fc11bdc7424aa6ac4ef5ec05ebe98279bec1"
 }
