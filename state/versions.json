@@ -160,7 +160,7 @@
   "io.github.elly_code.inscriptions": "43308c847e8523e1904819c47d24eeecc07f8541:0084ed480be4",
   "io.github.elly_code.jorts": "1b0d174f2be33a1c9836debbd8dfd821aeaaa78b:74d8ec0f95a2",
   "io.github.flodavid.EspaceLibre": "c60ecf763afdd77a62f094824855b6e7061168ee:0084ed480be4",
-  "io.github.gloriouseggroll.openbnet": "f0c92b76ee5b9e28541eb0a790fa97a53708002f:1672832748d4:22661cdd2769f200ad6c2d70c0e29143fddc81e6:1c3f61f14c62607f",
+  "io.github.gloriouseggroll.openbnet": "c07a3d6c8f9f82c518bef191b18310325661754b:1672832748d4:80afbb161e1f268b0e72d0295a619259aece1c8f:1c3f61f14c62607f",
   "io.github.jhaygood86.big-purple-remote": "c3b44772349fb036c6599227e6dbba8f47f1c674:0084ed480be4",
   "io.github.jhaygood86.mauborgne": "014426da4594a1d4c0844b149564c69701dfd4ea:9ae03fa533c7",
   "io.github.leolost2605.detective": "08a375610aad69458cfd0e085f517fa6212c41af:0084ed480be4",
@@ -4095,10 +4095,6 @@
    "fp": "f8ba15eb6f1c4fca4348d0888a614cde74534cacecdad7155967fe4937da0351",
    "key": "7192ac12cf875e2ee5337792436456a1d8a86243:bb8ba6317b07"
   },
-  "io.github.gloriouseggroll.openbnet": {
-   "fp": "01f0524e1c96fcba7084587f85c8fc11bdc7424aa6ac4ef5ec05ebe98279bec1",
-   "key": "f0c92b76ee5b9e28541eb0a790fa97a53708002f:1672832748d4:6ebf17737b6e76da756f87e089eb6cb837bfce05:1c3f61f14c62607f"
-  },
   "page.codeberg.elly_code.inscriptions": {
    "fp": "f8ba15eb6f1c4fca4348d0888a614cde74534cacecdad7155967fe4937da0351",
    "key": "6f5016cfb5f304df13bc5318111525da407179ba:0084ed480be4"
@@ -4109,6 +4105,6 @@
   }
  },
  "pending": [],
- "runtime": "65b7b2d26493af07431ca2fcc03d9737680ac8bae51e04e46a51a2cbd04cf1e7",
+ "runtime": "8755bb2cfc2690d3f370466f0f69b942462690f53ab49314c72b0ad45e85117c",
  "runtime_content": "01f0524e1c96fcba7084587f85c8fc11bdc7424aa6ac4ef5ec05ebe98279bec1"
 }
