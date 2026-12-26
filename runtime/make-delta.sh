@@ -122,6 +122,12 @@ rpm_install "${replace[@]:0:1}" -Uvh "$work"/rpms/*.rpm
 # that apps can't load (GLib aborts "Settings schema ... is not installed") until gschemas.compiled lists them
 glib-compile-schemas "$work/root/usr/share/glib-2.0/schemas"
 
+# Icon caches too: GTK believes a theme's cache over its folders, so beside Fedora's cache an icon we add (Marble's
+# ai-ask) does not exist
+for cache in "$work"/root/usr/share/icons/*/icon-theme.cache; do
+    [ -f "$cache" ] && gtk-update-icon-cache --force --quiet "${cache%/*}"
+done
+
 # 32-bit support for apps that mount Fedora's i686 userspace (com.oculusdesktop.Platform.Compat.i386) at
 # /app/lib/i386-linux-gnu: those libraries have /usr/lib/<name> compiled in, so the names point there. The links dangle
 # in other apps. They are relative, so they also resolve under /run/parent.

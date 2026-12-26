@@ -35,5 +35,8 @@ if [ "$kind" = platform ]; then
     compgen -G "$work/delta/files/lib64/libnss_malcontent.so.2" >/dev/null || { echo "the web filter module is missing from the platform delta" >&2; exit 1; }
 fi
 
+grep -qa ai-ask "$work/delta/files/share/icons/hicolor/icon-theme.cache" \
+    || { echo "Marble's icons are not in the $kind icon cache" >&2; exit 1; }
+
 python3 "$here/build-layered.py" "$work/base" "$work/delta" "$name" "$OS_VERSION" "$out" "$work/updates"
 echo "built $out"
