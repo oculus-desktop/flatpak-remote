@@ -3,6 +3,7 @@ ImageMagick 7.1.2.38
 ImageMagick-devel 7.1.2.38
 ImageMagick-libs 7.1.2.38
 LibRaw 0.22.3
+LibRaw-devel 0.22.3
 OpenCL-ICD-Loader 3.1
 OpenCL-ICD-Loader-devel 3.1
 R-srpm-macros 1.3.7
@@ -209,6 +210,9 @@ evolution-data-server-devel 3.62.2
 evolution-data-server-langpacks 3.62.2
 exempi 2.6.4
 exempi-devel 2.6.4
+exiv2 0.28.9
+exiv2-devel 0.28.9
+exiv2-libs 0.28.9
 expat 2.11.0
 expat-devel 2.11.0
 faad2-libs 2.11.4
@@ -288,6 +292,7 @@ gcc-plugin-annobin 16.2.1
 gcc-plugin-devel 16.2.1
 gcr-devel 4.4.1
 gcr-libs 4.4.1
+gd 2.3.3
 gdb 18.1
 gdb-gdbserver 18.1
 gdb-headless 18.1
@@ -906,6 +911,9 @@ icu 78.3
 ilbc 3.0.4
 imath 3.1.12
 info 7.3
+inih 62
+inih-cpp 62
+inih-devel 62
 intltool 0.51.0
 iso-codes 4.20.1
 iso-codes-devel 4.20.1
@@ -1127,6 +1135,8 @@ libgcrypt-devel 1.12.2
 libgdither 0.6
 libgee 0.20.8
 libgee-devel 0.20.8
+libgexiv2 0.16.2
+libgexiv2-devel 0.16.2
 libgfortran 16.2.1
 libghostty-gtk 0.1.0
 libghostty-gtk-devel 0.1.0
@@ -1146,6 +1156,8 @@ libglvnd-opengl 1.7.0
 libgomp 16.2.1
 libgpg-error 1.61
 libgpg-error-devel 1.61
+libgphoto2 2.5.33
+libgphoto2-devel 2.5.33
 libgs 10.07.1
 libgudev 238
 libgudev-devel 238
@@ -1168,6 +1180,7 @@ libidn2 2.3.8
 libidn2-devel 2.3.8
 libiec61883 1.2.0
 libijs 0.35
+libimagequant 4.1.0
 libinput 1.33.1
 libinput-devel 1.33.1
 libinstpatch 1.1.8
@@ -1418,6 +1431,7 @@ llhttp 9.4.4
 llvm-filesystem 23.1.8
 llvm-libs 23.1.8
 lmdb-libs 0.9.34
+lockdev 1.0.4
 lpcnetfreedv 0.5
 lua 5.5.1
 lua-devel 5.5.1

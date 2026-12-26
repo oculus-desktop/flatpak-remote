@@ -111,6 +111,8 @@ espeak-ng 1.52.0
 evolution-data-server 3.62.2
 evolution-data-server-langpacks 3.62.2
 exempi 2.6.4
+exiv2 0.28.9
+exiv2-libs 0.28.9
 expat 2.11.0
 faad2-libs 2.11.4
 fcitx5-gtk 5.1.8
@@ -150,6 +152,7 @@ game-music-emu 0.6.5
 gavl 1.4.0
 gawk 5.4.1
 gcr-libs 4.4.1
+gd 2.3.3
 gdbm-libs 1.23
 gdk-pixbuf2 2.44.8
 geoclue2-libs 2.8.2
@@ -685,6 +688,8 @@ ibus-gtk4 1.5.35
 ibus-libs 1.5.35
 ilbc 3.0.4
 imath 3.1.12
+inih 62
+inih-cpp 62
 ipxe-roms-qemu 2.0.0^20260614git13a83f4
 iso-codes 4.20.1
 jansson 2.14
@@ -810,6 +815,7 @@ libgcc 16.2.1
 libgcrypt 1.12.2
 libgdither 0.6
 libgee 0.20.8
+libgexiv2 0.16.2
 libgfortran 16.2.1
 libghostty-gtk 0.1.0
 libghostty-vt 1.0.2
@@ -822,6 +828,7 @@ libglvnd-glx 1.7.0
 libglvnd-opengl 1.7.0
 libgomp 16.2.1
 libgpg-error 1.61
+libgphoto2 2.5.33
 libgs 10.07.1
 libgudev 238
 libgusb 0.4.9
@@ -836,6 +843,7 @@ libicu 78.3
 libidn2 2.3.8
 libiec61883 1.2.0
 libijs 0.35
+libimagequant 4.1.0
 libinput 1.33.1
 libinstpatch 1.1.8
 libisoburn 1.5.8
@@ -985,6 +993,7 @@ libzstd 1.6.0
 lilv-libs 0.28.0
 llhttp 9.4.4
 lmdb-libs 0.9.34
+lockdev 1.0.4
 lpcnetfreedv 0.5
 lua 5.5.1
 lua-libs 5.5.1
