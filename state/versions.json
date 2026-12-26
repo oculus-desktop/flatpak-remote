@@ -115,7 +115,7 @@
   "com.oculusdesktop.Atelier": "1bfc893d311e5c1d639728af91c41c2695081540:07055b06b2fa",
   "com.oculusdesktop.Cabinet": "00308b2b4f49b3c03d9ff70041497244b9e3c654:07055b06b2fa",
   "com.oculusdesktop.Drift": "9b5f768d8959ec136b3f9967dfcb468f410629c5:07055b06b2fa",
-  "com.oculusdesktop.Lighting": "1e473644dbff139c55f285036537ff389c8928c1:07055b06b2fa",
+  "com.oculusdesktop.Lighting": "43a5a481499aba7fffcc10bcb8f510d7efca32a2:07055b06b2fa",
   "com.oculusdesktop.Marquee": "5d9014f9ff8bb64a604664c0a48dcb5f66abfa14:07055b06b2fa",
   "com.oculusdesktop.archives": "c740cdd6f9abaac5e839038b9d38a1c027e12658:db6cf38583ef:eb511ca0f6894344",
   "com.oculusdesktop.calculator": "08c2caa38508fda046530e69eb5e6b11e2292393:0084ed480be4",
@@ -137,7 +137,7 @@
   "com.oculusdesktop.strata": "d2ce419bd4dab7d6d8d55053f821cdad597fc0be:3b2f7f4a78bd",
   "com.oculusdesktop.tasks": "66de9fcad9ced705c77a8998fc53e7e7bc23180e:751c27b43851",
   "com.oculusdesktop.videos": "c1c19321c6a318e33649926e76f751b4544fc835:8bf47fb73d14",
-  "com.oculusdesktop.web": "9df4ce51047da26e142317853e618ed95831c63e:07055b06b2fa",
+  "com.oculusdesktop.web": "d06cefb3e81df6960368567a641d6a620696309c:07055b06b2fa",
   "com.slack.Slack": "e10098ca09a454bbbb9b658f92516e53abc1ecbc:da22c870736c",
   "com.spotify.Client": "a3afae117b3403923846053fac2bdfbc43a20a7d:46bee400d42b",
   "com.valvesoftware.Steam": "6e7846ff7743da4ae2ea28fbfc7ba117182610e8:9b6fdcc7d162:967923c36fcc5017",
@@ -4105,6 +4105,6 @@
   }
  },
  "pending": [],
- "runtime": "f4789a4b595e8b214aef61d3fc41457f0286295fc1dabd8c19423b0849822410",
+ "runtime": "eefb577e7201af0b7eb58e0436cd59abdc6b3f11dda0bd03d285df3541918ea2",
  "runtime_content": "886a4cf5ae483fb8a781a39dce49c57d4524fc16fd97d89b6bbd8e666345a105"
 }
