@@ -142,7 +142,7 @@ modules:
     sources:
       - type: git
         url: https://github.com/GloriousEggroll/openbnet.git
-        commit: e03c27a965aa87b94069caccdbd1ade84caccccd
+        commit: 6ebf17737b6e76da756f87e089eb6cb837bfce05
       - type: patch
         path: 0001-shared-umu.patch
       - type: patch

@@ -186,6 +186,8 @@ Two extensions of `com.oculusdesktop.Platform` (docs ADR 0033), mounted into eac
   `prepare.sh` points the manifest at it and vendors its crates from `Cargo.lock`. A patch that stops applying fails the
   build, opens an issue and leaves the last good version published. Patches are kept here and not sent upstream.
 - `openbnet-gamelogin.exe` is compiled with Fedora's MinGW (rpm bundle, removed from the app after building).
+- Upstream downloads the latest GE-Proton for itself. `0002-shared-proton.patch` makes the shared one the default and
+  skips that download while it is installed.
 - The shop's web pane is left out (it needs WPE WebKit 2.54, which Fedora doesn't package); shop pages open in the browser.
 - A second drive is in the sandbox only when the user flags it "Use For Games" in Disks settings (ADR 0036); a launcher that is already open must be restarted.
 

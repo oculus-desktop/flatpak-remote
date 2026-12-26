@@ -1,8 +1,8 @@
 diff --git a/crates/openbnet-runner/src/proton.rs b/crates/openbnet-runner/src/proton.rs
-index a9c8bc5..8705c02 100644
+index 14ab32e..72365c4 100644
 --- a/crates/openbnet-runner/src/proton.rs
 +++ b/crates/openbnet-runner/src/proton.rs
-@@ -42,6 +42,10 @@ fn folders(home: &Path) -> Vec<PathBuf> {
+@@ -79,6 +79,10 @@ fn folders(home: &Path) -> Vec<PathBuf> {
      }
      folders.push(home.join(".local/share/umu/compatibilitytools"));
      folders.push(PathBuf::from("/usr/share/steam/compatibilitytools.d"));
@@ -13,12 +13,62 @@ index a9c8bc5..8705c02 100644
      folders
  }
  
-@@ -89,6 +93,8 @@ pub fn choose<'a>(installed: &'a [Proton], choice: Option<&str>) -> Option<&'a P
-     let (preferred_family, preferred_version) = split_name(PREFERRED);
+@@ -124,8 +128,15 @@ fn split_name(name: &str) -> (&str, Vec<u32>) {
+     (plain[..start].trim_end_matches([' ', '-']), version)
+ }
+ 
++/// The GE-Proton shared between game launchers, if there is one: a folder
++/// without a version in its name, unlike any release.
++pub fn shared(installed: &[Proton]) -> Option<&Proton> {
++    installed.iter().find(|proton| proton.name == LATEST_GE)
++}
++
+ /// The Proton for a saved `choice` (a [`Proton::name`]). Without a choice,
+-/// or when it is no longer installed: the `latest` release of GE-Proton
++/// or when it is no longer installed: the [`shared`] GE-Proton, else the
++/// `latest` release of GE-Proton
+ /// that is known, such as `GE-Proton11-19`, else the newest GE-Proton
+ /// installed, for this computer's processor, else the first one installed.
+ /// `None` when there is none.
+@@ -137,6 +148,7 @@ pub fn choose<'a>(
+     let is_ge = |proton: &&Proton| split_name(&proton.name).0 == LATEST_GE;
      choice
          .and_then(|choice| installed.iter().find(|proton| proton.name == choice))
-+        // The copy shared between game launchers: a folder without a version in its name
-+        .or_else(|| installed.iter().find(|proton| proton.name == LATEST_GE))
-         .or_else(|| {
-             installed.iter().find(|proton| {
-                 let (family, version) = split_name(&proton.name);
++        .or_else(|| shared(installed))
+         .or_else(|| latest.and_then(|latest| find(installed, latest)))
+         .or_else(|| installed.iter().filter(is_ge).find(|proton| suits(&proton.name)))
+         .or_else(|| installed.iter().find(|proton| suits(&proton.name)))
+@@ -246,6 +258,18 @@ mod tests {
+         assert_eq!(choose(&[], None, None), None);
+     }
+ 
++    #[test]
++    fn the_shared_copy_is_the_default() {
++        let installed: Vec<Proton> = ["GE-Proton11-19", LATEST_GE]
++            .iter()
++            .map(|name| Proton { name: (*name).to_owned(), path: PathBuf::from("/p").join(name) })
++            .collect();
++        let name = |choice| choose(&installed, choice, Some("GE-Proton11-19")).unwrap().name.as_str();
++        assert_eq!(name(None), LATEST_GE);
++        assert_eq!(name(Some("Removed")), LATEST_GE);
++        assert_eq!(name(Some("GE-Proton11-19")), "GE-Proton11-19");
++    }
++
+     #[test]
+     fn a_download_goes_where_steam_is() {
+         let home = tempfile::tempdir().unwrap();
+diff --git a/crates/openbnet/src/app.rs b/crates/openbnet/src/app.rs
+index c8d4f6e..0699a94 100644
+--- a/crates/openbnet/src/app.rs
++++ b/crates/openbnet/src/app.rs
+@@ -10707,6 +10707,10 @@ impl App {
+         if self.settings.proton.is_some() || cfg!(test) {
+             return Task::none();
+         }
++        // The shared GE-Proton is the default, and is updated on its own.
++        if proton::shared(&proton::installed()).is_some() {
++            return Task::none();
++        }
+         let transport = self.transport.clone();
+         let latest = move || crate::ge_proton::latest(&transport);
+         Task::perform(backend::blocking(latest), Message::LatestProton)
