@@ -27,3 +27,5 @@ com.github.zelikos.rannum: {to: page.codeberg.elly_code.rollit, data: false}
 com.valvesoftware.Steam.CompatibilityTool.Proton-GE: com.oculusdesktop.Gaming.Proton-GE
 # The browser became our own fork (oculus-web); its first run also copies profile data across (oculus-web-migrate)
 org.gnome.Epiphany: com.oculusdesktop.web
+# Mail became our own fork (oculus-mail), under the ID it has had here for a while
+io.elementary.mail: com.oculusdesktop.mail

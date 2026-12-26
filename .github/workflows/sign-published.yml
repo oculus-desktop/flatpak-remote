@@ -24,6 +24,11 @@ jobs:
         run: |
           . ./config.env
           python3 scripts/sign-image.py --index "$PAGES_URL/index/static"
+          # The last image of io.elementary.mail (apps/superseded.yml). Unsigned images are left out of the index,
+          # so it cannot be signed from there. Pinned: nothing else is signed by name.
+          old=sha256:8d32709d97083492d9cdbd83e70c7ef77520167b7a0d73a09455f2a82e232b90
+          [ -d "state/signatures/$REGISTRY_NS/io.elementary.mail@${old/:/=}" ] \
+            || python3 scripts/sign-image.py io.elementary.mail "$old"
       - name: Record the signatures
         run: scripts/commit-signatures.sh
 

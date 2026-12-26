@@ -75,6 +75,8 @@ def image_names(cfg):
     # The Proton-GE and umu that the game launchers share (proton-ge/, umu/; published when built). proton-ge-ext is the
     # last image of the Steam-only add-on, listed so installs of it are moved across (apps/superseded.yml)
     names += ["com.oculusdesktop.Gaming.Proton-GE", "com.oculusdesktop.Gaming.Umu", "proton-ge-ext"]
+    # The last image of elementary's Mail under its own ID, listed so installs of it are moved across (apps/superseded.yml)
+    names.append("io.elementary.mail")
     # Apps in excluded.yml are delisted even though their images are still in the registry
     excluded = yaml.safe_load((ROOT / "apps" / "excluded.yml").read_text()).get("excluded") or []
     gone = {n.lower() for n in excluded}

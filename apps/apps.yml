@@ -33,7 +33,10 @@ apps:
   # Tracks main: every merge to oculus-code main dispatches `app-updated` (its ci.yml) and rebuilds this app.
   - {id: com.oculusdesktop.code,       repo: oculus-desktop/oculus-code, manifest: com.oculusdesktop.code.yml, ref: main, default: true,
      notes: "Oculus fork of elementary Code (host git/terminal, LSP, project tasks); tracks main"}
-  - {id: com.oculusdesktop.mail,      repo: elementary/mail,       manifest: com.oculusdesktop.mail.json,      ref: release, default: true}
+  # Oculus Mail: our fork of elementary Mail on GTK 4 and Granite 9, with Ask carried in the repo. Replaces
+  # io.elementary.mail (apps/superseded.yml). Tracks main: a green merge dispatches `app-updated` and rebuilds it.
+  - {id: com.oculusdesktop.mail, repo: oculus-desktop/oculus-mail, manifest: com.oculusdesktop.mail.yml, ref: main, default: true, native: true,
+     notes: "Oculus Mail: fork of elementary Mail on Granite 9 with Ask for the local model"}
   - {id: com.oculusdesktop.maps,      repo: elementary/maps,       manifest: com.oculusdesktop.maps.yml,       ref: release, default: true}
   - {id: com.oculusdesktop.music,      repo: elementary/music,      manifest: com.oculusdesktop.music.yml,      ref: release, default: true, file_exec: true}
   - {id: com.oculusdesktop.photos,     repo: elementary/photos,     manifest: com.oculusdesktop.photos.json,    ref: release, default: true, file_exec: true}
