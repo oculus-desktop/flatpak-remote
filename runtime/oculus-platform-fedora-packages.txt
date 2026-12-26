@@ -76,3 +76,9 @@ libspelling
 libayatana-appindicator-gtk3
 # libpwquality: Oculus Web (Epiphany) checks new passwords with it
 libpwquality
+# Photo metadata and tethered camera import for Oculus Photos (LibRaw is already in the base). libgphoto2 and lockdev are
+# taken alone: lockdev wants systemd, only for its scriptlets. gd is what libgphoto2 also needs.
+libgexiv2
+gd
+!libgphoto2
+!lockdev

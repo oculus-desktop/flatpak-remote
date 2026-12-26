@@ -126,3 +126,13 @@ libayatana-appindicator-gtk3-devel
 # libpwquality (runtime + -devel), see oculus-platform-fedora-packages.txt
 libpwquality
 libpwquality-devel
+# Oculus Photos: metadata, raw development and camera import (runtime + -devel), see oculus-platform-fedora-packages.txt
+libgexiv2
+libgexiv2-devel
+LibRaw-devel
+libexif-devel
+libusb1-devel
+gd
+!libgphoto2
+!libgphoto2-devel
+!lockdev
