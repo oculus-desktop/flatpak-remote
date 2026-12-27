@@ -54,8 +54,6 @@ libshumate
 gnome-desktop4
 poppler-glib
 poppler-data
-libportal
-libportal-gtk4
 # Display widget for Oculus Machines (QEMU D-Bus display)
 libmks
 # Builds the autounattend media for the Windows 11 appliance

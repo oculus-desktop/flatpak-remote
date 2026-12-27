@@ -44,6 +44,11 @@ if grep -qx gstreamer1-plugins-base "$packages" && ! compgen -G "$work/rpms/gstr
     echo "gstreamer1-plugins-base isn't the Oculus build (is it in the Pantheon repo yet?)" >&2
     exit 1
 fi
+# libportal: with Fedora's build, apps crash when they destroy a window from a portal request's callback
+if grep -qx libportal "$packages" && ! compgen -G "$work/rpms/libportal-[0-9]*.oculus*.rpm" >/dev/null; then
+    echo "libportal isn't the Oculus build (is it in the Pantheon repo yet?)" >&2
+    exit 1
+fi
 # rpm creates a package's users even with --noscripts, which fails in this tree (samba-common): skip that too
 rpm_install() { rpm --root="$work/root" --define '__systemd_sysusers /bin/true' --nodeps --noscripts --nosignature "$@"; }
 

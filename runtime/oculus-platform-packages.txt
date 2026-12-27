@@ -23,3 +23,7 @@ glib2
 # Fedora's GStreamer base libraries and plugins, rebuilt (packages/specs/oculus-gstreamer1-plugins-base): Fedora's
 # GL colour conversion crashes NVIDIA's driver when a WebKitGTK app plays video
 gstreamer1-plugins-base
+# Fedora's libportal, rebuilt (packages/specs/oculus-libportal): with Fedora's, an app that destroys its window from a
+# portal request's callback crashes (Tasks and Mail did on close)
+libportal
+libportal-gtk4

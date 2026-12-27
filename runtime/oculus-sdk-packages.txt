@@ -29,3 +29,9 @@ glib2-devel
 # GL colour conversion crashes NVIDIA's driver when a WebKitGTK app plays video
 gstreamer1-plugins-base
 gstreamer1-plugins-base-devel
+# Fedora's libportal, rebuilt (packages/specs/oculus-libportal): with Fedora's, an app that destroys its window from a
+# portal request's callback crashes (Tasks and Mail did on close)
+libportal
+libportal-devel
+libportal-gtk4
+libportal-gtk4-devel

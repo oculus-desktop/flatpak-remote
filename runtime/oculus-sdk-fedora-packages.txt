@@ -102,10 +102,6 @@ gnome-desktop4-devel
 poppler-glib
 poppler-glib-devel
 poppler-data
-libportal
-libportal-devel
-libportal-gtk4
-libportal-gtk4-devel
 # Python modules build tools use (Steam's library blocklist converter)
 python3-jsonschema
 python3-pyyaml
