@@ -6,6 +6,12 @@ has no Qt. The SDK extension is the same plus headers (private ones too), CMake 
 The branch of both is `<Oculus release>-<Qt minor>`, such as `27.0-6.12` (`runtime/qt-branch.env`), so a new Qt minor never changes the
 Qt under an installed app that uses its private interfaces.
 
+## The desktop theme
+
+Both hold Watson and Stained Glass for Qt ([oculus-qt-theme](https://github.com/oculus-desktop/oculus-qt-theme), pinned in
+`theme.env`). An app turns it on with `--env=QT_QPA_PLATFORMTHEME=oculus`; it then follows the system's theme, light or dark,
+accent, contrast and fonts. A window that cannot be see-through (video, a native preview) sets the `oculusOpaque` property.
+
 ## Using it
 
 ```yaml
@@ -21,6 +27,7 @@ add-extensions:
 cleanup-commands:
   - mkdir -p /app/extensions/qt6
 finish-args:
+  - --env=QT_QPA_PLATFORMTHEME=oculus
   - --env=QT_PLUGIN_PATH=/app/extensions/qt6/lib64/qt6/plugins
   - --env=QML2_IMPORT_PATH=/app/extensions/qt6/lib64/qt6/qml
 build-options:

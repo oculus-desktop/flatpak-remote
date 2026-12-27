@@ -17,6 +17,7 @@ ext_root=$(cd "$here/.." && pwd)
 . "$ext_root/config.env"
 . "$ext_root/scripts/extension-lib.sh"
 . "$ext_root/runtime/qt-branch.env"
+. "$here/theme.env"
 lockdir=${1:?usage: build.sh <lock-dir> <out-dir.oci>}
 out=${2:?usage: build.sh <lock-dir> <out-dir.oci>}
 branch=$OS_VERSION-$QT_BRANCH
@@ -63,6 +64,35 @@ unpack_locks "$work/dev" "$lockdir/lock.json" "$lockdir/lock-devel.json"
 pack "$work/dev/tree" "$work/dev/root64" bin include lib64 share/qt6
 relocate_links "$work/dev/tree" /usr/lib64 "$work/dev/tree/lib64"
 ldconfig -n "$work/dev/tree/lib64"
+
+# The desktop's theme, built against exactly this Qt: it uses Qt's private interfaces. QT_THEME_SRC and GRANITE_SRC
+# name local checkouts to use instead of the pinned commits.
+dnf -y install git-core cmake gcc-c++ make pkgconf-pkg-config wayland-devel wayland-protocols-devel \
+    qt6-qtbase-devel qt6-qtbase-private-devel qt6-qtsvg-devel qt6-qtwayland-devel >/dev/null
+want=$(python3 -I -c 'import json, sys
+print(next(r["evr"] for r in json.load(open(sys.argv[1])) if r["name"] == "qt6-qtbase").split(":")[-1])' "$lockdir/lock.json")
+got=$(rpm -q --qf '%{version}-%{release}' qt6-qtbase-devel)
+[ "$got" = "$want" ] || { echo "the theme would be built with Qt $got, but the extension holds $want" >&2; exit 1; }
+
+# fetch <repository> <commit> <dir>
+fetch() {
+    git init -q "$3"
+    git -C "$3" fetch -q --depth 1 "https://github.com/oculus-desktop/$1" "$2"
+    git -C "$3" checkout -q FETCH_HEAD
+}
+theme=${QT_THEME_SRC:-}
+granite=${GRANITE_SRC:-}
+if [ -z "$theme" ]; then theme=$work/theme; fetch oculus-qt-theme "$QT_THEME_COMMIT" "$theme"; fi
+if [ -z "$granite" ]; then granite=$work/granite; fetch oculus-granite "$GRANITE_COMMIT" "$granite"; fi
+cmake -S "$theme" -B "$work/theme-build" -DCMAKE_BUILD_TYPE=Release -DGRANITE_STYLES="$granite/lib/Styles" >/dev/null
+cmake --build "$work/theme-build" --parallel --target oculus-style oculus-platformtheme oculus-decoration
+for tree in "$work/run/tree" "$work/dev/tree"; do
+    for kind in styles platformthemes wayland-decoration-client; do
+        mkdir -p "$tree/lib64/qt6/plugins/$kind"
+        cp "$work/theme-build/plugins/$kind"/*.so "$tree/lib64/qt6/plugins/$kind/"
+        strip "$tree/lib64/qt6/plugins/$kind"/liboculus-*.so
+    done
+done
 
 check_links "$work/run/tree"
 check_links "$work/dev/tree"
