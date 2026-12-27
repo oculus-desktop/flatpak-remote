@@ -1,0 +1,77 @@
+# What the retargeted VLC was written against (scripts/check-contract.py). Version updates only change sources, so they pass;
+# a permission or build option upstream changes is reviewed before it ships, as is a new module (the overlay removes each
+# module by name, so a new one would be built from source).
+watch-modules:
+- vlc
+watch-finish-args: true
+expect:
+  permissions:
+  - --device=all
+  - --filesystem=host
+  - --filesystem=xdg-run/gvfs
+  - --own-name=org.mpris.MediaPlayer2.vlc
+  - --require-version=0.11.4
+  - --share=ipc
+  - --share=network
+  - --socket=pulseaudio
+  - --socket=x11
+  - --talk-name=org.freedesktop.PowerManagement
+  - --talk-name=org.freedesktop.ScreenSaver
+  - --talk-name=org.freedesktop.secrets
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --talk-name=org.kde.kwalletd
+  - --talk-name=org.kde.kwalletd5
+  - --talk-name=org.mpris.MediaPlayer2.Player
+  modules:
+  - intltool
+  - SDL1
+  - SDL_image
+  - lua-5.3
+  - glu
+  - libraw1394
+  - libavc1394
+  - zvbi
+  - libdc1394
+  - libshout
+  - libupnp
+  - taglib
+  - libdvbpsi
+  - libkate
+  - libass
+  - utfcpp
+  - libebml
+  - libmatroska
+  - libssh2
+  - libvncserver
+  - libdvdread
+  - libdvdnav
+  - libdvdcss
+  - libmodplug
+  - x264
+  - x265
+  - dav1d
+  - ffmpeg
+  - libaacs
+  - libbdplus
+  - libudfread
+  - libbluray
+  - libmtp
+  - chromaprint
+  - fluidlite
+  - libcaca
+  - libplacebo
+  - lmdb
+  - parse-yapp
+  - smbclient
+  - microdns
+  - spatialaudio
+  - srt
+  - live555
+  - protobuf
+  - vlc
+  sdk-extensions: []
+  add-extensions:
+  - org.videolan.VLC.Plugin
+  env: {}
+  module-hashes:
+    vlc: 0895fe5793d7da9b

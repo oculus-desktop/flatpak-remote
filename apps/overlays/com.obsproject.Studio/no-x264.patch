@@ -1,0 +1,12 @@
+diff --git a/plugins/CMakeLists.txt b/plugins/CMakeLists.txt
+index 397b703..81f4195 100644
+--- a/plugins/CMakeLists.txt
++++ b/plugins/CMakeLists.txt
+@@ -107,7 +107,6 @@ add_core_module(obs-webrtc)
+ 
+ check_obs_websocket()
+ 
+-add_core_module(obs-x264)
+ add_core_module(oss-audio PLATFORMS FREEBSD OPENBSD)
+ add_core_module(rtmp-services)
+ add_core_module(sndio PLATFORMS LINUX FREEBSD OPENBSD)

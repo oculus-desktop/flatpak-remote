@@ -1,0 +1,71 @@
+# Fedora packages in place of the prebuilt dependency archives OBS's manifest downloads, following Fedora's obs-studio spec.
+# Installed by com.obsproject.Studio.sh; the Platform has the rest (scripts/resolve-rpm-bundle.py). FFmpeg is the Platform's,
+# which Extra Codecs extends: no x264. Qt and CEF come from their extensions.
+@noarch
+asio-devel
+hedley-devel
+cjson-devel
+extra-cmake-modules
+fdk-aac-free-devel
+jansson-devel
+json-devel
+libdatachannel-devel
+libqrcodegencpp-devel
+librist-devel
+libvpl-devel
+luajit-devel
+mbedtls-devel
+nv-codec-headers13.0
+rnnoise-devel
+simde-devel
+srt-devel
+swig
+uthash-devel
+websocketpp-devel
+
+# The other -devel packages they pull in are in the SDK already
+-*-devel
+-bash
+-filesystem
+-cmake-filesystem
+-pkgconf*
+-qt5-*
+-qt6-*
+-gcc
+-gcc-*
+-cpp
+-binutils
+-make
+-coreutils*
+-systemd*
+# extra-cmake-modules asks for CMake and the tools of its documentation; the SDK has CMake
+-cmake*
+-doxygen
+-graphviz*
+-perl*
+-ninja-build
+-clang*
+-llvm*
+-*-rpm-macros
+-kde-qdoc-common
+-netpbm
+-groff-base
+-jsoncpp
+-libuv
+-rhash
+-lasi
+-gts
+-xapian-core-libs
+-vim-filesystem
+-web-assets-filesystem
+-js-doxygen
+-gpm-libs
+-aalib-libs
+-libcurl-minimal
+-spdlog
+# websocketpp-devel asks for all of Boost, which OBS (with standalone ASIO) does not use, and Boost for NumPy
+-boost*
+-python3-numpy*
+-numpy*
+-flexiblas*
+-openblas*

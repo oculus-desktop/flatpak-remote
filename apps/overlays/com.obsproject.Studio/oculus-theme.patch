@@ -1,0 +1,87 @@
+diff --git a/frontend/OBSApp_Themes.cpp b/frontend/OBSApp_Themes.cpp
+index 653c529..e2a71e0 100644
+--- a/frontend/OBSApp_Themes.cpp
++++ b/frontend/OBSApp_Themes.cpp
+@@ -990,7 +990,9 @@ bool OBSApp::SetTheme(const QString &name)
+ 
+ 	const QString stylesheet = PrepareQSS(vars, contents);
+ 	const QPalette palette = PreparePalette(vars, defaultPalette);
+-	setPalette(palette);
++	/* Oculus: the System theme keeps the platform theme's palette, to follow the desktop from light to dark */
++	if (currentTheme->id != "com.obsproject.System" || qEnvironmentVariable("QT_QPA_PLATFORMTHEME") != "oculus")
++		setPalette(palette);
+ 	setStyleSheet(stylesheet);
+ 
+ #ifdef _DEBUG
+@@ -1049,7 +1051,11 @@ bool OBSApp::InitTheme()
+ {
+ 	defaultPalette = palette();
+ #if !defined(_WIN32) && !defined(__APPLE__)
+-	setStyle(new OBSProxyStyle("Fusion"));
++	/* Oculus: the platform theme's style (Watson or Stained Glass); Fusion where there is none */
++	if (qEnvironmentVariable("QT_QPA_PLATFORMTHEME") == "oculus")
++		setStyle(new OBSProxyStyle());
++	else
++		setStyle(new OBSProxyStyle("Fusion"));
+ #elif defined(_WIN32)
+ 	setStyle(new OBSProxyStyle("windowsvista"));
+ #else
+@@ -1116,5 +1122,23 @@ bool OBSApp::InitTheme()
+ 		return SetTheme("com.obsproject.System");
+ 	}
+ 
++	/* Oculus: a style sheet pins each widget's palette and font, so apply the theme again when the desktop's change.
++	 * That includes the font the platform style sets just after startup. Applying the theme sets the same values again,
++	 * which must not count as a change */
++	if (qEnvironmentVariable("QT_QPA_PLATFORMTHEME") == "oculus") {
++		auto reapply = [this, palette = this->palette(), font = this->font()]() mutable {
++			if (palette == this->palette() && font == this->font()) {
++				return;
++			}
++			palette = this->palette();
++			font = this->font();
++			if (currentTheme->id == "com.obsproject.System") {
++				SetTheme(currentTheme->id);
++			}
++		};
++		connect(this, &QGuiApplication::paletteChanged, this, reapply, Qt::QueuedConnection);
++		connect(this, &QGuiApplication::fontChanged, this, reapply, Qt::QueuedConnection);
++	}
++
+ 	return true;
+ }
+diff --git a/frontend/cmake/templates/ui-config.h.in b/frontend/cmake/templates/ui-config.h.in
+index bbe0063..6f9e409 100644
+--- a/frontend/cmake/templates/ui-config.h.in
++++ b/frontend/cmake/templates/ui-config.h.in
+@@ -13,4 +13,4 @@
+ #define YOUTUBE_CLIENTID_HASH 0x@YOUTUBE_CLIENTID_HASH@
+ #define YOUTUBE_SECRET_HASH   0x@YOUTUBE_SECRET_HASH@
+ 
+-#define DEFAULT_THEME "com.obsproject.Yami.Original"
++#define DEFAULT_THEME "com.obsproject.System"
+diff --git a/frontend/data/themes/System.obt b/frontend/data/themes/System.obt
+index a4478aa..3fa0af7 100644
+--- a/frontend/data/themes/System.obt
++++ b/frontend/data/themes/System.obt
+@@ -15,10 +15,6 @@
+     author: 'Warchamp7';
+ }
+ 
+-.bg-base {
+-    background-color: #DCD9D7;
+-}
+-
+ .text-heading {
+     font-size: 36px;
+     font-weight: bold;
+@@ -471,7 +467,8 @@ IdianPlayground QVBoxLayout {
+ #virtualCamButton:!hover:!pressed.state-active,
+ #modeSwitch:!hover:!pressed.state-active,
+ #broadcastButton:!hover:!pressed.state-active {
+-    background: rgb(203, 226, 248);
++    background: palette(highlight);
++    color: palette(highlighted-text);
+     border: 1px solid palette(highlight);
+     margin: 1px;
+ }

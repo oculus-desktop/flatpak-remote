@@ -129,6 +129,20 @@ preinstalled. TigerVNC itself is built from source (GPL-2.0). The FLTK and PAM t
 Fedora's packages instead (`apps/rpm-bundles/org.tigervnc.vncviewer.*`), so a Fedora update to them rebuilds the app.
 FLTK must stay in the 1.3 series TigerVNC supports (`fltk1.3`); the build fails if it does not.
 
+## VLC and OBS
+Both are built from source on the Qt 6 extension (`qt6/`), which carries the Oculus theme, with the other libraries from
+Fedora's packages (`apps/rpm-bundles/`, the two unpackers kept alike). Neither is preinstalled. Nothing patent-encumbered
+is built or bundled: FFmpeg is the Platform's, so Extra Codecs adds H.264 and H.265 for those who install it.
+
+- `org.videolan.VLC` is Flathub's package with Qt 6 in place of its KDE 5.15 runtime and every library module removed:
+  no x264, x265 or libdvdcss. The overlay removes each module by name, and its contract fails the build on a new one.
+- `com.obsproject.Studio` follows OBS's releases and its own manifest (`build-aux/`), without the prebuilt dependency
+  and CEF archives. It has no x264: without a hardware H.264 encoder it uses OpenH264, from the Platform's extension
+  (Fedora's fallback patch). The browser source is on the CEF extension
+  (`cef/`) and keeps Chromium's sandbox, which upstream turns off: OBS starts through zypak. `obs-vkcapture` is built in
+  for game capture, and OBS's "System" theme is the default so the desktop's theme applies, and is re-applied when the
+  desktop's colours or font change.
+
 ## Quadra
 `org.quadrahq.Quadra` is Flathub's package built on the Oculus Platform, with Flathub's permissions. It runs the macOS Roblox
 Player and Studio through Rosemary, which it downloads itself, as it does Roblox. Not preinstalled.

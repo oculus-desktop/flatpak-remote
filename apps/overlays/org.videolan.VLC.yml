@@ -1,0 +1,166 @@
+# Flathub's VLC rebuilt on the Oculus runtime (docs/adr/0024), with Qt 6 as Fedora's VLC instead of the KDE 5.15 runtime.
+# Permissions are Flathub's.
+#
+# Only VLC itself is built: its libraries are Fedora's (apps/rpm-bundles/org.videolan.VLC.*) or the Platform's. That leaves out
+# what must not be stored on Oculus's servers: x264, x265, a full FFmpeg and libdvdcss. FFmpeg is the Platform's, which Extra
+# Codecs extends with H.264 and H.265.
+strict: true
+
+# Flathub's plugin extensions are built for the KDE runtime
+remove-keys:
+  - add-extensions/org.videolan.VLC.Plugin
+
+set:
+  sdk-extensions:
+    - com.oculusdesktop.Sdk.Extension.qt6
+  add-extensions:
+    com.oculusdesktop.Platform.Qt6:
+      directory: extensions/qt6
+      version: 27.0-6.12
+      add-ld-path: lib64
+      autodownload: true
+      autodelete: false
+  finish-args:
+    # The Oculus theme for Qt apps (Watson and Stained Glass), from the Qt extension
+    - --env=QT_QPA_PLATFORMTHEME=oculus
+    - --env=QT_PLUGIN_PATH=/app/extensions/qt6/lib64/qt6/plugins
+  build-options:
+    append-path: /usr/lib/sdk/qt6/bin
+    env:
+      # live555 has no .pc file: its headers and libraries are the bundle's
+      LIVE555_PREFIX: /app
+      # The bundle's protoc, which matches its protobuf: left alone, configure takes the SDK's older one and drops Chromecast
+      PROTOC: /app/bin/protoc
+      PKG_CONFIG_PATH: /app/qt6-pkgconfig:/app/lib/pkgconfig:/app/share/pkgconfig
+      LD_LIBRARY_PATH: /usr/lib/sdk/qt6/lib64:/app/lib
+  cleanup:
+    # What only the build needs from the Fedora packages
+    - /include
+    - /lib/pkgconfig
+    - /lib/cmake
+    - /share/pkgconfig
+    - /share/aclocal
+    - /bin/protoc*
+    - /qt6-pkgconfig
+  cleanup-commands:
+    - mkdir -p /app/extensions/qt6
+
+# The extension's .pc files and qmake6 name /usr, and VLC's configure reads them for Qt: copies of the .pc files and a
+# qt.conf that name where the extension is mounted
+add-modules:
+  - name: qt6-pkgconfig
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/qt6-pkgconfig
+      - for pc in /usr/lib/sdk/qt6/lib64/pkgconfig/Qt6*.pc; do sed 's#=/usr$#=/usr/lib/sdk/qt6#' "$pc" > "/app/qt6-pkgconfig/${pc##*/}"; done
+      - test -s /app/qt6-pkgconfig/Qt6Core.pc
+      - printf '%s\n' '[Paths]' Prefix=/usr/lib/sdk/qt6 Headers=include/qt6 Libraries=lib64 Binaries=bin HostPrefix=/usr/lib/sdk/qt6 HostBinaries=bin LibraryExecutables=lib64/qt6/libexec HostLibraryExecutables=lib64/qt6/libexec ArchData=lib64/qt6 HostData=lib64/qt6 Data=share/qt6 Plugins=lib64/qt6/plugins > /app/qt6-pkgconfig/qt.conf
+
+modules:
+  intltool: {remove: true}
+  SDL1: {remove: true}
+  SDL_image: {remove: true}
+  lua-5.3: {remove: true}
+  glu: {remove: true}
+  libraw1394: {remove: true}
+  libavc1394: {remove: true}
+  zvbi: {remove: true}
+  libdc1394: {remove: true}
+  libshout: {remove: true}
+  libupnp: {remove: true}
+  taglib: {remove: true}
+  libdvbpsi: {remove: true}
+  libkate: {remove: true}
+  libass: {remove: true}
+  utfcpp: {remove: true}
+  libebml: {remove: true}
+  libmatroska: {remove: true}
+  libssh2: {remove: true}
+  libvncserver: {remove: true}
+  libdvdread: {remove: true}
+  libdvdnav: {remove: true}
+  libdvdcss: {remove: true}
+  libmodplug: {remove: true}
+  x264: {remove: true}
+  x265: {remove: true}
+  dav1d: {remove: true}
+  ffmpeg: {remove: true}
+  libaacs: {remove: true}
+  libbdplus: {remove: true}
+  libudfread: {remove: true}
+  libbluray: {remove: true}
+  libmtp: {remove: true}
+  chromaprint: {remove: true}
+  fluidlite: {remove: true}
+  libcaca: {remove: true}
+  libplacebo: {remove: true}
+  lmdb: {remove: true}
+  parse-yapp: {remove: true}
+  smbclient: {remove: true}
+  microdns: {remove: true}
+  spatialaudio: {remove: true}
+  srt: {remove: true}
+  live555: {remove: true}
+  protobuf: {remove: true}
+  vlc:
+    # Upstream's, with tar told not to restore file owners, which a build without the full range of user IDs cannot
+    replace:
+      post-install:
+      - mv /app/bin/vlc /app/bin/vlc.bin
+      - mv vlc.sh /app/bin/vlc
+      - chmod +x /app/bin/vlc
+      - echo "StartupWMClass=VLC" >> /app/share/applications/vlc.desktop
+      - sed -i -e 's/Icon=vlc/Icon=org.videolan.VLC/g' /app/share/applications/vlc-*.desktop
+      - for s in openbd opendvd opencda openvcd; do mv /app/share/applications/vlc-$s.desktop /app/share/applications/org.videolan.VLC-$s.desktop; done
+      - rm /app/share/icons/hicolor/16x16/apps/vlc.xpm /app/share/icons/hicolor/32x32/apps/vlc.xpm
+      - tar --no-same-owner -xf chrpath-0.16.tar.gz && cd chrpath-0.16 && ./configure && make
+      - ./chrpath-0.16/chrpath -d /app/lib/vlc/plugins/access/liblibbluray_plugin.so
+    # Upstream's --disable-a52 stays; the rest is what Fedora's VLC is built with, so a missing library fails the build
+    config-opts:
+      - --disable-rpath
+      - --enable-qt
+      - --with-qtconf=/app/qt6-pkgconfig/qt.conf
+      - --enable-live555
+      - --enable-avcodec
+      - --enable-avformat
+      - --enable-swscale
+      - --enable-libva
+      - --enable-lua
+      - --enable-dvdread
+      - --enable-dvdnav
+      - --enable-bluray
+      - --enable-smbclient
+      - --enable-sftp
+      - --enable-nfs
+      - --enable-vnc
+      - --enable-chromecast
+      - --enable-upnp
+      - --enable-microdns
+      - --enable-mtp
+      - --enable-secret
+      - --enable-notify
+      - --enable-pulse
+      - --enable-libass
+      - --enable-dav1d
+      - --enable-srt
+      - --enable-fluidsynth
+      - --disable-x264
+      - --disable-x26410b
+      - --disable-x265
+      - --disable-libplacebo
+      - --disable-postproc
+      - --disable-opencv
+      - --disable-freerdp
+      - --disable-projectm
+      - --disable-decklink
+      - --disable-update-check
+    # Fedora's patches for the newer libraries
+    patches:
+      - lua-math.patch
+      - libupnp118.patch
+      - librist.patch
+      - fdk-aac2.patch
+      - libidn2.patch
+
+# Qt, not the system toolkit: Software shows "Works on Oculus", not "Made for Oculus" (scripts/mark-oci.py)
+works-on-oculus: true

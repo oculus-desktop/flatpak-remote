@@ -1,0 +1,34 @@
+# What the retargeted OBS was written against (scripts/check-contract.py). Version updates only change sources, so they pass;
+# a permission or build option upstream changes is reviewed before it ships (the overlay replaces OBS's build options), as is
+# a new module (its prebuilt archives are removed by name).
+watch-modules:
+- obs
+watch-finish-args: true
+expect:
+  permissions:
+  - --device=all
+  - --filesystem=host
+  - --filesystem=xdg-run/pipewire-0
+  - --share=ipc
+  - --share=network
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --socket=wayland
+  - --talk-name=org.a11y.Bus
+  - --talk-name=org.freedesktop.Flatpak
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.kde.StatusNotifierWatcher
+  modules:
+  - obs-deps-buildstream-base
+  - obs-deps-buildstream-devel
+  - obs-deps-buildstream-devtools
+  - obs-deps-buildstream-qt
+  - cef
+  - obs
+  sdk-extensions: []
+  add-extensions:
+  - com.obsproject.Studio.Plugin
+  - org.freedesktop.LinuxAudio.Plugins
+  env: {}
+  module-hashes:
+    obs: cbd13f1884e5964c

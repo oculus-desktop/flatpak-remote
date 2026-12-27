@@ -1,0 +1,78 @@
+# Fedora packages in place of the libraries VLC's manifest builds from source, and Fedora's other VLC build needs. Installed by
+# org.videolan.VLC.sh; the Platform has the rest (scripts/resolve-rpm-bundle.py). Fedora ships no x264, x265 or libdvdcss, so
+# neither does the app: FFmpeg is the Platform's, which Extra Codecs extends.
+# Qt comes from com.oculusdesktop.Platform.Qt6.
+SDL_image-devel
+# Named by the .pc files of the packages here, and not in the SDK
+sdl12-compat-devel
+cjson-devel
+pcsc-lite-devel
+libudfread-devel
+libunibreak-devel
+aalib-devel
+aribb24-devel
+aribb25-devel
+asdcplib-devel
+daala-devel
+faad2-devel
+fdk-aac-free-devel
+libass-devel
+libavc1394-devel
+libbluray-devel
+libcaca-devel
+libcddb-devel
+libchromaprint-devel
+libdc1394-devel
+libdvbpsi-devel
+libdvdnav-devel
+libdvdread-devel
+libebml-devel
+libkate-devel
+libmad-devel
+libmatroska-devel
+libmicrodns-devel
+libmodplug-devel
+libmpcdec-devel
+libmtp-devel
+libnfs-devel
+libraw1394-devel
+librist-devel
+libshout-devel
+libsmbclient-devel
+libspatialaudio-devel
+libtiger-devel
+libupnp-devel
+libvncserver-devel
+libvpl-devel
+lirc-devel
+live555-devel
+minizip-ng-compat-devel
+protobuf-devel
+# protoc, which the Chromecast module runs at build time
+protobuf-compiler
+soxr-devel
+srt-devel
+twolame-devel
+zvbi-devel
+
+# The other -devel packages they pull in are in the SDK already
+-*-devel
+-bash
+-filesystem
+-cmake-filesystem
+-pkgconf*
+-qt5-*
+-qt6-*
+# Already in the SDK, or only for a service on the computer
+-gcc
+-gcc-*
+-cpp
+-libmpc
+-binutils
+-make
+-coreutils*
+-systemd*
+-picocom
+-gpm-libs
+-libbpf
+-lirc-core

@@ -1,0 +1,114 @@
+# OBS Studio from upstream's own Flatpak manifest (build-aux/), rebuilt on the Oculus runtime (docs/adr/0024). Upstream
+# unpacks prebuilt dependency and CEF archives; here Qt and CEF come from our extensions, FFmpeg from the Platform (which
+# Extra Codecs extends) and the other libraries from Fedora (apps/rpm-bundles/com.obsproject.Studio.*), following Fedora's
+# obs-studio spec. No x264: nothing patent-encumbered is stored on Oculus's servers. Permissions are upstream's.
+strict: true
+
+# Upstream's plugin extensions are built against its own Qt and FFmpeg
+remove-keys:
+  - add-extensions/com.obsproject.Studio.Plugin
+
+set:
+  sdk-extensions:
+    - com.oculusdesktop.Sdk.Extension.qt6
+    - com.oculusdesktop.Sdk.Extension.cef
+  add-extensions:
+    com.oculusdesktop.Platform.Qt6:
+      directory: extensions/qt6
+      version: 27.0-6.12
+      add-ld-path: lib64
+      autodownload: true
+      autodelete: false
+    com.oculusdesktop.Platform.Cef:
+      directory: extensions/cef
+      version: 27.0-146
+      add-ld-path: lib64
+      autodownload: true
+      autodelete: false
+  finish-args:
+    # The Oculus theme for Qt apps (Watson and Stained Glass), from the Qt extension; OBS takes it with its "System" theme
+    - --env=QT_QPA_PLATFORMTHEME=oculus
+    - --env=QT_PLUGIN_PATH=/app/extensions/qt6/lib64/qt6/plugins
+  build-options:
+    env:
+      LD_LIBRARY_PATH: /usr/lib/sdk/qt6/lib64:/usr/lib/sdk/cef/lib64/cef:/app/lib
+      CMAKE_PREFIX_PATH: /usr/lib/sdk/qt6:/app
+      SWIG_LIB: /app/share/swig/lib
+  cleanup:
+    # What only the build needs from the Fedora packages
+    - /include
+    - /lib/pkgconfig
+    - /lib/cmake
+    - /share/pkgconfig
+    - /share/aclocal
+    - /share/swig
+    - /share/ECM
+    - /share/ffnvcodec
+    - /bin/swig*
+    - /bin/luajit*
+  cleanup-commands:
+    - mkdir -p /app/extensions/qt6 /app/extensions/cef
+
+modules:
+  obs-deps-buildstream-base: {remove: true}
+  obs-deps-buildstream-devel: {remove: true}
+  obs-deps-buildstream-devtools: {remove: true}
+  obs-deps-buildstream-qt: {remove: true}
+  cef: {remove: true}
+  obs:
+    replace:
+      config-opts:
+        - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+        - -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF
+        - -DCMAKE_INCLUDE_PATH=/app/include;/usr/include
+        - -DCMAKE_MODULE_PATH=/usr/lib/sdk/cef/share/cmake/Modules
+        - -DENABLE_FLATPAK=ON
+        - -DENABLE_WAYLAND=ON
+        - -DENABLE_BROWSER=ON
+        # CEF 146's own API: OBS 33 uses permissions that the older versions hide
+        - -DCEF_API_VERSION=14600
+        - -DENABLE_ALSA=OFF
+        - -DENABLE_PULSEAUDIO=ON
+        - -DENABLE_JACK=ON
+        - -DENABLE_VLC=OFF
+        - -DENABLE_AJA=OFF
+        - -DENABLE_LIBFDK=ON
+        - -DENABLE_QSV11=ON
+        - -DENABLE_DECKLINK=OFF
+      # Upstream's sign-in keys for Twitch, YouTube and Restream are its own
+      secret-opts: []
+    patches:
+      - no-x264.patch
+      - cef-finder.patch
+      - cef-sandbox.patch
+      - oculus-theme.patch
+      # Fedora's: with no x264, the recording encoder does not matter while the recording uses the stream's
+      - recording-encoder.patch
+      # Without hardware H.264, OBS would ask for x264 and not record: use OpenH264, from the Platform's extension
+      - openh264-fallback.patch
+
+append-modules:
+  # Game capture, which OBS cannot do on Wayland by itself
+  - name: obs-vkcapture
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+    sources:
+      - type: git
+        url: https://github.com/nowrep/obs-vkcapture.git
+        tag: v1.5.6
+        commit: "a9ea91fe1994708067e95d4159852b11b4209a16"
+  - name: oculus-launcher
+    buildsystem: simple
+    build-commands:
+      # The program stays in /app/bin: OBS finds its data and helpers (recording's obs-ffmpeg-mux) from where it is.
+      # Its debug file moves with it, for the symbols that package-app.sh adds
+      - mv /app/bin/obs /app/bin/obs-bin
+      - if [ -f /app/lib/debug/bin/obs.debug ]; then mv /app/lib/debug/bin/obs.debug /app/lib/debug/bin/obs-bin.debug; fi
+      - install -Dm755 obs-oculus.sh /app/bin/obs
+    sources:
+      - type: file
+        path: obs-oculus.sh
+
+# Qt, not the system toolkit: Software shows "Works on Oculus", not "Made for Oculus" (scripts/mark-oci.py)
+works-on-oculus: true
