@@ -80,3 +80,5 @@ libgexiv2
 gd
 !libgphoto2
 !lockdev
+# The panel program draws an app's indicator on a layer surface
+gtk4-layer-shell

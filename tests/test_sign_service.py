@@ -146,6 +146,21 @@ class Checks(AppDir):
         with self.assertRaisesRegex(signing.Refused, "may not have"):
             signing.check(APP, self.app, OURS)
 
+    def test_an_app_with_a_panel_indicator_may_talk_to_the_panel(self):
+        self.policy()
+        policy = self.app / "files" / "share" / "oculus-service" / "policy.ini"
+        policy.write_text(f"[Manifest]\nApp={APP}\nPanelIndicator=yes\n")
+        self.metadata(f"com.oculusdesktop.PanelIndicators=talk")
+        signing.check(APP, self.app, OURS)
+        # An indicator is no reason to reach what answers who is calling
+        self.metadata(system="com.oculusdesktop.AppFeatures=talk")
+        with self.assertRaisesRegex(signing.Refused, "may not have"):
+            signing.check(APP, self.app, OURS)
+        policy.write_text(f"[Manifest]\nApp={APP}\nVerifyUser=yes\n")
+        self.metadata(f"com.oculusdesktop.PanelIndicators=talk")
+        with self.assertRaisesRegex(signing.Refused, "may not have"):
+            signing.check(APP, self.app, OURS)
+
     def test_an_ordinary_app_reaches_no_services(self):
         self.metadata(f"com.oculusdesktop.Services.{APP}.sync=talk")
         with self.assertRaises(signing.Refused):

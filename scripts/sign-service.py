@@ -40,6 +40,8 @@ SCHEDULES = "com.oculusdesktop.AppSchedules"
 EXECUTOR = "com.oculusdesktop.AppServices"
 # Where an app asks who is calling it (`IdentifyCallers=`, `VerifyUser=`)
 FEATURES = "com.oculusdesktop.AppFeatures"
+# Where an app puts its indicator in the panel (`PanelIndicator=`)
+PANEL = "com.oculusdesktop.PanelIndicators"
 # What every OS image has for a compiled program to load. Anything else a service has to declare (NeedsLibraries=),
 # so that a computer without it is told apart, and each release is checked to have it.
 HOST_LIBRARIES = {
@@ -80,11 +82,11 @@ def bus_names(metadata):
             yield from ((n, p) for n, p in parser.items(section) if p != "none")
 
 
-FEATURE_KEYS = {"IdentifyCallers": "identify-callers", "VerifyUser": "verify-user"}
+FEATURE_KEYS = {"IdentifyCallers": "identify-callers", "VerifyUser": "verify-user", "PanelIndicator": "panel-indicator"}
 
 
 def features(policy):
-    """What the policy asks the host to do for the app itself (`[Manifest] IdentifyCallers=`, `VerifyUser=`)."""
+    """What the policy asks the host to do for the app itself (`[Manifest] IdentifyCallers=`, `VerifyUser=`, `PanelIndicator=`)."""
     parser = configparser.ConfigParser(interpolation=None, delimiters=("=",), strict=False)
     parser.optionxform = str
     parser.read_string(policy.read_text())
@@ -114,14 +116,15 @@ def check(app_id, app_dir, app):
     for name, policy in bus_names((app_dir / "metadata").read_text()):
         if name.endswith(".*"):
             prefix = name[:-1]
-            covers = any(target.startswith(prefix) for target in (SERVICE_NAMES, SCHEDULES, EXECUTOR, FEATURES))
+            covers = any(target.startswith(prefix) for target in (SERVICE_NAMES, SCHEDULES, EXECUTOR, FEATURES, PANEL))
         else:
-            covers = name in (EXECUTOR, FEATURES) or name == SCHEDULES or name.startswith(SERVICE_NAMES)
+            covers = name in (EXECUTOR, FEATURES, PANEL) or name == SCHEDULES or name.startswith(SERVICE_NAMES)
         if not covers:
             continue
         own = flagged and policy == "talk" and (
             name == SCHEDULES or (name.startswith(f"{SERVICE_NAMES}{app_id}.") and not name.endswith(".*"))
-            or (name == FEATURES and bool(asks)))
+            or (name == FEATURES and bool(set(asks) - {"panel-indicator"}))
+            or (name == PANEL and "panel-indicator" in asks))
         if not own:
             raise Refused(f"may not have {policy} access to {name}: an app reaches only its own services")
 
