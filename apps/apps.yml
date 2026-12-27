@@ -59,10 +59,10 @@ apps:
   - {id: com.oculusdesktop.Android,    repo: oculus-desktop/oculus-android, manifest: com.oculusdesktop.Android.yml, ref: main, default: false,
      native: true, host_service: true}
   # Mauborgne, two-factor passcodes (its Oculus edition, on Granite). Replaces the AppCenter build, which could not be
-  # rebuilt. Asks the computer which app is calling and to confirm the person (app features, no programs of its own).
+  # rebuilt. Asks the computer which app is calling and to confirm the person (app features, among them keeping a vault key; no programs of its own).
   # Pinned to a tag: move it, and review the policy again, for a new version.
   - {id: io.github.jhaygood86.mauborgne, repo: jhaygood86/mauborgne, manifest: io.github.jhaygood86.mauborgne.oculus.yml,
-     ref: oculus-27.0-3, default: false, native: true, host_service: true, reviewed_services: 51f6b6c8c77538be52a1fbda58f6053ea5565b3c769569389a1c1d957eacbaad}
+     ref: oculus-27.0-4, default: false, native: true, host_service: true, reviewed_services: 552839e83c3c48468d8e871be9248fdffd98d522763a680c8439e4632d127ec3}
   # Containers, a Podman manager: our own. Talks to the person's rootless Podman socket; not preinstalled until it has run on real hardware.
   - {id: com.oculusdesktop.containers, repo: oculus-desktop/oculus-containers, manifest: com.oculusdesktop.containers.yml, ref: main,
      default: false, native: true}
