@@ -86,7 +86,7 @@
   "com.github.rkoesters.xkcd-gtk": "885489f1b67a5e1d8e5361e35440adfbd0177c79:0084ed480be4",
   "com.github.ryonakano.atlas": "f14b913152678ca947ec04070f324d58a4c11f57:0084ed480be4",
   "com.github.ryonakano.konbucase": "9900a25083ad868b5b3ccc74ced4af746d925599:0084ed480be4",
-  "com.github.ryonakano.louper": "c1bc169831005447bf164ae52aaf14587df98a7d:74d8ec0f95a2",
+  "com.github.ryonakano.louper": "c1bc169831005447bf164ae52aaf14587df98a7d:0084ed480be4",
   "com.github.ryonakano.pinit": "b1ac66870e9ffada2f463abd626ac132ab0d7357:0084ed480be4",
   "com.github.ryonakano.reco": "1f2dcee8a8db90c67a08b7c0072cdbf72ef742a9:0084ed480be4",
   "com.github.sdv43.whaler": "f1abedec12737d541e8fd07a64c04325d7018a3b:0084ed480be4",
@@ -1594,12 +1594,12 @@
    "pkgconfig:libadwaita-1": "52499630798821ca"
   },
   "com.github.ryonakano.louper": {
-   "libc.so.6": "1a5ca50598f2e498",
+   "libc.so.6": "1c4ece44dbbcedb2",
    "libgcc_s.so.1": "91e0dd0a46dcb5ab",
    "libgio-2.0.so.0": "7ea7303cd62b0e4a",
    "libglib-2.0.so.0": "96292bb0df286f4f",
    "libgobject-2.0.so.0": "398b2cde78d43d32",
-   "libgranite-7.so.7": "25faf4ae1d3ec92c",
+   "libgranite-7.so.7": "2df2b775d01c9372",
    "libgtk-4.so.1": "df072dc97a441178",
    "pkgconfig:gio-2.0": "f82c8a7710f47420",
    "pkgconfig:glib-2.0": "70bad9dc742c575f",
@@ -4142,6 +4142,6 @@
   }
  },
  "pending": [],
- "runtime": "31ad88cd47abe772a7c1adf95afe405c7eb1141bb3a9434b745270af2c3fd4d0",
+ "runtime": "664baa4e1ba6181256befb354b270646e6a3f9ef831b89c0713e0849db7cec1c",
  "runtime_content": "07b2a5083d9e5c2fd3d296761bfd1e40e01e89bfa3643c5b8959f5056912abe3"
 }
