@@ -39,13 +39,15 @@ apps:
      notes: "Oculus Mail: fork of elementary Mail on Granite 9 with Ask for the local model"}
   - {id: com.oculusdesktop.maps,      repo: elementary/maps,       manifest: com.oculusdesktop.maps.yml,       ref: release, default: true}
   - {id: com.oculusdesktop.music,      repo: elementary/music,      manifest: com.oculusdesktop.music.yml,      ref: release, default: true, file_exec: true}
-  - {id: com.oculusdesktop.photos,     repo: elementary/photos,     manifest: com.oculusdesktop.photos.json,    ref: release, default: true, file_exec: true}
   - {id: com.oculusdesktop.screenshot, repo: elementary/screenshot, manifest: com.oculusdesktop.screenshot.yml, ref: release, default: true}
   - {id: com.oculusdesktop.tasks,      repo: elementary/tasks,      manifest: com.oculusdesktop.tasks.json,     ref: release, default: true}
   - {id: com.oculusdesktop.videos,     repo: elementary/videos,     manifest: com.oculusdesktop.videos.yml,     ref: release, default: true, file_exec: true}
   # Archives, the archive tool: our own, over Fedora's 7zip, unar, brotli and lzop (apps/rpm-bundles/com.oculusdesktop.archives.*)
   - {id: com.oculusdesktop.archives,   repo: oculus-desktop/oculus-archives, manifest: com.oculusdesktop.archives.yml, ref: main, default: true,
      native: true, rpm_bundle: true}
+  # Oculus Photos: our fork of elementary Photos on GTK 4 and Granite 9 (docs ADR 0053). Tracks main.
+  - {id: com.oculusdesktop.photos,     repo: oculus-desktop/oculus-photos, manifest: com.oculusdesktop.photos.yml, ref: main, default: true,
+     native: true, file_exec: true, notes: "Oculus Photos: fork of elementary Photos on GTK 4 and Granite 9"}
   # Fonts, the font manager: our own. Replaces elementary's build of GNOME Font Viewer.
   - {id: com.oculusdesktop.fonts,      repo: oculus-desktop/oculus-fonts, manifest: com.oculusdesktop.fonts.yml, ref: main, default: true,
      native: true}
