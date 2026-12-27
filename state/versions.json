@@ -115,7 +115,7 @@
   "com.oculusdesktop.Atelier": "1bfc893d311e5c1d639728af91c41c2695081540:07055b06b2fa",
   "com.oculusdesktop.Cabinet": "00308b2b4f49b3c03d9ff70041497244b9e3c654:07055b06b2fa",
   "com.oculusdesktop.Drift": "9b5f768d8959ec136b3f9967dfcb468f410629c5:07055b06b2fa",
-  "com.oculusdesktop.Lighting": "155ac16113d03bea66eeb40127a739d8d0c2904f:07055b06b2fa",
+  "com.oculusdesktop.Lighting": "955e6242434448eeca2e2e395d2b9c0ea3971fd2:07055b06b2fa",
   "com.oculusdesktop.Marquee": "5d9014f9ff8bb64a604664c0a48dcb5f66abfa14:07055b06b2fa",
   "com.oculusdesktop.archives": "c740cdd6f9abaac5e839038b9d38a1c027e12658:db6cf38583ef:eb511ca0f6894344",
   "com.oculusdesktop.calculator": "08c2caa38508fda046530e69eb5e6b11e2292393:0084ed480be4",
@@ -124,8 +124,8 @@
   "com.oculusdesktop.capnet-assist": "75117f3a6ba52a137e42e137a45038885ee11151:0084ed480be4",
   "com.oculusdesktop.cellmere": "b88f2129b905b88e21e5ad313fad8fb62cc1c1fe:07055b06b2fa",
   "com.oculusdesktop.code": "1ec0cb70598d2e7b26347c406fc5b0d3e914959c:ccd031661152",
-  "com.oculusdesktop.containers": "212ea0d09640121738d878de4b20c0aa172119af:07055b06b2fa",
-  "com.oculusdesktop.fonts": "f51741446e403ee498f792baa115e814f557d8d7:07055b06b2fa",
+  "com.oculusdesktop.containers": "bd268e09e54d16528a988bf96134560cdb9f90f0:07055b06b2fa",
+  "com.oculusdesktop.fonts": "5efd2f994367cb65d197a9d4e8026f069e173479:07055b06b2fa",
   "com.oculusdesktop.lectern": "71709f5af250a761434823839bd74ed0d57b973b:07055b06b2fa",
   "com.oculusdesktop.mail": "2555237ea69c3b94348c6e38f85f2805e6885438:07055b06b2fa",
   "com.oculusdesktop.maps": "30e12aa067d32a018a4c3f7c027084a2ff89073c:0041435a116a",
@@ -2119,6 +2119,7 @@
    "libgtk-4.so.1": "df072dc97a441178",
    "libjson-glib-1.0.so.0": "ea2c5b5c4a24824b",
    "libm.so.6": "ca0506c905983263",
+   "libmarble-7.so.1": "20e28c649fef306c",
    "libpango-1.0.so.0": "4b3e962630ed49a7",
    "libpangocairo-1.0.so.0": "97dc8502ff0bf9c7",
    "pkgconfig:gio-2.0": "f82c8a7710f47420",
@@ -2127,7 +2128,8 @@
    "pkgconfig:granite-7": "b0fc788262956b15",
    "pkgconfig:gtk4": "215c67ee933bb259",
    "pkgconfig:json-glib-1.0": "402e32413d24a7f2",
-   "pkgconfig:libadwaita-1": "52499630798821ca"
+   "pkgconfig:libadwaita-1": "52499630798821ca",
+   "pkgconfig:marble-7": "ff15293e3b962d19"
   },
   "com.oculusdesktop.Marquee": {
    "libadwaita-1.so.0": "ea4adf30f1a35669",
@@ -2402,6 +2404,7 @@
    "libgranite-9.so.9": "ac7834b7350432ad",
    "libgtk-4.so.1": "df072dc97a441178",
    "libjson-glib-1.0.so.0": "ea2c5b5c4a24824b",
+   "libmarble-9.so.1": "551867179ff8129c",
    "libpango-1.0.so.0": "4b3e962630ed49a7",
    "libsecret-1.so.0": "dfa6ffdf0c2b5c30",
    "pkgconfig:ghostty-gtk-1": "5e3076bba66c8d91",
@@ -2412,7 +2415,8 @@
    "pkgconfig:granite-9": "f90bbd4db837ef99",
    "pkgconfig:gtk4": "215c67ee933bb259",
    "pkgconfig:json-glib-1.0": "402e32413d24a7f2",
-   "pkgconfig:libsecret-1": "e386683928f229de"
+   "pkgconfig:libsecret-1": "e386683928f229de",
+   "pkgconfig:marble-9": "07033d6ee38722a7"
   },
   "com.oculusdesktop.fonts": {
    "libarchive.so.13": "d02c764cbec33e5f",
@@ -2424,6 +2428,7 @@
    "libgranite-9.so.9": "ac7834b7350432ad",
    "libgtk-4.so.1": "df072dc97a441178",
    "libjson-glib-1.0.so.0": "ea2c5b5c4a24824b",
+   "libmarble-9.so.1": "551867179ff8129c",
    "libpango-1.0.so.0": "4b3e962630ed49a7",
    "libpangocairo-1.0.so.0": "97dc8502ff0bf9c7",
    "libpangoft2-1.0.so.0": "1776c7052b4fd12c",
@@ -2438,7 +2443,8 @@
    "pkgconfig:gtk4": "215c67ee933bb259",
    "pkgconfig:json-glib-1.0": "402e32413d24a7f2",
    "pkgconfig:libarchive": "243dd373d60d2de8",
-   "pkgconfig:libsoup-3.0": "716f41ba4ed61225"
+   "pkgconfig:libsoup-3.0": "716f41ba4ed61225",
+   "pkgconfig:marble-9": "07033d6ee38722a7"
   },
   "com.oculusdesktop.lectern": {
    "ld-linux-x86-64.so.2": "8369872922d30be8",
@@ -4136,6 +4142,6 @@
   }
  },
  "pending": [],
- "runtime": "2b2e65e011814d44eac67a512cceb529b241dba76320c898a004f5cc12b8bf3f",
- "runtime_content": "af4547aad1c8da1c47e6cc57cbaa64d08b2fc40620bfec9fdaed82925003b542"
+ "runtime": "31ad88cd47abe772a7c1adf95afe405c7eb1141bb3a9434b745270af2c3fd4d0",
+ "runtime_content": "07b2a5083d9e5c2fd3d296761bfd1e40e01e89bfa3643c5b8959f5056912abe3"
 }
