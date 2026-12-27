@@ -1,6 +1,6 @@
 {
  "apps": {
-  "com.anthropic.ClaudeDesktop": "f153d5284c1239ab8d750f1df1d277f8546bb071:1a53a5a58a6e",
+  "com.anthropic.ClaudeDesktop": "7b5943a6cbee25990cb08f0bd16b656007e80d07:1a53a5a58a6e",
   "com.discordapp.Discord": "287f45fc496ac3a5df84f336abdfa19d66311d2f:d3121754b49d",
   "com.epicgames.launcher": "f1c08735ab16a15434c2c8d9ab3cc1a8b9a0c685:a52af9f8cdf0",
   "com.github.akiraux.akira": "c26a02cb649a7f8de342e57ffdef9b7a60fb128a:2dc0a1ada4ff",
@@ -106,7 +106,7 @@
   "com.github.watsonprojects.easydocs": "23462d7ad0716606a757300ffd9381c996165788:a06c721c1d9d",
   "com.github.zelikos.rannum": "00b0c36625217e7ce32e634a71c0848c565c37df:0084ed480be4",
   "com.github.ztefn.haguichi": "7ec5321516525b6b7db5fb9adf157d7c9045ffcb:0084ed480be4",
-  "com.google.AntigravityIDE": "f153d5284c1239ab8d750f1df1d277f8546bb071:36302765b601",
+  "com.google.AntigravityIDE": "7b5943a6cbee25990cb08f0bd16b656007e80d07:36302765b601",
   "com.google.Chrome": "649b1b787e8bd82a61fee6f5ccef886e046ce191:ac667108a6cb",
   "com.manexim.codecard": "01518f10faf634f2d8dd7878f1604e6a314c5577:0084ed480be4",
   "com.manexim.home": "3342e88301109815bd0714b7150490afeac29e89:0084ed480be4",
@@ -115,7 +115,7 @@
   "com.oculusdesktop.Atelier": "1bfc893d311e5c1d639728af91c41c2695081540:07055b06b2fa",
   "com.oculusdesktop.Cabinet": "00308b2b4f49b3c03d9ff70041497244b9e3c654:07055b06b2fa",
   "com.oculusdesktop.Drift": "9b5f768d8959ec136b3f9967dfcb468f410629c5:07055b06b2fa",
-  "com.oculusdesktop.Lighting": "955e6242434448eeca2e2e395d2b9c0ea3971fd2:07055b06b2fa",
+  "com.oculusdesktop.Lighting": "937b4ac2ed06d3006fcacb2bbbf5683667f2609d:07055b06b2fa",
   "com.oculusdesktop.Marquee": "5d9014f9ff8bb64a604664c0a48dcb5f66abfa14:07055b06b2fa",
   "com.oculusdesktop.archives": "c740cdd6f9abaac5e839038b9d38a1c027e12658:db6cf38583ef:eb511ca0f6894344",
   "com.oculusdesktop.calculator": "08c2caa38508fda046530e69eb5e6b11e2292393:0084ed480be4",
