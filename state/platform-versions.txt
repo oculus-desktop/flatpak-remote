@@ -445,6 +445,7 @@ gtk3 3.24.52
 gtk3-immodule-xim 3.24.52
 gtk3-immodules 3.24.52
 gtk4 4.24.2
+gtk4-layer-shell 1.3.0
 gtkmm4.0 4.24.0
 gtksourceview4 4.8.4
 gtksourceview5 5.22.0
@@ -1053,6 +1054,7 @@ nettle3.10 3.10.1
 ngtcp2 1.22.1
 ngtcp2-crypto-gnutls 1.22.1
 ngtcp2-crypto-ossl 1.22.1
+noopenh264 2.6.0
 npth 1.8
 nspr 4.41.0
 nss 3.135.0
@@ -1072,6 +1074,7 @@ oculus-marble6 27.0
 oculus-marble7 27.0
 oculus-marble9 27.0
 oculus-stylesheet 27.0
+oculus-wingpanel 27.0
 onnx-libs 1.21.0
 onnxruntime 1.26.0
 open-sans-fonts 1.10
@@ -1080,7 +1083,6 @@ openapv-libs 1.1.3.0
 opencl-filesystem 1.0
 opencore-amr 0.1.6
 openexr-libs 3.4.13
-openh264 2.6.0
 openjpeg 2.5.4
 openjpeg-tools 2.5.4
 openldap 2.6.16
