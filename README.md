@@ -39,7 +39,9 @@ Flatpak then downloads the matching extension on NVIDIA machines when apps are i
 
 ## Extra Codecs (opt-in)
 Codecs that are patent-encumbered where the user lives (H.264/H.265 encode and decode, VVC, ...) are not part of the Platform and
-are never stored on Oculus servers. `extra-codecs.yml` publishes two images daily (only when something changed):
+are never stored on Oculus servers. For the same reason no build uses Fedora's `fedora-cisco-openh264` repository: the
+runtimes keep Fedora's `noopenh264` stub, and Cisco's library reaches users' machines through the `openh264` extension.
+`extra-codecs.yml` publishes two images daily (only when something changed):
 the stub app `com.oculusdesktop.ExtraCodecs` (what Oculus Software lists: name, description, icon, `oculusdesktop.com`) and
 the extension `org.fedoraproject.Platform.Codecs.ExtraCodecs` (`extra-codecs-ext`). The extension is Flatpak *extra data*, like
 Fedora's OpenH264: it records RPM Fusion's download URLs and sha256 sums, and the user's machine downloads, verifies and unpacks

@@ -27,6 +27,9 @@ fi
 # Fedora builds into the delta (Fedora's base image can lag the repos), diverging from Fedora's runtime. Scriptlets are
 # skipped (they need a full system); dependencies are checked below instead.
 mkdir -p "$work/rpms"
+# Never Fedora's Cisco repository, which the build container enables: its openh264 obsoletes Fedora's noopenh264 stub, so
+# an upgrade would put Cisco's H.264 codec in the image. Users' machines get it from Cisco, through the openh264 extension.
+dnf() { command dnf --disablerepo=fedora-cisco-openh264 "$@"; }
 dnf -y download --use-host-config --releasever="$FEDORA_RELEASE" "${repo_opts[@]}" --destdir="$work/rpms" \
     --arch="$ARCH" --arch=noarch $(grep -hv '^\s*#\|^\s*$' "$packages")
 # Fedora ships malcontent too: taking its build would silently lose subdomain blocking
@@ -122,6 +125,11 @@ for f in "$work"/rpms/*.rpm; do
     fi
 done
 rpm_install "${replace[@]:0:1}" -Uvh "$work"/rpms/*.rpm
+
+if rpm --root="$work/root" -q openh264 >/dev/null 2>&1; then
+    echo "Cisco's openh264 is in the runtime: its codec must not be published, only noopenh264" >&2
+    exit 1
+fi
 
 # Scriptlets were skipped, so recompile the GSettings schema cache here: packages like evolution-data-server add schemas
 # that apps can't load (GLib aborts "Settings schema ... is not installed") until gschemas.compiled lists them

@@ -55,7 +55,9 @@ def read_have(path):
 
 
 def repoquery(args, dnf_args=()):
-    out = subprocess.run(["dnf", "-q", "repoquery", "--latest-limit=1", "--queryformat", QUERY, *dnf_args, *args],
+    # Never Fedora's Cisco repository: we would be publishing Cisco's H.264 codec (noopenh264 stands in for it)
+    out = subprocess.run(["dnf", "-q", "repoquery", "--disablerepo=fedora-cisco-openh264", "--latest-limit=1",
+                          "--queryformat", QUERY, *dnf_args, *args],
                          capture_output=True, text=True)
     if out.returncode != 0:
         raise SystemExit(f"dnf failed: {out.stderr.strip()}")

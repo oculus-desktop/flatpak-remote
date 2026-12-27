@@ -14,7 +14,8 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 packages() { grep -hv '^\s*#\|^\s*$' "$@" | tr -d '!' | sort -u; }
-query() { dnf -q repoquery --releasever="$FEDORA_RELEASE" --latest-limit=1 --queryformat '%{name}-%{evr}.%{arch}\n' "$@"; }
+# Not Cisco's repository, which the build doesn't use (make-delta.sh)
+query() { dnf -q repoquery --disablerepo=fedora-cisco-openh264 --releasever="$FEDORA_RELEASE" --latest-limit=1 --queryformat '%{name}-%{evr}.%{arch}\n' "$@"; }
 
 {
     extra=$(packages "$here"/oculus-*-fedora-packages.txt)
