@@ -125,6 +125,27 @@ class Checks(AppDir):
             with self.assertRaises(signing.Refused, msg=line):
                 signing.check(APP, self.app, NATIVE)
 
+    def test_an_app_that_asks_who_is_calling_may_talk_to_the_host(self):
+        self.policy()
+        policy = self.app / "files" / "share" / "oculus-service" / "policy.ini"
+        for line in ("IdentifyCallers=yes", "VerifyUser=yes"):
+            policy.write_text(f"[Manifest]\nApp={APP}\n{line}\n")
+            self.metadata(system="com.oculusdesktop.AppFeatures=talk")
+            signing.check(APP, self.app, OURS)
+        # Only talking, and only where the policy asks for it
+        self.metadata(system="com.oculusdesktop.AppFeatures=own")
+        with self.assertRaisesRegex(signing.Refused, "may not have"):
+            signing.check(APP, self.app, OURS)
+        policy.write_text(f"[Manifest]\nApp={APP}\nVerifyUser=no\n")
+        self.metadata(system="com.oculusdesktop.AppFeatures=talk")
+        with self.assertRaisesRegex(signing.Refused, "may not have"):
+            signing.check(APP, self.app, OURS)
+        # Never the service that manages what is allowed
+        policy.write_text(f"[Manifest]\nApp={APP}\nVerifyUser=yes\n")
+        self.metadata(system="com.oculusdesktop.AppServices=talk")
+        with self.assertRaisesRegex(signing.Refused, "may not have"):
+            signing.check(APP, self.app, OURS)
+
     def test_an_ordinary_app_reaches_no_services(self):
         self.metadata(f"com.oculusdesktop.Services.{APP}.sync=talk")
         with self.assertRaises(signing.Refused):

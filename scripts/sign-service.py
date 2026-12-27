@@ -38,6 +38,8 @@ APPSTREAM_KEY = "com.oculusdesktop.services"
 SERVICE_NAMES = "com.oculusdesktop.Services."
 SCHEDULES = "com.oculusdesktop.AppSchedules"
 EXECUTOR = "com.oculusdesktop.AppServices"
+# Where an app asks who is calling it (`IdentifyCallers=`, `VerifyUser=`)
+FEATURES = "com.oculusdesktop.AppFeatures"
 # What every OS image has for a compiled program to load. Anything else a service has to declare (NeedsLibraries=),
 # so that a computer without it is told apart, and each release is checked to have it.
 HOST_LIBRARIES = {
@@ -78,6 +80,17 @@ def bus_names(metadata):
             yield from ((n, p) for n, p in parser.items(section) if p != "none")
 
 
+FEATURE_KEYS = {"IdentifyCallers": "identify-callers", "VerifyUser": "verify-user"}
+
+
+def features(policy):
+    """What the policy asks the host to do for the app itself (`[Manifest] IdentifyCallers=`, `VerifyUser=`)."""
+    parser = configparser.ConfigParser(interpolation=None, delimiters=("=",), strict=False)
+    parser.optionxform = str
+    parser.read_string(policy.read_text())
+    return [name for key, name in FEATURE_KEYS.items() if parser.get("Manifest", key, fallback="no").strip() == "yes"]
+
+
 def check(app_id, app_dir, app):
     app_dir = pathlib.Path(app_dir)
     flagged = is_service_app(app)
@@ -97,16 +110,18 @@ def check(app_id, app_dir, app):
         for built, wanted in pairs:
             if built.is_symlink() or not built.is_file() or built.read_bytes() != wanted.read_bytes():
                 raise Refused(f"{built.relative_to(app_dir / 'files')} is not the one in apps/overlays/{app_id}/oculus-service/")
+    asks = features(service_dir / "policy.ini") if flagged else []
     for name, policy in bus_names((app_dir / "metadata").read_text()):
         if name.endswith(".*"):
             prefix = name[:-1]
-            covers = any(target.startswith(prefix) for target in (SERVICE_NAMES, SCHEDULES, EXECUTOR))
+            covers = any(target.startswith(prefix) for target in (SERVICE_NAMES, SCHEDULES, EXECUTOR, FEATURES))
         else:
-            covers = name == EXECUTOR or name == SCHEDULES or name.startswith(SERVICE_NAMES)
+            covers = name in (EXECUTOR, FEATURES) or name == SCHEDULES or name.startswith(SERVICE_NAMES)
         if not covers:
             continue
         own = flagged and policy == "talk" and (
-            name == SCHEDULES or (name.startswith(f"{SERVICE_NAMES}{app_id}.") and not name.endswith(".*")))
+            name == SCHEDULES or (name.startswith(f"{SERVICE_NAMES}{app_id}.") and not name.endswith(".*"))
+            or (name == FEATURES and bool(asks)))
         if not own:
             raise Refused(f"may not have {policy} access to {name}: an app reaches only its own services")
 
@@ -192,8 +207,9 @@ def check_requirements(app_id, files, programs):
     # What only an optional service declares may be missing: that service is left out there
     for_required = set().union(*(needs(s, facts) for s in required)) if required else set()
     only_optional = set().union(*(needs(s, facts) for s in optional)) - for_required if optional else set()
+    wanted = {f"feature {name}" for name in FEATURE_KEYS.values() if facts.get(name)}
     for version, lines in claimed:
-        missing = sorted((for_required | used) - only_optional - lines)
+        missing = sorted(((for_required | used) - only_optional | wanted) - lines)
         if missing:
             raise Refused(f"needs what Oculus {version} does not have: {', '.join(missing)}")
         for service in optional:
