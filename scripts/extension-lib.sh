@@ -36,6 +36,8 @@ relocate_links() {
 # finish_extension <tree> <extension-id> <out.oci> [branch]     the branch is the Oculus release unless given
 #   Packs the tree as the extension image (the same packer as the other extensions) and reports its size.
 finish_extension() {
+    # Flatpak refuses to install a setuid or setgid file (Chromium's chrome-sandbox is one; zypak stands in for it)
+    find "$1" -type f -perm /6000 -exec chmod ug-s {} +
     python3 "$ext_root/nvidia-gl/make-extension.py" "$1" "$2" "${4:-$OS_VERSION}" "$3"
     # A copy of the tree for the smoke tests, when asked for
     if [ -n "${EXT_TREE_OUT:-}" ]; then rm -rf "${EXT_TREE_OUT:?}"; cp -a "$1" "$EXT_TREE_OUT"; fi

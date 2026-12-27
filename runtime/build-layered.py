@@ -113,11 +113,18 @@ def sdk_extension_points(text, names):
                    f"version={fedora}\nadd-ld-path=lib\nno-autodownload=true\n" for name in names)
 
 
+# The SDK extensions Oculus builds itself (qt6/, cef/): name, the file holding its branch, the key in it
+OWN_SDK_EXTENSIONS = (("qt6", "qt-branch.env", "QT_BRANCH"), ("cef", "cef-branch.env", "CEF_BRANCH"))
+# Where they are mounted. /usr is read-only in a build, so the SDK has to hold these folders: Fedora's extensions sit on a
+# point with `subdirectories`, which flatpak gives a tmpfs, but these do not.
+OWN_SDK_EXTENSION_DIRS = tuple(f"files/lib/sdk/{name}" for name, _, _ in OWN_SDK_EXTENSIONS)
+
+
 def own_sdk_extension_points(version):
     """Extension points for the SDK extensions Oculus builds itself (qt6/, cef/), at their branch, so a manifest can
     list them under sdk-extensions."""
     out = ""
-    for name, env, key in (("qt6", "qt-branch.env", "QT_BRANCH"), ("cef", "cef-branch.env", "CEF_BRANCH")):
+    for name, env, key in OWN_SDK_EXTENSIONS:
         text = (pathlib.Path(__file__).resolve().parent / env).read_text()
         branch = next(line.split("=", 1)[1].strip() for line in text.splitlines() if line.startswith(key + "="))
         out += (f"\n[Extension com.oculusdesktop.Sdk.Extension.{name}]\ndirectory=lib/sdk/{name}\n"
@@ -132,8 +139,8 @@ def base_metadata(base_dir, layers):
         return tar.extractfile("metadata").read().decode()
 
 
-def delta_layer(tree, metadata_text):
-    """Return (gzip bytes, diff_id) of a tar with a delta tree and, when given, the new metadata file."""
+def delta_layer(tree, metadata_text, empty_dirs=()):
+    """Return (gzip bytes, diff_id) of a tar with a delta tree and, when given, the new metadata file and empty folders."""
     raw = io.BytesIO()
     with tarfile.open(fileobj=raw, mode="w", format=tarfile.PAX_FORMAT) as tar:
         if metadata_text is not None:
@@ -143,6 +150,12 @@ def delta_layer(tree, metadata_text):
             info.mode = 0o644
             info.mtime = 0
             tar.addfile(info, io.BytesIO(data))
+        for name in empty_dirs:
+            info = tarfile.TarInfo(name)
+            info.type = tarfile.DIRTYPE
+            info.mode = 0o755
+            info.mtime = 0
+            tar.addfile(info)
         for path in sorted(pathlib.Path(tree).rglob("*")):
             arcname = path.relative_to(tree).as_posix()
             ti = tar.gettarinfo(str(path), arcname)
@@ -185,13 +198,15 @@ def build(base_dir, tree, name, version, out_dir, arch="x86_64", updates=None):
     metadata_text = retarget_metadata(base_text, name, version, arch)
     if name == "com.oculusdesktop.Sdk":
         metadata_text += sdk_extension_points(base_text, sdk_extension_names()) + own_sdk_extension_points(version)
+    mount_points = OWN_SDK_EXTENSION_DIRS if name == "com.oculusdesktop.Sdk" else ()
     added = []  # (history name, diff_id) of each layer on top of the base's
     trees = [("oculus layer", tree, metadata_text)]
     # Fedora's updates go under our layer, which stays the same size whatever Fedora changes; none, no layer
     if updates and any(pathlib.Path(updates).rglob("*/*")):
         trees.insert(0, ("fedora updates layer", updates, None))
     for history, layer_tree, layer_metadata in trees:
-        gz, diff_id = delta_layer(layer_tree, layer_metadata)
+        # the folders go into our layer, the one with the metadata
+        gz, diff_id = delta_layer(layer_tree, layer_metadata, mount_points if layer_metadata else ())
         digest, size = add_blob(out, gz)
         layers.append({"mediaType": MT_LAYER, "digest": digest, "size": size})
         added.append((history, diff_id))

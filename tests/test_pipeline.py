@@ -442,6 +442,20 @@ class LayeredImageTest(unittest.TestCase):
             build("out3")
             self.assertNotEqual((tmp / "out3.content-hash").read_text(), content)
 
+    def test_the_sdk_holds_the_mount_points_of_our_extensions(self):
+        import tarfile, tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = pathlib.Path(tmp)
+            self.make_base(tmp / "base")
+            (tmp / "delta" / "files").mkdir(parents=True)
+            for name, expected in (("com.oculusdesktop.Sdk", True), ("com.oculusdesktop.Platform", False)):
+                digest = build_layered.build(tmp / "base", tmp / "delta", name, "27.0", tmp / name)
+                manifest = json.loads(build_layered.blob_path(tmp / name, digest).read_text())
+                with tarfile.open(build_layered.blob_path(tmp / name, manifest["layers"][-1]["digest"])) as tar:
+                    dirs = {m.name for m in tar.getmembers() if m.isdir()}
+                for point in ("files/lib/sdk/qt6", "files/lib/sdk/cef"):
+                    self.assertEqual(point in dirs, expected, (name, point))
+
     def test_base_layer_is_kept_and_oculus_layer_added(self):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
