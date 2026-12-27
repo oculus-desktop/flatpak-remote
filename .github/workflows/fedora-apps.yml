@@ -1,8 +1,9 @@
 name: Fedora apps
 
-# Firefox and Chromium: Fedora's Flatpak builds, republished on the Oculus runtime (scripts/retarget-app.py). Their layers are
-# Fedora's, untouched; one small layer points them at our runtime and adds the place where `flatpak run` binds the browser
-# policy for users with a website filter. Not preinstalled. Republished when Fedora's image changes.
+# Firefox, Chromium, LibreOffice (with its translations) and GIMP: Fedora's Flatpak builds, republished on the Oculus runtime
+# (scripts/retarget-app.py). Their layers are Fedora's, untouched; one small layer points an app at our runtime and, for a
+# browser, adds the place where `flatpak run` binds the browser policy for users with a website filter. Not preinstalled.
+# Republished when Fedora's image changes.
 
 on:
   schedule:

@@ -115,6 +115,29 @@ class RetargetAppTest(unittest.TestCase):
             again = ra.mark_appdata(labels["org.freedesktop.appstream.appdata"])
             self.assertEqual(again.count("bypasses-parental-controls"), 1)
 
+    def test_an_app_that_is_not_a_browser_gets_no_placeholder_and_no_marker(self):
+        for app_id in sorted(ra.NO_POLICY):
+            with self.subTest(app_id), tempfile.TemporaryDirectory() as tmp:
+                tmp = pathlib.Path(tmp)
+                _, manifest, labels = self.retarget(tmp, metadata=FIREFOX.replace("org.mozilla.firefox", app_id))
+                with tarfile.open(bl.blob_path(tmp / "out", manifest["layers"][1]["digest"]), "r:gz") as tar:
+                    self.assertEqual(tar.getnames(), ["metadata"])
+                appdata = labels["org.freedesktop.appstream.appdata"]
+                self.assertNotIn("bypasses-parental-controls", appdata)
+                self.assertNotIn("<custom", appdata)
+                self.assertIn('runtime="com.oculusdesktop.Platform/x86_64/27.0"', appdata)
+                self.assertIn("runtime=com.oculusdesktop.Platform/x86_64/27.0", labels["org.flatpak.metadata"])
+
+    def test_a_translation_extension_is_copied_unchanged(self):
+        locale = "[Runtime]\nname=org.libreoffice.LibreOffice.Locale\nruntime=org.fedoraproject.Platform/x86_64/f45\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = pathlib.Path(tmp)
+            make_image(tmp / "src", metadata=locale)
+            source = json.loads((tmp / "src" / "index.json").read_text())["manifests"][0]["digest"]
+            self.assertEqual(ra.retarget(tmp / "src", tmp / "out", "27.0"), source)
+            self.assertEqual({p.relative_to(tmp / "out"): p.read_bytes() for p in (tmp / "out").rglob("*") if p.is_file()},
+                             {p.relative_to(tmp / "src"): p.read_bytes() for p in (tmp / "src").rglob("*") if p.is_file()})
+
     def test_an_app_without_a_placeholder_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = pathlib.Path(tmp)
@@ -122,14 +145,13 @@ class RetargetAppTest(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 ra.retarget(tmp / "src", tmp / "out", "27.0")
 
-    def test_every_listed_app_has_a_placeholder_and_a_flatpak_policy_entry(self):
+    def test_every_listed_app_is_accounted_for_and_browsers_have_a_flatpak_policy_entry(self):
         listed = [line.split()[1] for line in (ROOT / "apps" / "fedora-apps.txt").read_text().splitlines()
                   if line.strip() and not line.startswith("#")]
         patch = (ROOT.parent / "packages" / "specs" / "oculus-flatpak" / "oculus-flatpak-browser-policy.patch").read_text()
-        for app_id in listed:
-            self.assertIn(app_id, ra.PLACEHOLDERS)
+        for app_id in ra.PLACEHOLDERS:
             self.assertIn(f'"{app_id}"', patch)
-        self.assertEqual(sorted(listed), sorted(ra.PLACEHOLDERS))
+        self.assertEqual(sorted(listed), sorted([*ra.PLACEHOLDERS, *ra.NO_POLICY, *ra.EXTENSIONS]))
 
 
 if __name__ == "__main__":

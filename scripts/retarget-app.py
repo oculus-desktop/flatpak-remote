@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Put one of Fedora's Flatpak apps on the Oculus runtime.
+"""Put one of Fedora's Flatpak apps (or one of its extensions) on the Oculus runtime.
 
 usage: retarget-app.py <src-oci-dir> <out-oci-dir> <oculus-version>
 
-Fedora builds its Flatpak apps (Firefox, Chromium) on org.fedoraproject.Platform, which Oculus machines do not have: our
+Fedora builds its Flatpak apps (Firefox, Chromium, LibreOffice, GIMP) on org.fedoraproject.Platform, which Oculus machines do not have: our
 runtime is Fedora's, renamed. Like retarget-extension.py, this keeps Fedora's layers untouched (referenced by digest) and adds
 one small layer. The new layer carries:
   - `metadata`, with [Application] runtime= and sdk= pointing at the Oculus runtime and SDK;
@@ -12,7 +12,11 @@ one small layer. The new layer carries:
     placeholder, which sets nothing.
 The image's AppStream data (the `org.freedesktop.appstream.appdata` label, which is what Oculus Software shows) gets
 `<custom><value key="com.oculusdesktop.bypasses-parental-controls">web</value></custom>`, so Software and the family service
-can warn. Exit status 0 on success, 2 for bad usage.
+can warn.
+
+The policy placeholder and the marker are for browsers only. The apps in NO_POLICY use the system's resolver, so the website
+filter already applies to them. The extensions in EXTENSIONS (translations) run nothing and are copied unchanged.
+An app in none of the three lists is refused. Exit status 0 on success, 2 for bad usage.
 """
 import gzip
 import hashlib
@@ -39,6 +43,12 @@ PLACEHOLDERS = {
     "org.mozilla.firefox": [("files/lib64/firefox/distribution/policies.json", b'{"policies": {}}\n')],
     "org.chromium.Chromium": [("files/chromium/policies/policies/managed", None)],
 }
+
+
+# Apps that are not browsers: no placeholder and no marker
+NO_POLICY = {"org.libreoffice.LibreOffice", "org.gimp.GIMP"}
+# Extensions of those apps without extra data: nothing in them runs in a runtime (as in retarget-extension.py)
+EXTENSIONS = {"org.libreoffice.LibreOffice.Locale"}
 
 
 def retarget_application_lines(text, version, arch="x86_64"):
@@ -68,10 +78,13 @@ def mark_appdata(appdata, version=None, arch="x86_64", extra=None, marker=True):
                 bundle.set("runtime", f"com.oculusdesktop.Platform/{arch}/{version}")
             if version and bundle.get("sdk"):
                 bundle.set("sdk", f"com.oculusdesktop.Sdk/{arch}/{version}")
+        values = {**({MARKER_KEY: MARKER_VALUE} if marker else {}), **(extra or {})}
+        if not values:
+            continue
         custom = component.find("custom")
         if custom is None:
             custom = ET.SubElement(component, "custom")
-        for key, text in {**({MARKER_KEY: MARKER_VALUE} if marker else {}), **(extra or {})}.items():
+        for key, text in values.items():
             for value in custom.findall("value"):
                 if value.get("key") == key:
                     value.text = text
@@ -90,13 +103,17 @@ def retarget(src_dir, out_dir, version):
     labels = config.setdefault("config", {}).setdefault("Labels", {})
     old = labels["org.flatpak.metadata"]
     app_id = next(line[5:] for line in old.splitlines() if line.startswith("name="))
-    if app_id not in PLACEHOLDERS:
-        raise SystemExit(f"{app_id}: no browser policy placeholder is defined for it")
-    new = retarget_application_lines(old, version)
+    browser = app_id in PLACEHOLDERS
+    if not browser and app_id not in NO_POLICY | EXTENSIONS:
+        raise SystemExit(f"{app_id}: not listed as a browser with a policy placeholder, as needing none, or as an extension")
 
     out = pathlib.Path(out_dir)
     if out.exists():
         shutil.rmtree(out)
+    if app_id in EXTENSIONS:
+        shutil.copytree(src, out)
+        return index["manifests"][0]["digest"]
+    new = retarget_application_lines(old, version)
     (out / "blobs" / "sha256").mkdir(parents=True)
     (out / "oci-layout").write_text(json.dumps({"imageLayoutVersion": "1.0.0"}))
     layers = []
@@ -117,7 +134,7 @@ def retarget(src_dir, out_dir, version):
                 tar.addfile(info, io.BytesIO(data))
 
         add("metadata", new.encode())
-        for name, data in PLACEHOLDERS[app_id]:
+        for name, data in PLACEHOLDERS.get(app_id, []):
             add(name, data)
     tar_bytes = raw.getvalue()
     diff_id = "sha256:" + hashlib.sha256(tar_bytes).hexdigest()
@@ -127,7 +144,8 @@ def retarget(src_dir, out_dir, version):
     labels["org.flatpak.metadata"] = new
     labels["org.flatpak.commit-metadata.xa.metadata"] = bl.commit_metadata_label(new)
     if "org.freedesktop.appstream.appdata" in labels:
-        labels["org.freedesktop.appstream.appdata"] = mark_appdata(labels["org.freedesktop.appstream.appdata"], version)
+        labels["org.freedesktop.appstream.appdata"] = mark_appdata(labels["org.freedesktop.appstream.appdata"], version,
+                                                                  marker=browser)
     keep = {"org.flatpak.commit-metadata.xa.metadata", "org.flatpak.commit-metadata.ostree.ref-binding",
             "org.flatpak.commit-metadata.xa.extra-data-sources"}
     for key in [k for k in labels if k.startswith("org.flatpak.commit") and k not in keep]:

@@ -191,19 +191,23 @@ Two extensions of `com.oculusdesktop.Platform` (docs ADR 0033), mounted into eac
 - The shop's web pane is left out (it needs WPE WebKit 2.54, which Fedora doesn't package); shop pages open in the browser.
 - A second drive is in the sandbox only when the user flags it "Use For Games" in Disks settings (ADR 0036); a launcher that is already open must be restarted.
 
-## Firefox and Chromium (Fedora's builds)
-`org.mozilla.firefox` and `org.chromium.Chromium` are Fedora's Flatpaks, republished on the Oculus runtime (docs ADR 0023). Not
+## Fedora's apps: Firefox, Chromium, LibreOffice and GIMP
+`org.mozilla.firefox`, `org.chromium.Chromium`, `org.libreoffice.LibreOffice` (with `.Locale`, its translations; the offline
+help is left out) and `org.gimp.GIMP` are Fedora's Flatpaks, republished on the Oculus runtime (docs ADR 0023). Not
 preinstalled. `.github/workflows/fedora-apps.yml` runs `scripts/mirror-fedora-apps.sh` daily (`apps/fedora-apps.txt` lists them) and
 publishes only when Fedora's image or the retarget script changed (`state/fedora-apps.json`).
 
 - `scripts/retarget-app.py`: Fedora's layers stay as they are. One layer points `[Application]` at the Oculus runtime and SDK
   (also in the AppStream `<bundle>`), and holds the **policy placeholder**: Firefox's `distribution/policies.json` (empty
   policies) and Chromium's empty `chromium/policies/policies/managed/`.
-- The image's AppStream data gets `<custom><value key="com.oculusdesktop.bypasses-parental-controls">web</value></custom>`;
+- LibreOffice and GIMP are not browsers: they use the system resolver, so the website filter applies, and they get neither the
+  placeholder nor the marker below.
+- A browser's AppStream data gets `<custom><value key="com.oculusdesktop.bypasses-parental-controls">web</value></custom>`;
   Oculus Software and the family service warn on it.
 - For a user with a website filter, `flatpak run` binds `/usr/share/oculus/browser-policies/...` over the placeholder
   (`packages/specs/oculus-flatpak`, `oculus-flatpak-browser-policy.patch`), so DNS over HTTPS and proxies stay off. The table in
   the patch (`browser_policies`) and `PLACEHOLDERS` in `retarget-app.py` must list the same apps (`tests/test_retarget_app.py`).
+- To add another app: a line in `apps/fedora-apps.txt` and its ID in `NO_POLICY` (extensions in `EXTENSIONS`).
 - To add a browser: a line in `apps/fedora-apps.txt` (or another source), its placeholder and policy file, and an entry in the patch.
 - Not stopped by policy: Chromium command-line flags, IP addresses, browsers the child brings along.
 
