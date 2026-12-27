@@ -1,7 +1,8 @@
-name: Wine, Java, Mono, VLC, GTK 2 and umu extensions
+name: Wine, Java, Mono, VLC, GTK 2, Qt 6, CEF and umu extensions
 
 # com.oculusdesktop.Platform.Wine, .Mono, .Vlc, .Gtk2, .Jre<N> and .Jdk<N>: general extensions that apps (Lutris first) declare under add-extensions,
-# as Steam declares Compat.i386. Built from Fedora's RPMs (Java: Adoptium's Temurin RPMs, signature checked against a key
+# as Steam declares Compat.i386. com.oculusdesktop.Platform.Qt6 comes with com.oculusdesktop.Sdk.Extension.qt6, to build against (qt6/), as is .Cef (cef/).
+# Built from Fedora's RPMs (Java: Adoptium's Temurin RPMs, signature checked against a key
 # pinned by fingerprint in java/adoptium.env), published as OCI images like Compat.i386 and listed in the index.
 # Each follows its packages: it is rebuilt when the resolved package set or how it is packed changed (state/extension-<name>.json).
 
@@ -16,7 +17,7 @@ on:
         default: false
   push:
     branches: [main]
-    paths: [wine/**, mono/**, vlc/**, gtk2/**, java/**, scripts/extension-lib.sh, scripts/resolve-extension.sh, scripts/resolve-rpm-bundle.py,
+    paths: [wine/**, mono/**, vlc/**, gtk2/**, qt6/**, cef/**, runtime/qt-branch.env, runtime/cef-branch.env, java/**, scripts/extension-lib.sh, scripts/resolve-extension.sh, scripts/resolve-rpm-bundle.py,
             umu/**, compat-i386/packages.txt, runtime/build-layered.py, nvidia-gl/make-extension.py, config.env,
             .github/workflows/extensions.yml]
 
@@ -37,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ext: [wine, mono, vlc, gtk2, jre8, jre17, jre21, jre25, jdk8, jdk17, jdk21, jdk25, umu]
+        ext: [wine, mono, vlc, gtk2, qt6, cef, jre8, jre17, jre21, jre25, jdk8, jdk17, jdk21, jdk25, umu]
     env:
       FORCE_REBUILD: ${{ inputs.force }}
     steps:
@@ -72,6 +73,8 @@ jobs:
           name=$(echo "${{ matrix.ext }}" | sed 's/^./\U&/')
           group=Platform; if [ "$name" = Umu ]; then group=Gaming; fi
           scripts/publish-oci.sh out/ext.oci "com.oculusdesktop.$group.$name"
+          # An extension that is built against (qt6, cef) also has its SDK half
+          if [ -d out/ext-sdk.oci ]; then scripts/publish-oci.sh out/ext-sdk.oci "com.oculusdesktop.Sdk.Extension.${{ matrix.ext }}"; fi
       - name: Record the signature and the build
         if: steps.plan.outputs.changed == 'true'
         run: |

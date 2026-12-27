@@ -12,6 +12,8 @@ Users add it with `oculus.flatpakrepo` (generated into the Pages site; the image
 | `apps/patches/<id>/` | Optional downstream patches applied before an app is built |
 | `scripts/` | Upstream check, manifest retargeting, app build, publish, mirror, index generation |
 | `nvidia-gl/` | Builds `org.fedoraproject.Platform.GL.nvidia-<driver>`: the NVIDIA GL/EGL/Vulkan libraries Flatpak apps need, matching the host driver exactly |
+| `qt6/` | Fedora's Qt 6 as `com.oculusdesktop.Platform.Qt6` and `com.oculusdesktop.Sdk.Extension.qt6`, at the branch `<release>-<Qt minor>` (`qt6/README.md`) |
+| `cef/` | Fedora's Chromium Embedded Framework as `com.oculusdesktop.Platform.Cef` and `com.oculusdesktop.Sdk.Extension.cef` (`cef/README.md`) |
 | `extra-codecs/` | Builds the opt-in **Extra Codecs** stub app (listed in Oculus Software) and its extra-data extension that downloads the patent-encumbered RPM Fusion codecs on the user's machine |
 | `android-images/` | Builds the Android image extensions of `com.oculusdesktop.Android`: extra data, fetched by the user's machine from Waydroid's servers (`android-images.yml`) |
 | `compat-i386/` | Builds `com.oculusdesktop.Platform.Compat.i386`, the 32-bit userspace, from Fedora's i686 packages |

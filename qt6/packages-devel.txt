@@ -1,0 +1,17 @@
+# What com.oculusdesktop.Sdk.Extension.qt6 adds for building: Qt's headers, CMake files and tools. It holds these and
+# what qt6/packages.txt resolves to. The -devel packages of other libraries are the SDK's.
+qt6-qtbase-devel
+qt6-qtbase-private-devel
+qt6-qtdeclarative-devel
+qt6-qtmultimedia-devel
+qt6-qtsvg-devel
+qt6-qtwayland-devel
+qt6-linguist
+
+-*-devel
+-cmake*
+-coreutils*
+-mariadb*
+-libpq
+-unixODBC
+-libfbclient2

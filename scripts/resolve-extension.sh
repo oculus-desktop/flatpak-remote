@@ -4,7 +4,8 @@
 # Runs in a Fedora container (fedora:$FEDORA_RELEASE) with python3 (Java also needs curl and gnupg2). Writes
 #   <out-dir>/lock.json         <name>/packages.txt (java/<name>.txt for Java), x86_64 (and noarch) packages
 #   <out-dir>/lock-i386.json    <name>/packages-i386.txt, i686 packages, when the extension has that half
-#   <out-dir>/hash              identity of both locks (which packages at which versions)
+#   <out-dir>/lock-devel.json   <name>/packages-devel.txt, what the extension's SDK half adds, when it has one
+#   <out-dir>/hash              identity of the locks (which packages at which versions)
 # What the Platform and Compat.i386 already hold (state/platform-versions.txt, compat-i386/packages.txt) is left out.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -34,6 +35,12 @@ if [ -f "$root/$name/packages-i386.txt" ]; then
     python3 "$r" resolve "$root/$name/packages-i386.txt" --arch i686 \
         --have x86_64="$root/state/platform-versions.txt" --have i686="$compat" > "$out/lock-i386.json"
 fi
+rm -f "$out/lock-devel.json"
+if [ -f "$root/$dir/packages-devel.txt" ]; then
+    python3 "$r" resolve "$root/$dir/packages-devel.txt" --arch x86_64 \
+        --have x86_64="$root/state/platform-versions.txt" --have i686="$compat" > "$out/lock-devel.json"
+fi
 { python3 "$r" hash "$out/lock.json"
+  if [ -f "$out/lock-devel.json" ]; then python3 "$r" hash "$out/lock-devel.json"; fi
   if [ -f "$out/lock-i386.json" ]; then python3 "$r" hash "$out/lock-i386.json"; fi; } | sha256sum | cut -c1-16 > "$out/hash"
 echo "$name: $(grep -c '"url"' "$out/lock.json") packages$( [ -f "$out/lock-i386.json" ] && echo " + $(grep -c '"url"' "$out/lock-i386.json") (32-bit)"), hash $(cat "$out/hash")" >&2

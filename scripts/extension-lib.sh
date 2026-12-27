@@ -33,10 +33,10 @@ relocate_links() {
     done < <(find "$tree" -type l)
 }
 
-# finish_extension <tree> <extension-id> <out.oci>
+# finish_extension <tree> <extension-id> <out.oci> [branch]     the branch is the Oculus release unless given
 #   Packs the tree as the extension image (the same packer as the other extensions) and reports its size.
 finish_extension() {
-    python3 "$ext_root/nvidia-gl/make-extension.py" "$1" "$2" "$OS_VERSION" "$3"
+    python3 "$ext_root/nvidia-gl/make-extension.py" "$1" "$2" "${4:-$OS_VERSION}" "$3"
     # A copy of the tree for the smoke tests, when asked for
     if [ -n "${EXT_TREE_OUT:-}" ]; then rm -rf "${EXT_TREE_OUT:?}"; cp -a "$1" "$EXT_TREE_OUT"; fi
     echo "built $2 ($(du -sh "$1" | cut -f1) installed)"

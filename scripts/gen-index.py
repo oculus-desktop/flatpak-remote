@@ -69,8 +69,9 @@ def image_names(cfg):
     for line in (ROOT / "apps" / "fedora-apps.txt").read_text().splitlines():
         if line.strip() and not line.startswith("#"):
             names.append(line.split()[1])
-    # The Wine, Mono, VLC, GTK 2 and Java extensions that apps declare under add-extensions (published when built).
-    names += [f"com.oculusdesktop.Platform.{name}" for name in ("Wine", "Mono", "Vlc", "Gtk2")]
+    # The Wine, Mono, VLC, GTK 2, Qt 6, CEF and Java extensions that apps declare under add-extensions (published when built).
+    names += [f"com.oculusdesktop.Platform.{name}" for name in ("Wine", "Mono", "Vlc", "Gtk2", "Qt6", "Cef")]
+    names += [f"com.oculusdesktop.Sdk.Extension.{name}" for name in ("qt6", "cef")]
     names += [f"com.oculusdesktop.Platform.{kind}{n}" for kind in ("Jre", "Jdk") for n in (8, 17, 21, 25)]
     # The Proton-GE and umu that the game launchers share (proton-ge/, umu/; published when built). proton-ge-ext is the
     # last image of the Steam-only add-on, listed so installs of it are moved across (apps/superseded.yml)

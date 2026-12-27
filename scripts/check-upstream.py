@@ -217,11 +217,11 @@ def compat_fingerprint(lock_hash):
 
 
 JAVA_EXTENSIONS = tuple(f"{kind}{n}" for kind in ("jre", "jdk") for n in (8, 17, 21, 25))
-EXTENSIONS = ("wine", "mono", "vlc", "gtk2", "umu", *JAVA_EXTENSIONS)
+EXTENSIONS = ("wine", "mono", "vlc", "gtk2", "qt6", "cef", "umu", *JAVA_EXTENSIONS)
 
 
 def extension_fingerprint(name, lock_hash):
-    """Everything a package extension (wine/, mono/, vlc/, gtk2/, java/) is made of: which packages (the hash of its locks) and how they
+    """Everything a package extension (wine/, mono/, vlc/, gtk2/, qt6/, cef/, java/) is made of: which packages (the hash of its locks) and how they
     are resolved and packed. Not the READMEs and tests: a change to those needs no rebuild."""
     h = hashlib.sha256(f"{name} {lock_hash}".encode())
     shared = [ROOT / "config.env", ROOT / "nvidia-gl" / "make-extension.py", ROOT / "runtime" / "build-layered.py",
@@ -231,6 +231,8 @@ def extension_fingerprint(name, lock_hash):
     own = [p for p in sorted((ROOT / ("java" if java else name)).glob("*"))
            # of Java's package lists, only this extension's
            if p.is_file() and p.suffix != ".md" and (not java or p.suffix != ".txt" or p.stem == name)]
+    if name in ("qt6", "cef"):  # the branch, which the SDK reads too
+        own.append(ROOT / "runtime" / f"{name.rstrip('6')}-branch.env")
     for p in [*shared, *own]:
         h.update(p.relative_to(ROOT).as_posix().encode())
         h.update(p.read_bytes())

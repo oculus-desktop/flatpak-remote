@@ -1,4 +1,4 @@
-"""The Wine, Mono, VLC, GTK 2 and Java extensions (wine/, mono/, vlc/, gtk2/, java/): package lists, the Adoptium key pin, when each is rebuilt."""
+"""The Wine, Mono, VLC, GTK 2, Qt 6 and Java extensions (wine/, mono/, vlc/, gtk2/, qt6/, java/): package lists, the Adoptium key pin, when each is rebuilt."""
 import hashlib
 import json
 import pathlib
@@ -11,7 +11,7 @@ from test_pipeline import CFG, ROOT, gen_index, load, load_path, check
 
 resolve = load("resolve_rpm_bundle", "resolve-rpm-bundle.py")
 JAVA = [(kind, n) for kind in ("jre", "jdk") for n in (8, 17, 21, 25)]
-NAMES = ("wine", "mono", "vlc", "gtk2", *(f"{kind}{n}" for kind, n in JAVA))
+NAMES = ("wine", "mono", "vlc", "gtk2", "qt6", "cef", *(f"{kind}{n}" for kind, n in JAVA))
 
 
 def folder(name):
@@ -54,11 +54,11 @@ class PackageListTest(unittest.TestCase):
         self.assertIn("wine-core", resolve.read_list(ROOT / "wine" / "packages-i386.txt", "i686")[0]["i686"])
 
     def test_the_runtime_extensions_hold_their_library(self):
-        for name, pkg in (("mono", "mono-core"), ("vlc", "vlc-libs"), ("gtk2", "gtk2")):
+        for name, pkg in (("mono", "mono-core"), ("vlc", "vlc-libs"), ("gtk2", "gtk2"), ("qt6", "qt6-qtbase"), ("cef", "cef")):
             self.assertIn(pkg, resolve.read_list(ROOT / name / "packages.txt", "x86_64")[0]["x86_64"])
 
     def test_each_runtime_extension_has_a_smoke_test_and_readme(self):
-        for name in ("wine", "mono", "vlc", "gtk2"):
+        for name in ("wine", "mono", "vlc", "gtk2", "qt6", "cef"):
             self.assertTrue((ROOT / name / "smoke-test.sh").stat().st_mode & 0o111, name)
             self.assertTrue((ROOT / name / "README.md").is_file(), name)
 
@@ -66,6 +66,33 @@ class PackageListTest(unittest.TestCase):
         for kind, n in JAVA:
             wanted = resolve.read_list(package_list(f"{kind}{n}"), "x86_64")[0]["x86_64"]
             self.assertEqual(sorted(wanted), [f"temurin-{n}-{kind}"])
+
+
+class Qt6Test(unittest.TestCase):
+    """qt6/ is two images, to run apps and to build them, at a branch that names the Qt minor"""
+
+    def test_the_sdk_half_adds_headers_and_no_other_librarys_devel_packages(self):
+        wanted, excluded, _ = resolve.read_list(ROOT / "qt6" / "packages-devel.txt", "x86_64")
+        for pkg in ("qt6-qtbase-devel", "qt6-qtbase-private-devel"):
+            self.assertIn(pkg, wanted["x86_64"])
+        self.assertIn("*-devel", excluded)
+
+    def test_the_sdk_declares_the_extension_at_the_branch_the_extension_is_published_at(self):
+        layered = load_path("build_layered_qt", ROOT / "runtime" / "build-layered.py")
+        qt = env(ROOT / "runtime" / "qt-branch.env")["QT_BRANCH"]
+        points = layered.own_sdk_extension_points("27.0")
+        self.assertIn("[Extension com.oculusdesktop.Sdk.Extension.qt6]", points)
+        self.assertIn("directory=lib/sdk/qt6", points)
+        self.assertIn(f"version=27.0-{qt}", points)
+
+
+class CefTest(unittest.TestCase):
+    def test_the_sdk_declares_the_extension_at_its_branch(self):
+        layered = load_path("build_layered_cef", ROOT / "runtime" / "build-layered.py")
+        cef = env(ROOT / "runtime" / "cef-branch.env")["CEF_BRANCH"]
+        points = layered.own_sdk_extension_points("27.0")
+        self.assertIn("[Extension com.oculusdesktop.Sdk.Extension.cef]\ndirectory=lib/sdk/cef\n"
+                      f"version=27.0-{cef}", points)
 
 
 class UmuTest(unittest.TestCase):

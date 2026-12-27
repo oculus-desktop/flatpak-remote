@@ -1,0 +1,24 @@
+# Fedora packages that make up com.oculusdesktop.Platform.Cef (x86_64): the Chromium Embedded Framework. Dependencies are
+# added by scripts/resolve-rpm-bundle.py, minus what the Platform already holds.
+cef
+# libcef links to it and the Platform has none
+google-crc32c
+
+# Host tools that CEF's packaging requires and nothing in a sandbox runs
+-systemd*
+-grub2*
+-grubby
+-dracut
+-kbd*
+-kmod*
+-coreutils*
+-os-prober
+-policycoreutils
+-libselinux-utils
+-cryptsetup-libs
+-device-mapper*
+-libkcapi*
+-fuse3-libs
+-libbpf
+-cpio
+-openssl3-libs

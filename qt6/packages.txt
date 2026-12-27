@@ -1,0 +1,17 @@
+# Fedora packages that make up com.oculusdesktop.Platform.Qt6 (x86_64). Their dependencies are added by
+# scripts/resolve-rpm-bundle.py, minus what the Platform already holds.
+qt6-qtbase
+qt6-qtbase-gui
+qt6-qtdeclarative
+qt6-qtmultimedia
+qt6-qtsvg
+qt6-qtwayland
+
+# Database drivers and their client libraries: no app here needs them
+-qt6-qtbase-mysql
+-qt6-qtbase-odbc
+-qt6-qtbase-postgresql
+-mariadb*
+-libpq
+-unixODBC
+-libfbclient2

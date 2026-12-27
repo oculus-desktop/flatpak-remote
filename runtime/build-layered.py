@@ -113,6 +113,18 @@ def sdk_extension_points(text, names):
                    f"version={fedora}\nadd-ld-path=lib\nno-autodownload=true\n" for name in names)
 
 
+def own_sdk_extension_points(version):
+    """Extension points for the SDK extensions Oculus builds itself (qt6/, cef/), at their branch, so a manifest can
+    list them under sdk-extensions."""
+    out = ""
+    for name, env, key in (("qt6", "qt-branch.env", "QT_BRANCH"), ("cef", "cef-branch.env", "CEF_BRANCH")):
+        text = (pathlib.Path(__file__).resolve().parent / env).read_text()
+        branch = next(line.split("=", 1)[1].strip() for line in text.splitlines() if line.startswith(key + "="))
+        out += (f"\n[Extension com.oculusdesktop.Sdk.Extension.{name}]\ndirectory=lib/sdk/{name}\n"
+                f"version={version}-{branch}\nno-autodownload=true\n")
+    return out
+
+
 def base_metadata(base_dir, layers):
     """Read the `metadata` file from the base image's (last) layer."""
     path = blob_path(base_dir, layers[-1]["digest"])
@@ -172,7 +184,7 @@ def build(base_dir, tree, name, version, out_dir, arch="x86_64", updates=None):
     base_text = base_metadata(base_dir, base_manifest["layers"])
     metadata_text = retarget_metadata(base_text, name, version, arch)
     if name == "com.oculusdesktop.Sdk":
-        metadata_text += sdk_extension_points(base_text, sdk_extension_names())
+        metadata_text += sdk_extension_points(base_text, sdk_extension_names()) + own_sdk_extension_points(version)
     added = []  # (history name, diff_id) of each layer on top of the base's
     trees = [("oculus layer", tree, metadata_text)]
     # Fedora's updates go under our layer, which stays the same size whatever Fedora changes; none, no layer
