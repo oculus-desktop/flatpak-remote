@@ -112,9 +112,9 @@
   "com.manexim.home": "3342e88301109815bd0714b7150490afeac29e89:0084ed480be4",
   "com.mongodb.Compass": "14f2533d7d25600e8d6463e892350ab333dd025a:ea7a7fbc52ad",
   "com.oculusdesktop.Android": "1914c6b27245879ed518a22fdf1f96a8b18a2848:3b2f7f4a78bd",
-  "com.oculusdesktop.Atelier": "1bfc893d311e5c1d639728af91c41c2695081540:07055b06b2fa",
+  "com.oculusdesktop.Atelier": "3d4098f48e49e945659968f33ee4b45093852918:07055b06b2fa",
   "com.oculusdesktop.Cabinet": "00308b2b4f49b3c03d9ff70041497244b9e3c654:07055b06b2fa",
-  "com.oculusdesktop.Drift": "9b5f768d8959ec136b3f9967dfcb468f410629c5:07055b06b2fa",
+  "com.oculusdesktop.Drift": "14552e5b0f8c26c219eb948c1e5798a43f71c049:07055b06b2fa",
   "com.oculusdesktop.Lighting": "937b4ac2ed06d3006fcacb2bbbf5683667f2609d:07055b06b2fa",
   "com.oculusdesktop.Marquee": "5d9014f9ff8bb64a604664c0a48dcb5f66abfa14:07055b06b2fa",
   "com.oculusdesktop.archives": "c740cdd6f9abaac5e839038b9d38a1c027e12658:db6cf38583ef:eb511ca0f6894344",
@@ -125,7 +125,7 @@
   "com.oculusdesktop.cellmere": "b88f2129b905b88e21e5ad313fad8fb62cc1c1fe:07055b06b2fa",
   "com.oculusdesktop.code": "1ec0cb70598d2e7b26347c406fc5b0d3e914959c:ccd031661152",
   "com.oculusdesktop.containers": "bd268e09e54d16528a988bf96134560cdb9f90f0:07055b06b2fa",
-  "com.oculusdesktop.fonts": "5efd2f994367cb65d197a9d4e8026f069e173479:07055b06b2fa",
+  "com.oculusdesktop.fonts": "dc1c1a78d9428e4b23c3b20dbe4136a25f82d3e5:07055b06b2fa",
   "com.oculusdesktop.lectern": "71709f5af250a761434823839bd74ed0d57b973b:07055b06b2fa",
   "com.oculusdesktop.mail": "2555237ea69c3b94348c6e38f85f2805e6885438:07055b06b2fa",
   "com.oculusdesktop.maps": "30e12aa067d32a018a4c3f7c027084a2ff89073c:0041435a116a",
@@ -162,7 +162,7 @@
   "io.github.flodavid.EspaceLibre": "c60ecf763afdd77a62f094824855b6e7061168ee:0084ed480be4",
   "io.github.gloriouseggroll.openbnet": "c07a3d6c8f9f82c518bef191b18310325661754b:1672832748d4:0091a0fab9a919db40e577f34309634b2d6986c5:1c3f61f14c62607f",
   "io.github.jhaygood86.big-purple-remote": "c3b44772349fb036c6599227e6dbba8f47f1c674:0084ed480be4",
-  "io.github.jhaygood86.mauborgne": "ee2820673cf1e0eb6149ebe51170d9d2c51deee0:a81fa4086e9d",
+  "io.github.jhaygood86.mauborgne": "86bfc50d832016f72b43f83b824932009f9ca86c:17185483c149",
   "io.github.leolost2605.detective": "08a375610aad69458cfd0e085f517fa6212c41af:0084ed480be4",
   "io.github.libredeb.hashit": "f29920448f6fb759266d13a0acbd670d72d4bdf4:4232e8bdb0d8",
   "io.github.phase1geo.minder": "f3ac7369d6734401da5abce4a54f36c52ff3a0fd:0084ed480be4",
@@ -4142,6 +4142,6 @@
   }
  },
  "pending": [],
- "runtime": "664baa4e1ba6181256befb354b270646e6a3f9ef831b89c0713e0849db7cec1c",
+ "runtime": "3d8a86860096aa127081c893552ad53e45c21b8ad91247ab3480dd6004594f44",
  "runtime_content": "07b2a5083d9e5c2fd3d296761bfd1e40e01e89bfa3643c5b8959f5056912abe3"
 }
