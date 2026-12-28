@@ -1,10 +1,10 @@
 # Packages added on top of Fedora's Platform runtime (base-platform-packages.txt).
 # They come from the Oculus Pantheon repo (ghcr.io/oculus-desktop/pantheon-repo).
 oculus-granite
+oculus-granite7
 oculus-icons
 oculus-stylesheet
 oculus-granite6
-oculus-granite9
 # Oculus widgets shared by apps, and the client for the model service (packages/specs/oculus-marble)
 oculus-marble-core
 oculus-marble6
