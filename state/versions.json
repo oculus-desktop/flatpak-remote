@@ -3475,7 +3475,7 @@
    "libportal.so.1": "d58a5e32bbaba60b",
    "libsoup-3.0.so.0": "bd94cfb747e6277b",
    "libssl.so.4": "e9963607d1314496",
-   "libwingpanel-9.so.0": "5968e73b36f21782",
+   "libwingpanel-9.so.0": "fac111f0dafb518f",
    "libz.so.1": "bcc97bb783dd4986",
    "pkgconfig:gio-2.0": "f82c8a7710f47420",
    "pkgconfig:gio-unix-2.0": "288b5f0cc7faa107",
@@ -4454,6 +4454,6 @@
   }
  },
  "pending": [],
- "runtime": "0a2c05987c47cc4eae1a7810cba283990783bd037db5fcf7b954e9c9587805e7",
- "runtime_content": "de265472b5e5bfca47ee726be0c868c6dde4f40f97d6d6747c25c33dd11ab277"
+ "runtime": "c3a9400f1bd3ce248286c4bc93649878c73027778900fff882d8314343d684c0",
+ "runtime_content": "7ec3b3780114795284e38d3fd3448ccf9b1154e029175827d2091cb2d8ee0755"
 }
