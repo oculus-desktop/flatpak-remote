@@ -1,0 +1,16 @@
+Make the message log readable on a dark page: VLC hard-codes dark blue, blue, red and green.
+
+--- a/modules/gui/qt/dialogs/messages.cpp	2026-09-17 08:37:41.000000000 -0400
++++ b/modules/gui/qt/dialogs/messages.cpp	2026-12-28 12:33:14.740703211 -0500
+@@ -226,6 +226,11 @@
+             break;
+     }
+ 
++    /* Oculus: VLC's log colours are made for a light page */
++    if( messages->palette().color( QPalette::Base ).lightness() < 128 )
++        buf.replace( "'darkblue'", "'#8cd5ff'" ).replace( "'blue'", "'#64baff'" )
++           .replace( "'red'", "'#ff8c82'" ).replace( "'green'", "'#9bdb4d'" );
++
+     /* Insert the prefix */
+     messages->textCursor().insertHtml( buf /* + "</i>" */ );
+ 

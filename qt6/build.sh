@@ -65,9 +65,9 @@ pack "$work/dev/tree" "$work/dev/root64" bin include lib64 share/qt6
 relocate_links "$work/dev/tree" /usr/lib64 "$work/dev/tree/lib64"
 ldconfig -n "$work/dev/tree/lib64"
 
-# The desktop's theme, built against exactly this Qt: it uses Qt's private interfaces. QT_THEME_SRC and GRANITE_SRC
-# name local checkouts to use instead of the pinned commits.
-dnf -y install git-core cmake gcc-c++ make pkgconf-pkg-config wayland-devel wayland-protocols-devel \
+# The desktop's theme, built against exactly this Qt: it uses Qt's private interfaces. QT_THEME_SRC, STYLESHEET_SRC
+# and GRANITE_SRC name local checkouts to use instead of the pinned commits.
+dnf -y install git-core cmake gcc-c++ make sassc pkgconf-pkg-config wayland-devel wayland-protocols-devel \
     qt6-qtbase-devel qt6-qtbase-private-devel qt6-qtsvg-devel qt6-qtwayland-devel >/dev/null
 want=$(python3 -I -c 'import json, sys
 print(next(r["evr"] for r in json.load(open(sys.argv[1])) if r["name"] == "qt6-qtbase").split(":")[-1])' "$lockdir/lock.json")
@@ -82,9 +82,12 @@ fetch() {
 }
 theme=${QT_THEME_SRC:-}
 granite=${GRANITE_SRC:-}
+stylesheet=${STYLESHEET_SRC:-}
 if [ -z "$theme" ]; then theme=$work/theme; fetch oculus-qt-theme "$QT_THEME_COMMIT" "$theme"; fi
+if [ -z "$stylesheet" ]; then stylesheet=$work/stylesheet; fetch oculus-stylesheet "$STYLESHEET_COMMIT" "$stylesheet"; fi
 if [ -z "$granite" ]; then granite=$work/granite; fetch oculus-granite "$GRANITE_COMMIT" "$granite"; fi
-cmake -S "$theme" -B "$work/theme-build" -DCMAKE_BUILD_TYPE=Release -DGRANITE_STYLES="$granite/lib/Styles" >/dev/null
+cmake -S "$theme" -B "$work/theme-build" -DCMAKE_BUILD_TYPE=Release -DSTYLESHEET="$stylesheet/src/gtk-4.0" \
+    -DGRANITE_STYLES="$granite/lib/Styles" >/dev/null
 cmake --build "$work/theme-build" --parallel --target oculus-style oculus-platformtheme oculus-decoration
 for tree in "$work/run/tree" "$work/dev/tree"; do
     for kind in styles platformthemes wayland-decoration-client; do

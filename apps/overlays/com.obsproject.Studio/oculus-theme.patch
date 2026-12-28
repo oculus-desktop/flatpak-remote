@@ -1,19 +1,76 @@
 diff --git a/frontend/OBSApp_Themes.cpp b/frontend/OBSApp_Themes.cpp
-index 653c529..e2a71e0 100644
+index 653c529..ceb0b1c 100644
 --- a/frontend/OBSApp_Themes.cpp
 +++ b/frontend/OBSApp_Themes.cpp
-@@ -990,7 +990,9 @@ bool OBSApp::SetTheme(const QString &name)
+@@ -31,6 +31,7 @@
+ #include <QFileSystemWatcher>
+ #include <QMetaEnum>
+ #include <QRandomGenerator>
++#include <QRegularExpression>
+ #include <QSet>
+ #include <QTimer>
  
- 	const QString stylesheet = PrepareQSS(vars, contents);
+@@ -886,6 +887,29 @@ OBSTheme *OBSApp::GetTheme(const QString &name)
+ 	return &themes[name];
+ }
+ 
++/* Oculus: the System theme draws black icons and ticks. On a dark desktop, take the white icons the Dark folder has */
++static QString ForDarkPalette(QString stylesheet)
++{
++	static const QRegularExpression icon("url\\(:/?(?:res|settings)/images/([^)]+)\\)");
++	qsizetype from = 0;
++	while (true) {
++		const QRegularExpressionMatch match = icon.match(stylesheet, from);
++		if (!match.hasMatch()) {
++			break;
++		}
++		const QString dark = "theme:Dark/" + match.captured(1);
++		from = match.capturedEnd();
++		if (QFile::exists(dark)) {
++			const QString url = "url(" + dark + ")";
++			stylesheet.replace(match.capturedStart(), match.capturedLength(), url);
++			from = match.capturedStart() + url.size();
++		}
++	}
++
++	return stylesheet + "\nVolumeMeter { qproperty-majorTickColor: rgb(230, 230, 230);"
++			    " qproperty-minorTickColor: rgb(180, 180, 180); }\n";
++}
++
+ bool OBSApp::SetTheme(const QString &name)
+ {
+ 	OBSTheme *theme = GetTheme(name);
+@@ -988,9 +1012,27 @@ bool OBSApp::SetTheme(const QString &name)
+ 		}
+ 	}
+ 
+-	const QString stylesheet = PrepareQSS(vars, contents);
++	/* Oculus: the System theme's Font Size and Density are the platform theme's to draw */
++	const bool oculusSystem = currentTheme->id == "com.obsproject.System" &&
++				  qEnvironmentVariable("QT_QPA_PLATFORMTHEME") == "oculus";
++	if (oculusSystem) {
++		currentTheme->usesFontScale = true;
++		currentTheme->usesDensity = true;
++	}
++	setProperty("oculusDensity", oculusSystem ? qRound(getPaddingForDensityId(density) - 4) : 0);
++
++	QString stylesheet = PrepareQSS(vars, contents);
++	/* Font Size is relative to the desktop's font: 10 is that font as it is */
++	const int scale = config_get_int(App()->GetUserConfig(), "Appearance", "FontScale");
++	if (oculusSystem && scale != 10 && font().pointSizeF() > 0) {
++		stylesheet += QString("\nQWidget { font-size: %1pt; }\n").arg(font().pointSizeF() * scale / 10.0);
++	}
  	const QPalette palette = PreparePalette(vars, defaultPalette);
 -	setPalette(palette);
 +	/* Oculus: the System theme keeps the platform theme's palette, to follow the desktop from light to dark */
 +	if (currentTheme->id != "com.obsproject.System" || qEnvironmentVariable("QT_QPA_PLATFORMTHEME") != "oculus")
 +		setPalette(palette);
++	else if (this->palette().color(QPalette::Window).lightness() < 128)
++		stylesheet = ForDarkPalette(stylesheet);
  	setStyleSheet(stylesheet);
  
  #ifdef _DEBUG
-@@ -1049,7 +1051,11 @@ bool OBSApp::InitTheme()
+@@ -1049,7 +1091,11 @@ bool OBSApp::InitTheme()
  {
  	defaultPalette = palette();
  #if !defined(_WIN32) && !defined(__APPLE__)
@@ -26,7 +83,7 @@ index 653c529..e2a71e0 100644
  #elif defined(_WIN32)
  	setStyle(new OBSProxyStyle("windowsvista"));
  #else
-@@ -1116,5 +1122,23 @@ bool OBSApp::InitTheme()
+@@ -1116,5 +1162,23 @@ bool OBSApp::InitTheme()
  		return SetTheme("com.obsproject.System");
  	}
  
@@ -60,8 +117,67 @@ index bbe0063..6f9e409 100644
  
 -#define DEFAULT_THEME "com.obsproject.Yami.Original"
 +#define DEFAULT_THEME "com.obsproject.System"
+diff --git a/frontend/components/SourceTreeItem.cpp b/frontend/components/SourceTreeItem.cpp
+index fcb8707..75d35ea 100644
+--- a/frontend/components/SourceTreeItem.cpp
++++ b/frontend/components/SourceTreeItem.cpp
+@@ -114,7 +114,8 @@ SourceTreeItem::SourceTreeItem(SourceTree *tree_, OBSSceneItem sceneitem_) : tre
+ 
+ 	boxLayout = new QHBoxLayout();
+ 
+-	boxLayout->setContentsMargins(0, 0, 0, 0);
++	/* Oculus: rows stand clear of the list's edges, and one row's buttons of the next's */
++	boxLayout->setContentsMargins(6, 3, 6, 3);
+ 	boxLayout->setSpacing(0);
+ 	if (iconLabel) {
+ 		boxLayout->addWidget(iconLabel);
+@@ -122,6 +123,7 @@ SourceTreeItem::SourceTreeItem(SourceTree *tree_, OBSSceneItem sceneitem_) : tre
+ 	}
+ 	boxLayout->addWidget(label);
+ 	boxLayout->addWidget(vis);
++	boxLayout->addSpacing(4);
+ 	boxLayout->addWidget(lock);
+ 
+ 	Update(false);
+diff --git a/frontend/components/VolumeMeter.cpp b/frontend/components/VolumeMeter.cpp
+index 7348cff..7d8207f 100644
+--- a/frontend/components/VolumeMeter.cpp
++++ b/frontend/components/VolumeMeter.cpp
+@@ -640,6 +640,7 @@ void VolumeMeter::paintVTicks(QPainter &painter, int x, int y, int height)
+ 	painter.setPen(majorTickColor);
+ 
+ 	// Draw major tick lines and numeric indicators.
++	int labelled = y;
+ 	for (int i = 0; i >= minimumLevel; i -= TICK_DB_INTERVAL) {
+ 		int position = y + int(i * scale);
+ 		QString str = QString::number(i);
+@@ -647,8 +648,11 @@ void VolumeMeter::paintVTicks(QPainter &painter, int x, int y, int height)
+ 		// Center the number on the tick, but don't overflow
+ 		if (i == 0) {
+ 			painter.drawText(x + 10, position + metrics.capHeight(), str);
+-		} else {
++			labelled = position + metrics.capHeight();
++		} else if (position - metrics.capHeight() / 2 > labelled + 1) {
++			/* Oculus: a short meter skips a number rather than print it over the last one */
+ 			painter.drawText(x + 8, position + (metrics.capHeight() / 2), str);
++			labelled = position + metrics.capHeight() / 2;
+ 		}
+ 
+ 		painter.drawLine(x, position, x + TICK_SIZE, position);
+@@ -680,7 +684,10 @@ void VolumeMeter::updateBackgroundCache(bool force)
+ 
+ 	backgroundCache = QPixmap(size() * devicePixelRatioF());
+ 	backgroundCache.setDevicePixelRatio(devicePixelRatioF());
+-	backgroundCache.fill(backgroundColor);
++	/* Oculus: the dock behind the meter may be glass, so under the desktop's theme it fills nothing of its own */
++	const bool seeThrough = qEnvironmentVariable("QT_QPA_PLATFORMTHEME") == "oculus";
++	setAttribute(Qt::WA_OpaquePaintEvent, !seeThrough);
++	backgroundCache.fill(seeThrough ? QColor(Qt::transparent) : backgroundColor);
+ 
+ 	QPainter bg{&backgroundCache};
+ 	QRect widgetRect = rect();
 diff --git a/frontend/data/themes/System.obt b/frontend/data/themes/System.obt
-index a4478aa..3fa0af7 100644
+index a4478aa..8382c16 100644
 --- a/frontend/data/themes/System.obt
 +++ b/frontend/data/themes/System.obt
 @@ -15,10 +15,6 @@
@@ -75,7 +191,38 @@ index a4478aa..3fa0af7 100644
  .text-heading {
      font-size: 36px;
      font-weight: bold;
-@@ -471,7 +467,8 @@ IdianPlayground QVBoxLayout {
+@@ -235,30 +231,6 @@ SceneTree {
+     qproperty-icon: url(:res/images/save.svg);
+ }
+ 
+-/* Studio Mode T-Bar */
+-
+-.slider-tbar {
+-    height: 24px;
+-}
+-
+-.slider-tbar::groove:horizontal {
+-    border: 1px solid #4c4c4c;
+-    height: 5px;
+-    background: #DCD9D7;
+-}
+-
+-.slider-tbar::sub-page:horizontal {
+-    background: #DCD9D7;
+-    border: 1px solid #4c4c4c;
+-}
+-
+-.slider-tbar::handle:horizontal {
+-    background-color: #4c4c4c;
+-    width: 12px;
+-    height: 24px;
+-    margin: -24px 0px;
+-}
+-
+ /* Source Context */
+ #contextContainer QPushButton {
+     padding: 3px 10px;
+@@ -471,7 +443,29 @@ IdianPlayground QVBoxLayout {
  #virtualCamButton:!hover:!pressed.state-active,
  #modeSwitch:!hover:!pressed.state-active,
  #broadcastButton:!hover:!pressed.state-active {
@@ -85,3 +232,46 @@ index a4478aa..3fa0af7 100644
      border: 1px solid palette(highlight);
      margin: 1px;
  }
++
++/* Oculus: OBS stacks the controls of these docks with no space between them; the desktop keeps 6px */
++#controlsFrame QPushButton {
++    margin: 3px 2px;
++    /* A margin alone comes out of the button's height */
++    min-height: 25px;
++}
++
++#transitionsFrame QComboBox,
++#transitionsFrame QSpinBox,
++#transitionsFrame QPushButton {
++    margin-top: 3px;
++    margin-bottom: 3px;
++    min-height: 25px;
++}
++
++/* Oculus: the mixer's menu checkboxes line up with its other items */
++QMenu QCheckBox {
++    padding: 5px 8px;
++    spacing: 6px;
++}
+diff --git a/frontend/widgets/AudioMixer.cpp b/frontend/widgets/AudioMixer.cpp
+index 699fd4f..1c61c55 100644
+--- a/frontend/widgets/AudioMixer.cpp
++++ b/frontend/widgets/AudioMixer.cpp
+@@ -108,7 +108,7 @@ AudioMixer::AudioMixer(QWidget *parent) : QFrame(parent)
+ 
+ 	hVolumeControlLayout = new QVBoxLayout(hVolumeWidgets);
+ 	hVolumeWidgets->setLayout(hVolumeControlLayout);
+-	hVolumeControlLayout->setContentsMargins(0, 0, 0, 0);
++	hVolumeControlLayout->setContentsMargins(6, 4, 6, 4); /* Oculus: clear of the dock's edges */
+ 	hVolumeControlLayout->setSpacing(0);
+ 	hVolumeControlLayout->setAlignment(Qt::AlignTop);
+ 
+@@ -129,7 +129,7 @@ AudioMixer::AudioMixer(QWidget *parent) : QFrame(parent)
+ 
+ 	vVolumeControlLayout = new QHBoxLayout(vVolumeWidgets);
+ 	vVolumeWidgets->setLayout(vVolumeControlLayout);
+-	vVolumeControlLayout->setContentsMargins(0, 0, 0, 0);
++	vVolumeControlLayout->setContentsMargins(6, 4, 6, 4); /* Oculus: clear of the dock's edges */
+ 	vVolumeControlLayout->setSpacing(0);
+ 	vVolumeControlLayout->setAlignment(Qt::AlignLeft);
+ 

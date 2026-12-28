@@ -1,0 +1,95 @@
+The player's toolbar icons take the text's colour under the Oculus platform theme: VLC's grey is dim on a dark page.
+Applies on top of oculus-sliders.patch.
+
+--- a/modules/gui/qt/components/controller.hpp	2026-12-28 12:48:28.383735090 -0500
++++ b/modules/gui/qt/components/controller.hpp	2026-12-28 12:48:39.470910099 -0500
+@@ -33,6 +33,45 @@
+ #include <QFrame>
+ #include <QString>
+ #include <QSizeGrip>
++#include <QGuiApplication>
++#include <QIcon>
++#include <QIconEngine>
++#include <QPainter>
++#include <QPalette>
++
++/* Oculus: VLC's toolbar pictures are a fixed grey. Under the desktop's theme they take the colour of the text, as
++ * the desktop's own symbolic icons do, and follow the theme when it changes */
++class OculusIconEngine : public QIconEngine
++{
++public:
++    explicit OculusIconEngine( const QString &path ) : source( path ), path( path ) {}
++    QPixmap pixmap( const QSize &size, QIcon::Mode mode, QIcon::State state ) override
++    {
++        QPixmap tinted = source.pixmap( size, QIcon::Normal, state );
++        QPainter painter( &tinted );
++        painter.setCompositionMode( QPainter::CompositionMode_SourceIn );
++        painter.fillRect( tinted.rect(), QGuiApplication::palette().color(
++            mode == QIcon::Disabled ? QPalette::Disabled : QPalette::Active, QPalette::ButtonText ) );
++        return tinted;
++    }
++    void paint( QPainter *painter, const QRect &rect, QIcon::Mode mode, QIcon::State state ) override
++    {
++        const qreal ratio = painter->device()->devicePixelRatio();
++        QPixmap drawn = pixmap( rect.size() * ratio, mode, state );
++        painter->drawPixmap( rect, drawn );
++    }
++    QIconEngine *clone() const override { return new OculusIconEngine( path ); }
++private:
++    QIcon source;
++    QString path;
++};
++
++static inline QIcon toolbarIcon( const QString &path )
++{
++    if( qgetenv( "QT_QPA_PLATFORMTHEME" ) == "oculus" && path.startsWith( ":/toolbar/" ) )
++        return QIcon( new OculusIconEngine( path ) );
++    return QIcon( path );
++}
+ 
+ #define MAIN_TB1_DEFAULT "64;39;64;38;65"
+ #define MAIN_TB2_DEFAULT "0-2;64;3;1;4;64;7;9;64;10;20;19;64-4;37;65;35-4"
+--- a/modules/gui/qt/components/controller.cpp	2026-12-28 12:48:28.386735225 -0500
++++ b/modules/gui/qt/components/controller.cpp	2026-12-28 12:48:39.471546828 -0500
+@@ -210,7 +210,7 @@
+ 
+ #define BUTTON_SET_BAR( a_button ) \
+     a_button->setToolTip( qtr( tooltipL[button] ) ); \
+-    a_button->setIcon( QIcon( iconL[button] ) );
++    a_button->setIcon( toolbarIcon( iconL[button] ) );
+ #define BUTTON_SET_BAR2( button, image, tooltip ) \
+     button->setToolTip( tooltip );          \
+     button->setIcon( QIcon( ":/"#image ".svg" ) );
+--- a/modules/gui/qt/components/controller_widget.cpp	2026-12-28 12:48:39.417493404 -0500
++++ b/modules/gui/qt/components/controller_widget.cpp	2026-12-28 12:48:39.472382833 -0500
+@@ -234,7 +234,7 @@
+  **/
+ void PlayButton::updateButtonIcons( bool b_playing )
+ {
+-    setIcon( b_playing ? QIcon( ":/toolbar/pause_b.svg" ) : QIcon( ":/toolbar/play_b.svg" ) );
++    setIcon( toolbarIcon( b_playing ? ":/toolbar/pause_b.svg" : ":/toolbar/play_b.svg" ) );
+     setToolTip( b_playing ? qtr( "Pause the playback" )
+                           : qtr( I_PLAY_TOOLTIP ) );
+ }
+@@ -243,18 +243,18 @@
+ {
+     if( !timeA && !timeB)
+     {
+-        setIcon( QIcon( ":/toolbar/atob_nob.svg" ) );
++        setIcon( toolbarIcon( ":/toolbar/atob_nob.svg" ) );
+         setToolTip( qtr( "Loop from point A to point B continuously\n"
+                          "Click to set point A" ) );
+     }
+     else if( timeA && !timeB )
+     {
+-        setIcon( QIcon( ":/toolbar/atob_noa.svg" ) );
++        setIcon( toolbarIcon( ":/toolbar/atob_noa.svg" ) );
+         setToolTip( qtr( "Click to set point B" ) );
+     }
+     else if( timeA && timeB )
+     {
+-        setIcon( QIcon( ":/toolbar/atob.svg" ) );
++        setIcon( toolbarIcon( ":/toolbar/atob.svg" ) );
+         setToolTip( qtr( "Stop the A to B loop" ) );
+     }
+ }

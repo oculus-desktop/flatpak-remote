@@ -1,0 +1,29 @@
+Draw the seek and volume sliders with the Oculus platform theme (Watson, Stained Glass, Tokyo), not with
+VLC's own painting, which follows none of them.
+
+--- a/modules/gui/qt/components/controller_widget.cpp	2026-12-28 11:54:36.854767102 -0500
++++ b/modules/gui/qt/components/controller_widget.cpp	2026-12-28 11:54:36.867301342 -0500
+@@ -87,6 +87,10 @@
+         layout->addWidget( volMuteLabel );
+     }
+ 
++    /* Oculus: the platform theme's slider, not VLC's painted triangle */
++    if( qgetenv( "QT_QPA_PLATFORMTHEME" ) == "oculus" )
++        b_shiny = false;
++
+     /* Slider creation: shiny or clean */
+     if( b_shiny )
+     {
+--- a/modules/gui/qt/util/input_slider.cpp	2026-12-28 11:54:36.851766961 -0500
++++ b/modules/gui/qt/util/input_slider.cpp	2026-12-28 11:54:36.866877438 -0500
+@@ -66,7 +66,9 @@
+ }
+ 
+ SeekSlider::SeekSlider( intf_thread_t *p_intf, Qt::Orientation q, QWidget *_parent, bool _static )
+-          : QSlider( q, _parent ), p_intf( p_intf ), b_classic( _static ), animLoading( NULL )
++          : QSlider( q, _parent ), p_intf( p_intf ),
++            /* Oculus: the platform theme draws the slider, as it draws the desktop's own */
++            b_classic( _static || qgetenv( "QT_QPA_PLATFORMTHEME" ) == "oculus" ), animLoading( NULL )
+ {
+     isSliding = false;
+     isJumping = false;

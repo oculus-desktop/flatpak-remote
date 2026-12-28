@@ -161,6 +161,12 @@ modules:
       - librist.patch
       - fdk-aac2.patch
       - libidn2.patch
+      # The Oculus Qt theme draws the seek and volume sliders
+      - oculus-sliders.patch
+      # The message log's colours are readable on a dark page
+      - oculus-log-colours.patch
+      # The toolbar's icons take the text's colour
+      - oculus-icons.patch
 
 # Qt, not the system toolkit: Software shows "Works on Oculus", not "Made for Oculus" (scripts/mark-oci.py)
 works-on-oculus: true
