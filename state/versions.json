@@ -73,7 +73,7 @@
   "com.github.phase1geo.annotator": "b5271405d380ba263f07dc72948a882d102915c9:0084ed480be4",
   "com.github.phase1geo.journaler": "e87e6d48a80d2880dea86e5abe4442304efd6861:32cb07297b92",
   "com.github.phase1geo.minder": "90b70e1130bd7d852363544fef9cbe6240e062ba:0084ed480be4",
-  "com.github.phase1geo.outliner": "3fc58d3a5e43a9a4eb9b0ac11ae06d4a7210f79f:8e790d24068c",
+  "com.github.phase1geo.outliner": "3fc58d3a5e43a9a4eb9b0ac11ae06d4a7210f79f:2274cd6ae52c",
   "com.github.phase1geo.textshine": "520e27b99a77a3c1222fa788f1e1d561a34266d0:3830cc3a714a",
   "com.github.philip_scott.notes-up": "7c7e26a8e67a49a92885f304fc5fa8ccb4be1d05:69438322882c",
   "com.github.philip_scott.spice-up": "6186bcd06bc6a77b6d06f11358877b9798ae59a4:0084ed480be4",
@@ -1337,7 +1337,7 @@
    "pkgconfig:vulkan": "3ba3b3a7b1252dd1"
   },
   "com.github.phase1geo.outliner": {
-   "libc.so.6": "1a5ca50598f2e498",
+   "libc.so.6": "1c4ece44dbbcedb2",
    "libcairo.so.2": "d89988171869bc7a",
    "libgdk-3.so.0": "3734c761eebf0ba3",
    "libgdk_pixbuf-2.0.so.0": "6c6371a41619e824",
@@ -1345,7 +1345,7 @@
    "libgio-2.0.so.0": "7ea7303cd62b0e4a",
    "libglib-2.0.so.0": "96292bb0df286f4f",
    "libgobject-2.0.so.0": "398b2cde78d43d32",
-   "libgranite.so.6": "788e5bcf2d0c6341",
+   "libgranite.so.6": "a9dc1d3c03b97a18",
    "libgtk-3.so.0": "dea15ed13aae0666",
    "libhandy-1.so.0": "04813f86b90537d4",
    "libmarkdown.so.2": "24f81a60809a4aac",
@@ -1361,7 +1361,7 @@
    "pkgconfig:gtk+-3.0": "7bf0ff57193377b8",
    "pkgconfig:libhandy-1": "6359e71106b6091c",
    "pkgconfig:libxml-2.0": "d667fef367fc34f6",
-   "pkgconfig:webkit2gtk-4.1": "134099f9d28b0197"
+   "pkgconfig:webkit2gtk-4.1": "1d9ea1478d57cac8"
   },
   "com.github.phase1geo.textshine": {
    "libc.so.6": "1a5ca50598f2e498",
@@ -3368,7 +3368,7 @@
    "libgio-2.0.so.0": "7ea7303cd62b0e4a",
    "libglib-2.0.so.0": "96292bb0df286f4f",
    "libgobject-2.0.so.0": "398b2cde78d43d32",
-   "libgranite-7.so.7": "3a94f13a2d67d444",
+   "libgranite-7.so.7": "2df2b775d01c9372",
    "libgtk-4.so.1": "df072dc97a441178",
    "libjson-glib-1.0.so.0": "ea2c5b5c4a24824b",
    "libsecret-1.so.0": "dfa6ffdf0c2b5c30",
@@ -4422,6 +4422,6 @@
   }
  },
  "pending": [],
- "runtime": "6df93ae83b26cf0622dc8c8eb226cfc508a999512c17668bbac84e741b748929",
+ "runtime": "1fb0adbc4038ce53d26eaf71ac8c6d59660ff11885c6f7965991f6cf067807ac",
  "runtime_content": "348cbff87ff3d57f4ad1624ee1c68a5fe0184d46e1cef3b63173a5d9bd44ea7d"
 }
