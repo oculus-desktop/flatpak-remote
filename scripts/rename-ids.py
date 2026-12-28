@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rename elementary app identifiers to com.oculusdesktop.* in an Oculus fork (or check that none are left).
+"""Rename elementary app identifiers to com.oculusdesktop.* in an Oculus component repository (or check that none are left).
 
 usage: rename-ids.py [--check] [--no-git] REPO_DIR...
 
