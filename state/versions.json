@@ -162,7 +162,7 @@
   "io.github.flodavid.EspaceLibre": "c60ecf763afdd77a62f094824855b6e7061168ee:0084ed480be4",
   "io.github.gloriouseggroll.openbnet": "c07a3d6c8f9f82c518bef191b18310325661754b:1672832748d4:65c311f3693e97bcec3c3a1796a32c408a246c7b:1c3f61f14c62607f",
   "io.github.jhaygood86.big-purple-remote": "c3b44772349fb036c6599227e6dbba8f47f1c674:0084ed480be4",
-  "io.github.jhaygood86.lookout": "55a3f60ebfaea91fb6d3657414974555ee5710e7:a2aaf99639d9:1dfbf231023d5af6",
+  "io.github.jhaygood86.lookout": "eaae71fbcb9f3286611f0eef0179d4cd8b8addb1:a2aaf99639d9:1dfbf231023d5af6",
   "io.github.jhaygood86.mauborgne": "f3c77e1d72b4347dbe5294bc6bd20f8d8b1d31ce:17185483c149",
   "io.github.leolost2605.detective": "08a375610aad69458cfd0e085f517fa6212c41af:0084ed480be4",
   "io.github.libredeb.hashit": "f29920448f6fb759266d13a0acbd670d72d4bdf4:4232e8bdb0d8",
@@ -3408,7 +3408,7 @@
    "libportal.so.1": "d58a5e32bbaba60b",
    "libsoup-3.0.so.0": "bd94cfb747e6277b",
    "libssl.so.4": "e9963607d1314496",
-   "libwingpanel-9.so.0": "fac111f0dafb518f",
+   "libwingpanel-9.so.0": "5ffa4c34f60a211f",
    "libz.so.1": "bcc97bb783dd4986",
    "pkgconfig:gio-2.0": "f82c8a7710f47420",
    "pkgconfig:gio-unix-2.0": "288b5f0cc7faa107",
@@ -4388,6 +4388,6 @@
   }
  },
  "pending": [],
- "runtime": "a714935cb1bb3e87d1009a7d7c8093e1ef26ec716929977f3a80c104bc774f35",
- "runtime_content": "1a24cf4a80582a7df74b32ed64a8c1cac0153e90f4ce6cf6ffae49decaf3b181"
+ "runtime": "d4579d7bbf05af5ad8de72ceb8ac277fd49c4185d9f3eb2bdc7e1eedc7f59734",
+ "runtime_content": "4931a159c6221069c46a9dbb8d0a156c55599232b07f228485211991864844fb"
 }
