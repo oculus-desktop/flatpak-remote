@@ -1,6 +1,6 @@
 {
  "apps": {
-  "com.anthropic.ClaudeDesktop": "7b5943a6cbee25990cb08f0bd16b656007e80d07:1a53a5a58a6e",
+  "com.anthropic.ClaudeDesktop": "2dda4addbd5fffb79210b37de18079513f08e48d:1a53a5a58a6e",
   "com.discordapp.Discord": "287f45fc496ac3a5df84f336abdfa19d66311d2f:d3121754b49d",
   "com.epicgames.launcher": "f1c08735ab16a15434c2c8d9ab3cc1a8b9a0c685:a52af9f8cdf0",
   "com.github.akiraux.akira": "c26a02cb649a7f8de342e57ffdef9b7a60fb128a:2dc0a1ada4ff",
@@ -2136,8 +2136,8 @@
    "libgranite-9.so.9": "e0ce33312f2bba8f",
    "libgtk-4.so.1": "df072dc97a441178",
    "libjson-glib-1.0.so.0": "ea2c5b5c4a24824b",
-   "libmarble-9.so.1": "c61d5fcf50e3950b",
-   "libmarble-core-1.so.1": "1150214d3fa02221",
+   "libmarble-9.so.1": "2352051fe48d2915",
+   "libmarble-core-1.so.1": "c87348f2b60d1645",
    "libsoup-3.0.so.0": "bd94cfb747e6277b",
    "libwebkitgtk-6.0.so.4": "720841d88e3b07b5",
    "pkgconfig:gio-2.0": "f82c8a7710f47420",
@@ -4380,10 +4380,6 @@
   }
  },
  "failed": {
-  "com.oculusdesktop.Cabinet": {
-   "fp": "1a24cf4a80582a7df74b32ed64a8c1cac0153e90f4ce6cf6ffae49decaf3b181",
-   "key": "6dfbdbe08bb2afb04e548ce6b701115e3a57b4a6:07055b06b2fa"
-  },
   "page.codeberg.elly_code.inscriptions": {
    "fp": "ca9024cc89df24e0b1c44e46ba84fbd8d06a82403cd361996dc361da14d8c578",
    "key": "6f5016cfb5f304df13bc5318111525da407179ba:0084ed480be4"
