@@ -43,6 +43,7 @@ jobs:
       FORCE_REBUILD: ${{ inputs.force }}
     steps:
       - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref }}"}
       - name: Resolve the packages
         id: plan
         env:

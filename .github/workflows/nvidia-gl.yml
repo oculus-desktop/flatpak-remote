@@ -38,6 +38,7 @@ jobs:
       any: ${{ steps.plan.outputs.any }}
     steps:
       - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref }}"}
       - name: Driver version of the published OS image
         id: host
         run: |
@@ -68,6 +69,7 @@ jobs:
         version: ${{ fromJSON(needs.plan.outputs.todo) }}
     steps:
       - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref }}"}
       - name: Build org.fedoraproject.Platform.GL.nvidia for ${{ matrix.version }}
         run: |
           set -a; . ./config.env; set +a
@@ -101,6 +103,7 @@ jobs:
       changed: ${{ steps.state.outputs.changed }}
     steps:
       - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref }}"}
       - uses: actions/download-artifact@v4
         with: {name: nvidia-gl-plan, path: .}
       - uses: actions/download-artifact@v4

@@ -1,5 +1,8 @@
+import contextlib
 import importlib.util
+import io
 import json
+import os
 import pathlib
 import subprocess
 import unittest
@@ -533,10 +536,6 @@ class RetargetTest(unittest.TestCase):
         self.assertNotIn("base", m)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class SourceRefTest(unittest.TestCase):
     def test_overlay_source_ref_replaces_the_pinned_commit_with_a_branch(self):
         import importlib.util, pathlib
@@ -839,3 +838,71 @@ class OverlayHashSwitchesTest(unittest.TestCase):
         base = self.hashes({})
         self.assertEqual(base, self.hashes({"notes": "anything", "default": True}))
         self.assertNotEqual(base, self.hashes({"file_exec": True}))
+
+
+class PublishRaceTest(unittest.TestCase):
+    """Push and scheduled runs overlap: none may publish something older over what another run published."""
+
+    PUBLISHING = ("pipeline", "android-images", "extensions", "extra-codecs", "fedora-apps", "nvidia-gl", "proton-ge")
+
+    def workflow(self, name):
+        import yaml
+        return yaml.safe_load((ROOT / ".github" / "workflows" / f"{name}.yml").read_text())
+
+    def test_no_job_uses_the_commit_that_queued_the_run(self):
+        for name in self.PUBLISHING:
+            for job_name, job in self.workflow(name)["jobs"].items():
+                for step in job.get("steps", []):
+                    with_ = step.get("with") or {}
+                    if step.get("uses", "").startswith("actions/checkout@") and "repository" not in with_:
+                        self.assertIn(with_.get("ref"), ("${{ github.ref }}", "main"), f"{name}.yml: {job_name}")
+
+    def test_publishing_jobs_take_turns_and_none_is_dropped(self):
+        jobs = self.workflow("pipeline")["jobs"]
+        groups = {"runtime": "publish-runtime-${{ matrix.kind }}", "i386": "publish-i386", "publish": "publish-apps",
+                  "service-apps": "publish-service-apps"}
+        self.assertEqual({n for n, j in jobs.items() if j.get("environment") == "publish"}, set(groups))
+        for name, group in groups.items():
+            self.assertEqual(jobs[name]["concurrency"], {"group": group, "queue": "max"}, name)
+
+    def test_an_app_plan_says_when_it_was_started(self):
+        now = [1000]
+
+        def decide(*args, **kwargs):
+            now[0] += 500  # resolving the apps takes a while
+            return {"runtime_content": "c", "apps": []}
+
+        out = io.StringIO()
+        with mock.patch.object(check, "decide", decide), mock.patch.object(check, "load_apps", lambda: []), \
+                mock.patch.object(check, "platform_libs", lambda: {}), \
+                mock.patch.object(check.time, "time", lambda: now[0]), contextlib.redirect_stdout(out):
+            check.main(["check-upstream.py", "apps"])
+        self.assertEqual(json.loads(out.getvalue())["planned_at"], 1000)
+
+    def test_publish_records_are_committed_with_the_signatures(self):
+        import shutil, tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = pathlib.Path(tmp)
+            env = {"PATH": os.environ["PATH"], "HOME": str(tmp), "GIT_CONFIG_NOSYSTEM": "1",
+                   "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
+                   "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid"}
+
+            def git(*args, cwd=tmp / "work"):
+                return subprocess.run(["git", *args], cwd=cwd, env=env, check=True, capture_output=True, text=True).stdout
+
+            git("init", "-q", "--bare", "-b", "main", str(tmp / "origin"), cwd=tmp)
+            git("clone", "-q", str(tmp / "origin"), str(tmp / "work"), cwd=tmp)
+            (tmp / "work" / "scripts").mkdir()
+            shutil.copy(ROOT / "scripts" / "commit-signatures.sh", tmp / "work" / "scripts")
+            git("add", "scripts")
+            git("commit", "-qm", "init")
+            git("push", "-q", "origin", "HEAD:main")
+            # No signing key here, so there are records and no signatures
+            (tmp / "work" / "state" / "published").mkdir(parents=True)
+            (tmp / "work" / "state" / "published" / "x.y").write_text("100\n")
+            subprocess.run([str(tmp / "work" / "scripts" / "commit-signatures.sh")], env=env, check=True)
+            self.assertEqual(git("show", "main:state/published/x.y", cwd=tmp / "origin"), "100\n")
+
+
+if __name__ == "__main__":
+    unittest.main()

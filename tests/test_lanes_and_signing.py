@@ -182,7 +182,8 @@ class PublishLanesTest(unittest.TestCase):
     def publish(self, symbols=None):
         return publisher.publish(self.plan, self.tmp / "in", self.tmp / "results",
                                  push=lambda oci, app_id: self.pushed.append(app_id),
-                                 symbols=symbols or (lambda archive: self.pushed.append(archive.name)))
+                                 symbols=symbols or (lambda archive: self.pushed.append(archive.name)),
+                                 published=self.tmp / "published")
 
     def results(self):
         return sorted(p.name for p in (self.tmp / "results").iterdir())
@@ -224,6 +225,27 @@ class PublishLanesTest(unittest.TestCase):
         self.assertEqual(len(self.publish()), 2)
         self.assertEqual(self.pushed, [])
         self.assertEqual(self.results(), [])
+
+
+    def test_an_older_runs_build_does_not_replace_a_later_one(self):
+        self.lane(0, "x.y.a")
+        self.plan["planned_at"] = 200
+        self.assertEqual(self.publish(), [])
+        self.plan["planned_at"] = 100  # a run planned earlier, or a re-run of its publish job, finishing afterwards
+        self.pushed.clear()
+        shutil.rmtree(self.tmp / "results")
+        self.assertEqual(self.publish(), [])
+        self.assertEqual(self.pushed, [])
+        self.assertEqual(self.results(), [])  # no marker: it stays pending
+        self.assertEqual((self.tmp / "published" / "x.y.a").read_text(), "200\n")
+
+    def test_the_same_or_a_later_plan_replaces_what_is_published(self):
+        self.lane(0, "x.y.a")
+        for planned in (100, 100, 200):
+            self.plan["planned_at"] = planned
+            self.assertEqual(self.publish(), [])
+        self.assertEqual(self.pushed, ["x.y.a"] * 3)
+        self.assertEqual((self.tmp / "published" / "x.y.a").read_text(), "200\n")
 
 
 class ExcludedTest(unittest.TestCase):

@@ -1,9 +1,11 @@
 #!/bin/bash
-# Commit new signatures from publish-oci.sh to main, where pages.yml picks them up.
+# Commit new signatures from publish-oci.sh to main, where pages.yml picks them up, and what publish-lanes.py noted
+# in state/published.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-[ -d state/signatures ] || exit 0
-git add state/signatures
+for dir in state/signatures state/published; do
+    [ ! -d "$dir" ] || git add "$dir"
+done
 git diff --cached --quiet && exit 0
 git config user.name "oculus-flatpak-bot"
 git config user.email "noreply@oculus-desktop.invalid"

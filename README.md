@@ -20,6 +20,7 @@ Users add it with `oculus.flatpakrepo` (generated into the Pages site; the image
 | `proton-ge/` | Builds `com.oculusdesktop.Gaming.Proton-GE`, the GE-Proton shared by Steam, Lutris and openbnet (extra data) |
 | `umu/` | Builds `com.oculusdesktop.Gaming.Umu`, the umu-run shared by Lutris and openbnet |
 | `state/versions.json` | What was last published (the daily job commits it) |
+| `state/published/` | When the sources of each app's published image were resolved: runs overlap, and a run never replaces an image of a later one |
 | `.github/workflows/` | `pipeline.yml` (daily + manual), `pages.yml` (index publish), `nvidia-gl.yml`, `extra-codecs.yml`, `proton-ge.yml` |
 
 ## How it works

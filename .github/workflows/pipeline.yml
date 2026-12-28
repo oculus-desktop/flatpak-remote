@@ -23,7 +23,9 @@ permissions:
   id-token: write
   issues: write
 
-# A newer push supersedes an older push run; scheduled and manual runs always finish
+# A newer push supersedes an older push run; scheduled and manual runs always finish.
+# Push and scheduled runs overlap, so no job may publish what an older run has: every checkout takes the branch as it
+# is now (never the commit that queued the run), and the jobs that publish take turns, in a concurrency group each.
 concurrency:
   group: flatpak-remote-${{ github.event_name == 'push' && 'push' || 'scheduled' }}
   cancel-in-progress: ${{ github.event_name == 'push' }}
@@ -84,8 +86,15 @@ jobs:
       fail-fast: false
       matrix:
         kind: [platform, sdk]
+    # One run at a time builds and publishes a runtime, so a later publish is always built from a later checkout.
+    # queue: max, because a waiting job must not be dropped for the next one.
+    concurrency:
+      group: publish-runtime-${{ matrix.kind }}
+      queue: max
     steps:
+      # The branch as it is when this job starts its turn, not the commit that queued the run
       - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref }}"}
       - name: Build the ${{ matrix.kind }} runtime in a Fedora container
         run: |
           set -a; . ./config.env; set +a
@@ -158,6 +167,9 @@ jobs:
       changed: ${{ steps.compat.outputs.changed }}
       fingerprint: ${{ steps.compat.outputs.fingerprint }}
       bundles: ${{ steps.bundles.outputs.hashes }}
+    concurrency:
+      group: publish-i386
+      queue: max
     steps:
       # The branch as it is now, not the commit that queued this run: an earlier run may have recorded its results since
       - uses: actions/checkout@v4
@@ -283,7 +295,7 @@ jobs:
         lane: ${{ fromJSON(needs.plan-apps.outputs.lanes) }}
     steps:
       - uses: actions/checkout@v4
-        with: {persist-credentials: false}
+        with: {ref: "${{ github.ref }}", persist-credentials: false}
       - name: Tools for the debug symbols (add-minidebuginfo.sh)
         run: command -v nm objcopy xz >/dev/null || dnf -y -q install binutils xz
       - name: Create a machine-id (dbus-daemon needs one)
@@ -324,8 +336,13 @@ jobs:
     if: always() && needs.apps.result != 'cancelled' && needs.apps.result != 'skipped'
     runs-on: ubuntu-24.04
     environment: publish
+    # One run at a time, so that publish-lanes.py sees what every earlier one published (state/published)
+    concurrency:
+      group: publish-apps
+      queue: max
     steps:
       - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref }}"}
       - uses: actions/download-artifact@v4
         with: {name: apps-plan, path: .}
       - uses: actions/download-artifact@v4
@@ -359,7 +376,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-        with: {persist-credentials: false}
+        with: {ref: "${{ github.ref }}", persist-credentials: false}
       - uses: actions/download-artifact@v4
         with: {name: apps-plan, path: .}
       - uses: actions/download-artifact@v4
@@ -397,8 +414,12 @@ jobs:
     permissions:
       contents: write
       packages: write
+    concurrency:
+      group: publish-service-apps
+      queue: max
     steps:
       - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref }}"}
       # The newest commit of it that passed its tests
       - name: Find the green app-services commit
         id: services
@@ -523,6 +544,7 @@ jobs:
       issues: write
     steps:
       - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref }}"}
       - uses: actions/download-artifact@v4
         with: {pattern: "published*", merge-multiple: true, path: results}
         continue-on-error: true

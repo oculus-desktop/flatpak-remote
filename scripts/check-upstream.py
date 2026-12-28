@@ -19,6 +19,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 
 import yaml
 
@@ -391,10 +392,13 @@ def main(argv):
     if stage == "runtime":
         out = runtime_plan(state, runtime_fingerprint(), force)
     elif stage == "apps":
+        # Taken before anything is resolved: publish-lanes.py never replaces a later plan's image with this one's
+        planned = int(time.time())
         content = os.environ.get("RUNTIME_CONTENT") or state.get("runtime_content", "")
         bundles = json.loads(os.environ.get("RPM_BUNDLE_HASHES") or "{}")
         out = decide(load_apps(), state, resolve, content, force, bundles=bundles, libs=platform_libs())
         # Apps with host services are built on their own, in the job that signs them
+        out["planned_at"] = planned
         out["service_apps"] = [a for a in out["apps"] if a.get("host_service")]
         out["lanes"] = split_lanes([a for a in out["apps"] if not a.get("host_service")])
     elif stage == "compat" and len(argv) == 3:

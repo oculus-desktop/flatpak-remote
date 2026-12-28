@@ -6,6 +6,8 @@ With `services`, the only lane is the plan's host-service apps, which sign-servi
 <artifacts dir>/lane-<n>/ is what lane n uploaded. Build jobs run third-party code, so nothing they upload is
 taken on trust: a lane may only publish and report the apps the plan gave it, and an image's Flatpak ref must be
 that app's. Accepted images go to publish-oci.sh; their markers are copied to <results dir>.
+state/published/<app id> holds the plan time of what was last pushed. Runs overlap, so an image from an earlier plan
+than that one is left out, and the app stays pending.
 """
 import hashlib
 import json
@@ -65,9 +67,18 @@ def publish_debug(archive):
     subprocess.run([sys.executable, str(ROOT / "scripts" / "publish-debug.py"), str(archive)], check=True)
 
 
-def publish(plan, artifacts, results, push=publish_oci, symbols=publish_debug):
+def published_at(record):
+    try:
+        return int(record.read_text())
+    except (OSError, ValueError):
+        return 0
+
+
+def publish(plan, artifacts, results, push=publish_oci, symbols=publish_debug, published=ROOT / "state" / "published"):
     """Returns the list of problems."""
     results.mkdir(parents=True, exist_ok=True)
+    published.mkdir(parents=True, exist_ok=True)
+    planned = plan.get("planned_at", 0)
     problems = []
     for number, apps in enumerate(plan["lanes"]):
         lane = artifacts / f"lane-{number}"
@@ -81,9 +92,15 @@ def publish(plan, artifacts, results, push=publish_oci, symbols=publish_debug):
             try:
                 if oci.is_dir():  # absent for an approved skip
                     check_image(oci, app_id)
+                    record = published / app_id  # app_id is the plan's, and check_image has matched the image to it
+                    if published_at(record) > planned:
+                        print(f"::notice::{app_id}: a later run has published it, so this build is left out")
+                        continue
                     # Symbols first: an app that is out can always be debugged
                     if (lane / f"debug-{app_id}.tar").is_file():
                         symbols(lane / f"debug-{app_id}.tar")
+                    # Before the push: one that fails half way may still have replaced the image
+                    record.write_text(f"{planned}\n")
                     push(oci, app_id)
             except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as e:
                 problems.append(f"{app_id}: {e}")
