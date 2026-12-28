@@ -1,0 +1,13 @@
+# Fedora packages built into Lookout: git, for "Check out…". Installed by io.github.jhaygood86.lookout.sh; their other
+# dependencies come along (scripts/resolve-rpm-bundle.py).
+git-core
+
+# In the runtime already
+-bash
+-coreutils*
+-filesystem
+-less
+-libcurl-minimal
+-openssh*
+-systemd*
+-perl*
