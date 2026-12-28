@@ -117,7 +117,7 @@
   "com.oculusdesktop.Cabinet": "6dfbdbe08bb2afb04e548ce6b701115e3a57b4a6:07055b06b2fa",
   "com.oculusdesktop.Drift": "ec8b06343fe8d009da53253ff9312696ce5a5172:07055b06b2fa",
   "com.oculusdesktop.Lighting": "937b4ac2ed06d3006fcacb2bbbf5683667f2609d:07055b06b2fa",
-  "com.oculusdesktop.Marquee": "5d9014f9ff8bb64a604664c0a48dcb5f66abfa14:07055b06b2fa",
+  "com.oculusdesktop.Marquee": "436a5d5ad5c670774e94b6b2fa2a2054c2dfa901:07055b06b2fa",
   "com.oculusdesktop.archives": "65a047c2a1ed9005b6e2a7a2e2fd03f0d0f96ff2:db6cf38583ef:eb511ca0f6894344",
   "com.oculusdesktop.calculator": "08c2caa38508fda046530e69eb5e6b11e2292393:0084ed480be4",
   "com.oculusdesktop.calendar": "7aec852b8468de16e97a70f9659ebb940d45e882:8c897d8baf9f",
@@ -2212,6 +2212,7 @@
    "libgtk-4.so.1": "df072dc97a441178",
    "libjson-glib-1.0.so.0": "ea2c5b5c4a24824b",
    "libm.so.6": "ca0506c905983263",
+   "libmarble-9.so.1": "2352051fe48d2915",
    "libsoup-3.0.so.0": "bd94cfb747e6277b",
    "libwebkitgtk-6.0.so.4": "720841d88e3b07b5",
    "pkgconfig:gio-2.0": "f82c8a7710f47420",
@@ -2226,6 +2227,7 @@
    "pkgconfig:json-glib-1.0": "402e32413d24a7f2",
    "pkgconfig:libadwaita-1": "52499630798821ca",
    "pkgconfig:libsoup-3.0": "716f41ba4ed61225",
+   "pkgconfig:marble-9": "07033d6ee38722a7",
    "pkgconfig:webkitgtk-6.0": "82fa2819ce0c860d"
   },
   "com.oculusdesktop.archives": {
@@ -4386,6 +4388,6 @@
   }
  },
  "pending": [],
- "runtime": "5922fa82b1f8be4d7d46b4be8268b818d3bd86983d0c5a420ffc633f1b707f33",
+ "runtime": "a714935cb1bb3e87d1009a7d7c8093e1ef26ec716929977f3a80c104bc774f35",
  "runtime_content": "1a24cf4a80582a7df74b32ed64a8c1cac0153e90f4ce6cf6ffae49decaf3b181"
 }
