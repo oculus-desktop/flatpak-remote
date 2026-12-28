@@ -4,6 +4,8 @@
 include_reviewed: true
 # Paid apps without an open-source license are also skipped at build time (scripts/package-app.sh).
 excluded:
+  # Stamp: abandoned, 2026-12-28
+  - com.oculusdesktop.stamp
   # Installs .deb packages; makes no sense on an immutable bootc image
   - com.github.donadigo.eddy
   # Unboxing, under all its IDs: installs .deb packages too
