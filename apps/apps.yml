@@ -38,7 +38,7 @@ apps:
   - {id: com.oculusdesktop.mail, repo: oculus-desktop/oculus-mail, manifest: com.oculusdesktop.mail.yml, ref: main, default: true, native: true,
      notes: "Oculus Mail: from elementary Mail, on Granite 9 with Ask for the local model"}
   - {id: com.oculusdesktop.maps,      repo: oculus-desktop/oculus-maps,       manifest: com.oculusdesktop.maps.yml,       ref: main, default: true}
-  - {id: com.oculusdesktop.music,      repo: elementary/music,      manifest: com.oculusdesktop.music.yml,      ref: release, default: true, file_exec: true}
+  - {id: com.oculusdesktop.music,      repo: oculus-desktop/oculus-music,      manifest: com.oculusdesktop.music.yml,      ref: main, default: true, file_exec: true}
   - {id: com.oculusdesktop.screenshot, repo: elementary/screenshot, manifest: com.oculusdesktop.screenshot.yml, ref: release, default: true}
   - {id: com.oculusdesktop.tasks,      repo: oculus-desktop/oculus-tasks,      manifest: com.oculusdesktop.tasks.json,     ref: main, default: true}
   - {id: com.oculusdesktop.videos,     repo: oculus-desktop/oculus-videos,     manifest: com.oculusdesktop.videos.yml,     ref: main, default: true, file_exec: true}
