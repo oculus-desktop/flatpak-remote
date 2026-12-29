@@ -4384,7 +4384,9 @@
   }
  },
  "failed": {},
- "pending": [],
+ "pending": [
+  "com.oculusdesktop.code"
+ ],
  "runtime": "349808b6846e1c6b0b6d4f9ce4d807b1e660fd798f0db77fd0110edb11792c9f",
  "runtime_content": "1383951582f1dc272d7bc05ca670337d58b1c1bc4bcbd0481bf16831be4b1305"
 }
