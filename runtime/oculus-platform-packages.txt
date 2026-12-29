@@ -10,8 +10,8 @@ oculus-marble-core
 oculus-marble6
 oculus-marble7
 oculus-marble9
-# Draws an app's panel indicator from inside its sandbox: `com.oculusdesktop.wingpanel --indicator=`
-oculus-wingpanel
+# Draws an app's panel indicator from inside its sandbox: `org.orbylis.panel --indicator=`
+orbylis-panel
 # GTK 4 terminal widget on libghostty-vt (Oculus Terminal, Oculus Code)
 libghostty-gtk
 libghostty-vt
