@@ -1065,9 +1065,9 @@ nss-util 3.135.0
 nss_db 2.44
 nss_hesiod 2.44
 numactl-libs 2.0.19
-oculus-granite 7.9.0
+oculus-granite 9.0.0
 oculus-granite6 6.3.0
-oculus-granite9 9.0.0
+oculus-granite7 7.9.0
 oculus-icons 27.0
 oculus-marble-core 27.0
 oculus-marble6 27.0
