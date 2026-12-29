@@ -1273,7 +1273,7 @@ libpwquality 1.4.5
 libpwquality-devel 1.4.5
 libquadmath 16.2.1
 libquadmath-devel 16.2.1
-librabbitmq 0.18.1
+librabbitmq 0.18.2
 libraqm 0.10.1
 libraw1394 2.1.2
 librist 0.2.11

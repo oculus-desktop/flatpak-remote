@@ -1463,7 +1463,7 @@ libpxbackend-1.0.so
 libqrencode.so.4
 libqrencode.so.4.1.1
 libquic-private-samba.so
-librabbitmq.so.0.18.2
+librabbitmq.so.0.18.1
 librabbitmq.so.4
 librav1e.so.0
 librav1e.so.0.8.1
